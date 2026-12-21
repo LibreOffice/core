@@ -1831,6 +1831,11 @@ SwHTMLWriter& OutCSS1_NumberBulletListStyleOpt( SwHTMLWriter& rWrt, const SwNumR
         nFirstLineOffset != nDfltFirstLineOffset )
         rWrt.OutCSS1_UnitProperty( sCSS1_P_text_indent, nFirstLineOffset );
 
+    // A level without numbers is written as an ordered list, and list-style-type none makes the
+    // browser show its items without numbers.
+    if (rNumFormat.GetNumberingType() == SVX_NUM_NUMBER_NONE)
+        rWrt.OutCSS1_PropertyAscii(sCSS1_P_list_style_type, sCSS1_PV_none);
+
     if( !rWrt.m_bFirstCSS1Property )
         rWrt.Strm().WriteChar( '\"' );
 

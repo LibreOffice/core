@@ -1510,6 +1510,31 @@ CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testPartiallyNumberedListHTML)
     assertXPath(pXmlDoc, "/html/body/ol/li/p", 2);
 }
 
+CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testListLevelWithoutNumbersHTML)
+{
+    // A list level with the None numbering type shows no numbers in the browser either.
+    createSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"Agenda"_ustr);
+    SwDoc* pDoc = pWrtShell->GetDoc();
+    sal_uInt16 nPos = pDoc->MakeNumRule(pDoc->GetUniqueNumRuleName());
+    SwNumRule* pNumRule = pDoc->GetNumRuleTable()[nPos];
+    SwNumFormat aNumFormat(pNumRule->Get(0));
+    aNumFormat.SetNumberingType(SVX_NUM_NUMBER_NONE);
+    pNumRule->Set(0, aNumFormat);
+    SwTextNode& rTextNode = *pWrtShell->GetCursor()->GetPoint()->GetNode().GetTextNode();
+    rTextNode.SetAttr(SwNumRuleItem(pNumRule->GetName()));
+
+    ExportToHTML();
+
+    // Without the accompanying fix in place, this test would have failed, because the list was
+    // a plain <ol>, which the browser shows with decimal numbers.
+    htmlDocUniquePtr pHtmlDoc = parseHtml(maTempFile);
+    CPPUNIT_ASSERT(pHtmlDoc);
+    OUString aStyle = getXPath(pHtmlDoc, "/html/body/ol", "style");
+    CPPUNIT_ASSERT(aStyle.indexOf("list-style-type: none") != -1);
+}
+
 CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testListHeaderAndItem)
 {
     // Given a document with a list, first para is not numbered, but the second is:
