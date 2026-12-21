@@ -5173,6 +5173,26 @@ SCSIZE getLastOfRun(SCSIZE nIndex, SCSIZE nCount, const Matches& rMatches)
     return nLow - 1;
 }
 
+/** returns the first index of the run of matching items that ends at nIndex. The data is
+    sorted, so the items that match the item at nIndex come right before it as one run, and
+    none of them is before nFrom. */
+template <typename Matches>
+SCSIZE getFirstOfRun(SCSIZE nFrom, SCSIZE nIndex, const Matches& rMatches)
+{
+    // The items in [nHigh, nIndex] match and the items in [nFrom, nLow) do not.
+    SCSIZE nLow = nFrom;
+    SCSIZE nHigh = nIndex;
+    while (nLow < nHigh)
+    {
+        SCSIZE nMid = nLow + (nHigh - nLow) / 2;
+        if (rMatches(nMid))
+            nHigh = nMid;
+        else
+            nLow = nMid + 1;
+    }
+    return nHigh;
+}
+
 /** returns the last item with the identical value as the original item
     value. */
 void lcl_GetLastMatch( SCSIZE& rIndex, const VectorMatrixAccessor& rMat,
@@ -14473,8 +14493,14 @@ bool ScInterpreter::SearchMatrixForValue( VectorSearchArguments& vsa, const ScQu
         case LookupSearchMode::BinaryAscending:
         case LookupSearchMode::BinaryDescending:
             {
-                // binary search for non-equality mode (the source data is sorted)
-                bool bAscOrder = (rEntry.eOp == SC_LESS_EQUAL);
+                // binary search (the source data is sorted)
+                const bool bAscOrder = vsa.eSearchMode == LookupSearchMode::BinaryAscending;
+                // Without an equal item the hit is the item before the value in the sort order,
+                // the item after it, or nothing when only an equal item counts.
+                const bool bItemBefore
+                    = rEntry.eOp == (bAscOrder ? SC_LESS_EQUAL : SC_GREATER_EQUAL);
+                const bool bItemAfter
+                    = rEntry.eOp == (bAscOrder ? SC_GREATER_EQUAL : SC_LESS_EQUAL);
                 SCSIZE nFirst = 0, nLast = nMatCount-1, nHitIndex = 0;
                 for (SCSIZE nLen = nLast-nFirst; nLen > 0; nLen = nLast-nFirst)
                 {
@@ -14482,8 +14508,17 @@ bool ScInterpreter::SearchMatrixForValue( VectorSearchArguments& vsa, const ScQu
                     sal_Int32 nCmp = lcl_CompareMatrix2Query( nMid, aMatAcc, rParam, rEntry, bMatchWholeCell);
                     if (nCmp == 0)
                     {
-                        // exact match.  find the last item with the same value.
-                        lcl_GetLastMatch( nMid, aMatAcc, nMatCount);
+                        // exact match. Of equal items XMATCH and XLOOKUP report the first one
+                        // in ascending data, as MSO does. Otherwise it is the last one.
+                        if (bAscOrder
+                            && (vsa.nSearchOpCode == ocXLookup || vsa.nSearchOpCode == ocXMatch))
+                            nMid = getFirstOfRun(nFirst, nMid, [&](SCSIZE nItem) {
+                                return lcl_CompareMatrix2Query(nItem, aMatAcc, rParam, rEntry,
+                                                               bMatchWholeCell)
+                                       == 0;
+                            });
+                        else
+                            lcl_GetLastMatch( nMid, aMatAcc, nMatCount);
                         vsa.nHitIndex = nMid+1;
                         return true;
                     }
@@ -14510,18 +14545,26 @@ bool ScInterpreter::SearchMatrixForValue( VectorSearchArguments& vsa, const ScQu
                             nFirst = nMid;
                     }
                 }
+                // nHitIndex is the first item after the value, if the last item is not before
+                // the value as well.
                 if (nHitIndex == nMatCount-1) // last item
                 {
                     sal_Int32 nCmp = lcl_CompareMatrix2Query( nHitIndex, aMatAcc, rParam, rEntry, bMatchWholeCell);
-                    if ((bAscOrder && nCmp <= 0) || (!bAscOrder && nCmp >= 0))
+                    const bool bLastIsBefore = bAscOrder ? nCmp < 0 : nCmp > 0;
+                    if (nCmp == 0 || (bItemBefore && bLastIsBefore))
                     {
                         // either the last item is an exact match or the real
                         // hit is beyond the last item.
                         vsa.nHitIndex = nHitIndex+1;
                         return true;
                     }
+                    if (bLastIsBefore)
+                        nHitIndex = nMatCount; // no item is after the value
                 }
-                vsa.nHitIndex = nHitIndex;
+                if (bItemBefore)
+                    vsa.nHitIndex = nHitIndex;
+                else if (bItemAfter && nHitIndex < nMatCount)
+                    vsa.nHitIndex = nHitIndex + 1;
             }
             break;
 
