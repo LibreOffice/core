@@ -656,6 +656,31 @@ void OutlineTypeMgr::Init()
     }
 }
 
+namespace
+{
+// The positions a preset level places its label at, as the preset keeps them. A rule that
+// places the label by its width and its position carries no alignment values, so they are
+// worked out from its margins and turned into the twips the presets are written in.
+struct LevelPositions
+{
+    tools::Long nListtabPos;
+    tools::Long nFirstLineIndent;
+    tools::Long nIndentAt;
+};
+
+LevelPositions lcl_GetLevelPositions(const SvxNumberFormat& rFormat, MapUnit eUnit)
+{
+    if (rFormat.GetPositionAndSpaceMode() == SvxNumberFormat::LABEL_ALIGNMENT)
+        return { rFormat.GetListtabPos(), rFormat.GetFirstLineIndent(), rFormat.GetIndentAt() };
+
+    const tools::Long nFirstLineIndent
+        = OutputDevice::LogicToLogic(rFormat.GetFirstLineOffset(), eUnit, MapUnit::MapTwip);
+    const tools::Long nIndentAt = OutputDevice::LogicToLogic(
+        rFormat.GetAbsLSpace() - rFormat.GetFirstLineOffset(), eUnit, MapUnit::MapTwip);
+    return { nIndentAt, nFirstLineIndent, nIndentAt };
+}
+}
+
 sal_uInt16 OutlineTypeMgr::GetNBOIndexForNumRule(SvxNumRule& aNum,sal_uInt16 /*mLevel*/,sal_uInt16 nFromIndex)
 {
     sal_uInt16 const nLength = SAL_N_ELEMENTS(m_pOutlineSettingsArrs);
@@ -670,6 +695,7 @@ sal_uInt16 OutlineTypeMgr::GetNBOIndexForNumRule(SvxNumRule& aNum,sal_uInt16 /*m
             sal_Int16 eNType = _pSet->nNumberType;
 
             const SvxNumberFormat& aFmt(aNum.GetLevel(iLevel));
+            const LevelPositions aPositions = lcl_GetLevelPositions(aFmt, GetMapUnit());
             const OUString& sPrefix = aFmt.GetPrefix();
             const OUString& sLclSuffix = aFmt.GetSuffix();
             sal_Int16 eNumType = aFmt.GetNumberingType();
@@ -684,10 +710,10 @@ sal_uInt16 OutlineTypeMgr::GetNBOIndexForNumRule(SvxNumRule& aNum,sal_uInt16 /*m
 
                 if ( !((cChar == ccChar) &&
                     _pSet->eLabelFollowedBy == aFmt.GetLabelFollowedBy() &&
-                    _pSet->nTabValue == aFmt.GetListtabPos() &&
+                    _pSet->nTabValue == aPositions.nListtabPos &&
                     _pSet->eNumAlign == aFmt.GetNumAdjust() &&
-                    _pSet->nNumAlignAt == aFmt.GetFirstLineIndent() &&
-                    _pSet->nNumIndentAt == aFmt.GetIndentAt()))
+                    _pSet->nNumAlignAt == aPositions.nFirstLineIndent &&
+                    _pSet->nNumIndentAt == aPositions.nIndentAt))
                 {
                     bNotMatch = true;
                     break;
@@ -720,10 +746,10 @@ sal_uInt16 OutlineTypeMgr::GetNBOIndexForNumRule(SvxNumRule& aNum,sal_uInt16 /*m
                       sLclSuffix == _pSet->sSuffix &&
                       eNumType == eNType &&
                       _pSet->eLabelFollowedBy == aFmt.GetLabelFollowedBy() &&
-                      _pSet->nTabValue == aFmt.GetListtabPos() &&
+                      _pSet->nTabValue == aPositions.nListtabPos &&
                       _pSet->eNumAlign == aFmt.GetNumAdjust() &&
-                      _pSet->nNumAlignAt == aFmt.GetFirstLineIndent() &&
-                      _pSet->nNumIndentAt == aFmt.GetIndentAt()))
+                      _pSet->nNumAlignAt == aPositions.nFirstLineIndent &&
+                      _pSet->nNumIndentAt == aPositions.nIndentAt))
                 {
                     bNotMatch = true;
                     break;
@@ -902,6 +928,18 @@ void OutlineTypeMgr::ApplyNumRule(SvxNumRule& aNum, sal_uInt16 nIndex, sal_uInt1
             aFmt.SetNumAdjust(pLevelSettings->eNumAlign);
             aFmt.SetFirstLineIndent(pLevelSettings->nNumAlignAt);
             aFmt.SetIndentAt(pLevelSettings->nNumIndentAt);
+            if (aFmt.GetPositionAndSpaceMode() == SvxNumberFormat::LABEL_WIDTH_AND_POSITION)
+            {
+                // A rule of this kind places the label by the margins of the paragraph, and
+                // those are the values a document keeps, so the positions of the preset go
+                // there as well, in the unit the document measures in.
+                const tools::Long nFirstLineOffset = OutputDevice::LogicToLogic(
+                    pLevelSettings->nNumAlignAt, MapUnit::MapTwip, GetMapUnit());
+                const tools::Long nIndentAt = OutputDevice::LogicToLogic(
+                    pLevelSettings->nNumIndentAt, MapUnit::MapTwip, GetMapUnit());
+                aFmt.SetFirstLineOffset(nFirstLineOffset);
+                aFmt.SetAbsLSpace(nIndentAt + nFirstLineOffset);
+            }
         }
         aFmt.SetListFormat(pLevelSettings->sPrefix, pLevelSettings->sSuffix, i);
         aNum.SetLevel(i, aFmt);

@@ -172,6 +172,8 @@
 #include <unotools/lingucfg.hxx>
 #include <svx/sdgcpitm.hxx>
 #include <svx/svdograf.hxx>
+#include <svx/nbdtmg.hxx>
+#include <svx/nbdtmgfact.hxx>
 #include <svx/svdotext.hxx>
 #include <svx/svdoutl.hxx>
 #include <map>
@@ -10612,6 +10614,44 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testOutlineGoesBackOnAfterItWasTakenOff)
     dispatchCommand(mxComponent, u".uno:SetOutline"_ustr, {});
     CPPUNIT_ASSERT_EQUAL(sal_Int16(0), rOutliner.GetDepth(0));
     CPPUNIT_ASSERT(lcl_IsButtonPressed(rBindings, FN_SVX_SET_OUTLINE));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testThePresetIsStillKnownAfterAReload)
+{
+    // The gallery marks the preset the text carries, and the text of a presentation that was
+    // saved and read back has to carry the same preset.
+    createSdImpressDoc();
+    auto pDoc = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pDoc->GetDocShell()->GetViewShell();
+    pViewShell->GetActualPage()->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+
+    insertStringToObject(1, u"Item", /*bUseEscape*/ false);
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr,
+                    { comphelper::makePropertyValue(u"SetOutline"_ustr, sal_Int32(7)) });
+    typeKey(pDoc, KEY_ESCAPE);
+    typeKey(pDoc, KEY_ESCAPE);
+
+    // The index the gallery answers with is the position in it, counted from one.
+    auto aPresetOfTheText = [this]() -> sal_uInt16 {
+        auto pReloaded = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+        SdPage* pPage = pReloaded->GetDocShell()->GetViewShell()->GetActualPage();
+        SdrTextObj* pTextObj = DynCastSdrTextObj(pPage->GetObj(1));
+        CPPUNIT_ASSERT(pTextObj);
+        CPPUNIT_ASSERT(pTextObj->GetOutlinerParaObject());
+        SvxNumRule aRule(pTextObj->GetOutlinerParaObject()
+                             ->GetTextObject()
+                             .GetParaAttribs(0)
+                             .Get(EE_PARA_NUMBULLET)
+                             .GetNumRule());
+        svx::sidebar::NBOTypeMgrBase* pOutline
+            = svx::sidebar::NBOutlineTypeMgrFact::CreateInstance(svx::sidebar::NBOType::Outline);
+        CPPUNIT_ASSERT(pOutline);
+        return pOutline->GetNBOIndexForNumRule(aRule, 0);
+    };
+
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(7), aPresetOfTheText());
+    saveAndReload(TestFilter::ODP);
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(7), aPresetOfTheText());
 }
 
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testTheNumberButtonTakesTheListOffAnOutline)
