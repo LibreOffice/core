@@ -1676,18 +1676,16 @@ namespace cool {
 				const angle = (share * Math.PI) / 2;
 				rings.push(
 					side.map((sidePolygon: NormalPolygon, at: number) => {
-						const lidPolygon = lid[at];
+						const lidPoints = lid[at]?.points ?? [];
+						const lidNormals = lid[at]?.normals ?? [];
 						// the lid's plane, facing from the side towards the lid
-						let up = Scene3D.planeNormal(lidPolygon?.points ?? []);
-						const count = Math.min(
-							sidePolygon.points.length,
-							lidPolygon?.points.length ?? 0,
-						);
+						let up = Scene3D.planeNormal(lidPoints);
+						const count = Math.min(sidePolygon.points.length, lidPoints.length);
 						const points: Point3D[] = [];
 						const normals: Point3D[] = [];
 						for (let index = 0; index < count; ++index) {
 							const onTheSide = sidePolygon.points[index];
-							const onTheLid = lidPolygon.points[index];
+							const onTheLid = lidPoints[index];
 							let height = onTheLid.minus(onTheSide).dot(up);
 							if (height < 0) {
 								up = up.times(-1);
@@ -1716,7 +1714,7 @@ namespace cool {
 								normals.push(
 									Scene3D.turned(
 										sidePolygon.normals[index],
-										lidPolygon.normals[index],
+										lidNormals[index],
 										share,
 									),
 								);

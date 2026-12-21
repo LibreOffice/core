@@ -992,7 +992,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 			(edit) => edit.partId === ended.partId && edit.objectId === ended.entryId,
 		);
 		const data = this._cache.get(ended.partId);
-		if (data?.objects.has(ended.entryId))
+		if (data && data.objects.has(ended.entryId))
 			VectorPartManagerBase._removeEntry(data, ended.entryId);
 	}
 

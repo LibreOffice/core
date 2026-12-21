@@ -625,7 +625,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		withoutText: cool.SlideObject,
 	): void {
 		const data = this._cache.get(partId);
-		if (data?.objects.get(objectId) === withoutText) {
+		if (data && data.objects.get(objectId) === withoutText) {
 			data.objects.set(objectId, object);
 			this._fireChanged([]);
 		}

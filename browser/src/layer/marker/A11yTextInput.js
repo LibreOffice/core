@@ -340,8 +340,9 @@ class A11yTextInput extends window.L.TextInput {
 		const paragraph = old[1];
 		const content = fresh[1];
 		const heading = paragraph.firstChild;
-		const freshHeading = content.childNodes.length === 1 ? content.firstChild : null;
-		if (this._isHeading(heading) && this._isHeading(freshHeading)) {
+		const freshHeading = content.firstChild;
+		if (content.childNodes.length === 1 && this._isHeading(heading)
+			&& this._isHeading(freshHeading)) {
 			heading.setAttribute('aria-level', freshHeading.getAttribute('aria-level'));
 			heading.replaceChildren(...freshHeading.childNodes);
 			while (heading.nextSibling)
