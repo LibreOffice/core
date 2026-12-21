@@ -141,13 +141,10 @@ AccessibleGridControl::getAccessibleAtPoint( const awt::Point& rPoint )
     const sal_Int64 nChildCount = implGetAccessibleChildCount();
     for (sal_Int64 nIndex = 0; nIndex < nChildCount; ++nIndex)
     {
-        css::uno::Reference<css::accessibility::XAccessible> xCurrChild = getAccessibleChild(nIndex);
-        css::uno::Reference<css::accessibility::XAccessibleComponent> xCurrChildComp(
-            xCurrChild, uno::UNO_QUERY);
-
-        if (xCurrChildComp.is()
-            && vcl::unohelper::ConvertToVCLRect(xCurrChildComp->getBounds()).Contains(aPoint))
-            return xCurrChild;
+        rtl::Reference<comphelper::OAccessible> pCurrChild = GetAccessibleChild(nIndex);
+        if (pCurrChild.is()
+            && vcl::unohelper::ConvertToVCLRect(pCurrChild->getBounds()).Contains(aPoint))
+            return pCurrChild;
     }
     return nullptr;
 }
