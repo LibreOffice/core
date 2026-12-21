@@ -189,6 +189,7 @@ certain functionality.
 @li @c sd.slideshow
 @li @c sd.sls - slidesorter
 @li @c sd.tools
+@li @c sd.transform - Transform documents API
 @li @c sd.transitions
 @li @c sd.ui
 @li @c sd.view
@@ -329,6 +330,8 @@ certain functionality.
 @li @c kit.dialog
 @li @c kit.a11y - COKit accessibility
 @li @c kit.urp - Uno Remote Protocol
+@li @c kit.readonlyview - read-only views
+@li @c kit.transform - Transform documents API
 
 @section l10ntools
 

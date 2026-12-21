@@ -59,9 +59,9 @@ class SalLogAreas
 /*
 This is a compile check.
 
-Check area used in SAL_INFO/SAL_WARN macros against the list in include/sal/log-areas.dox and
-report if the area is not listed there. The fix is either use a proper area or add it to the list
-if appropriate.
+Check area used in SAL_INFO/SAL_WARN and KIT_INFO/KIT_WARN macros against the list in
+include/sal/log-areas.dox and report if the area is not listed there. The fix is either use a
+proper area or add it to the list if appropriate.
 */
 
 bool SalLogAreas::VisitFunctionDecl( const FunctionDecl* function )
@@ -79,7 +79,8 @@ bool SalLogAreas::VisitCallExpr( const CallExpr* call )
         return true;
 
     auto name = func->getName();
-    if( !( name == "sal_detail_log" || name == "log" || name == "DbgUnhandledException" || name == "XMLOFF_WARN_UNKNOWN") )
+    if (!(name == "sal_detail_log" || name == "sal_detail_log_report" || name == "log"
+          || name == "DbgUnhandledException" || name == "XMLOFF_WARN_UNKNOWN"))
         return true;
 
     auto tc = loplugin::DeclCheck(func);
@@ -96,6 +97,14 @@ bool SalLogAreas::VisitCallExpr( const CallExpr* call )
         kind = LogCallKind::Sal; // fine
         areaArgIndex = 1;
         }
+    else if (tc.Function("sal_detail_log_report").GlobalNamespace())
+    {
+        // KIT_* call only this; a non-literal area of SAL_* is checked at sal_detail_log
+        if (!isa<clang::StringLiteral>(call->getArg(1)->IgnoreParenImpCasts()))
+            return true;
+        kind = LogCallKind::Sal;
+        areaArgIndex = 1;
+    }
     else if( tc.Function("DbgUnhandledException").GlobalNamespace() )
         {
         kind = LogCallKind::DbgUnhandledException; // ok

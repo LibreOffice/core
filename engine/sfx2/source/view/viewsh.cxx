@@ -5886,7 +5886,8 @@ void SfxViewShell::SetKitAccessibilityState(bool bEnabled)
         }
         catch (const cpo::uno::Exception&)
         {
-            KIT_WARN("SetKitAccessibilityState", "Exception caught processing KitDocumentFocusListener::attachRecursive");
+            KIT_WARN("kit.a11y",
+                     "Exception caught processing KitDocumentFocusListener::attachRecursive");
         }
     }
     else
@@ -5897,7 +5898,7 @@ void SfxViewShell::SetKitAccessibilityState(bool bEnabled)
         }
         catch (const cpo::uno::Exception&)
         {
-            KIT_WARN("SetKitAccessibilityState",
+            KIT_WARN("kit.a11y",
                      "Exception caught processing KitDocumentFocusListener::detachAll");
         }
     }

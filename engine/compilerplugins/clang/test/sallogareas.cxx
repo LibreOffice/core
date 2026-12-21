@@ -22,6 +22,15 @@ int main()
 
     SAL_WARN("xmloff", "message");
 
+    sal_detail_log_report(
+        SAL_DETAIL_LOG_LEVEL_WARN,
+        "bob.none"); // expected-error {{unknown log area 'bob.none' (check or extend include/sal/log-areas.dox) [loplugin:sallogareas]}}
+
+    sal_detail_log_report(SAL_DETAIL_LOG_LEVEL_WARN, "xmloff");
+
+    const char* area = "bob.none";
+    sal_detail_log_report(SAL_DETAIL_LOG_LEVEL_WARN, area);
+
     try
     {
         func1();
