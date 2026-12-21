@@ -202,9 +202,10 @@ namespace drawinglayer::primitive2d
                 }
                 else
                 {
-                    Bitmap aMaskBitmap(maVirtualDeviceMask->GetBitmap(Point(), maVirtualDeviceMask->GetOutputSizePixel()));
-                    // tdf#156630 invert the alpha mask
-                    aMaskBitmap.Invert(); // convert from transparency to alpha
+                    Bitmap aMaskBitmap(maVirtualDeviceMask->GetBitmap(
+                        Point(), maVirtualDeviceMask->GetOutputSizePixel()));
+                    // Bitmap(Bitmap, Bitmap) expects transparency, so invert the alpha mask.
+                    aMaskBitmap.Invert();
                     bitmap = Bitmap(aMainBitmap, aMaskBitmap);
                 }
 
@@ -311,7 +312,7 @@ namespace drawinglayer::primitive2d
                             {
                                 const Point aEmpty;
                                 const ::tools::Rectangle aRect(aEmpty, maVirtualDeviceMask->GetOutputSizePixel());
-                                const Wallpaper aWallpaper(COL_BLACK);
+                                const Wallpaper aWallpaper(COL_ALPHA_OPAQUE);
                                 maVirtualDeviceMask->DrawWallpaper(aRect, aWallpaper);
                             }
                             else
@@ -333,7 +334,7 @@ namespace drawinglayer::primitive2d
                             if (!rAnimationFrame.maBitmap.HasAlpha())
                             {
                                 const ::tools::Rectangle aRect(rAnimationFrame.maPositionPixel, rAnimationFrame.maBitmap.GetSizePixel());
-                                maVirtualDeviceMask->SetFillColor(COL_BLACK);
+                                maVirtualDeviceMask->SetFillColor(COL_ALPHA_OPAQUE);
                                 maVirtualDeviceMask->SetLineColor();
                                 maVirtualDeviceMask->DrawRect(aRect);
                             }
