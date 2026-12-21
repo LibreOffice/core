@@ -33,7 +33,10 @@
 #include <docmodel/uno/UnoComplexColor.hxx>
 #include <cppuhelper/implbase.hxx>
 
+#include <IDocumentFieldsAccess.hxx>
+#include <doc.hxx>
 #include <pam.hxx>
+#include <reffld.hxx>
 #include <unotxdoc.hxx>
 #include <docsh.hxx>
 #include <IDocumentSettingAccess.hxx>
@@ -53,6 +56,32 @@ public:
     {
     }
 };
+
+void UpdateFields(SwDoc& rDoc)
+{
+    rDoc.getIDocumentFieldsAccess().UpdateExpFields(nullptr, true);
+    rDoc.getIDocumentFieldsAccess().UpdateRefFields();
+}
+
+bool InsertReference(SwWrtShell& rWrtShell, const OUString& rCategory, RefFieldFormat eFormat)
+{
+    auto* pRefType = static_cast<SwGetRefFieldType*>(rWrtShell.GetFieldType(0, SwFieldIds::GetRef));
+    if (!pRefType)
+        return false;
+
+    SwGetRefField aRefField(pRefType, SwMarkName(rCategory), u""_ustr,
+                            ReferencesSubtype::SequenceField, 0, sal_uInt16(0), eFormat);
+    return rWrtShell.InsertField2(aRefField);
+}
+
+SwGetRefField* GetCurrentReference(SwWrtShell& rWrtShell)
+{
+    rWrtShell.Left(SwCursorSkipMode::Chars, /*bSelect=*/false, 1, /*bBasicCall=*/false);
+    auto* pReference = dynamic_cast<SwGetRefField*>(
+        SwCursorShell::GetFieldAtCursor(rWrtShell.GetCursor(), /*bIncludeInputFieldAtStart=*/true));
+    rWrtShell.Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 1, /*bBasicCall=*/false);
+    return pReference;
+}
 
 class ProgressRecorder : public cppu::WeakImplHelper<cpo::task::XStatusIndicator>
 {
@@ -1064,6 +1093,84 @@ CPPUNIT_TEST_FIXTURE(Test, testOleObjectShapeIdUniqueInDocument)
     assertXPath(pHeader3, "//w:object/v:shape", "id", sShapeId3);
     // Without the fix in place, both objects had the same shape id.
     CPPUNIT_ASSERT(sShapeId2 != sShapeId3);
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testTdf44451DocxTranslatedCaption)
+{
+    createSwDoc("../../../core/fields/data/tdf44451-comment-40.odt");
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    CPPUNIT_ASSERT(pDoc);
+    CPPUNIT_ASSERT(pWrtShell);
+
+    pWrtShell->SttEndDoc(false);
+    pWrtShell->SplitNode();
+    // Content-format references use the full bookmark, as do Page and Above/Below references.
+    CPPUNIT_ASSERT(InsertReference(*pWrtShell, u"Illustration"_ustr, RefFieldFormat::Content));
+    UpdateFields(*pDoc);
+
+    auto* pReference = GetCurrentReference(*pWrtShell);
+    CPPUNIT_ASSERT(pReference);
+
+    pWrtShell->SplitNode();
+    CPPUNIT_ASSERT(
+        InsertReference(*pWrtShell, u"Illustration"_ustr, RefFieldFormat::CategoryAndNumber));
+    UpdateFields(*pDoc);
+
+    pReference = GetCurrentReference(*pWrtShell);
+    CPPUNIT_ASSERT(pReference);
+    CPPUNIT_ASSERT_EQUAL(u"Ilustración 1"_ustr, pReference->GetPar2());
+
+    saveAndReload(TestFilter::DOCX);
+
+    pDoc = getSwDoc();
+    pWrtShell = getSwDocShell()->GetWrtShell();
+    CPPUNIT_ASSERT(pDoc);
+    CPPUNIT_ASSERT(pWrtShell);
+    pWrtShell->SttEndDoc(false);
+    UpdateFields(*pDoc);
+
+    pReference = GetCurrentReference(*pWrtShell);
+    CPPUNIT_ASSERT(pReference);
+    CPPUNIT_ASSERT_EQUAL(u"Ilustración 1"_ustr, pReference->GetPar2());
+
+    pWrtShell->Left(SwCursorSkipMode::Chars, /*bSelect=*/false, 2, /*bBasicCall=*/false);
+    pReference = GetCurrentReference(*pWrtShell);
+    CPPUNIT_ASSERT(pReference);
+    CPPUNIT_ASSERT_EQUAL(RefFieldFormat::Content, pReference->GetFormat());
+    // Before export, Content includes the hard line break before the label as a space.
+    // The _full bookmark starts at the label, so the reloaded reference omits it.
+    CPPUNIT_ASSERT_EQUAL(u"Ilustración 1: test"_ustr, pReference->GetPar2());
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"word/document.xml"_ustr);
+    static constexpr char sLabelAndNumberStartChoice[]
+        = "//mc:Choice//w:bookmarkStart[@w:name='Ref_Illustration0_label_and_number']";
+    static constexpr char sLabelAndNumberEndChoice[]
+        = "//mc:Choice//w:bookmarkEnd[@w:id=//mc:Choice//w:bookmarkStart["
+          "@w:name='Ref_Illustration0_label_and_number']/@w:id]";
+    static constexpr char sLabelAndNumberStartFallback[]
+        = "//mc:Fallback//w:bookmarkStart[@w:name='Ref_Illustration0_label_and_number']";
+    static constexpr char sLabelAndNumberEndFallback[]
+        = "//mc:Fallback//w:bookmarkEnd[@w:id=//mc:Fallback//w:bookmarkStart["
+          "@w:name='Ref_Illustration0_label_and_number']/@w:id]";
+    CPPUNIT_ASSERT_EQUAL(1, countXPathNodes(pXmlDoc, sLabelAndNumberStartChoice));
+    CPPUNIT_ASSERT_EQUAL(1, countXPathNodes(pXmlDoc, sLabelAndNumberEndChoice));
+    CPPUNIT_ASSERT_EQUAL(1, countXPathNodes(pXmlDoc, sLabelAndNumberStartFallback));
+    CPPUNIT_ASSERT_EQUAL(1, countXPathNodes(pXmlDoc, sLabelAndNumberEndFallback));
+    static constexpr char sFullStartChoice[]
+        = "//mc:Choice//w:bookmarkStart[@w:name='Ref_Illustration0_full']";
+    static constexpr char sFullEndChoice[]
+        = "//mc:Choice//w:bookmarkEnd[@w:id=//mc:Choice//w:bookmarkStart["
+          "@w:name='Ref_Illustration0_full']/@w:id]";
+    static constexpr char sFullStartFallback[]
+        = "//mc:Fallback//w:bookmarkStart[@w:name='Ref_Illustration0_full']";
+    static constexpr char sFullEndFallback[]
+        = "//mc:Fallback//w:bookmarkEnd[@w:id=//mc:Fallback//w:bookmarkStart["
+          "@w:name='Ref_Illustration0_full']/@w:id]";
+    CPPUNIT_ASSERT_EQUAL(1, countXPathNodes(pXmlDoc, sFullStartChoice));
+    CPPUNIT_ASSERT_EQUAL(1, countXPathNodes(pXmlDoc, sFullEndChoice));
+    CPPUNIT_ASSERT_EQUAL(1, countXPathNodes(pXmlDoc, sFullStartFallback));
+    CPPUNIT_ASSERT_EQUAL(1, countXPathNodes(pXmlDoc, sFullEndFallback));
 }
 
 } // end of anonymous namespace
