@@ -71,6 +71,7 @@ class Cursor {
 		window.addEventListener('blur', this.onFocusBlur);
 		window.addEventListener('focus', this.onFocusBlur);
 		window.addEventListener('resize', this.onResize);
+		RenderManager.onVectorChanged(this.onVectorChanged);
 	}
 
 	setMouseCursor() {
@@ -112,6 +113,7 @@ class Cursor {
 		window.removeEventListener('blur', this.onFocusBlur);
 		window.removeEventListener('focus', this.onFocusBlur);
 		window.removeEventListener('resize', this.onResize);
+		RenderManager.offVectorChanged(this.onVectorChanged);
 	}
 
 	isDomAttached(): boolean {
@@ -276,6 +278,7 @@ class Cursor {
 			this.container.style.left = this.transformX(x) + 'px';
 			this.container.style.zIndex = this.zIndex + '';
 			this.cursor.style.height = this.rectangle.cHeight + 'px';
+			this.showColor();
 			// Suspend blinking animation during cursor movement
 			if (this.blink) {
 				window.L.DomUtil.addClass(this.cursor, 'blinking-suspended');
@@ -290,6 +293,19 @@ class Cursor {
 			}
 		});
 	}
+
+	// The caret has the color that automatic text has at its place, where that is known, and the
+	// color of the theme elsewhere.
+	private showColor() {
+		const color = RenderManager.caretColor();
+		if (color) this.cursor.style.setProperty('--color-cursor-blink-background', color);
+		else this.cursor.style.removeProperty('--color-cursor-blink-background');
+	}
+
+	// The text and what lies behind it can change without the caret moving.
+	private onVectorChanged = () => {
+		app.layoutingService.appendLayoutingTask(() => this.showColor());
+	};
 
 	// In a vector view the caret slides a character or two along its line, so the eye follows
 	// it. Any other move, to another line, far along the line or of the view, is immediate.

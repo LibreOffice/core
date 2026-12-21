@@ -1737,7 +1737,7 @@ describe('VectorPrimitiveRenderer', function () {
 
 			it('draws automatic text black on the light picture', function () {
 				// The picture is drawn as it is on a dark view, so the text
-				// on it stays dark.
+				// on it stays dark, and so does the page around empty text.
 				const renderer = rendererWithImage();
 				renderer.setUpPageColors(pageWithPicture());
 
@@ -1745,6 +1745,7 @@ describe('VectorPrimitiveRenderer', function () {
 					fillStyleOfText(renderer, cool.VectorColors.AUTOMATIC),
 					'#000000',
 				);
+				nodeassert.strictEqual(renderer.automaticPageColor(), '#000000');
 			});
 
 			it('draws automatic text white while the picture is not at hand', function () {

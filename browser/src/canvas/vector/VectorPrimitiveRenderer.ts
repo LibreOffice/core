@@ -307,13 +307,31 @@ namespace cool {
 		ownTextColor(
 			primitive: TextSimplePortionPrimitive | TextDecoratedPortionPrimitive,
 		): string {
-			const surface = this._textSurface(primitive);
 			const color = primitive.fontcolor;
 
 			if (color === undefined || color === VectorColors.AUTOMATIC)
-				return VectorColors.isDark(surface) ? '#FFFFFF' : '#000000';
+				return this.automaticTextColor(primitive);
 
-			return this._readableColor(color, surface);
+			return this._readableColor(color, this._textSurface(primitive));
+		}
+
+		/// The color an automatic color resolves to in the text run: black or
+		/// white for the surface under the run.
+		automaticTextColor(
+			primitive: TextSimplePortionPrimitive | TextDecoratedPortionPrimitive,
+		): string {
+			return VectorPrimitiveRenderer._automaticColorOn(
+				this._textSurface(primitive),
+			);
+		}
+
+		/// The color an automatic color resolves to on the page itself.
+		automaticPageColor(): string {
+			return VectorPrimitiveRenderer._automaticColorOn(this._pageSurface());
+		}
+
+		private static _automaticColorOn(surface: string): string {
+			return VectorColors.isDark(surface) ? '#FFFFFF' : '#000000';
 		}
 
 		// A color of the document drawn over the given surface. On a dark view

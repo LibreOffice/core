@@ -562,6 +562,12 @@ abstract class RenderManagerBase {
 		// eslint-disable-next-line @typescript-eslint/no-empty-function
 	): void {}
 
+	/// The color that automatic text has at the caret of this view, or undefined when the text at
+	/// the caret is not known here.
+	caretColor(): string | undefined {
+		return undefined;
+	}
+
 	/// The color the text run is drawn in, with no animation color in its place.
 	textColorOf(
 		_data: cool.VectorPrimitivesData,

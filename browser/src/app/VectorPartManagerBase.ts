@@ -1554,6 +1554,23 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		};
 	}
 
+	/// The color that automatic text has at the caret: in the run at the caret, or on the page
+	/// where the tree shows no run there, as in empty text. Undefined without a caret here.
+	override caretColor(): string | undefined {
+		const target = this._caretTarget();
+		if (!target) return undefined;
+		// the caret is over the document, which draws fills in the colors of the view
+		this._setUpRenderer(
+			target.tree.data,
+			/*editView=*/ true,
+			/*authoredColors=*/ false,
+		);
+		const position = this._caretPositionIn(target);
+		return position ?
+				this._renderer.automaticTextColor(position.run.primitive)
+			:	this._renderer.automaticPageColor();
+	}
+
 	/// True when a keystroke at the caret can be predicted. The tree stays
 	/// unchanged.
 	override canPredictAtCaret(): boolean {

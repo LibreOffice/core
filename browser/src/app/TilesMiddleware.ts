@@ -749,6 +749,10 @@ class RenderManager {
 		RenderManager.ensureInstance().renderPlaceholderAids(context, data);
 	}
 
+	static caretColor(): string | undefined {
+		return RenderManager.ensureInstance().caretColor();
+	}
+
 	static textColorOf(
 		data: cool.VectorPrimitivesData,
 		primitive:
