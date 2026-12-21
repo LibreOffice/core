@@ -69,11 +69,13 @@
 #include <editeng/editobj.hxx>
 #include <editeng/editview.hxx>
 #include <editeng/eeitem.hxx>
+#include <editeng/fhgtitem.hxx>
 #include <editeng/flditem.hxx>
 #include <editeng/lrspitem.hxx>
 #include <editeng/numitem.hxx>
 #include <editeng/outliner.hxx>
 #include <editeng/ulspitem.hxx>
+#include <editeng/wghtitem.hxx>
 #include <sfx2/cokitfilepicker.hxx>
 #include <sfx2/bindings.hxx>
 #include <sfx2/dispatch.hxx>
@@ -10312,6 +10314,64 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testMergeKeepsTheLineAndJoinsTheTexts)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(2), pText->GetTextObject().GetParagraphCount());
     CPPUNIT_ASSERT_EQUAL(u"lower"_ustr, pText->GetTextObject().GetText(0));
     CPPUNIT_ASSERT_EQUAL(u"upper"_ustr, pText->GetTextObject().GetText(1));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testGrowFontSizeUndoInOneStep)
+{
+    // Given a text box with three portions of text, the middle one bold:
+    createSdImpressDoc();
+    auto* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView = pViewShell->GetView();
+    SdPage* pPage = pViewShell->GetActualPage();
+
+    rtl::Reference<SdrRectObj> pRect = new SdrRectObj(pView->getSdrModelFromSdrView(),
+                                                      tools::Rectangle(1000, 1000, 10000, 5000));
+    pPage->NbcInsertObject(pRect.get());
+    pView->MarkObj(pRect.get(), pView->GetSdrPageView());
+    Scheduler::ProcessEventsToIdle();
+    typeString(pXImpressDocument, u"one two three");
+    CPPUNIT_ASSERT(pView->IsTextEdit());
+    OutlinerView* pOlView = pView->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(pOlView);
+    pOlView->SetSelection(ESelection(0, 4, 0, 7));
+    SfxItemSet aBold(pOlView->GetEditView().GetEmptyItemSet());
+    aBold.Put(SvxWeightItem(WEIGHT_BOLD, EE_CHAR_WEIGHT));
+    pOlView->SetAttribs(aBold);
+
+    const std::vector<ESelection> aPortions
+        = { ESelection(0, 0, 0, 4), ESelection(0, 4, 0, 7), ESelection(0, 7, 0, 13) };
+    auto getFontHeights = [pView, &aPortions]() {
+        OutlinerView* pCurrentOlView = pView->GetTextEditOutlinerView();
+        CPPUNIT_ASSERT(pCurrentOlView);
+        std::vector<sal_uInt32> aHeights;
+        for (const ESelection& rPortion : aPortions)
+        {
+            pCurrentOlView->SetSelection(rPortion);
+            aHeights.push_back(
+                pCurrentOlView->GetEditView().GetAttribs().Get(EE_CHAR_FONTHEIGHT).GetHeight());
+        }
+        return aHeights;
+    };
+    const std::vector<sal_uInt32> aOriginalHeights = getFontHeights();
+
+    // When the whole text is selected, its font size is increased, and the change is undone once:
+    dispatchCommand(mxComponent, u".uno:SelectAll"_ustr, {});
+    dispatchCommand(mxComponent, u".uno:Grow"_ustr, {});
+    const std::vector<sal_uInt32> aGrownHeights = getFontHeights();
+    for (size_t i = 0; i < aPortions.size(); ++i)
+        CPPUNIT_ASSERT_GREATER(aOriginalHeights[i], aGrownHeights[i]);
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+
+    // Then every portion has its original font size again. Without the accompanying fix in place,
+    // this test would have failed with:
+    // - Expected: 635
+    // - Actual  : 705
+    // i.e. the size change of each portion was a separate undo step.
+    CPPUNIT_ASSERT(pView->IsTextEdit());
+    const std::vector<sal_uInt32> aUndoneHeights = getFontHeights();
+    for (size_t i = 0; i < aPortions.size(); ++i)
+        CPPUNIT_ASSERT_EQUAL(aOriginalHeights[i], aUndoneHeights[i]);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

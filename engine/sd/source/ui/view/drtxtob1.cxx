@@ -465,9 +465,16 @@ void TextObjectBar::Execute(SfxRequest& rReq)
             const FontList* pFontList = pFonts ? pFonts->GetFontList(): nullptr;
             if( pFontList )
             {
+                // The empty attribute set makes the bullet width get recalculated. Both calls go
+                // in one group, so the user undoes the size change in one step.
+                if( pOLV )
+                    pOLV->GetOutliner().UndoActionStart( OLUNDO_ATTR );
                 FuText::ChangeFontSize( nSlot == SID_GROW_FONT_SIZE, pOLV, pFontList, mpView );
                 if( pOLV )
+                {
                     pOLV->SetAttribs( pOLV->GetEditView().GetEmptyItemSet() );
+                    pOLV->GetOutliner().UndoActionEnd();
+                }
                 mrViewShell.GetViewFrame()->GetBindings().Invalidate( SID_ATTR_CHAR_FONTHEIGHT );
             }
             rReq.Done();
