@@ -14229,7 +14229,7 @@ bool ScInterpreter::SearchMatrixForValue( VectorSearchArguments& vsa, const ScQu
 
                     case exactorS :
                     case exactorG :
-                        for (SCSIZE i = nMatCount - 1; i-- > 0; )
+                        for (SCSIZE i = nMatCount; i-- > 0; )
                         {
                             sal_Int32 result = lcl_CompareMatrix2Query( i, aMatAcc, rParam, rEntry, bMatchWholeCell );
                             if (result == 0)
