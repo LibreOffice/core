@@ -379,13 +379,13 @@ void Scene3DHelper::addProjectionGeometryToMap(
 }
 
 bool Scene3DHelper::setExtrusionProperties(
-    const oox::drawingml::Generic3DProperties& r3DProperties, const sal_Int32& rnMSOShapeRotation,
+    const oox::drawingml::Generic3DProperties& r3DProperties, sal_Int32 nMSOShapeRotation,
     oox::PropertyMap& rPropertyMap, double& rRotZ, oox::drawingml::Color& rExtrusionColor,
     const bool bBlockExtrusion)
 {
-    // We convert rnMSOShapeRotation, so that Shape::createAndInsert() can use rRotZ the same way in
+    // We convert nMSOShapeRotation, so that Shape::createAndInsert() can use rRotZ the same way in
     // all cases.
-    rRotZ = basegfx::deg2rad<60000>(-rnMSOShapeRotation);
+    rRotZ = basegfx::deg2rad<60000>(-nMSOShapeRotation);
 
     if (!r3DProperties.mnPreset.has_value())
         return false;
@@ -405,7 +405,7 @@ bool Scene3DHelper::setExtrusionProperties(
     if (bBlockExtrusion)
     {
         rRotZ = basegfx::deg2rad<60000>(r3DProperties.maCameraRotation.mnRevolution.value_or(0)
-                                        - rnMSOShapeRotation);
+                                        - nMSOShapeRotation);
         return false;
     }
 
@@ -415,7 +415,7 @@ bool Scene3DHelper::setExtrusionProperties(
     // In other cases the rendering as normal shape is better than any current extrusion.
     double fX = 0.0;
     double fY = 0.0;
-    Scene3DHelper::getAPIAnglesFrom3DProperties(r3DProperties, rnMSOShapeRotation, fX, fY, rRotZ);
+    Scene3DHelper::getAPIAnglesFrom3DProperties(r3DProperties, nMSOShapeRotation, fX, fY, rRotZ);
     sal_Int32 nDepthAmount = r3DProperties.mnExtrusionH.value_or(0);
     bool bIsParallel = aPrstCameraValuesArray[mnPrstCameraIndex].mbIsParallel;
     bool bIsParallelFrontType
@@ -443,7 +443,7 @@ bool Scene3DHelper::setExtrusionProperties(
     Scene3DHelper::addRotateAngleToMap(rPropertyMap, fX, fY);
 
     Scene3DHelper::addProjectionGeometryToMap(r3DProperties, rPropertyMap, bIsParallel,
-                                              rnMSOShapeRotation);
+                                              nMSOShapeRotation);
 
     // Shape properties
     Scene3DHelper::addExtrusionDepthToMap(r3DProperties, rPropertyMap);
@@ -905,7 +905,7 @@ void lcl_tweakLightRig(std::vector<basegfx::B3DVector>& rLightDirVec, PrstLightR
 } // end anonymous namespace
 
 void Scene3DHelper::setLightingProperties(const oox::drawingml::Generic3DProperties& r3DProperties,
-                                          const double& rfRotZ, oox::PropertyMap& rPropertyMap)
+                                          double rfRotZ, oox::PropertyMap& rPropertyMap)
 {
     if (!r3DProperties.mnLightRigType.has_value())
         return;

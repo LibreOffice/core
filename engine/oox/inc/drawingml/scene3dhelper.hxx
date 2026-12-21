@@ -38,7 +38,7 @@ public:
             or if rendering without 3D is currently better. rPropertyMap is unchanged in such case.
     */
     bool setExtrusionProperties(const oox::drawingml::Generic3DProperties& r3DProperties,
-                                const sal_Int32& rnMSOShapeRotation, oox::PropertyMap& rPropertyMap,
+                                sal_Int32 nMSOShapeRotation, oox::PropertyMap& rPropertyMap,
                                 double& rRotZ, oox::drawingml::Color& rExtrusionColor,
                                 const bool bBlockExtrusion = false);
 
@@ -48,7 +48,7 @@ public:
             setExtrusionProperties()
         @param [in, out] rPropertyMap the map, that was already filled by setExtrusionProperties()*/
     void setLightingProperties(const oox::drawingml::Generic3DProperties& r3DProperties,
-                               const double& rRotZ, oox::PropertyMap& rPropertyMap);
+                               double rRotZ, oox::PropertyMap& rPropertyMap);
 
     /** Puts the material properties of the 3D-shape into the property map
         @details OOXML and MSO describe the material properties using Specular Color (RGBA), Diffuse
@@ -69,8 +69,8 @@ private:
         lon and rev of the <rot> child element of the <scene3d> element in OOXML markup.
         @param [out] fX, fY, fZ values in unit radians with correct orientation for API properties
             EnhancedCustomShapeExtrusion::RotateAngle*/
-    static void getAPIAnglesFromOOXAngle(const sal_Int32 nLat, const sal_Int32 nLon,
-                                         const sal_Int32 nRev, double& fX, double& fY, double& fZ);
+    static void getAPIAnglesFromOOXAngle(sal_Int32 nLat, sal_Int32 nLon, sal_Int32 nRev,
+                                         double& fX, double& fY, double& fZ);
 
     /** Calculates angles suitable for API from Shape3DProperties.
         @details It considers the preset camera in case the optional, direct rotation angles have no
@@ -87,8 +87,7 @@ private:
     /** Adds the rotation angles fX and fY as property RotateAngle to the map.
         @param [in, out] rPropertyMap a map to add the RotateAngle property
         @param [in] fX, fY rotation angle in unit rad with correct orientation for the property.*/
-    static void addRotateAngleToMap(oox::PropertyMap& rPropertyMap, const double fX,
-                                    const double fY);
+    static void addRotateAngleToMap(oox::PropertyMap& rPropertyMap, double fX, double fY);
 
     /** Adds the Depth property to the map.
         @details The second component is relative, whereas the z-position in OOXML is absolute. Uses
@@ -108,8 +107,8 @@ private:
         @param [in] bIsParallel true for mode PARALLEL, false for PERSPECTIVE
         @param [in] rnMSOShapeRotation shape rotation in 1/60000 degree*/
     void addProjectionGeometryToMap(const oox::drawingml::Generic3DProperties& r3DProperties,
-                                    oox::PropertyMap& rPropertyMap, const bool bIsParallel,
-                                    const sal_Int32 rnMSOShapeRotation);
+                                    oox::PropertyMap& rPropertyMap, bool bIsParallel,
+                                    sal_Int32 rnMSOShapeRotation);
 
     // Index into array aPrstCameraValuesArray.
     sal_Int16 mnPrstCameraIndex = -1; // '-1' means invalid or not yet searched
