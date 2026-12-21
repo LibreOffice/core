@@ -3509,10 +3509,15 @@ void SwTableFrame::MakeAll(vcl::RenderContext* pRenderContext)
         {
             // To avoid oscillations, master should not remain invalid
             SwTableFrame *pTab = FindMaster();
+            // Formatting the upper can join pTab into its own master and destroy it.
+            SfxDeleteListener aMasterDeleteListener(*pTab);
             if ( pTab->GetUpper() )
                 pTab->GetUpper()->Calc(pRenderContext);
-            pTab->Calc(pRenderContext);
-            pTab->SetLowersFormatted( false );
+            if (!aMasterDeleteListener.WasDeleted())
+            {
+                pTab->Calc(pRenderContext);
+                pTab->SetLowersFormatted( false );
+            }
         }
 
         //If my neighbour is my Follow at the same time, I'll swallow it up.
