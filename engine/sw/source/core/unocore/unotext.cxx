@@ -76,6 +76,7 @@
 #include <strings.hrc>
 #include <frameformats.hxx>
 #include <unocontentcontrol.hxx>
+#include <DocumentContentOperationsManager.hxx>
 
 using namespace ::com::sun::star;
 using namespace ::cpo;
@@ -1842,6 +1843,21 @@ static bool lcl_SimilarPosition( const sal_Int32 nPos1, const sal_Int32 nPos2 )
     return abs( nPos1 - nPos2 ) < COL_POS_FUZZY;
 }
 
+static sw::mark::Fieldmark* lcl_GetFieldmarkSplitBy(const SwPaM& rPam)
+{
+    std::vector<std::pair<SwNodeOffset, sal_Int32>> aBreaks;
+    sw::CalcBreaks(aBreaks, rPam, true);
+    SwDoc& rDoc(rPam.GetDoc());
+    for (auto const& [nNode, nContent] : aBreaks)
+    {
+        SwPosition const aBreak(*rDoc.GetNodes()[nNode]->GetTextNode(), nContent);
+        if (sw::mark::Fieldmark* const pMark
+            = rDoc.getIDocumentMarkAccess()->getInnerFieldmarkFor(aBreak))
+            return pMark;
+    }
+    return nullptr;
+}
+
 void SwXText::ConvertCell(
     const cpo::uno::Sequence< uno::Reference< text::XTextRange > > & rCell,
     std::vector<SwNodeRange> & rRowNodes,
@@ -2002,63 +2018,12 @@ void SwXText::ConvertCell(
     rRowNodes.push_back(aCellRange); // note: invalidates pLastCell!
 
     // tdf#149649 delete any fieldmarks overlapping the cell
+    SwPaM const aCell(*aStartCellPam.Start(), *aEndCellPam.End());
     IDocumentMarkAccess & rIDMA(*m_pDoc->getIDocumentMarkAccess());
-    while (sw::mark::Fieldmark *const pMark = rIDMA.getInnerFieldmarkFor(*aStartCellPam.Start()))
+    while (sw::mark::Fieldmark* const pMark = lcl_GetFieldmarkSplitBy(aCell))
     {
-        if (pMark->GetMarkEnd() <= *aEndCellPam.End())
-        {
-            if (pMark->GetMarkStart() < *aStartCellPam.Start())
-            {
-                SAL_INFO("sw.uno", "deleting fieldmark overlapping table cell");
-                rIDMA.deleteMark(pMark);
-            }
-            else
-            {
-                break;
-            }
-        }
-        else
-        {
-            SwPosition const sepPos(::sw::mark::FindFieldSep(*pMark));
-            if (*aStartCellPam.Start() <= sepPos && sepPos <= *aEndCellPam.End())
-            {
-                SAL_INFO("sw.uno", "deleting fieldmark with separator in table cell");
-                rIDMA.deleteMark(pMark);
-            }
-            else
-            {
-                break;
-            }
-        }
-    }
-    while (sw::mark::Fieldmark *const pMark = rIDMA.getInnerFieldmarkFor(*aEndCellPam.End()))
-    {
-        auto [rMarkStart, rMarkEnd] = pMark->GetMarkStartEnd();
-        if (*aStartCellPam.Start() <= rMarkStart)
-        {
-            if (*aEndCellPam.End() < rMarkEnd)
-            {
-                SAL_INFO("sw.uno", "deleting fieldmark overlapping table cell");
-                rIDMA.deleteMark(pMark);
-            }
-            else
-            {
-                break;
-            }
-        }
-        else
-        {
-            SwPosition const sepPos(::sw::mark::FindFieldSep(*pMark));
-            if (*aStartCellPam.Start() <= sepPos && sepPos <= *aEndCellPam.End())
-            {
-                SAL_INFO("sw.uno", "deleting fieldmark with separator in table cell");
-                rIDMA.deleteMark(pMark);
-            }
-            else
-            {
-                break;
-            }
-       }
+        SAL_INFO("sw.uno", "deleting fieldmark overlapping table cell");
+        rIDMA.deleteMark(pMark);
     }
 }
 
