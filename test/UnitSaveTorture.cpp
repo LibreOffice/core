@@ -1049,15 +1049,9 @@ public:
                "\"action\": \"close\" }";
     }
 
-    virtual void postBackgroundSaveInject() override
+    virtual bool isBackgroundSaveHeldByInject() override
     {
-        // A real dialog holds the save until the parent drops the child, so the child leaves
-        // without writing the document.
-        if (stampExists("flushdialogopen") || stampExists("flushwindowdialog"))
-        {
-            std::cerr << "Exit bgsave process held by a dialog\n\n";
-            _exit(0);
-        }
+        return stampExists("flushdialogopen") || stampExists("flushwindowdialog");
     }
 
     // Only the parent Kit sends pings, to its background save child.

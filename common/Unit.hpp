@@ -749,8 +749,9 @@ public:
     /// before saving. Empty means send nothing.
     virtual std::string getBackgroundSaveInjectMessage() { return std::string(); }
 
-    /// Called in the background save child once the injected frame has gone to the parent.
-    virtual void postBackgroundSaveInject() {}
+    /// Whether the injected frame holds the work of the background save child, as an open dialog
+    /// does.
+    virtual bool isBackgroundSaveHeldByInject() { return false; }
 
     /// Kit hit drainQueue
     virtual bool filterDrainQueue()

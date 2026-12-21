@@ -2009,7 +2009,11 @@ bool Document::forkToSave(const std::function<void()>& childSave, int viewId,
         if (const std::string inject = UnitKit::get().getBackgroundSaveInjectMessage(); !inject.empty())
         {
             sendFrame(inject, WSOpCode::Text);
-            UnitKit::get().postBackgroundSaveInject();
+            if (UnitKit::get().isBackgroundSaveHeldByInject())
+            {
+                LOG_TRC("Background save process held by the injected frame");
+                return true;
+            }
         }
 
         childSave();
