@@ -6343,6 +6343,20 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testHorizontalBinaryLookupPastData)
     m_pDoc->DeleteTab(0);
 }
 
+CPPUNIT_TEST_FIXTURE(TestFormula2, testHorizontalBinaryLookupEmptyValue)
+{
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+    insertSortedLookupData(m_pDoc);
+
+    // K9 is empty. F9:I9 has no empty cell, F9:J9 ends with one.
+    checkFormulaCases(*m_pDoc, { { "=XMATCH(K9;F9:I9;0;2)", "#N/A" },
+                                 { "=XLOOKUP(K9;F9:I9;F10:I10;\"none\";0;2)", "none" },
+                                 { "=XMATCH(K9;F9:J9;0;2)", "5" } });
+
+    m_pDoc->DeleteTab(0);
+}
+
 CPPUNIT_TEST_FIXTURE(TestFormula2, testVertQueryEmptyCell)
 {
     //Test for fix for tdf#159544
