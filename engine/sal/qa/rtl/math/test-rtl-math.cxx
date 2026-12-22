@@ -560,6 +560,9 @@ public:
         CPPUNIT_ASSERT_EQUAL( true, rtl::math::approxEqual( 1.2905754687023132e+79, 1.2905754687023098e+79));
         CPPUNIT_ASSERT_EQUAL( true, rtl::math::approxEqual( 3.5612905090455637e+38, 3.5612905090455599e+38));
         CPPUNIT_ASSERT_EQUAL( true, rtl::math::approxEqual( 0.001000810185185185, 0.00100081018518519));
+        // in the hundreds, though log10(999.9999999999999) rounds to 3
+        CPPUNIT_ASSERT_EQUAL(false, rtl::math::approxEqual(999.9999999999999, 1000.000000000004));
+        CPPUNIT_ASSERT_EQUAL(true, rtl::math::approxEqual(1000.0, 1000.000000000004));
         // 0.3 - 0.2 - 0.1 == 0.0
         CPPUNIT_ASSERT_EQUAL( 0.0, rtl::math::approxSub( rtl::math::approxSub( 0.3, 0.2), 0.1));
         // ((2^53)-1) - ((2^53)-2) == 1.0

@@ -139,6 +139,25 @@ int getBitsInFracPart(double fAbsValue)
 
     return std::max(nBitsInFracPart, 0);
 }
+
+/** Returns n with 10^n <= fAbsValue < 10^(n+1) (powers of ten as doubles), without log10.
+
+    With fAbsValue in [2^b, 2^(b+1)), log10(fAbsValue) lies in [b * log10(2), (b+1) * log10(2)),
+    an interval narrower than 1, so floor(b * log10(2)) is n or n - 1; a comparison with the next
+    power of ten decides. Values just below a power of ten, which log10 rounds up to an integer,
+    stay in their own decade.
+ */
+int getDecimalExponent(double fAbsValue)
+{
+    assert(std::isfinite(fAbsValue) && fAbsValue > 0.0);
+    const int nBinaryExponent = std::ilogb(fAbsValue);
+    // floor(nBinaryExponent * log10(2)): 78913 / 2^18 is close enough to log10(2) for this to be
+    // exact for every exponent of a double
+    int nDecimalExponent = (nBinaryExponent * 78913) >> 18;
+    if (fAbsValue >= getN10Exp(nDecimalExponent + 1))
+        ++nDecimalExponent;
+    return nDecimalExponent;
+}
 }
 
 void rtl_math_doubleToString(rtl_String** pResult, sal_Int32* pResultCapacity,
@@ -622,12 +641,12 @@ bool rtl_math_approxEqual(double a, double b) noexcept
     const double min_ab = std::min(a, b);
 
     // threshold2 is at most ~1.41 * min_ab * e48, so a difference of min_ab * 2^-47 or more
-    // fails both thresholds below without computing log10.
+    // fails both thresholds below without computing decimal exponent.
     if (d >= min_ab * (2 * e48))
         return false;
     if (d >= min_ab * e48)
     {
-        const double threshold2 = getN10Exp(floor(log10(min_ab))) * half15thSignificand;
+        const double threshold2 = getN10Exp(getDecimalExponent(min_ab)) * half15thSignificand;
         if (d >= threshold2)
             return false;
     }
