@@ -1499,18 +1499,14 @@ void SwAccessibleMap::DoInvalidateShapeSelection(bool bInvalidateFocusMode /*=fa
                 const SwFormatAnchor& rAnchor = pFrameFormat->GetAnchor();
                 if( rAnchor.GetAnchorId() == RndStdIds::FLY_AS_CHAR )
                 {
-                    uno::Reference< XAccessible > xPara = pAccShape->getAccessibleParent();
-                    if (xPara.is())
+                    rtl::Reference<comphelper::OAccessible> pPara = pAccShape->GetAccessibleParent();
+                    if (pPara.is() && (pPara->getAccessibleRole() == AccessibleRole::PARAGRAPH
+                                              || pPara->getAccessibleRole() == AccessibleRole::BLOCK_QUOTE))
                     {
-                        uno::Reference< XAccessibleContext > xParaContext = xPara->getAccessibleContext();
-                        if (xParaContext.is() && (xParaContext->getAccessibleRole() == AccessibleRole::PARAGRAPH
-                                                  || xParaContext->getAccessibleRole() == AccessibleRole::BLOCK_QUOTE))
+                        SwAccessibleParagraph* pAccPara = static_cast< SwAccessibleParagraph*>(pPara.get());
+                        if (pAccPara)
                         {
-                            SwAccessibleParagraph* pAccPara = static_cast< SwAccessibleParagraph *>(xPara.get());
-                            if (pAccPara)
-                            {
-                                m_setParaAdd.insert(pAccPara);
-                            }
+                            m_setParaAdd.insert(pAccPara);
                         }
                     }
                 }
