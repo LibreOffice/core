@@ -1584,10 +1584,10 @@ void SAL_CALL ScAccessibleDocument::grabFocus(  )
     if (!getAccessibleParent().is())
         return;
 
-    uno::Reference<XAccessibleComponent> xAccessibleComponent(getAccessibleParent()->getAccessibleContext(), uno::UNO_QUERY);
-    if (xAccessibleComponent.is())
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
     {
-        xAccessibleComponent->grabFocus();
+        pParent->grabFocus();
         // grab only focus if it does not have the focus and it is not hidden
         if (mpViewShell &&
             (mpViewShell->GetViewData().GetActivePart() != meSplitPos) &&
