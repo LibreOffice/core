@@ -195,15 +195,11 @@ awt::Rectangle ThumbnailViewItemAcc::implGetBounds()
         tools::Rectangle   aParentRect;
 
         // get position of the accessible parent in screen coordinates
-        uno::Reference< XAccessible > xParent = getAccessibleParent();
-        if ( xParent.is() )
+        rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+        if (pParent.is())
         {
-            uno::Reference<XAccessibleComponent> xParentComponent(xParent->getAccessibleContext(), uno::UNO_QUERY);
-            if (xParentComponent.is())
-            {
-                awt::Size aParentSize = xParentComponent->getSize();
-                aParentRect = tools::Rectangle(0, 0, aParentSize.Width, aParentSize.Height);
-            }
+            awt::Size aParentSize = pParent->getSize();
+            aParentRect = tools::Rectangle(0, 0, aParentSize.Width, aParentSize.Height);
         }
 
         aRect.Intersection( aParentRect );
