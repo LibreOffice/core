@@ -66,6 +66,7 @@ describe(['tagdesktop'], 'Change bar click', function () {
 		// sidebar closed with its own button:
 		typeTrackedParagraph(this.win);
 		desktopHelper.ensureSidebarHidden();
+		helper.processToIdle(this.win);
 
 		// When clicking the change bar:
 		clickChangeBar(this.win);
