@@ -98,8 +98,7 @@ public:
     virtual sal_Int64 SAL_CALL getAccessibleIndexInParent(  ) override;
 
     /** default implementation for retrieving the locale
-        <p>This basic implementation returns the locale of the parent context,
-        as retrieved via getAccessibleParent()->getAccessibleContext.</p>
+        <p>This basic implementation returns the locale of the parent accessible.</p>
     */
     virtual css::lang::Locale SAL_CALL getLocale(  ) override;
 
