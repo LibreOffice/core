@@ -1262,22 +1262,18 @@ void SwAccessibleMap::InvalidateShapeInParaSelection()
                         const SwFormatAnchor& rAnchor = pFrameFormat->GetAnchor();
                         if( rAnchor.GetAnchorId() == RndStdIds::FLY_AS_CHAR )
                         {
-                            uno::Reference< XAccessible > xAccParent = pAccFrame->getAccessibleParent();
-                            if (xAccParent.is())
+                            rtl::Reference<comphelper::OAccessible> pAccParent = pAccFrame->GetAccessibleParent();
+                            if (pAccParent.is() && (pAccParent->getAccessibleRole() == AccessibleRole::PARAGRAPH ||
+                                                     pAccParent->getAccessibleRole() == AccessibleRole::BLOCK_QUOTE))
                             {
-                                uno::Reference< XAccessibleContext > xAccContext = xAccParent->getAccessibleContext();
-                                if(xAccContext.is() && (xAccContext->getAccessibleRole() == AccessibleRole::PARAGRAPH ||
-                                                         xAccContext->getAccessibleRole() == AccessibleRole::BLOCK_QUOTE))
+                                SwAccessibleParagraph* pAccPara = static_cast<SwAccessibleParagraph*>(pAccParent.get());
+                                if (pAccFrame->IsSelectedInDoc())
                                 {
-                                    SwAccessibleParagraph* pAccPara = static_cast< SwAccessibleParagraph *>(xAccContext.get());
-                                    if(pAccFrame->IsSelectedInDoc())
-                                    {
-                                        m_setParaAdd.insert(pAccPara);
-                                    }
-                                    else if (!m_setParaAdd.contains(pAccPara))
-                                    {
-                                        m_setParaRemove.insert(pAccPara);
-                                    }
+                                    m_setParaAdd.insert(pAccPara);
+                                }
+                                else if (!m_setParaAdd.contains(pAccPara))
+                                {
+                                    m_setParaRemove.insert(pAccPara);
                                 }
                             }
                         }
