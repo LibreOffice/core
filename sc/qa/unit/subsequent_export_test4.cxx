@@ -23,6 +23,7 @@
 #include <formula/errorcodes.hxx>
 
 #include <comphelper/processfactory.hxx>
+#include <comphelper/scopeguard.hxx>
 #include <editeng/wghtitem.hxx>
 #include <editeng/postitem.hxx>
 #include <editeng/eeitem.hxx>
@@ -31,6 +32,7 @@
 #include <editeng/justifyitem.hxx>
 #include <formula/grammar.hxx>
 #include <tools/fldunit.hxx>
+#include <unotools/saveopt.hxx>
 #include <svl/numformat.hxx>
 #include <svl/zformat.hxx>
 
@@ -635,6 +637,32 @@ CPPUNIT_TEST_FIXTURE(ScExportTest4, testTdf154445_unused_pagestyles)
     // Without the accompanying fix in place, the unused page styles don't exist anymore
     ScStyleSheetPool* pStylePool = pDoc->GetStyleSheetPool();
     CPPUNIT_ASSERT(pStylePool->Find(aTestPageStyle, SfxStyleFamily::Page));
+}
+
+CPPUNIT_TEST_FIXTURE(ScExportTest4, testConsolidationUseLabels)
+{
+    // Given a consolidation that uses the column labels, spelled the way our older files do:
+    createScDoc("fods/consolidation-use-label.fods");
+    const ScConsolidateParam* pParam = getScDoc()->GetConsolidateDlgData();
+    CPPUNIT_ASSERT(pParam);
+    CPPUNIT_ASSERT(pParam->bByCol);
+
+    // Then it is saved with the ODF name, and in extended ODF also with the old one:
+    save(TestFilter::ODS);
+    xmlDocUniquePtr pContent = parseExport(u"content.xml"_ustr);
+    assertXPath(pContent, "//table:consolidation", "use-labels", u"column");
+    assertXPath(pContent, "//table:consolidation", "use-label", u"column");
+
+    // But in strict ODF it is only saved with the ODF name, which is read back:
+    comphelper::ScopeGuard aGuard([]() { SetODFDefaultVersion(SvtSaveOptions::ODFVER_LATEST); });
+    SetODFDefaultVersion(SvtSaveOptions::ODFVER_013);
+    saveAndReload(TestFilter::ODS);
+    pContent = parseExport(u"content.xml"_ustr);
+    assertXPath(pContent, "//table:consolidation", "use-labels", u"column");
+    assertXPathNoAttribute(pContent, "//table:consolidation", "use-label");
+    pParam = getScDoc()->GetConsolidateDlgData();
+    CPPUNIT_ASSERT(pParam);
+    CPPUNIT_ASSERT(pParam->bByCol);
 }
 
 CPPUNIT_TEST_FIXTURE(ScExportTest4, testTdf135828_Shape_Rect)

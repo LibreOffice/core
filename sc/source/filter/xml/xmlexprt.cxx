@@ -5311,12 +5311,15 @@ void ScXMLExport::WriteConsolidation(const ScDocument& rDoc)
     ScRangeStringConverter::GetStringFromAddress( sStrData, ScAddress( pCons->nCol, pCons->nRow, pCons->nTab ), &rDoc, FormulaGrammar::CONV_OOO );
     AddAttribute( XML_NAMESPACE_TABLE, XML_TARGET_CELL_ADDRESS, sStrData );
 
-    if( pCons->bByCol && !pCons->bByRow )
-        AddAttribute( XML_NAMESPACE_TABLE, XML_USE_LABEL, XML_COLUMN );
-    else if( !pCons->bByCol && pCons->bByRow )
-        AddAttribute( XML_NAMESPACE_TABLE, XML_USE_LABEL, XML_ROW );
-    else if( pCons->bByCol && pCons->bByRow )
-        AddAttribute( XML_NAMESPACE_TABLE, XML_USE_LABEL, XML_BOTH );
+    if( pCons->bByCol || pCons->bByRow )
+    {
+        const XMLTokenEnum eLabels
+            = !pCons->bByRow ? XML_COLUMN : ( pCons->bByCol ? XML_BOTH : XML_ROW );
+        AddAttribute( XML_NAMESPACE_TABLE, XML_USE_LABELS, eLabels );
+        // The only spelling that our versions up to 2026 read, although it is not in ODF.
+        if( getSaneDefaultVersion() & SvtSaveOptions::ODFSVER_EXTENDED )
+            AddAttribute( XML_NAMESPACE_TABLE, XML_USE_LABEL, eLabels );
+    }
 
     if( pCons->bReferenceData )
         AddAttribute( XML_NAMESPACE_TABLE, XML_LINK_TO_SOURCE_DATA, XML_TRUE );
