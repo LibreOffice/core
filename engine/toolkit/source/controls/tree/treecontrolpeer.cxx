@@ -119,15 +119,11 @@ public:
                     UnoTreeListItem();
 
     void            InitViewData( SvTreeListBox*,SvTreeListEntry*,SvViewDataItem * = nullptr ) override;
-    void            SetImage( const Image& rImage );
-    const OUString& GetGraphicURL() const { return maGraphicURL;}
-    void            SetGraphicURL( const OUString& rGraphicURL );
     virtual void    Paint(const Point& rPos, SvTreeListBox& rOutDev, vcl::RenderContext& rRenderContext,
                           const SvViewDataEntry* pView, const SvTreeListEntry& rEntry) override;
     std::unique_ptr<SvLBoxItem> Clone( SvLBoxItem const * pSource ) const override;
 
 private:
-    OUString        maGraphicURL;
     Image           maImage;
 };
 
@@ -230,15 +226,6 @@ UnoTreeListEntry* TreeControlPeer::createEntry( const Reference< XTreeNode >& xN
 
         std::unique_ptr<UnoTreeListItem> pUnoItem(new UnoTreeListItem);
 
-        if( !xNode->getNodeGraphicURL().isEmpty() )
-        {
-            pUnoItem->SetGraphicURL( xNode->getNodeGraphicURL() );
-            Image aNodeImage;
-            loadImage( xNode->getNodeGraphicURL(), aNodeImage );
-            pUnoItem->SetImage( aNodeImage );
-            mpTreeImpl->AdjustEntryHeight( aNodeImage );
-        }
-
         pEntry->AddItem(std::move(pUnoItem));
 
         mpTreeImpl->insert( pEntry, pParent, nPos );
@@ -270,49 +257,12 @@ void TreeControlPeer::updateEntry( UnoTreeListEntry* pEntry )
             pUnoItem->SetText( aValue );
             bChanged = true;
         }
-
-        if( pUnoItem->GetGraphicURL() != pEntry->mxNode->getNodeGraphicURL() )
-        {
-            Image aImage;
-            if( loadImage( pEntry->mxNode->getNodeGraphicURL(), aImage ) )
-            {
-                pUnoItem->SetGraphicURL( pEntry->mxNode->getNodeGraphicURL() );
-                pUnoItem->SetImage( aImage );
-                mpTreeImpl->AdjustEntryHeight( aImage );
-                bChanged = true;
-            }
-        }
     }
 
     if( pEntry->mxNode->hasChildrenOnDemand() != pEntry->HasChildrenOnDemand() )
     {
         pEntry->EnableChildrenOnDemand( pEntry->mxNode->hasChildrenOnDemand() );
         bChanged = true;
-    }
-
-    ImplContextGraphicItem* pContextGraphicItem = dynamic_cast< ImplContextGraphicItem* >( &pEntry->GetItem( 0 ) );
-    if( pContextGraphicItem )
-    {
-        if( pContextGraphicItem->msExpandedGraphicURL != pEntry->mxNode->getExpandedGraphicURL() )
-        {
-            Image aImage;
-            if( loadImage( pEntry->mxNode->getExpandedGraphicURL(), aImage ) )
-            {
-                pContextGraphicItem->msExpandedGraphicURL = pEntry->mxNode->getExpandedGraphicURL();
-                mpTreeImpl->SetExpandedEntryBmp( pEntry, aImage );
-                bChanged = true;
-            }
-        }
-        if( pContextGraphicItem->msCollapsedGraphicURL != pEntry->mxNode->getCollapsedGraphicURL() )
-        {
-            Image aImage;
-            if( loadImage( pEntry->mxNode->getCollapsedGraphicURL(), aImage ) )
-            {
-                pContextGraphicItem->msCollapsedGraphicURL = pEntry->mxNode->getCollapsedGraphicURL();
-                mpTreeImpl->SetCollapsedEntryBmp( pEntry, aImage );
-                bChanged = true;
-            }
-        }
     }
 
     if( bChanged )
@@ -1503,18 +1453,6 @@ std::unique_ptr<SvLBoxItem> UnoTreeListItem::Clone(SvLBoxItem const * pSource) c
     pNew->maText = pSourceItem->maText;
     pNew->maImage = pSourceItem->maImage;
     return std::unique_ptr<SvLBoxItem>(pNew.release());
-}
-
-
-void UnoTreeListItem::SetImage( const Image& rImage )
-{
-    maImage = rImage;
-}
-
-
-void UnoTreeListItem::SetGraphicURL( const OUString& rGraphicURL )
-{
-    maGraphicURL = rGraphicURL;
 }
 
 

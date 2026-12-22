@@ -88,9 +88,7 @@ class MutableTreeNode: public ::cppu::WeakImplHelper< XMutableTreeNode, XService
 
 public:
     MutableTreeNode( rtl::Reference< MutableTreeDataModel > xModel, Any aValue, bool bChildrenOnDemand );
-    virtual ~MutableTreeNode() override;
 
-    void setParent( MutableTreeNode* pParent );
     void broadcast_changes();
 
     // XMutableTreeNode
@@ -103,9 +101,6 @@ public:
     virtual ::sal_Int32 getIndex( const cpo::uno::Reference< css::awt::tree::XTreeNode >& Node ) override;
     virtual bool hasChildrenOnDemand(  ) override;
     virtual cpo::uno::Any getDisplayValue(  ) override;
-    virtual OUString getNodeGraphicURL(  ) override;
-    virtual OUString getExpandedGraphicURL(  ) override;
-    virtual OUString getCollapsedGraphicURL(  ) override;
 
     // XServiceInfo
     virtual OUString getImplementationName(  ) override;
@@ -113,15 +108,11 @@ public:
     virtual Sequence< OUString > getSupportedServiceNames(  ) override;
 
 private:
-    TreeNodeVector  maChildren;
     Any maDisplayValue;
     bool mbHasChildrenOnDemand;
     std::mutex maMutex;
     MutableTreeNode* mpParent;
     rtl::Reference< MutableTreeDataModel > mxModel;
-    OUString maNodeGraphicURL;
-    OUString maExpandedGraphicURL;
-    OUString maCollapsedGraphicURL;
     bool mbIsInserted;
 };
 
@@ -255,17 +246,6 @@ MutableTreeNode::MutableTreeNode( rtl::Reference< MutableTreeDataModel > xModel,
 {
 }
 
-MutableTreeNode::~MutableTreeNode()
-{
-    for( auto& rChild : maChildren )
-        rChild->setParent(nullptr);
-}
-
-void MutableTreeNode::setParent( MutableTreeNode* pParent )
-{
-    mpParent = pParent;
-}
-
 void MutableTreeNode::broadcast_changes()
 {
     if( mxModel.is() )
@@ -284,19 +264,14 @@ void MutableTreeNode::setDisplayValue( const Any& aValue )
     broadcast_changes();
 }
 
-Reference< XTreeNode > MutableTreeNode::getChildAt( sal_Int32 nChildIndex )
+Reference< XTreeNode > MutableTreeNode::getChildAt( sal_Int32 /*nChildIndex*/ )
 {
-    std::scoped_lock aGuard( maMutex );
-
-    if( (nChildIndex < 0) || (o3tl::make_unsigned(nChildIndex) >= maChildren.size()) )
-        throw IndexOutOfBoundsException();
-    return maChildren[nChildIndex];
+    throw IndexOutOfBoundsException();
 }
 
 sal_Int32 MutableTreeNode::getChildCount(  )
 {
-    std::scoped_lock aGuard( maMutex );
-    return static_cast<sal_Int32>(maChildren.size());
+    return 0;
 }
 
 Reference< XTreeNode > MutableTreeNode::getParent(  )
@@ -305,21 +280,8 @@ Reference< XTreeNode > MutableTreeNode::getParent(  )
     return mpParent;
 }
 
-sal_Int32 MutableTreeNode::getIndex( const Reference< XTreeNode >& xNode )
+sal_Int32 MutableTreeNode::getIndex( const Reference< XTreeNode >& /*xNode*/ )
 {
-    std::scoped_lock aGuard( maMutex );
-
-    rtl::Reference< MutableTreeNode > xImpl( dynamic_cast< MutableTreeNode* >( xNode.get() ) );
-    if( xImpl.is() )
-    {
-        sal_Int32 nChildCount = maChildren.size();
-        while( nChildCount-- )
-        {
-            if( maChildren[nChildCount] == xImpl )
-                return nChildCount;
-        }
-    }
-
     return -1;
 }
 
@@ -333,24 +295,6 @@ Any MutableTreeNode::getDisplayValue(  )
 {
     std::scoped_lock aGuard( maMutex );
     return maDisplayValue;
-}
-
-OUString MutableTreeNode::getNodeGraphicURL(  )
-{
-    std::scoped_lock aGuard( maMutex );
-    return maNodeGraphicURL;
-}
-
-OUString MutableTreeNode::getExpandedGraphicURL(  )
-{
-    std::scoped_lock aGuard( maMutex );
-    return maExpandedGraphicURL;
-}
-
-OUString MutableTreeNode::getCollapsedGraphicURL(  )
-{
-    std::scoped_lock aGuard( maMutex );
-    return maCollapsedGraphicURL;
 }
 
 OUString MutableTreeNode::getImplementationName(  )
