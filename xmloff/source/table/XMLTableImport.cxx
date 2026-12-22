@@ -545,7 +545,11 @@ css::uno::Reference< css::xml::sax::XFastContextHandler > XMLTableImportContext:
         case XML_ELEMENT(TABLE, XML_TABLE_ROW):
             return ImportRow( xAttrList );
         case XML_ELEMENT(TABLE, XML_TABLE_COLUMNS):
+        case XML_ELEMENT(TABLE, XML_TABLE_HEADER_COLUMNS):
+        case XML_ELEMENT(TABLE, XML_TABLE_COLUMN_GROUP):
         case XML_ELEMENT(TABLE, XML_TABLE_ROWS):
+        case XML_ELEMENT(TABLE, XML_TABLE_HEADER_ROWS):
+        case XML_ELEMENT(TABLE, XML_TABLE_ROW_GROUP):
         {
             SvXMLImportContextRef xThis( this );
             return new XMLProxyContext( GetImport(), xThis );
