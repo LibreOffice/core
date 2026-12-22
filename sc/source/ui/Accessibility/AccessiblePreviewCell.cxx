@@ -107,12 +107,9 @@ void SAL_CALL ScAccessiblePreviewCell::grabFocus()
 {
     SolarMutexGuard aGuard;
     ensureAlive();
-    if (getAccessibleParent().is())
-    {
-        uno::Reference<XAccessibleComponent> xAccessibleComponent(getAccessibleParent()->getAccessibleContext(), uno::UNO_QUERY);
-        if (xAccessibleComponent.is())
-            xAccessibleComponent->grabFocus();
-    }
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
+        pParent->grabFocus();
 }
 
 //=====  XAccessibleContext  ==============================================
@@ -141,11 +138,9 @@ sal_Int64 SAL_CALL ScAccessiblePreviewCell::getAccessibleStateSet()
     SolarMutexGuard aGuard;
 
     sal_Int64 nParentStates = 0;
-    if (getAccessibleParent().is())
-    {
-        uno::Reference<XAccessibleContext> xParentContext = getAccessibleParent()->getAccessibleContext();
-        nParentStates = xParentContext->getAccessibleStateSet();
-    }
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
+        nParentStates = pParent->getAccessibleStateSet();
     sal_Int64 nStateSet = 0;
     if (IsDefunc(nParentStates))
         nStateSet |= AccessibleStateType::DEFUNC;
@@ -188,17 +183,11 @@ tools::Rectangle ScAccessiblePreviewCell::GetBoundingBox()
     if (mpViewShell)
     {
         aCellRect = mpViewShell->GetLocationData().GetCellPosition(maCellAddress);
-        uno::Reference<XAccessible> xAccParent = getAccessibleParent();
-        if (xAccParent.is())
+        rtl::Reference<comphelper::OAccessible> pAccParent = GetAccessibleParent();
+        if (pAccParent.is())
         {
-            uno::Reference<XAccessibleContext> xAccParentContext = xAccParent->getAccessibleContext();
-            uno::Reference<XAccessibleComponent> xAccParentComp (xAccParentContext, uno::UNO_QUERY);
-            if (xAccParentComp.is())
-            {
-                tools::Rectangle aParentRect(
-                    vcl::unohelper::ConvertToVCLRect(xAccParentComp->getBounds()));
-                aCellRect.Move(-aParentRect.Left(), -aParentRect.Top());
-            }
+            tools::Rectangle aParentRect(vcl::unohelper::ConvertToVCLRect(pAccParent->getBounds()));
+            aCellRect.Move(-aParentRect.Left(), -aParentRect.Top());
         }
     }
     return aCellRect;
