@@ -136,18 +136,14 @@ sal_Bool SAL_CALL SwAccessibleTextFrame::isAccessibleChildSelected( sal_Int64 nC
 {
     SolarMutexGuard g;
 
-    uno::Reference<XAccessible> xAcc = getAccessibleChild( nChildIndex );
-    uno::Reference<XAccessibleContext> xContext;
-    if( xAcc.is() )
-        xContext = xAcc->getAccessibleContext();
-
-    if( xContext.is() )
+    rtl::Reference<comphelper::OAccessible> pAcc = GetAccessibleChild(nChildIndex);
+    if (pAcc.is())
     {
-        const sal_Int16 nRole = xContext->getAccessibleRole();
+        const sal_Int16 nRole = pAcc->getAccessibleRole();
         if (nRole  == AccessibleRole::PARAGRAPH || nRole == AccessibleRole::BLOCK_QUOTE)
         {
-            uno::Reference< css::accessibility::XAccessibleText >
-                xText(xAcc, uno::UNO_QUERY);
+            uno::Reference<css::accessibility::XAccessibleText> xText(pAcc->getXWeak(),
+                                                                      uno::UNO_QUERY);
             if( xText.is() )
             {
                 if( xText->getSelectionStart() >= 0 ) return true;
