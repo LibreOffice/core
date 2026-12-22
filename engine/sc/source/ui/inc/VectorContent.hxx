@@ -172,13 +172,10 @@ public:
 
 private:
     using BlockKey = vector::BlockKey;
+    using BlockRowSet = vector::BlockRowSet;
     using EntryState = vector::EntryState;
     using RemovedEntries = vector::RemovedEntries;
     using Version = svx::vector::Version;
-
-    /// Every row of a block, as one bit for each row.
-    static constexpr sal_uInt64 constAllRows = ~sal_uInt64(0);
-    static_assert(vector::constBlockRows == 64, "the rows of a block are bits of a sal_uInt64");
 
     /// The far blocks whose text overflows into a block from one side, and the columns read to
     /// find them. A change in other columns does not change them.
@@ -231,9 +228,9 @@ private:
         /// Each client asks for it again before it draws from it, so the pushes leave out the
         /// parts up to this version.
         Version mnAskedVersion = Version::NotSet;
-        /// The rows that may have changed, one bit for each row from the first row of the block.
-        /// The borders of the whole block are looked at again either way.
-        sal_uInt64 mnDirtyRows = 0;
+        /// The rows that may have changed. The borders of the whole block are looked at again
+        /// either way.
+        BlockRowSet maDirtyRows;
         /// The block was named stale since rows of it were last marked, so the clients know to ask
         /// for it: by a push, or by the answer that first wrote it, when only that client held it.
         bool mbStaleSent = false;
@@ -265,7 +262,7 @@ private:
          * Check whether the block content may be outdated and need a re-sync
          * with the document.
          */
-        bool dirty() const { return mnDirtyRows != 0; }
+        bool dirty() const { return !maDirtyRows.empty(); }
     };
 
     /// A block as it was just written, in the parts of BlockState. The parts carry no version.
@@ -370,8 +367,7 @@ private:
     void sheetListChanged();
     /// Mark the rows of the range in every held block of its block rows.
     void markRangeDirty(const ScRange& rRange);
-    /// Mark the rows of the block that nRows has a bit for.
-    static void markRowsDirty(BlockState& rBlock, sal_uInt64 nRows);
+    static void markRowsDirty(BlockState& rBlock, BlockRowSet aRows);
     void markObjectDirty(SCTAB nTab, sal_uInt64 nId);
     /// The state of the sheet at nTab, or nullptr when no client asked for the sheet.
     SheetState* stateOf(SCTAB nTab);
@@ -404,8 +400,8 @@ private:
             return rKey.mnRow >= mnFirstRow && rKey.mnRow <= mnLastRow
                    && rKey.mnColumn >= mnFirstColumn && rKey.mnColumn <= mnLastColumn;
         }
-        /// The shown rows of a block in the range, one bit for each row of the block.
-        sal_uInt64 shownRows(sal_Int32 nBlockRow) const;
+        /// The shown rows of a block in the range.
+        BlockRowSet shownRows(sal_Int32 nBlockRow) const;
     };
     /// The blocks of the sheet that the views show, from the visible areas their clients told:
     /// those in each area with one more block left and right, which the browser draws from too,
@@ -417,8 +413,8 @@ private:
                         SCTAB nTab) const;
     /// The rows to build of a block that no client holds yet: those that the asking view shows,
     /// or all of them when it shows none.
-    static sal_uInt64 firstBuiltRows(const SheetState& rState, const BlockKey& rKey,
-                                     const std::vector<BlockRange>& rShown);
+    static BlockRowSet firstBuiltRows(const SheetState& rState, const BlockKey& rKey,
+                                      const std::vector<BlockRange>& rShown);
     /// The row at a position down the sheet, in twips, or the last row for a position past its
     /// end.
     static SCROW rowAt(const ScDocument& rDocument, SCTAB nTab, tools::Long nTwips);
@@ -466,15 +462,17 @@ private:
                                  Version nSince);
     /// Build the block again where it may have changed, or whole where its content was dropped,
     /// and give the changed parts a new version. Of a held block and of a new one only the rows
-    /// in nRows are built, and the other changed rows stay marked.
-    void resolveBlock(SheetState& rState, const BlockKey& rKey, sal_uInt64 nRows = constAllRows);
+    /// in aRows are built, and the other changed rows stay marked.
+    void resolveBlock(SheetState& rState, const BlockKey& rKey,
+                      BlockRowSet aRows = BlockRowSet::all());
     /// Drop the JSON of the blocks used longest ago, of any sheet, beyond the budget.
     void dropOldContent();
     static sal_uInt64 contentHash(std::string_view rContent);
     /// Write the borders of the block, which name the far blocks drawing into it, and the rows
-    /// in nRows.
+    /// in aBuiltRows.
     BlockContent writeBlockContent(const SheetState& rState, const BlockKey& rKey,
-                                   sal_uInt64 nRows, const std::set<BlockKey>& rReachingBlocks);
+                                   BlockRowSet aBuiltRows,
+                                   const std::set<BlockKey>& rReachingBlocks);
     void resolveObjects(SheetState& rState);
     /// Write the object from its anchor cell, and record the cells it paints over in rCells and
     /// the box it paints from the start of that cell in rPaintedPlace.

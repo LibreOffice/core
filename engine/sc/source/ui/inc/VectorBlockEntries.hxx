@@ -18,7 +18,9 @@
 #include <svx/VectorPart.hxx>
 #include <tools/color.hxx>
 
+#include <cassert>
 #include <compare>
+#include <cstddef>
 #include <functional>
 #include <map>
 #include <string_view>
@@ -55,6 +57,52 @@ struct BlockKey
 
     /// The block as "row:column", the way a request and an answer name it.
     OUString toString() const;
+};
+
+/// A set of rows of one block. A row is counted from the first row of the block.
+class BlockRowSet
+{
+public:
+    BlockRowSet() = default;
+
+    static BlockRowSet none() { return BlockRowSet(); }
+    static BlockRowSet all() { return BlockRowSet(~sal_uInt64(0)); }
+    /// The rows from nFirst to nLast, both included.
+    static BlockRowSet range(SCROW nFirst, SCROW nLast)
+    {
+        assert(0 <= nFirst && nFirst <= nLast && nLast < constBlockRows);
+        return BlockRowSet((~sal_uInt64(0) >> (63 - (nLast - nFirst))) << nFirst);
+    }
+
+    bool empty() const { return mnBits == 0; }
+    bool has(size_t nRow) const { return (mnBits >> nRow) & 0x1; }
+
+    bool operator==(const BlockRowSet&) const = default;
+
+    BlockRowSet& operator|=(const BlockRowSet& rRows)
+    {
+        mnBits |= rRows.mnBits;
+        return *this;
+    }
+
+    /// The rows that are in both sets.
+    BlockRowSet operator&(const BlockRowSet& rRows) const
+    {
+        return BlockRowSet(mnBits & rRows.mnBits);
+    }
+
+    void remove(const BlockRowSet& rRows) { mnBits &= ~rRows.mnBits; }
+
+private:
+    explicit BlockRowSet(sal_uInt64 nBits)
+        : mnBits(nBits)
+    {
+    }
+
+    static_assert(constBlockRows == 64, "the rows of a block are the bits of a sal_uInt64");
+
+    /// One bit for each row.
+    sal_uInt64 mnBits = 0;
 };
 
 using Version = svx::vector::Version;
