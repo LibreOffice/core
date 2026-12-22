@@ -101,9 +101,6 @@ constexpr double constTwipsPerMm100 = o3tl::convert(1.0, o3tl::Length::mm100, o3
 /// The size of one pixel in twips at 100% zoom, for the marks that keep a size in pixels.
 constexpr double constPixelTwips = o3tl::convert(1.0, o3tl::Length::px, o3tl::Length::twip);
 
-/** Count the version of the sheet up and return the new version. */
-Version nextVersion(svx::vector::PartVersions& rVersions) { return Version(rVersions.countUp()); }
-
 std::string_view horizontalName(SvxCellHorJustify eHorizontal)
 {
     switch (eHorizontal)
@@ -778,7 +775,7 @@ void VectorContent::writeRequestedSheet(tools::JsonWriter& rWriter,
     {
         if (rBlock.mnClientVersion != Version::Whole
             && (!rRequest.mbSameEpoch
-                || rState.maVersions.stepFrom(rBlock.mnClientVersion, /*bPush*/ false)
+                || rState.maVerTracker.stepFrom(rBlock.mnClientVersion, /*bPush*/ false)
                        == Version::Whole))
             rBlock.mnClientVersion = Version::Whole;
     }
@@ -796,7 +793,7 @@ void VectorContent::pushDelta(tools::JsonWriter& rWriter, std::string_view rPart
 
     // A sheet that nobody asked for has nothing to push.
     SheetState* pState = stateOf(*oTab);
-    if (!pState || !pState->maVersions.isServed())
+    if (!pState || !pState->maVerTracker.isServed())
         return;
 
     pState->mnTab = *oTab;
@@ -911,7 +908,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
             rState.maTrackedChanges.markDirty();
         }
         resolveObjects(rState);
-        rState.maTrackedChanges.resolve(mrDocShell.GetDocument(), nTab, rState.maVersions,
+        rState.maTrackedChanges.resolve(mrDocShell.GetDocument(), nTab, rState.maVerTracker,
                                         bumpBlockOf(rState), [&rState](const BlockKey& rKey)
                                         { return rState.maBlocks.contains(rKey); });
         resolveSheet(rState);
@@ -1058,7 +1055,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
         if (isNew(rState.maTrackedChanges.blocksVersion()))
             rState.maTrackedChanges.writeSheet(rWriter);
 
-        if (isNew(Version(rState.maVersions.getOrderVersion())))
+        if (isNew(rState.maVerTracker.getOrderVersion()))
         {
             auto aOrder = rWriter.startArray("drawOrder");
             for (const sal_uInt64 nId : rState.maObjectOrder)
@@ -1070,13 +1067,13 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
 
         // The text edits the readers hold go with the mark. The first pull sets the version
         // pushes count from, and no client holds an older one.
-        if (bPush || !rState.maVersions.isServed())
+        if (bPush || !rState.maVerTracker.isServed())
             rState.maLastTextEdits = aTextEdits;
         if (bPush)
             rState.mbTextEditChanged = false;
     };
 
-    if (svx::vector::writePart(rWriter, rState.maVersions, nSinceVersion, bPush, aCallbacks))
+    if (svx::vector::writePart(rWriter, rState.maVerTracker, nSinceVersion, bPush, aCallbacks))
         dropOldContent();
 }
 
@@ -1565,7 +1562,7 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, Block
         && rBlock.maBounds == aContent.maBounds)
         return;
 
-    const Version nVersion = nextVersion(rState.maVersions);
+    const Version nVersion = rState.maVerTracker.countUp();
     if (rBlock.mnVersion == Version::NotSet)
         rBlock.mnCreatedVersion = nVersion;
     for (size_t nIndex : aChangedRows)
@@ -1960,12 +1957,12 @@ void VectorContent::resolveObjects(SheetState& rState)
     mxChartListener->keepOnly(nTab, aCharts);
 
     vector::takeWritten(rState.maObjects, aContents, rState.maRemovedObjects, rState.maObjectBlocks,
-                        rState.maVersions, bumpBlockOf(rState));
+                        rState.maVerTracker, bumpBlockOf(rState));
 
-    if (aOrder != rState.maObjectOrder || rState.maVersions.getOrderVersion() == 0)
+    if (aOrder != rState.maObjectOrder || rState.maVerTracker.getOrderVersion() == Version::NotSet)
     {
         rState.maObjectOrder = std::move(aOrder);
-        rState.maVersions.countUpOrder();
+        rState.maVerTracker.countUpOrder();
     }
 }
 
@@ -2045,7 +2042,7 @@ void VectorContent::resolveSheet(SheetState& rState)
     if (rState.maSheet.mnVersion != Version::NotSet && rState.maSheet.maContent == aContent)
         return;
     rState.maSheet.maContent = std::move(aContent);
-    rState.maSheet.mnVersion = nextVersion(rState.maVersions);
+    rState.maSheet.mnVersion = rState.maVerTracker.countUp();
 }
 
 const SdrObject* VectorContent::shapeTextEditOn(ScTabViewShell& rViewShell, SCTAB nTab)

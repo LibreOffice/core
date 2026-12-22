@@ -210,7 +210,7 @@ std::vector<OString> PartStore::invalidate(const SwRootFrame& rLayout,
         const OString& rPartId = aPartIterator->second->first;
         PartState& rState = aPartIterator->second->second;
         aParts.erase(aPartIterator);
-        if (!rState.maVersions.isServed())
+        if (!rState.maVerTracker.isServed())
             continue;
 
         // The objects of a page can reach past it, so the page is marked when an area touches
@@ -240,7 +240,7 @@ std::vector<OString> PartStore::invalidate(const SwRootFrame& rLayout,
     for (const auto& rGone : aParts)
     {
         PartState& rState = rGone.second->second;
-        if (rState.maVersions.isServed())
+        if (rState.maVerTracker.isServed())
         {
             rState.mbDirty = true;
             aChanged.push_back(rGone.second->first);
@@ -268,7 +268,7 @@ void PartStore::refresh(PartState& rState, const SwPageFrame& rPage)
 
     const OString aPartId = partIdOf(rPage);
     const Point aPageOrigin(rPage.getFrameArea().Pos());
-    const sal_uInt64 nNextVersion = rState.maVersions.getVersion() + 1;
+    const svx::vector::Version nNextVersion = rState.maVerTracker.getVersion().next();
     bool bChanged = false;
 
     const std::unordered_set<sal_uInt64> aHeld(rState.maEntryIds.begin(),
@@ -337,9 +337,9 @@ void PartStore::refresh(PartState& rState, const SwPageFrame& rPage)
 
     // What changed was given the next version, which the part takes now.
     if (bOrderChanged)
-        rState.maVersions.countUpOrder();
+        rState.maVerTracker.countUpOrder();
     else if (bChanged)
-        rState.maVersions.countUp();
+        rState.maVerTracker.countUp();
 }
 
 void PartStore::writeEntry(tools::JsonWriter& rWriter, const RecordedEntry& rRecord,
@@ -447,14 +447,14 @@ void PartStore::write(tools::JsonWriter& rWriter, const SwRootFrame& rLayout,
                 continue;
             const RecordedEntry& rRecord = aIterator->second;
 
-            if (nFrom == svx::vector::Version::Whole || rRecord.mnDrawnVersion > nFrom.get())
+            if (nFrom == svx::vector::Version::Whole || rRecord.mnDrawnVersion > nFrom)
                 writeEntry(rWriter, rRecord, /*bDrawing=*/true, aProcessor);
-            else if (rRecord.mnPlacedVersion > nFrom.get())
+            else if (rRecord.mnPlacedVersion > nFrom)
                 writeEntry(rWriter, rRecord, /*bDrawing=*/false, aProcessor);
         }
     };
 
-    svx::vector::writePart(rWriter, rState.maVersions, nSinceVersion, bPush, aCallbacks);
+    svx::vector::writePart(rWriter, rState.maVerTracker, nSinceVersion, bPush, aCallbacks);
 }
 }
 

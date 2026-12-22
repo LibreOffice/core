@@ -42,7 +42,7 @@ class JsonWriter;
 /// The parts of a document as a client that draws vector primitives asks for them.
 namespace svx::vector
 {
-class PartVersions;
+class PartVersionTracker;
 struct PartCallbacks;
 
 /**
@@ -54,6 +54,9 @@ struct PartCallbacks;
 struct Version : o3tl::strong_int<sal_uInt64, struct VersionTag>
 {
     using strong_int::strong_int;
+
+    /** Get the version that follows this one. */
+    Version next() const { return Version(get() + 1); }
 
     /** No specific version is set - same as uninitialized. */
     static const Version NotSet;
@@ -74,7 +77,7 @@ inline constexpr Version Version::First(2);
     part. The steps run in this order:
 
     - A push of a part that is not served writes nothing.
-    - The version the answer steps from is PartVersions::stepFrom.
+    - The version the answer steps from is PartVersionTracker::stepFrom.
     - PartCallbacks::maResolve counts the versions up for what changed.
     - A push writes nothing when the version did not move after the one it steps from, unless
       PartCallbacks::maIsPushDue says there is something else to carry.
@@ -84,7 +87,7 @@ inline constexpr Version Version::First(2);
       version stepped from, then PartCallbacks::maWriteEntries.
     - The mark of the readers moves, and a pull makes the part served.
  */
-SVXCORE_DLLPUBLIC bool writePart(tools::JsonWriter& rWriter, PartVersions& rVersions,
+SVXCORE_DLLPUBLIC bool writePart(tools::JsonWriter& rWriter, PartVersionTracker& rVerTracker,
                                  Version nSinceVersion, bool bPush,
                                  const PartCallbacks& rCallbacks);
 
@@ -106,35 +109,40 @@ SVXCORE_DLLPUBLIC bool writePart(tools::JsonWriter& rWriter, PartVersions& rVers
     served only when its versions are dropped, which happens when the last client lets the part
     go and when the part is gone from the document.
  */
-class SVXCORE_DLLPUBLIC PartVersions
+class SVXCORE_DLLPUBLIC PartVersionTracker
 {
 public:
-    PartVersions() = default;
+    PartVersionTracker() = default;
 
     /// A part whose versions count up from nStartVersion. No answer steps from a version below
     /// it.
-    explicit PartVersions(sal_uInt64 nStartVersion)
+    explicit PartVersionTracker(Version nStartVersion)
         : mnVersion(nStartVersion)
         , mnLastSentVersion(nStartVersion)
         , mnFirstVersion(nStartVersion)
     {
     }
 
-    sal_uInt64 getVersion() const { return mnVersion; }
+    Version getVersion() const { return mnVersion; }
 
     /// Counts the version up and returns the new version.
-    sal_uInt64 countUp() { return ++mnVersion; }
+    Version countUp()
+    {
+        ++mnVersion;
+        return mnVersion;
+    }
 
     /// Counts the version up and keeps the new version as the one at which the set of entries
     /// of the part, or the order they paint in, changed last. Returns the new version.
-    sal_uInt64 countUpOrder()
+    Version countUpOrder()
     {
         mnOrderVersion = countUp();
         return mnOrderVersion;
     }
 
-    /// The version at which the set of entries or their order changed last, 0 before it did.
-    sal_uInt64 getOrderVersion() const { return mnOrderVersion; }
+    /// The version at which the set of entries or their order changed last, Version::NotSet
+    /// before it did.
+    Version getOrderVersion() const { return mnOrderVersion; }
 
     /// True once an answer to a pull wrote a version for the part, so a client may hold it. The
     /// first whole answer can leave the version where it found it, so the version alone does not
@@ -156,13 +164,13 @@ public:
     /// and a delta does when the version moved after nFrom.
     bool isChangedSince(Version nFrom) const
     {
-        return nFrom == Version::Whole || mnVersion > nFrom.get();
+        return nFrom == Version::Whole || mnVersion > nFrom;
     }
 
 private:
-    friend SVXCORE_DLLPUBLIC bool writePart(tools::JsonWriter& rWriter, PartVersions& rVersions,
-                                            Version nSinceVersion, bool bPush,
-                                            const PartCallbacks& rCallbacks);
+    friend SVXCORE_DLLPUBLIC bool writePart(tools::JsonWriter& rWriter,
+                                            PartVersionTracker& rVerTracker, Version nSinceVersion,
+                                            bool bPush, const PartCallbacks& rCallbacks);
 
     /** Moves the mark once an answer wrote the version. A push moves it to the version the push
         carried. A pull makes the part served, and moves the mark only when the part was not
@@ -172,12 +180,12 @@ private:
      */
     void noteWritten(bool bPush);
 
-    sal_uInt64 mnVersion = 0;
+    Version mnVersion = Version::First;
     /// The version the part was last pushed at, or the one the first answer carried.
-    sal_uInt64 mnLastSentVersion = 0;
-    sal_uInt64 mnOrderVersion = 0;
+    Version mnLastSentVersion = Version::First;
+    Version mnOrderVersion = Version::NotSet;
     /// The lowest version a delta can step from: the version the part started at.
-    sal_uInt64 mnFirstVersion = 0;
+    Version mnFirstVersion = Version::First;
     bool mbServed = false;
 };
 
@@ -208,7 +216,7 @@ struct PartCallbacks
 struct PartState
 {
     /** Version counter of the part. */
-    PartVersions maVersions;
+    PartVersionTracker maVerTracker;
 };
 
 /**
@@ -248,7 +256,7 @@ public:
     {
         auto [aIterator, bNew] = maParts.try_emplace(rKey);
         if (bNew)
-            aIterator->second.maVersions = PartVersions(mnFloor);
+            aIterator->second.maVerTracker = PartVersionTracker(mnFloor);
         return aIterator->second;
     }
 
@@ -256,14 +264,14 @@ public:
     bool isServed(const Key& rKey) const
     {
         const State* pState = find(rKey);
-        return pState && pState->maVersions.isServed();
+        return pState && pState->maVerTracker.isServed();
     }
 
     /// True when a client may hold any part of the table.
     bool isAnyServed() const
     {
         return std::ranges::any_of(
-            maParts, [](const auto& rPart) { return rPart.second.maVersions.isServed(); });
+            maParts, [](const auto& rPart) { return rPart.second.maVerTracker.isServed(); });
     }
 
     /// Drops everything the application keeps for the part but its versions, so the versions
@@ -274,7 +282,7 @@ public:
         if (!pState)
             return;
         State aKept;
-        aKept.maVersions = pState->maVersions;
+        aKept.maVerTracker = pState->maVerTracker;
         *pState = std::move(aKept);
     }
 
@@ -285,7 +293,7 @@ public:
         auto aIterator = maParts.find(rKey);
         if (aIterator == maParts.end())
             return;
-        mnFloor = std::max(mnFloor, aIterator->second.maVersions.getVersion() + 1);
+        mnFloor = std::max(mnFloor, aIterator->second.maVerTracker.getVersion().next());
         maParts.erase(aIterator);
     }
 
@@ -294,11 +302,11 @@ public:
     void clear()
     {
         maParts.clear();
-        mnFloor = Version::First.get();
+        mnFloor = Version::First;
     }
 
     /// The lowest version a part made now starts at.
-    sal_uInt64 getFloor() const { return mnFloor; }
+    Version getFloor() const { return mnFloor; }
 
     bool empty() const { return maParts.empty(); }
     size_t size() const { return maParts.size(); }
@@ -309,7 +317,7 @@ public:
 
 private:
     std::unordered_map<Key, State> maParts;
-    sal_uInt64 mnFloor = Version::First.get();
+    Version mnFloor = Version::First;
 };
 
 /** Writes the fields that every answer about a part opens with: the type, which is
@@ -323,7 +331,7 @@ SVXCORE_DLLPUBLIC void writeAnswerHeader(tools::JsonWriter& rWriter, bool bDelta
 /// Writes the version a delta steps from as "from", left out for an nFrom of Version::Whole, and
 /// the version the answer brings the part to as "version".
 SVXCORE_DLLPUBLIC void writeAnswerVersions(tools::JsonWriter& rWriter, Version nFrom,
-                                           sal_uInt64 nVersion);
+                                           Version nVersion);
 
 /// What a request of a client that draws vector primitives names.
 struct PartRequest

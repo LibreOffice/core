@@ -113,9 +113,9 @@ private:
         /// The box relative to the page the entry lies on.
         SwRect maPageBox;
         /// The version at which what the entry draws changed last.
-        sal_uInt64 mnDrawnVersion = 0;
+        svx::vector::Version mnDrawnVersion = svx::vector::Version::NotSet;
         /// The version at which where the entry lies, its parent or its flags changed last.
-        sal_uInt64 mnPlacedVersion = 0;
+        svx::vector::Version mnPlacedVersion = svx::vector::Version::NotSet;
     };
 
     /// The state of one part.

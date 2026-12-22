@@ -2446,7 +2446,7 @@ sal_Int32 SdXImpressDocument::getVectorEpoch() const
 static const tools::Guid& vectorPartKeyOf(const SdrPage& rPage) { return rPage.GetGuid(); }
 
 bool SdXImpressDocument::isVectorObjectChangedSince(const SdrPage& rPage, sal_uInt64 nObjectId,
-                                                    sal_uInt64 nSince) const
+                                                    svx::vector::Version nSince) const
 {
     const VectorPartState* pState = maVectorParts.find(vectorPartKeyOf(rPage));
     if (!pState)
@@ -2476,7 +2476,7 @@ bool SdXImpressDocument::recordVectorObjectContent(const SdrPage& rPage, sal_uIn
         return false;
 
     rState.maObjectContent[nObjectId] = rContent;
-    rState.maObjectChangeVersions[nObjectId] = rState.maVersions.countUp();
+    rState.maObjectChangeVersions[nObjectId] = rState.maVerTracker.countUp();
     return true;
 }
 
@@ -2509,7 +2509,7 @@ void SdXImpressDocument::forgetVectorObject(const SdrPage& rPage, sal_uInt64 nOb
 void SdXImpressDocument::countUpVectorOrder(const SdrPage& rPage)
 {
     if (VectorPartState* pState = maVectorParts.find(vectorPartKeyOf(rPage)))
-        pState->maVersions.countUpOrder();
+        pState->maVerTracker.countUpOrder();
 }
 
 std::vector<sal_uInt64> SdXImpressDocument::getVectorRecordedIds(const SdrPage& rPage) const
@@ -2532,7 +2532,7 @@ bool SdXImpressDocument::recordVectorPaintOrder(const SdrPage& rPage,
     const bool bMoved = rState.moPaintOrder.has_value() && *rState.moPaintOrder != rOrder;
     rState.moPaintOrder = rOrder;
     if (bMoved)
-        rState.maVersions.countUpOrder();
+        rState.maVerTracker.countUpOrder();
     return bMoved;
 }
 
@@ -2833,7 +2833,7 @@ SdXImpressDocument::VectorPartState* servedPartOf(
     const SdrPage& rPage)
 {
     SdXImpressDocument::VectorPartState* pState = rVectorParts.find(vectorPartKeyOf(rPage));
-    if (!pState || !pState->maVersions.isServed())
+    if (!pState || !pState->maVerTracker.isServed())
         return nullptr;
     return pState;
 }
@@ -3089,11 +3089,12 @@ bool SdXImpressDocument::recordVectorPageContent(const SdrPage& rPage,
     rState.maPageMasterPartId = rMasterPartId;
     rState.maPageMasterHiddenLayers = rMasterHiddenLayers;
     if (bMoved)
-        rState.mnMasterChangeVersion = rState.maVersions.countUp();
+        rState.mnMasterChangeVersion = rState.maVerTracker.countUp();
     return bMoved;
 }
 
-bool SdXImpressDocument::isVectorMasterChangedSince(const SdrPage& rPage, sal_uInt64 nSince) const
+bool SdXImpressDocument::isVectorMasterChangedSince(const SdrPage& rPage,
+                                                    svx::vector::Version nSince) const
 {
     const VectorPartState* pState = maVectorParts.find(vectorPartKeyOf(rPage));
     return pState && pState->mnMasterChangeVersion > nSince;
@@ -3262,7 +3263,7 @@ void SdXImpressDocument::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
                         = oPart ? servedPartOf(maVectorParts, *pPage) : nullptr;
                     if (pState)
                     {
-                        pState->maVersions.countUpOrder();
+                        pState->maVerTracker.countUpOrder();
                         recordObjectChange(*pState, pObject, SdrHintKind::ObjectChange);
                         notifyViewsVectorPartChanged(mpDocShell, *pPage, oPart->mnMode);
                     }
@@ -3427,7 +3428,7 @@ public:
         // fill and the master page content, and the objects on the page follow it. A delta
         // carries the page entry whenever that content changed after the client's version.
         auto aObjectsArray = rWriter.startArray("objects");
-        if (!isDelta() || mpModel->isVectorMasterChangedSince(*pPage, mnSinceVersion.get()))
+        if (!isDelta() || mpModel->isVectorMasterChangedSince(*pPage, mnSinceVersion))
             writePageEntry(rWriter, pPage);
         writePageObjects(rWriter, pPage);
 
@@ -4229,7 +4230,7 @@ private:
             // change that follows a pause in the typing adds nothing to it.
             if (isDelta()
                 && !mpModel->isVectorObjectChangedSince(*pPage, textEditEntryKey(rView.mnViewId),
-                                                        mnSinceVersion.get()))
+                                                        mnSinceVersion))
             {
                 continue;
             }
@@ -4307,7 +4308,7 @@ private:
             // the content compared, so beginning and ending an edit carries it.
             if (isDelta()
                 && !mpModel->isVectorObjectChangedSince(*pPage, svx::vector::idOf(*pObject),
-                                                        mnSinceVersion.get()))
+                                                        mnSinceVersion))
             {
                 continue;
             }
@@ -5197,7 +5198,7 @@ void SdXImpressDocument::writeVectorPrimitives(::tools::JsonWriter& rJsonWriter,
     aCallbacks.maWriteEntries
         = [&](svx::vector::Version /*nFrom*/) { aContentWriter.writeEntries(rJsonWriter, pPage); };
 
-    svx::vector::writePart(rJsonWriter, pState->maVersions, nSinceVersion, bPush, aCallbacks);
+    svx::vector::writePart(rJsonWriter, pState->maVerTracker, nSinceVersion, bPush, aCallbacks);
 }
 
 void SdXImpressDocument::writeVectorThumbnail(::tools::JsonWriter& rJsonWriter, sal_Int32 nPart,
@@ -7709,7 +7710,7 @@ void SdXImpressDocument::dumpState(rtl::OStringBuffer& rState)
     rState.append(" objects in ");
     rState.append(sal_Int32(maVectorParts.size()));
     rState.append(" parts, new parts start at version ");
-    rState.append(sal_Int64(maVectorParts.getFloor()));
+    rState.append(sal_Int64(maVectorParts.getFloor().get()));
     rState.append("\nSdXImpressDocument shape style keys held:\t");
     rState.append(sal_Int32(maShapeStyleKeys.size()));
 }

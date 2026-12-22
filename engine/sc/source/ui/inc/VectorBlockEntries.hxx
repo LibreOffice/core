@@ -143,14 +143,14 @@ void writeIds(tools::JsonWriter& rWriter, std::string_view aName,
               const std::vector<sal_uInt64>& rIds);
 
 /** Make the entries just written in rWritten the ones held in rHeld. An entry has maEntry, maBlock,
-    and maCells. An entry whose content or block changed gets a new version from rVersions, and
+    and maCells. An entry whose content or block changed gets a new version from rVerTracker, and
     rBumpBlock gives it to the blocks the entry joined or left. An entry that rWritten does not name
     left its block, which rRemoved records. rBlocks gets a new version when the blocks that hold
     entries, each with the cells its entries reach, changed. Return those cells by block. */
 template <class Entries>
-std::map<BlockKey, ScRange> takeWritten(Entries& rHeld, Entries& rWritten, RemovedEntries& rRemoved,
-                                        EntryState& rBlocks, svx::vector::PartVersions& rVersions,
-                                        const BumpBlock& rBumpBlock)
+std::map<BlockKey, ScRange>
+takeWritten(Entries& rHeld, Entries& rWritten, RemovedEntries& rRemoved, EntryState& rBlocks,
+            svx::vector::PartVersionTracker& rVerTracker, const BumpBlock& rBumpBlock)
 {
     for (auto& [nId, rEntry] : rWritten)
     {
@@ -166,7 +166,7 @@ std::map<BlockKey, ScRange> takeWritten(Entries& rHeld, Entries& rWritten, Remov
             aIterator->second = std::move(rEntry);
             continue;
         }
-        const Version nVersion(rVersions.countUp());
+        const Version nVersion = rVerTracker.countUp();
         if (aIterator != rHeld.end() && aIterator->second.maBlock != rEntry.maBlock)
         {
             // The entry moved to another block, and left the one it was in.
@@ -182,7 +182,7 @@ std::map<BlockKey, ScRange> takeWritten(Entries& rHeld, Entries& rWritten, Remov
     {
         if (rWritten.find(aIterator->first) == rWritten.end())
         {
-            const Version nVersion(rVersions.countUp());
+            const Version nVersion = rVerTracker.countUp();
             rRemoved[{ aIterator->second.maBlock, aIterator->first }] = nVersion;
             rBumpBlock(aIterator->second.maBlock, nVersion);
             aIterator = rHeld.erase(aIterator);
@@ -203,7 +203,7 @@ std::map<BlockKey, ScRange> takeWritten(Entries& rHeld, Entries& rWritten, Remov
     if (rBlocks.mnVersion == Version::NotSet || rBlocks.maContent != aBlocks)
     {
         rBlocks.maContent = std::move(aBlocks);
-        rBlocks.mnVersion = Version(rVersions.countUp());
+        rBlocks.mnVersion = rVerTracker.countUp();
     }
     return aBlockCells;
 }

@@ -26,19 +26,18 @@
 
 namespace svx::vector
 {
-Version PartVersions::stepFrom(Version nSinceVersion, bool bPush) const
+Version PartVersionTracker::stepFrom(Version nSinceVersion, bool bPush) const
 {
     if (bPush)
-        nSinceVersion = Version(mnLastSentVersion);
+        nSinceVersion = mnLastSentVersion;
     else if (!mbServed)
         return Version::Whole;
-    const sal_uInt64 nSince = nSinceVersion.get();
-    if (nSince > mnVersion || nSince < mnFirstVersion)
+    if (nSinceVersion > mnVersion || nSinceVersion < mnFirstVersion)
         return Version::Whole;
     return nSinceVersion;
 }
 
-void PartVersions::noteWritten(bool bPush)
+void PartVersionTracker::noteWritten(bool bPush)
 {
     if (bPush)
         mnLastSentVersion = mnVersion;
@@ -49,36 +48,36 @@ void PartVersions::noteWritten(bool bPush)
     }
 }
 
-bool writePart(tools::JsonWriter& rWriter, PartVersions& rVersions, Version nSinceVersion,
+bool writePart(tools::JsonWriter& rWriter, PartVersionTracker& rVerTracker, Version nSinceVersion,
                bool bPush, const PartCallbacks& rCallbacks)
 {
     // A push goes to the clients that hold the part.
-    if (bPush && !rVersions.isServed())
+    if (bPush && !rVerTracker.isServed())
         return false;
 
-    const Version nFrom = rVersions.stepFrom(nSinceVersion, bPush);
+    const Version nFrom = rVerTracker.stepFrom(nSinceVersion, bPush);
     const bool bDelta = nFrom != Version::Whole;
 
     // A change only marked what may differ. The comparison decides whether the version moves, so
     // it runs before the version is looked at and written.
     rCallbacks.maResolve(nFrom);
 
-    if (bPush && !rVersions.isChangedSince(nFrom)
+    if (bPush && !rVerTracker.isChangedSince(nFrom)
         && !(rCallbacks.maIsPushDue && rCallbacks.maIsPushDue()))
         return false;
 
     rCallbacks.maWriteHeader(bDelta);
-    writeAnswerVersions(rWriter, nFrom, rVersions.getVersion());
+    writeAnswerVersions(rWriter, nFrom, rVerTracker.getVersion());
 
     // The order names every entry of the part, so a delta carries it only when it changed after
     // the version the delta steps from.
-    if (bDelta && rCallbacks.maWriteOrder && rVersions.getOrderVersion() > nFrom.get())
+    if (bDelta && rCallbacks.maWriteOrder && rVerTracker.getOrderVersion() > nFrom)
         rCallbacks.maWriteOrder();
 
     rCallbacks.maWriteEntries(nFrom);
 
     // The answer named a version, so a client that pulled it holds the part from here on.
-    rVersions.noteWritten(bPush);
+    rVerTracker.noteWritten(bPush);
     return true;
 }
 
@@ -106,11 +105,11 @@ void writeAnswerHeader(tools::JsonWriter& rWriter, bool bDelta, sal_Int32 nMode,
     }
 }
 
-void writeAnswerVersions(tools::JsonWriter& rWriter, Version nFrom, sal_uInt64 nVersion)
+void writeAnswerVersions(tools::JsonWriter& rWriter, Version nFrom, Version nVersion)
 {
     if (nFrom != Version::Whole)
         rWriter.put("from", sal_Int64(nFrom.get()));
-    rWriter.put("version", sal_Int64(nVersion));
+    rWriter.put("version", sal_Int64(nVersion.get()));
 }
 
 std::string_view commandNameOf(std::string_view rCommand)

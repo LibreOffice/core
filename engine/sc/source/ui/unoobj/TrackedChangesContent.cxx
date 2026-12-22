@@ -72,7 +72,7 @@ bool TrackedChangesContent::paintReaches(const ScRange& rPainted, const ScDocume
 }
 
 void TrackedChangesContent::resolve(ScDocument& rDocument, SCTAB nTab,
-                                    svx::vector::PartVersions& rVersions,
+                                    svx::vector::PartVersionTracker& rVerTracker,
                                     const vector::BumpBlock& rBumpBlock,
                                     const std::function<bool(const vector::BlockKey&)>& rHoldsBlock)
 {
@@ -122,7 +122,7 @@ void TrackedChangesContent::resolve(ScDocument& rDocument, SCTAB nTab,
         rChange.maMark = std::move(rMark);
     }
 
-    maReach = vector::takeWritten(maChanges, aWritten, maRemovedChanges, maReachJson, rVersions,
+    maReach = vector::takeWritten(maChanges, aWritten, maRemovedChanges, maReachJson, rVerTracker,
                                   rBumpBlock);
 
     maChangesByBlock.clear();

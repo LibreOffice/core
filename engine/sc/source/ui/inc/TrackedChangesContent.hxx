@@ -51,10 +51,10 @@ public:
     /// than a new change. A new change counts up the number of the last change instead.
     bool paintReaches(const ScRange& rPainted, const ScDocument& rDocument) const;
     /** Compare the tracked changes that the sheet nTab shows with the ones written before. The
-        changed ones get a new version from rVersions, and rBumpBlock gives it to the blocks they
+        changed ones get a new version from rVerTracker, and rBumpBlock gives it to the blocks they
         joined or left. rHoldsBlock tells the blocks the sheet holds, the only ones that keep the
         records of the changes that left them. */
-    void resolve(ScDocument& rDocument, SCTAB nTab, svx::vector::PartVersions& rVersions,
+    void resolve(ScDocument& rDocument, SCTAB nTab, svx::vector::PartVersionTracker& rVerTracker,
                  const vector::BumpBlock& rBumpBlock,
                  const std::function<bool(const vector::BlockKey&)>& rHoldsBlock);
     /// Write the trackedChanges node of the block with the changes that changed after nFrom, or

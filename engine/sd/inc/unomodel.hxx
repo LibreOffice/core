@@ -146,7 +146,7 @@ public:
     /// True when the object with the given unique id last changed on the
     /// part at a version later than nSince.
     bool isVectorObjectChangedSince(const SdrPage& rPage, sal_uInt64 nObjectId,
-                                    sal_uInt64 nSince) const;
+                                    svx::vector::Version nSince) const;
 
     /// The objects a change asked for a fresh look at, taken out of the part's state.
     std::unordered_set<sal_uInt64> takeVectorDirtyObjects(const SdrPage& rPage);
@@ -202,7 +202,7 @@ public:
 
     /// True when the part's master page last changed at a version later
     /// than nSince.
-    bool isVectorMasterChangedSince(const SdrPage& rPage, sal_uInt64 nSince) const;
+    bool isVectorMasterChangedSince(const SdrPage& rPage, svx::vector::Version nSince) const;
 
     /// True when a change marked the page entry, or nothing was recorded for it yet. Clears
     /// the mark.
@@ -229,7 +229,7 @@ public:
     {
         /// The version at which the page entry last changed: the page's own properties, its
         /// background, the master it names or the master content it carries inline.
-        sal_uInt64 mnMasterChangeVersion = 0;
+        svx::vector::Version mnMasterChangeVersion = svx::vector::Version::NotSet;
         /// True while a change marked the page entry for comparison.
         bool mbPageDirty = false;
         /// What was last written for the page entry, and the id of the master part it named.
@@ -238,7 +238,7 @@ public:
         OString maPageMasterPartId;
         /// The layers of the master the page leaves out, as last written.
         std::vector<sal_Int32> maPageMasterHiddenLayers;
-        std::unordered_map<sal_uInt64, sal_uInt64> maObjectChangeVersions;
+        std::unordered_map<sal_uInt64, svx::vector::Version> maObjectChangeVersions;
         std::unordered_map<sal_uInt64, VectorObjectContent> maObjectContent;
         std::unordered_set<sal_uInt64> maDirtyObjects;
         /// The ids of the painted objects in the order they were last written, without the page
