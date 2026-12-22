@@ -54,6 +54,35 @@ window.L.Control.DocumentNameInput = window.L.Control.extend({
 		return null;
 	},
 
+	// True when the host offers RenameFile and lets this user use it.
+	_canRenameFile: function () {
+		return this.map['wopi'].UserCanRename && this.map['wopi'].SupportsRename;
+	},
+
+	// The extension of a name, or null when the name has none. A name that starts with its only
+	// dot has no extension.
+	_extensionOf: function (name) {
+		const dot = name.lastIndexOf('.');
+		return dot > 0 ? name.substr(dot + 1) : null;
+	},
+
+	// A name with a new extension asks for a new file format, which is saved as a new file with
+	// PutRelativeFile. When the host does not allow PutRelativeFile, this returns the message that
+	// tells the user why the name cannot be used. Otherwise it returns null.
+	_formatChangeMessage: function (value) {
+		const extension = this._extensionOf(value);
+		if (
+			!this.map['wopi'].UserCanNotWriteRelative ||
+			extension === null ||
+			extension === this._extensionOf(this.map['wopi'].BaseFileName)
+		)
+			return null;
+
+		return _(
+			'This document cannot be saved in another file format, so the extension of its name cannot change.',
+		);
+	},
+
 	documentNameConfirm: function(value) {
 		if (value !== null && value != '' && value != this.map['wopi'].BaseFileName) {
 			var invalidName = this._invalidNameMessage(value);
@@ -69,8 +98,20 @@ window.L.Control.DocumentNameInput = window.L.Control.extend({
 				return;
 			}
 
+			const formatChange = this._formatChangeMessage(value);
+			if (formatChange) {
+				this.map.uiManager.showInfoModal(
+					'document-format-change',
+					_('Cannot change the file format'),
+					formatChange,
+					'',
+					_('OK'),
+				);
+				return;
+			}
+
 			this._renaming = true;
-			if (this.map['wopi'].UserCanRename && this.map['wopi'].SupportsRename) {
+			if (this._canRenameFile()) {
 				if (value.lastIndexOf('.') > 0) {
 					var fname = this.map['wopi'].BaseFileName;
 					var ext = fname.substr(fname.lastIndexOf('.') + 1, fname.length);
@@ -104,9 +145,12 @@ window.L.Control.DocumentNameInput = window.L.Control.extend({
 		}
 	},
 
+	// The name can be changed with RenameFile, or, when the host does not offer that, by
+	// saving the document under the new name with PutRelativeFile.
 	_canEditDocumentName: function () {
 		return (
-			!this.map['wopi'].UserCanNotWriteRelative && !this.map.isReadOnlyMode()
+			(this._canRenameFile() || !this.map['wopi'].UserCanNotWriteRelative) &&
+			!this.map.isReadOnlyMode()
 		);
 	},
 

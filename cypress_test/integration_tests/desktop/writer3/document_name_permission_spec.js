@@ -1,4 +1,4 @@
-/* global describe it cy before require */
+/* global describe it cy before beforeEach require */
 
 var helper = require('../../common/helper');
 
@@ -75,6 +75,71 @@ describe(['tagdesktop'], 'Document name editability', { testIsolation: false }, 
 		cy.getFrameWindow().then(function(win) {
 			win.app.map['wopi'].UserCanNotWriteRelative = true;
 			win.app.map.uiManager.documentNameInput.restoreDocumentNameInput();
+		});
+	});
+
+	describe('a host that allows rename but not Save As', function() {
+		before(function() {
+			cy.getFrameWindow().then(function(win) {
+				win.app.map['wopi'].SupportsRename = true;
+				win.app.map['wopi'].UserCanRename = true;
+				win.app.map.uiManager.documentNameInput.restoreDocumentNameInput();
+			});
+		});
+
+		beforeEach(function() {
+			// Record what the name field puts on the wire.
+			cy.getFrameWindow().then(function(win) {
+				win.__sent = [];
+				if (win.__recording) return;
+				win.__recording = true;
+				var send = win.app.socket.sendMessage.bind(win.app.socket);
+				win.app.socket.sendMessage = function(msg) {
+					win.__sent.push(msg);
+					return send.apply(null, arguments);
+				};
+			});
+		});
+
+		function renameRequests() {
+			return cy.getFrameWindow().then(function(win) {
+				return win.__sent.filter(function(msg) {
+					return msg.startsWith('renamefile') || msg.startsWith('saveas');
+				});
+			});
+		}
+
+		it('the name is editable', function() {
+			documentNameInput().should('not.be.disabled').should('have.class', 'editable');
+		});
+
+		it('a name with another extension is refused instead of being sent', function() {
+			documentNameInput().clear();
+			documentNameInput().type('renamed.odt{enter}');
+
+			cy.cGet('#modal-dialog-document-format-change').should('exist');
+			cy.cGet('#modal-dialog-document-format-change')
+				.should('contain.text', 'extension of its name cannot change');
+
+			renameRequests().should('deep.equal', []);
+
+			cy.cGet('#document-format-change-response').click();
+			cy.cGet('#modal-dialog-document-format-change').should('not.exist');
+		});
+
+		it('a name with the same extension is sent as a rename', function() {
+			cy.getFrameWindow().then(function(win) {
+				// Leave the document where it is: only the request matters here.
+				win.app.map.renameFile = function(name) {
+					win.__sent.push('renamefile filename=' + name);
+				};
+			});
+
+			documentNameInput().clear();
+			documentNameInput().type('renamed.fodt{enter}');
+
+			cy.cGet('#modal-dialog-document-format-change').should('not.exist');
+			renameRequests().should('deep.equal', ['renamefile filename=renamed']);
 		});
 	});
 });
