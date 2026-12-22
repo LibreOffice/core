@@ -183,17 +183,14 @@ tools::Rectangle ScAccessibleEditObject::GetBoundingBox()
         rtl::Reference<comphelper::OAccessible> pThis = mpWindow->GetAccessible();
         if (pThis.is())
         {
-            uno::Reference<XAccessible> xParent = pThis->getAccessibleParent();
-            if ( xParent.is() )
+            rtl::Reference<comphelper::OAccessible> pParent = pThis->GetAccessibleParent();
+            if (pParent.is())
             {
-                uno::Reference< XAccessibleComponent > xParentComponent( xParent->getAccessibleContext(), uno::UNO_QUERY );
-                if ( xParentComponent.is() )
-                {
-                    Point aScreenLoc = aBounds.TopLeft();
-                    awt::Point aParentScreenLoc = xParentComponent->getLocationOnScreen();
-                    Point aPos( aScreenLoc.getX() - aParentScreenLoc.X, aScreenLoc.getY() - aParentScreenLoc.Y );
-                    aBounds.SetPos( aPos );
-                }
+                Point aScreenLoc = aBounds.TopLeft();
+                awt::Point aParentScreenLoc = pParent->getLocationOnScreen();
+                Point aPos(aScreenLoc.getX() - aParentScreenLoc.X,
+                           aScreenLoc.getY() - aParentScreenLoc.Y);
+                aBounds.SetPos(aPos);
             }
         }
     }
