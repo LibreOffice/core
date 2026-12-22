@@ -93,11 +93,6 @@ void VCL_DLLPUBLIC fillWithData(sal_uInt8* pData, Bitmap const& rBitmap);
 
 Bitmap VCL_DLLPUBLIC CreateFromData( RawBitmap && data );
 
-VCL_DLLPUBLIC ::Bitmap CanvasTransformBitmap( const ::Bitmap& rBitmap,
-                                  const ::basegfx::B2DHomMatrix&  rTransform,
-                                  ::basegfx::B2DRectangle const & rDestRect,
-                                  ::basegfx::B2DHomMatrix const & rLocalTransform );
-
 VCL_DLLPUBLIC void DrawAlphaBitmapAndAlphaGradient(Bitmap & rBitmap, bool bFixedTransparence, float fTransparence, const AlphaMask & rNewMask);
 
 VCL_DLLPUBLIC void DrawAndClipBitmap(const Point& rPos, const Size& rSize, const Bitmap& rBitmap, Bitmap & aBmp, basegfx::B2DPolyPolygon const & rClipPath);

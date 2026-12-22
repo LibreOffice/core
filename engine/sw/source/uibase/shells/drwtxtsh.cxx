@@ -156,17 +156,6 @@ void SwDrawTextShell::StateDisableItems( SfxItemSet &rSet )
     }
 }
 
-void SwDrawTextShell::SetAttrToMarked(const SfxItemSet& rAttr)
-{
-    OutlinerView* pOLV = m_pSdrView->GetTextEditOutlinerView();
-    tools::Rectangle aOutRect = pOLV->GetOutputArea();
-
-    if (tools::Rectangle() != aOutRect)
-    {
-        GetShell().GetDrawView()->SetAttributes(rAttr);
-    }
-}
-
 bool SwDrawTextShell::IsTextEdit() const
 {
     return m_pSdrView->IsTextEdit();

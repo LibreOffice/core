@@ -3166,11 +3166,6 @@ const OUString& SwDBManager::getEmbeddedName() const
     return m_sEmbeddedName;
 }
 
-SwDoc* SwDBManager::getDoc() const
-{
-    return m_pDoc;
-}
-
 SwDBManager::ConnectionDisposedListener_Impl::ConnectionDisposedListener_Impl(SwDBManager& rManager)
     : m_pDBManager(&rManager)
 {

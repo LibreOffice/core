@@ -74,7 +74,6 @@ public:
                         { pNewLineEndList = pInLst; }
     const XLineEndListRef& GetNewLineEndList() const { return pNewLineEndList; }
 
-    void                SetNewColorList( XColorListRef const & pColTab ) { mpNewColorList = pColTab; }
     const XColorListRef& GetNewColorList() const { return mpNewColorList; }
 };
 

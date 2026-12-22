@@ -19,8 +19,6 @@ public:
     {
     }
 
-    OUString getDocumentDescription() { return u"text document"_ustr; }
-
     void initializeDocument()
     {
         // TODO?

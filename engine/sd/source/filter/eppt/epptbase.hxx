@@ -398,7 +398,6 @@ public:
 
     bool GetPresObj() const { return mbPresObj; }
 
-    static PHLayout const & GetLayout( const cpo::uno::Reference< css::beans::XPropertySet >& rXPropSet );
     static PHLayout const & GetLayout( sal_Int32 nOffset );
     static sal_Int32 GetLayoutOffset( const cpo::uno::Reference< css::beans::XPropertySet >& rXPropSet );
     static sal_Int32 GetLayoutOffsetFixed( const cpo::uno::Reference< css::beans::XPropertySet >& rXPropSet );

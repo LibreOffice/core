@@ -42,26 +42,9 @@ using namespace ::com::sun::star;
 
 namespace vcl::unotools
 {
-        ::Size sizeFromB2DSize( const basegfx::B2DVector& rVec )
-        {
-            return ::Size(basegfx::fround<tools::Long>(rVec.getX()),
-                          basegfx::fround<tools::Long>(rVec.getY()));
-        }
-
-        ::Point pointFromB2DPoint( const basegfx::B2DPoint& rPoint )
-        {
-            return pointFromB2IPoint(basegfx::fround(rPoint));
-        }
-
         ::tools::Rectangle rectangleFromB2DRectangle( const basegfx::B2DRange& rRect )
         {
             return rectangleFromB2IRectangle(basegfx::fround(rRect));
-        }
-
-        Point pointFromB2IPoint( const basegfx::B2IPoint& rPoint )
-        {
-            return ::Point( rPoint.getX(),
-                            rPoint.getY() );
         }
 
         basegfx::B2IPoint b2IPointFromPoint(Point const& rPoint)
@@ -89,16 +72,6 @@ namespace vcl::unotools
                                   rRect.IsHeightEmpty() ? rRect.Top() : rRect.Bottom() );
         }
 
-        basegfx::B2DSize b2DSizeFromSize(const Size& rSize)
-        {
-            return basegfx::B2DSize(rSize.Width(), rSize.Height());
-        }
-
-        basegfx::B2DVector b2DVectorFromSize(const Size& rSize)
-        {
-            return basegfx::B2DVector(rSize.Width(), rSize.Height());
-        }
-
         basegfx::B2DPoint b2DPointFromPoint( const ::Point& rPoint )
         {
             return basegfx::B2DPoint( rPoint.X(),
@@ -115,12 +88,6 @@ namespace vcl::unotools
                                   rRect.Top(),
                                   rRect.IsWidthEmpty() ? rRect.Left() : rRect.Right(),
                                   rRect.IsHeightEmpty() ? rRect.Top() : rRect.Bottom() );
-        }
-
-        geometry::IntegerSize2D integerSize2DFromSize( const Size& rSize )
-        {
-            return geometry::IntegerSize2D( rSize.Width(),
-                                            rSize.Height() );
         }
 
 } // namespace canvas

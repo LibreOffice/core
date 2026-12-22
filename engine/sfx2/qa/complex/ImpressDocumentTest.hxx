@@ -15,8 +15,6 @@ public:
         : DrawingOrPresentationDocumentTest(rxDoc)
     {
     }
-
-    virtual OUString getDocumentDescription() override { return u"presentation document"_ustr; }
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

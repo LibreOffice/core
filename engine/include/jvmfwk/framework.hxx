@@ -416,24 +416,6 @@ JVMFWK_DLLPUBLIC javaFrameworkError jfw_startVM(JavaInfo const* pInfo,
  */
 JVMFWK_DLLPUBLIC javaFrameworkError jfw_getSelectedJRE(std::unique_ptr<JavaInfo>* ppInfo);
 
-/** determines if Java can be used.
-
-   <p>If <code>bEnabled</code> is <code>false</code> then a call
-   to jfw_startVM will result in an error with the errorcode
-   <code>JFW_E_JAVA_DISABLED</code></p>
-
-   @param bEnabled
-   [in] use of Java enabled/disabled.
-
-   @return
-   JFW_E_NONE function ran successfully.<br/>
-   JFW_E_ERROR An error occurred.<br/>
-   JFW_E_CONFIGURATION mode was not properly set or their prerequisites
-    were not met.<br/>
-   JFW_E_DIRECT_MODE the function cannot be used in this mode.
- */
-JVMFWK_DLLPUBLIC javaFrameworkError jfw_setEnabled(bool bEnabled);
-
 /** provides the information if Java can be used.
 
     <p>That is if the user enabled or disabled the use of Java.

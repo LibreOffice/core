@@ -223,19 +223,6 @@ namespace basegfx::unotools
             return output;
         }
 
-        geometry::AffineMatrix2D& affineMatrixFromHomMatrix( geometry::AffineMatrix2D&      output,
-                                                             const ::basegfx::B2DHomMatrix& input)
-        {
-            output.m00 = input.get(0,0);
-            output.m01 = input.get(0,1);
-            output.m02 = input.get(0,2);
-            output.m10 = input.get(1,0);
-            output.m11 = input.get(1,1);
-            output.m12 = input.get(1,2);
-
-            return output;
-        }
-
         geometry::AffineMatrix3D& affineMatrixFromHomMatrix3D(
             geometry::AffineMatrix3D& output,
             const ::basegfx::B3DHomMatrix&  input)
@@ -261,12 +248,6 @@ namespace basegfx::unotools
         geometry::RealSize2D size2DFromB2DSize(const ::basegfx::B2DSize& rSize)
         {
             return geometry::RealSize2D(rSize.getWidth(), rSize.getHeight());
-        }
-
-        geometry::RealPoint2D point2DFromB2DPoint( const ::basegfx::B2DPoint& rPoint )
-        {
-            return geometry::RealPoint2D( rPoint.getX(),
-                                          rPoint.getY() );
         }
 
         geometry::RealRectangle2D rectangle2DFromB2DRectangle( const ::basegfx::B2DRange& rRect )

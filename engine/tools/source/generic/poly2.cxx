@@ -245,13 +245,6 @@ void PolyPolygon::Move( tools::Long nHorzMove, tools::Long nVertMove )
     }
 }
 
-void PolyPolygon::Translate( const Point& rTrans )
-{
-    // move points
-    for ( sal_uInt16 i = 0, nCount = mpImplPolyPolygon->mvPolyAry.size(); i < nCount; i++ )
-        mpImplPolyPolygon->mvPolyAry[ i ].Translate( rTrans );
-}
-
 void PolyPolygon::Scale( double fScaleX, double fScaleY )
 {
     // Move points

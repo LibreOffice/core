@@ -124,25 +124,6 @@ class SAL_DLLPUBLIC_RTTI SdXImpressDocument final : public SfxBaseModel, // impl
     friend class SdLayerManager;
 
 public:
-    /// Cache of graphics from vector rendering, keyed by checksum.
-    std::unordered_map<sal_Int64, Graphic>& getBitmapCache()
-    {
-        return maVectorResources.getBitmapCache();
-    }
-
-    /// Cache of font files used by vector-rendering text, keyed by a
-    /// content hash of the font bytes.
-    std::unordered_map<sal_uInt64, BinaryDataContainer>& getVectorFontCache()
-    {
-        return maVectorResources.getFontCache();
-    }
-
-    /// What each font key resolved to, once per document.
-    std::unordered_map<OUString, drawinglayer::Primitive2dJsonProcessor::ResolvedFace>&
-    getVectorFontFaceByKey()
-    {
-        return maVectorResources.getFaceByKey();
-    }
 
     /// The graphics and fonts the vector primitives of this document name.
     drawinglayer::VectorResourceCache& getVectorResources() { return maVectorResources; }

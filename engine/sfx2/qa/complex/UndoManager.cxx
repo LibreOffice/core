@@ -86,11 +86,9 @@ using namespace css::view;
 #include "DocumentTest.hxx"
 #include "DocumentTestBase.hxx"
 #include "WriterDocumentTest.hxx"
-#include "CalcDocumentTest.hxx"
 #include "DrawingOrPresentationDocumentTest.hxx"
 #include "DrawDocumentTest.hxx"
 #include "ImpressDocumentTest.hxx"
-#include "ChartDocumentTest.hxx"
 
 DocumentTest::~DocumentTest() {}
 
@@ -549,14 +547,6 @@ CPPUNIT_TEST_FIXTURE(Test, checkWriterUndo)
     impl_checkUndo();
 }
 
-//FIXME fails fdo#35663   @Test
-//CPPUNIT_TEST_FIXTURE(Test, checkCalcUndo)
-//{
-//    loadFromURL(u"private:factory/scalc"_ustr);
-//    m_currentTestCase = std::make_unique<CalcDocumentTest>(mxComponent);
-//    impl_checkUndo();
-//}
-
 CPPUNIT_TEST_FIXTURE(Test, checkDrawUndo)
 {
     loadFromURL(u"private:factory/sdraw"_ustr);
@@ -570,15 +560,6 @@ CPPUNIT_TEST_FIXTURE(Test, checkImpressUndo)
     m_currentTestCase = std::make_unique<ImpressDocumentTest>(mxComponent);
     impl_checkUndo();
 }
-
-// This currently fails with css::embed::WrongStateException down in the embedded code
-// trying to retrieve some menu configuration data ???
-//CPPUNIT_TEST_FIXTURE(Test, checkChartUndo)
-//{
-//    loadFromURL(u"private:factory/swriter"_ustr);
-//    m_currentTestCase = std::make_unique<ChartDocumentTest>(mxComponent);
-//    impl_checkUndo();
-//}
 
 CPPUNIT_TEST_FIXTURE(Test, checkBrokenScripts)
 {

@@ -594,14 +594,6 @@ bool Cell::hasText() const
     return false;
 }
 
-bool Cell::CanCreateEditOutlinerParaObject() const
-{
-    SdrTableObj& rTableObj = dynamic_cast< SdrTableObj& >( GetObject() );
-    if( rTableObj.getActiveCell().get() == this )
-        return rTableObj.CanCreateEditOutlinerParaObject();
-    return false;
-}
-
 std::optional<OutlinerParaObject> Cell::CreateEditOutlinerParaObject() const
 {
     SdrTableObj& rTableObj = dynamic_cast< SdrTableObj& >( GetObject() );

@@ -102,11 +102,4 @@ void SvxColorIconView::drawColor(VirtualDevice& rDev, const Color& rColor)
     rDev.DrawRect(tools::Rectangle(Point(0, 0), aSize));
 }
 
-ScopedVclPtr<VirtualDevice> SvxColorIconView::createColorVirtualDevice(const Color& rColor)
-{
-    VclPtr<VirtualDevice> pVDev = createColorDevice();
-    drawColor(*pVDev, rColor);
-    return pVDev;
-}
-
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

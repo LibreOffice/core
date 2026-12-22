@@ -455,11 +455,6 @@ sal_Int32 PPTWriterBase::GetLayoutOffsetFixed( const cpo::uno::Reference< css::b
     return nLayout;
 }
 
-PHLayout const & PPTWriterBase::GetLayout(  const cpo::uno::Reference< css::beans::XPropertySet >& rXPropSet )
-{
-    return pPHLayout[ GetLayoutOffsetFixed( rXPropSet ) ];
-}
-
 PHLayout const & PPTWriterBase::GetLayout( sal_Int32 nOffset )
 {
     if( nOffset >= 0 && nOffset < EPP_LAYOUT_SIZE )

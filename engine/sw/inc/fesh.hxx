@@ -366,7 +366,6 @@ public:
 
     /// Methods for status line.
     Point GetAnchorObjDiff() const;
-    Point GetObjAbsPos()     const;
     Size  GetObjSize()       const;
 
     /// SS for envelopes: get all page-bound objects and set them to new page.

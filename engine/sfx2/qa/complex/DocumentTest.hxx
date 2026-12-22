@@ -21,11 +21,6 @@ public:
     virtual ~DocumentTest();
 
     /**
-     * returns a human-readable description for the document/type which the tests operates on
-     */
-    virtual OUString getDocumentDescription() = 0;
-
-    /**
      * initializes the document to a state where the subsequent tests can be ran
      */
     virtual void initializeDocument() = 0;

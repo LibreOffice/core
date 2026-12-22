@@ -2588,12 +2588,6 @@ Point SwFEShell::GetAnchorObjDiff() const
     return aRet;
 }
 
-Point SwFEShell::GetObjAbsPos() const
-{
-    OSL_ENSURE( Imp()->GetDrawView(), "GetObjAbsPos() without DrawView?" );
-    return Imp()->GetDrawView()->GetDragStat().GetActionRect().TopLeft();
-}
-
 bool SwFEShell::IsGroupSelected(bool bAllowDiagams)
 {
     if ( GetSelectedObjCount() )

@@ -60,21 +60,13 @@ namespace vcl::unotools
 {
         // Geometry conversions (vcl/tools <-> x)
 
-        // geometry::Integer
-        css::geometry::IntegerSize2D       VCL_DLLPUBLIC integerSize2DFromSize( const Size& );
-
         // basegfx::B2D
-        Size                        VCL_DLLPUBLIC sizeFromB2DSize( const basegfx::B2DVector& );
-        Point                       VCL_DLLPUBLIC pointFromB2DPoint( const basegfx::B2DPoint& );
         tools::Rectangle                   VCL_DLLPUBLIC rectangleFromB2DRectangle( const basegfx::B2DRange& );
 
-        VCL_DLLPUBLIC basegfx::B2DSize b2DSizeFromSize(const Size& rSize);
-        VCL_DLLPUBLIC basegfx::B2DVector b2DVectorFromSize(const Size& rSize);
         basegfx::B2DPoint           VCL_DLLPUBLIC b2DPointFromPoint( const Point& );
         basegfx::B2DRange           VCL_DLLPUBLIC b2DRectangleFromRectangle( const tools::Rectangle& );
 
         // basegfx::B2I
-        Point                       VCL_DLLPUBLIC pointFromB2IPoint( const basegfx::B2IPoint& );
         tools::Rectangle                   VCL_DLLPUBLIC rectangleFromB2IRectangle( const basegfx::B2IRange& );
         basegfx::B2IPoint           VCL_DLLPUBLIC b2IPointFromPoint(const Point&);
         basegfx::B2IRectangle       VCL_DLLPUBLIC b2IRectangleFromRectangle(const tools::Rectangle&);

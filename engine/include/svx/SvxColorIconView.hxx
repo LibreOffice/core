@@ -34,7 +34,6 @@ public:
 
     static VclPtr<VirtualDevice> createColorDevice();
     static void drawColor(VirtualDevice& rDev, const Color& rColor);
-    static ScopedVclPtr<VirtualDevice> createColorVirtualDevice(const Color& rColor);
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

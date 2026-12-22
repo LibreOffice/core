@@ -216,12 +216,6 @@ public:
             SwDoc *const pDoc,
             SwDocShell *const pDocShell,
             cpo::uno::Sequence<css::beans::PropertyValue> const& rProperties);
-
-private:
-    cpo::uno::Any GetNumberingRuleByIndex(const SwNumRule& rNumRule, sal_Int32 nIndex, const OUString& rPropName) const;
-    static cpo::uno::Any GetPropertyForNumFormat(
-            const SwNumFormat& rFormat, UIName const& rCharFormatName,
-            ProgName const* pHeadingStyleName, OUString const & referer, OUString const & rPropName);
 };
 
 class SwXChapterNumbering final : public SwXNumberingRules

@@ -152,7 +152,6 @@ public:
     void            Stop();
 
     void            WindStart();
-    void            WindPrev();
 
     size_t          GetActionSize() const;
 

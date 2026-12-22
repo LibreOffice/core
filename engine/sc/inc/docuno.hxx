@@ -149,7 +149,6 @@ private:
     void writeShapeGhost(tools::JsonWriter& rWriter, std::u16string_view aShape);
 
 protected:
-    const SfxItemPropertySet&   GetPropertySet() const { return aPropSet; }
 
     /** abstract SdrModel provider */
     virtual SdrModel& getSdrModelFromUnoModel() const override;

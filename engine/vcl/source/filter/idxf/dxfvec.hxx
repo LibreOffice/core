@@ -61,9 +61,6 @@ public:
     // vector product
     DXFVector   operator *  (const DXFVector & rV) const;
 
-    // scalar product:
-    double SProd(const DXFVector & rV) const;
-
     // multiplication with scalar:
     DXFVector & operator *= (double fs);
     DXFVector   operator *  (double fs) const;
@@ -169,12 +166,6 @@ inline DXFVector DXFVector::operator *  (const DXFVector & rV) const
         fz * rV.fx - fx * rV.fz,
         fx * rV.fy - fy * rV.fx
     );
-}
-
-
-inline double DXFVector::SProd(const DXFVector & rV) const
-{
-    return fx*rV.fx + fy*rV.fy + fz*rV.fz;
 }
 
 

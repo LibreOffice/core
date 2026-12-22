@@ -245,7 +245,6 @@ public:
     void                GetUnion( const tools::PolyPolygon& rPolyPoly, tools::PolyPolygon& rResult ) const;
 
     void                Move( tools::Long nHorzMove, tools::Long nVertMove );
-    void                Translate( const Point& rTrans );
     void                Scale( double fScaleX, double fScaleY );
     void                Rotate( const Point& rCenter, double fSin, double fCos );
     void                Rotate( const Point& rCenter, Degree10 nAngle10 );

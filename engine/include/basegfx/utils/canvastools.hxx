@@ -88,10 +88,6 @@ namespace basegfx::unotools
         // Matrix conversions
 
 
-        BASEGFX_DLLPUBLIC css::geometry::AffineMatrix2D&
-            affineMatrixFromHomMatrix( css::geometry::AffineMatrix2D&  matrix,
-                                       const ::basegfx::B2DHomMatrix&               transform);
-
         css::geometry::AffineMatrix3D& affineMatrixFromHomMatrix3D(
             css::geometry::AffineMatrix3D& matrix,
             const ::basegfx::B3DHomMatrix& transform);
@@ -106,7 +102,6 @@ namespace basegfx::unotools
 
 
         BASEGFX_DLLPUBLIC css::geometry::RealSize2D        size2DFromB2DSize( const ::basegfx::B2DSize& );
-        BASEGFX_DLLPUBLIC css::geometry::RealPoint2D       point2DFromB2DPoint( const ::basegfx::B2DPoint& );
         BASEGFX_DLLPUBLIC css::geometry::RealRectangle2D   rectangle2DFromB2DRectangle( const ::basegfx::B2DRange& );
         BASEGFX_DLLPUBLIC css::geometry::RealRectangle3D   rectangle3DFromB3DRectangle( const ::basegfx::B3DRange& );
 

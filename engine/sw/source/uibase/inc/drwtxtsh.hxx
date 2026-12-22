@@ -35,7 +35,6 @@ class SwDrawTextShell final : public SfxShell
 
     SdrView     *m_pSdrView;
 
-    void        SetAttrToMarked(const SfxItemSet& rAttr);
     void        InsertSymbol(SfxRequest& rReq);
     bool    IsTextEdit() const;
 

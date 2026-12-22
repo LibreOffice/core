@@ -119,17 +119,6 @@ public:
 
     friend VCL_DLLPUBLIC SvStream& ReadRegion( SvStream& rIStm, vcl::Region& rRegion );
     friend SvStream& WriteRegion( SvStream& rOStm, const vcl::Region& rRegion );
-
-    /* workaround: faster conversion for PolyPolygons
-     * if half of the Polygons contained in rPolyPoly are actually
-     * rectangles, then the returned vcl::Region will be constructed by
-     * XOr'ing the contained Polygons together; in the case of
-     * only Rectangles this can be up to eight times faster than
-     * Region( const tools::PolyPolygon& ).
-     * Caution: this is only useful if the vcl::Region is known to be
-     * changed to rectangles; e.g. if being set as clip region
-     */
-    static vcl::Region GetRegionFromPolyPolygon( const tools::PolyPolygon& rPolyPoly );
 };
 
 template< typename charT, typename traits >

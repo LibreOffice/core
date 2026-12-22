@@ -487,39 +487,6 @@ javaFrameworkError jfw_getJavaInfoByPath(OUString const & pPath, std::unique_ptr
 }
 
 
-javaFrameworkError jfw_setEnabled(bool bEnabled)
-{
-    javaFrameworkError errcode = JFW_E_NONE;
-    try
-    {
-        osl::MutexGuard guard(jfw::FwkMutex());
-        if (jfw::getMode() == jfw::JFW_MODE_DIRECT)
-            return JFW_E_DIRECT_MODE;
-
-        if (!g_bEnabledSwitchedOn && bEnabled)
-        {
-            //When the process started then Enabled was false.
-            //This is first time enabled is set to true.
-            //That means, no preparational work has been done, such as setting the
-            //LD_LIBRARY_PATH, etc.
-
-            //check if Enabled is false;
-            const jfw::MergedSettings settings;
-            if (!settings.getEnabled())
-                g_bEnabledSwitchedOn = true;
-        }
-        jfw::NodeJava node(jfw::NodeJava::USER);
-        node.setEnabled(bEnabled);
-        node.write();
-    }
-    catch (const jfw::FrameworkException& e)
-    {
-        errcode = e.errorCode;
-        SAL_WARN( "jfw", e.message );
-    }
-    return errcode;
-}
-
 javaFrameworkError jfw_getEnabled(bool *pbEnabled)
 {
     assert(pbEnabled != nullptr);

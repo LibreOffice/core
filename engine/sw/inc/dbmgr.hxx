@@ -482,8 +482,6 @@ public:
                                         const OUString& rStreamRelPath,
                                         const OUString& rOwnURL, bool bCopyTo = false);
 
-    SwDoc* getDoc() const;
-
     /// Revoke not committed registrations in case of mail merge cancel
     SW_DLLPUBLIC void RevokeLastRegistrations();
 

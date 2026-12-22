@@ -63,22 +63,6 @@ namespace SvtHistoryOptions
     };
     UNLESS_MERGELIBS(UNOTOOLS_DLLPUBLIC) std::vector< HistoryItem > GetList(EHistoryType eHistory);
 
-    /** Append a new item to the specified list.
-
-        The oldest entry is deleted automatically when the size reaches the maximum.
-
-        @param eHistory    select right history.
-        @param sURL        URL to save in history
-        @param sFilter     filter name to save in history
-        @param sTitle      document title to save in history
-        @param sThumbnail  base64 encoded thumbnail of the item
-        @param oIsReadOnly item was opened editable or read-only
-    */
-    UNLESS_MERGELIBS(UNOTOOLS_DLLPUBLIC) void AppendItem(EHistoryType eHistory, const OUString& sURL,
-                                       const OUString& sFilter, const OUString& sTitle,
-                                       const std::optional<OUString>& sThumbnail,
-                                       std::optional<bool> oIsReadOnly);
-
     /** Delete item from the specified list.
     */
     UNLESS_MERGELIBS(UNOTOOLS_DLLPUBLIC) void DeleteItem(EHistoryType eHistory, const OUString& sURL,

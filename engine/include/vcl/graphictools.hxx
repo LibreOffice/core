@@ -309,35 +309,9 @@ public:
         hatching, texture and solid fill color are ignored.
      */
     FillType        getFillType         () const { return maFillType;}
-    /** Get transformation applied to hatch, gradient or texture during fill
 
-        A fill operation generally starts at the top left position of
-        the object's bounding box. At that position (if tiling is on,
-        also all successive positions), the specified fill graphic is
-        rendered, after applying the fill transformation to it. For
-        example, if the fill transformation contains a translation,
-        the fill graphic is rendered at the object's bounding box's
-        top left corner plus the translation components.
-
-     */
-    void            getTransform        ( Transform& ) const;
-
-    /** Query state of texture tiling
-
-        @return true, if texture is tiled, false, if output only once.
-     */
-    bool            isTiling            () const { return mbTiling;}
     /// Get type of gradient used
     GradientType    getGradientType     () const { return maGradientType;}
-
-    /** Get the texture graphic used
-
-        The Graphic object returned is used to fill the geometry, if
-        the FillType is fillTexture. The Graphic object is always
-        assumed to be of size 1x1, the transformation is used to scale
-        it to the appropriate size.
-     */
-    void            getGraphic          ( Graphic& ) const;
 
     // mutators
     /// Set path to fill

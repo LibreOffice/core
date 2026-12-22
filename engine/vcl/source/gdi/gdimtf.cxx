@@ -525,13 +525,6 @@ void GDIMetaFile::WindStart()
         m_nCurrentActionElement = 0;
 }
 
-void GDIMetaFile::WindPrev()
-{
-    if( !m_bRecord )
-        if ( m_nCurrentActionElement > 0 )
-            --m_nCurrentActionElement;
-}
-
 void GDIMetaFile::AddAction(const rtl::Reference<MetaAction>& pAction)
 {
     m_aList.push_back( pAction );
