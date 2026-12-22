@@ -135,7 +135,6 @@ private:
 
     VclPtr<SfxNavigator> mxNavigatorDlg;
 
-    bool                        mbDocImported;
     NavigatorDragType           meDragType;
     std::vector<NavDocInfo>     maDocList;
     SfxBindings*                mpBindings;

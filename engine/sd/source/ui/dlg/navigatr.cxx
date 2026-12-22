@@ -66,7 +66,6 @@ SdNavigatorWin::SdNavigatorWin(weld::Widget* pParent, SfxBindings* pInBindings, 
     , mxDragModeMenu(m_xBuilder->weld_menu(u"dragmodemenu"_ustr))
     , mxShapeMenu(m_xBuilder->weld_menu(u"shapemenu"_ustr))
     , mxNavigatorDlg(pNavigatorDlg)
-    , mbDocImported ( false )
       // On changes of the DragType: adjust SelectionMode of TLB!
     , meDragType ( NAVIGATOR_DRAGTYPE_EMBEDDED )
     , mpBindings ( pInBindings )
@@ -332,115 +331,112 @@ IMPL_LINK(SdNavigatorWin, DropdownClickToolBoxHdl, const OUString&, rCommand, vo
 
 IMPL_LINK_NOARG(SdNavigatorWin, ClickObjectHdl, weld::TreeView&, bool)
 {
-    if( !mbDocImported || mxLbDocs->get_active() != 0 )
+    NavDocInfo* pInfo = GetDocInfo();
+
+    // if it is the active window, we jump to the page
+    if( pInfo && pInfo->IsActive() )
     {
-        NavDocInfo* pInfo = GetDocInfo();
+        OUString aStr(mxTlbObjects->get_cursor_text());
 
-        // if it is the active window, we jump to the page
-        if( pInfo && pInfo->IsActive() )
+        if( !aStr.isEmpty() )
         {
-            OUString aStr(mxTlbObjects->get_cursor_text());
+            sd::DrawDocShell* pDocShell = pInfo->mpDocShell;
+            if (!pDocShell)
+                return false;
+            sd::ViewShell* pViewShell = pDocShell->GetViewShell();
+            if (!pViewShell)
+                return false;
+            SdrView* pDrawView = pViewShell->GetDrawView();
+            if (!pDrawView)
+                return false;
 
-            if( !aStr.isEmpty() )
+            // Save the selected tree entries re-mark the objects in the view after navigation.
+            auto vSelectedEntryIds = mxTlbObjects->GetSelectedEntryIds();
+
+            // Page entries in the tree have id value 1. Object entries have id value of
+            // the address of the pointer to the object.
+            const auto aCursorEntryId = mxTlbObjects->get_cursor_id();
+            auto nCursorEntryId = aCursorEntryId.toInt64();
+            SdrObject* pCursorEntryObject = weld::fromId<SdrObject*>(aCursorEntryId);
+
+            bool bIsCursorEntrySelected(std::find(vSelectedEntryIds.begin(),
+                                                  vSelectedEntryIds.end(),
+                                                  aCursorEntryId) != vSelectedEntryIds.end());
+
+            if (bIsCursorEntrySelected)
             {
-                sd::DrawDocShell* pDocShell = pInfo->mpDocShell;
-                if (!pDocShell)
-                    return false;
-                sd::ViewShell* pViewShell = pDocShell->GetViewShell();
-                if (!pViewShell)
-                    return false;
-                SdrView* pDrawView = pViewShell->GetDrawView();
-                if (!pDrawView)
-                    return false;
+                // Set a temporary name, if need be, so the object can be navigated to.
+                bool bCursorEntryObjectHasEmptyName = false;
+                if (nCursorEntryId != 1 && pCursorEntryObject
+                        && pCursorEntryObject->GetName().isEmpty())
+                {
+                    bCursorEntryObjectHasEmptyName = true;
+                    bool bUndo = pCursorEntryObject->getSdrModelFromSdrObject().IsUndoEnabled();
+                    pCursorEntryObject->getSdrModelFromSdrObject().EnableUndo(false);
+                    pCursorEntryObject->SetName(aStr, false);
+                    pCursorEntryObject->getSdrModelFromSdrObject().EnableUndo(bUndo);
+                }
 
-                // Save the selected tree entries re-mark the objects in the view after navigation.
-                auto vSelectedEntryIds = mxTlbObjects->GetSelectedEntryIds();
+                // All objects are unmarked when navigating to an object.
+                SfxStringItem aItem(SID_NAVIGATOR_OBJECT, aStr);
+                mpBindings->GetDispatcher()->ExecuteList(SID_NAVIGATOR_OBJECT,
+                                        SfxCallMode::SLOT, { &aItem });
 
-                // Page entries in the tree have id value 1. Object entries have id value of
-                // the address of the pointer to the object.
-                const auto aCursorEntryId = mxTlbObjects->get_cursor_id();
-                auto nCursorEntryId = aCursorEntryId.toInt64();
-                SdrObject* pCursorEntryObject = weld::fromId<SdrObject*>(aCursorEntryId);
+                if (bCursorEntryObjectHasEmptyName)
+                {
+                    bool bUndo = pCursorEntryObject->getSdrModelFromSdrObject().IsUndoEnabled();
+                    pCursorEntryObject->getSdrModelFromSdrObject().EnableUndo(false);
+                    pCursorEntryObject->SetName(OUString(), false);
+                    pCursorEntryObject->getSdrModelFromSdrObject().EnableUndo(bUndo);
+                }
 
-                bool bIsCursorEntrySelected(std::find(vSelectedEntryIds.begin(),
-                                                      vSelectedEntryIds.end(),
-                                                      aCursorEntryId) != vSelectedEntryIds.end());
-
+                // re-mark the objects
                 if (bIsCursorEntrySelected)
                 {
-                    // Set a temporary name, if need be, so the object can be navigated to.
-                    bool bCursorEntryObjectHasEmptyName = false;
-                    if (nCursorEntryId != 1 && pCursorEntryObject
-                            && pCursorEntryObject->GetName().isEmpty())
+                    // Mark the objects in the view that are selected in the Navigator tree.
+                    for (auto& rEntryId: vSelectedEntryIds)
                     {
-                        bCursorEntryObjectHasEmptyName = true;
-                        bool bUndo = pCursorEntryObject->getSdrModelFromSdrObject().IsUndoEnabled();
-                        pCursorEntryObject->getSdrModelFromSdrObject().EnableUndo(false);
-                        pCursorEntryObject->SetName(aStr, false);
-                        pCursorEntryObject->getSdrModelFromSdrObject().EnableUndo(bUndo);
-                    }
-
-                    // All objects are unmarked when navigating to an object.
-                    SfxStringItem aItem(SID_NAVIGATOR_OBJECT, aStr);
-                    mpBindings->GetDispatcher()->ExecuteList(SID_NAVIGATOR_OBJECT,
-                                            SfxCallMode::SLOT, { &aItem });
-
-                    if (bCursorEntryObjectHasEmptyName)
-                    {
-                        bool bUndo = pCursorEntryObject->getSdrModelFromSdrObject().IsUndoEnabled();
-                        pCursorEntryObject->getSdrModelFromSdrObject().EnableUndo(false);
-                        pCursorEntryObject->SetName(OUString(), false);
-                        pCursorEntryObject->getSdrModelFromSdrObject().EnableUndo(bUndo);
-                    }
-
-                    // re-mark the objects
-                    if (bIsCursorEntrySelected)
-                    {
-                        // Mark the objects in the view that are selected in the Navigator tree.
-                        for (auto& rEntryId: vSelectedEntryIds)
+                        if (rEntryId != "1")
                         {
-                            if (rEntryId != "1")
-                            {
-                                SdrObject* pEntryObject = weld::fromId<SdrObject*>(rEntryId);
-                                if (pEntryObject)
-                                    pDrawView->MarkObj(pEntryObject, pDrawView->GetSdrPageView());
-                            }
+                            SdrObject* pEntryObject = weld::fromId<SdrObject*>(rEntryId);
+                            if (pEntryObject)
+                                pDrawView->MarkObj(pEntryObject, pDrawView->GetSdrPageView());
                         }
                     }
                 }
-                else if (nCursorEntryId != 1 && pCursorEntryObject)
+            }
+            else if (nCursorEntryId != 1 && pCursorEntryObject)
+            {
+                // unmark
+                pDrawView->MarkObj(pCursorEntryObject, pDrawView->GetSdrPageView(), true);
+            }
+
+            // SID_NAVIGATOR_STATE invalidate is done in DrawViewShell::ExecNavigatorWin
+            // and DrawDocShell::GotoBookmark. Update the bindings here to speed up Navigator
+            // state update.
+            mpBindings->Update();
+
+            if (mxTlbObjects->IsNavigationGrabsFocus())
+            {
+                // moved here from SetGetFocusHdl. Reset the
+                // focus only if something has been selected in the
+                // document.
+                SfxViewShell* pCurSh = SfxViewShell::Current();
+
+                if ( pCurSh )
                 {
-                    // unmark
-                    pDrawView->MarkObj(pCursorEntryObject, pDrawView->GetSdrPageView(), true);
+                    vcl::Window* pShellWnd = pCurSh->GetWindow();
+                    if ( pShellWnd )
+                        pShellWnd->GrabFocus();
                 }
 
-                // SID_NAVIGATOR_STATE invalidate is done in DrawViewShell::ExecNavigatorWin
-                // and DrawDocShell::GotoBookmark. Update the bindings here to speed up Navigator
-                // state update.
-                mpBindings->Update();
-
-                if (mxTlbObjects->IsNavigationGrabsFocus())
-                {
-                    // moved here from SetGetFocusHdl. Reset the
-                    // focus only if something has been selected in the
-                    // document.
-                    SfxViewShell* pCurSh = SfxViewShell::Current();
-
-                    if ( pCurSh )
-                    {
-                        vcl::Window* pShellWnd = pCurSh->GetWindow();
-                        if ( pShellWnd )
-                            pShellWnd->GrabFocus();
-                    }
-
-                    // We navigated to an object, but the current shell may be
-                    // still the slide sorter. Explicitly try to grab the draw
-                    // shell focus, so follow-up operations work with the object
-                    // and not with the whole slide.
-                    vcl::Window* pWindow = pViewShell->GetActiveWindow();
-                    if (pWindow)
-                        pWindow->GrabFocus();
-                }
+                // We navigated to an object, but the current shell may be
+                // still the slide sorter. Explicitly try to grab the draw
+                // shell focus, so follow-up operations work with the object
+                // and not with the whole slide.
+                vcl::Window* pWindow = pViewShell->GetActiveWindow();
+                if (pWindow)
+                    pWindow->GrabFocus();
             }
         }
     }
@@ -519,16 +515,11 @@ void SdNavigatorWin::RefreshDocumentLB()
         nPos = 0;
 
     OUString aStr;
-    if( mbDocImported )
-        aStr = mxLbDocs->get_text(0);
 
     mxLbDocs->clear();
 
     // delete list of DocInfos
     maDocList.clear();
-
-    if( mbDocImported )
-        mxLbDocs->insert_text(0, aStr);
 
     ::sd::DrawDocShell* pCurrentDocShell =
           dynamic_cast< ::sd::DrawDocShell *>( SfxObjectShell::Current() );
@@ -586,15 +577,6 @@ const OUString & SdNavigatorWin::GetDragTypeSdBmpId(NavigatorDragType eDT)
 NavDocInfo* SdNavigatorWin::GetDocInfo()
 {
     sal_uInt32 nPos = mxLbDocs->get_active();
-
-    if( mbDocImported )
-    {
-        if( nPos == 0 )
-        {
-            return nullptr;
-        }
-        nPos--;
-    }
 
     return nPos < maDocList.size() ? &(maDocList[ nPos ]) : nullptr;
 }
