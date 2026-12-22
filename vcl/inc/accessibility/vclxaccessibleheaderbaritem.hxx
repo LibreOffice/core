@@ -61,8 +61,6 @@ public:
     virtual rtl::Reference<comphelper::OAccessible>
     GetAccessibleAtPoint(const css::awt::Point& aPoint) override;
     virtual void SAL_CALL grabFocus(  ) override {};
-    virtual sal_Int32 SAL_CALL getForeground() override;
-    virtual sal_Int32 SAL_CALL getBackground() override;
 
     // XAccessibleExtendedComponent
     virtual OUString SAL_CALL getToolTipText(  ) override;

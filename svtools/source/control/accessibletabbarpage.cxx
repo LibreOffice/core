@@ -285,33 +285,6 @@ void AccessibleTabBarPage::grabFocus(  )
     // no focus
 }
 
-
-sal_Int32 AccessibleTabBarPage::getForeground(  )
-{
-    OExternalLockGuard aGuard( this );
-
-    sal_Int32 nColor = 0;
-    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
-    if (pParent.is())
-        nColor = pParent->getForeground();
-
-    return nColor;
-}
-
-
-sal_Int32 AccessibleTabBarPage::getBackground(  )
-{
-    OExternalLockGuard aGuard( this );
-
-    sal_Int32 nColor = 0;
-    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
-    if (pParent.is())
-        nColor = pParent->getBackground();
-
-    return nColor;
-}
-
-
 // XAccessibleExtendedComponent
 
 OUString AccessibleTabBarPage::getTitledBorderText(  )

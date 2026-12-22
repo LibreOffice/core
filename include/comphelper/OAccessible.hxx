@@ -102,6 +102,11 @@ public:
     */
     virtual css::lang::Locale SAL_CALL getLocale(  ) override;
 
+    // default implementations that forward to the implementation of the
+    // parent accessible
+    virtual sal_Int32 SAL_CALL getForeground() override;
+    virtual sal_Int32 SAL_CALL getBackground() override;
+
     // XAccessibleExtendedAttributes
     virtual OUString SAL_CALL getExtendedAttributes() override final;
 

@@ -166,19 +166,6 @@ VCLXAccessibleHeaderBarItem::GetAccessibleAtPoint(const awt::Point&)
     return {};
 }
 
-
-sal_Int32 VCLXAccessibleHeaderBarItem::getForeground()
-{
-    return 0;
-}
-
-
-sal_Int32 VCLXAccessibleHeaderBarItem::getBackground()
-{
-    return 0;
-}
-
-
 // XAccessibleExtendedComponent
 
 OUString VCLXAccessibleHeaderBarItem::getToolTipText()

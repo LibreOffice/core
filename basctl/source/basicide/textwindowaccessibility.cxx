@@ -229,18 +229,6 @@ void SAL_CALL Paragraph::grabFocus()
 }
 
 // virtual
-sal_Int32 SAL_CALL Paragraph::getForeground()
-{
-    return 0; // TODO
-}
-
-// virtual
-sal_Int32 SAL_CALL Paragraph::getBackground()
-{
-    return 0; // TODO
-}
-
-// virtual
 ::sal_Int32 SAL_CALL Paragraph::getCaretPosition()
 {
     ensureAlive();

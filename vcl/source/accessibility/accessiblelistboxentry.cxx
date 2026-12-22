@@ -465,32 +465,6 @@ void SAL_CALL AccessibleListBoxEntry::grabFocus(  )
     // do nothing, because no focus for each item
 }
 
-sal_Int32 AccessibleListBoxEntry::getForeground(    )
-{
-    SolarMutexGuard aSolarGuard;
-    ::osl::MutexGuard aGuard( m_aMutex );
-
-    sal_Int32 nColor = 0;
-    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
-    if (pParent.is())
-        nColor = pParent->getForeground();
-
-    return nColor;
-}
-
-sal_Int32 AccessibleListBoxEntry::getBackground(  )
-{
-    SolarMutexGuard aSolarGuard;
-    ::osl::MutexGuard aGuard( m_aMutex );
-
-    sal_Int32 nColor = 0;
-    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
-    if (pParent.is())
-        nColor = pParent->getBackground();
-
-    return nColor;
-}
-
 // XAccessibleText
 
 

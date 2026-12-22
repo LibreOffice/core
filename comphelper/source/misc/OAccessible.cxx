@@ -219,6 +219,28 @@ Locale SAL_CALL OAccessible::getLocale()
     return pParent->getLocale();
 }
 
+sal_Int32 OAccessible::getForeground()
+{
+    OExternalLockGuard aGuard(this);
+
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
+        return pParent->getForeground();
+
+    return 0;
+}
+
+sal_Int32 OAccessible::getBackground()
+{
+    OExternalLockGuard aGuard(this);
+
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
+        return pParent->getBackground();
+
+    return 0;
+}
+
 std::unordered_map<OUString, OUString> OAccessible::implGetExtendedAttributes() { return {}; }
 
 OUString SAL_CALL OAccessible::getExtendedAttributes()
