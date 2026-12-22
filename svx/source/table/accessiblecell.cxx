@@ -256,17 +256,17 @@ css::awt::Rectangle AccessibleCell::implGetBounds()
         ::Point aPixelPosition( maShapeTreeInfo.GetViewForwarder()->LogicToPixel( aCellRect.TopLeft() ));
 
         // Clip the shape's bounding box with the bounding box of its parent.
-        Reference<XAccessibleComponent> xParentComponent ( getAccessibleParent(), uno::UNO_QUERY);
-        if (xParentComponent.is())
+        rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+        if (pParent.is())
         {
             // Make the coordinates relative to the parent.
-            awt::Point aParentLocation (xParentComponent->getLocationOnScreen());
+            awt::Point aParentLocation (pParent->getLocationOnScreen());
             int x = aPixelPosition.getX() - aParentLocation.X;
             int y = aPixelPosition.getY() - aParentLocation.Y;
 
             // Clip with parent (with coordinates relative to itself).
             ::tools::Rectangle aBBox ( x, y, x + aPixelSize.getWidth(), y + aPixelSize.getHeight());
-            awt::Size aParentSize (xParentComponent->getSize());
+            awt::Size aParentSize (pParent->getSize());
             ::tools::Rectangle aParentBBox (0,0, aParentSize.Width, aParentSize.Height);
             aBBox = aBBox.GetIntersection (aParentBBox);
             aBoundingBox = awt::Rectangle ( aBBox.Left(), aBBox.Top(), aBBox.getOpenWidth(), aBBox.getOpenHeight());
