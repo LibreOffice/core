@@ -172,12 +172,9 @@ void SAL_CALL ScAccessiblePreviewHeaderCell::grabFocus()
 {
     SolarMutexGuard aGuard;
     ensureAlive();
-    if (getAccessibleParent().is())
-    {
-        uno::Reference<XAccessibleComponent> xAccessibleComponent(getAccessibleParent()->getAccessibleContext(), uno::UNO_QUERY);
-        if (xAccessibleComponent.is())
-            xAccessibleComponent->grabFocus();
-    }
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
+        pParent->grabFocus();
 }
 
 //=====  XAccessibleContext  ==============================================
@@ -268,17 +265,11 @@ tools::Rectangle ScAccessiblePreviewHeaderCell::GetBoundingBox()
         const ScPreviewColRowInfo& rRowInfo = mpTableInfo->GetRowInfo()[maCellPos.Row()];
 
         tools::Rectangle aCellRect( rColInfo.nPixelStart, rRowInfo.nPixelStart, rColInfo.nPixelEnd, rRowInfo.nPixelEnd );
-        uno::Reference<XAccessible> xAccParent = getAccessibleParent();
-        if (xAccParent.is())
+        rtl::Reference<comphelper::OAccessible> pAccParent = GetAccessibleParent();
+        if (pAccParent.is())
         {
-            uno::Reference<XAccessibleContext> xAccParentContext = xAccParent->getAccessibleContext();
-            uno::Reference<XAccessibleComponent> xAccParentComp (xAccParentContext, uno::UNO_QUERY);
-            if (xAccParentComp.is())
-            {
-                tools::Rectangle aParentRect(
-                    vcl::unohelper::ConvertToVCLRect(xAccParentComp->getBounds()));
-                aCellRect.Move(-aParentRect.Left(), -aParentRect.Top());
-            }
+            tools::Rectangle aParentRect(vcl::unohelper::ConvertToVCLRect(pAccParent->getBounds()));
+            aCellRect.Move(-aParentRect.Left(), -aParentRect.Top());
         }
         return aCellRect;
     }
