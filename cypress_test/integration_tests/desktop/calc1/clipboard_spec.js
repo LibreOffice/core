@@ -1,4 +1,4 @@
-/* global describe it cy beforeEach require Cypress */
+/* global describe it cy beforeEach expect require Cypress */
 
 var helper = require('../../common/helper');
 var calcHelper = require('../../common/calc_helper');
@@ -497,4 +497,41 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Calc clipboard tests.', { 
 		cy.cGet('#PasteSpecialDialog .ui-treeview-cell-text:contains("Markdown")')
 			.should('be.visible');
 	});
+
+	it('A fast copy shows no progress indicator', function() {
+		// Given A1 is selected (from beforeEach), a test clipboard where write()
+		// resolves right away, and a count of the calls to _showCopyProgress()
+		// so a transient snackbar does not go unnoticed:
+		cy.window().then(win => {
+			var clip = win['0'].app.map._clip;
+			clip._dummyClipboard = {
+				write: function() { return Promise.resolve(); },
+			};
+			win._showCopyProgressCalls = 0;
+			var orig = clip._showCopyProgress.bind(clip);
+			clip._showCopyProgress = function() {
+				win._showCopyProgressCalls++;
+				return orig();
+			};
+		});
+
+		// When copying:
+		helper.copy();
+
+		// Then _showCopyProgress() is never called (the 500ms timer gets
+		// cancelled before it fires) and the snackbar never appears in the DOM:
+		// Without the accompanying fix in place, this test would have failed,
+		// a copy indicator was shown instantly.
+		cy.window().should(win => {
+			expect(win['0'].app.map._clip._copyInProgress, 'copy still in progress').to.not.equal(true);
+			expect(win._showCopyProgressCalls, '_showCopyProgress call count').to.equal(0);
+		});
+		cy.cGet('#snackbar').should('not.exist');
+
+		// Restore _showCopyProgress so sibling tests see the prototype method:
+		cy.window().then(win => {
+			delete win['0'].app.map._clip._showCopyProgress;
+		});
+	});
+
 });

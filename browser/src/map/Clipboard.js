@@ -38,6 +38,8 @@ window.L.Clipboard = window.L.Class.extend({
 		this._isActionCopy = false;
 		// Is handling a 'copy-markdown' in progress?
 		this._copyAsMarkdown = false;
+		// Label of the copy progress indicator.
+		this._copyProgressLabel = _('Copying to clipboard');
 
 		var div = document.createElement('div');
 		this._dummyDiv = div;
@@ -867,6 +869,11 @@ window.L.Clipboard = window.L.Class.extend({
 
 		this._unoCommandForCopyCutPaste = cmd;
 
+		// If we are trying to do a notebookbar paste before the copy finished, show the indicator.
+		if (operation === 'paste' && this._copyInProgress) {
+			this._showCopyProgress();
+		}
+
 		if (operation === 'paste') {
 			// Execute the operation on the active editeng widget, not on the document.
 			const editengineForPaste = this._activeEditEngine();
@@ -1095,6 +1102,8 @@ window.L.Clipboard = window.L.Class.extend({
 			await this._asyncAttemptNavigatorClipboardWriteInner(params);
 		} finally {
 			this._copyInProgress = false;
+			// Hide the copy progress indicator if we have one.
+			this._hideCopyProgress();
 		}
 	},
 
@@ -1164,9 +1173,9 @@ window.L.Clipboard = window.L.Class.extend({
 		// On the mobile UI the space is limited, so no indicator there, either.
 		const mobileUI = window.mode.phoneView() || window.mode.tabletView();
 		const showProgress = !disableCopy && !mobileUI;
-		const progressLabel = _('Copying to clipboard');
 		if (showProgress) {
-			this._map.uiManager.showProgressBar(progressLabel, undefined, undefined, -1, undefined, /*infinite=*/true);
+			this._copyProgressTimer = app.timerRegistry.setTimeout(
+				'copy-progress', this._showCopyProgress.bind(this), 500);
 		}
 
 		// Marker write: put a synchronous stub on the clipboard before the real content.
@@ -1230,11 +1239,35 @@ window.L.Clipboard = window.L.Class.extend({
 			this._warnCopyPaste();
 			// Prefetch selection, so next time copy will work with the keyboard.
 			app.socket.sendMessage('gettextselection mimetype=text/html,text/plain;charset=utf-8');
-		} finally {
-			// Hide progress indicator.
-			if (showProgress) {
-				this._map.uiManager.closeSnackbarWithLabel(progressLabel);
-			}
+		}
+	},
+
+	// Shows the copy progress indicator, usually called with a delay after the copy started.
+	_showCopyProgress: function() {
+		if (this._copyProgressTimer) {
+			app.timerRegistry.clearTimeout(this._copyProgressTimer);
+			this._copyProgressTimer = null;
+		}
+		if (this._copyProgressShown) {
+			return;
+		}
+		// On the mobile UI the space is limited, so no indicator there.
+		if (window.mode.phoneView() || window.mode.tabletView()) {
+			return;
+		}
+		this._copyProgressShown = true;
+		this._map.uiManager.showProgressBar(this._copyProgressLabel, undefined, undefined, -1, undefined, /*infinite=*/true);
+	},
+
+	// Hides the copy progress indicator, if it's visible.
+	_hideCopyProgress: function() {
+		if (this._copyProgressTimer) {
+			app.timerRegistry.clearTimeout(this._copyProgressTimer);
+			this._copyProgressTimer = null;
+		}
+		if (this._copyProgressShown) {
+			this._copyProgressShown = false;
+			this._map.uiManager.closeSnackbarWithLabel(this._copyProgressLabel);
 		}
 	},
 
@@ -1552,6 +1585,11 @@ window.L.Clipboard = window.L.Class.extend({
 			return;
 
 		window.app.console.log('Paste');
+
+		// If we are trying to do a Ctrl-V paste before the copy finished, show the indicator.
+		if (this._copyInProgress) {
+			this._showCopyProgress();
+		}
 
 		// Paste to the active editeng widget, not to the document.
 		const editengine = this._pendingEditEnginePaste;
