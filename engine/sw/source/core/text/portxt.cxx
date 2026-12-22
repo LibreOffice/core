@@ -342,7 +342,7 @@ sal_uInt16 SwTextPortion::GetMaxComp(const SwTextFormatInfo& rInf) const
 }
 
 void SwTextPortion::SetSpacing( SwTextFormatInfo &rInf, SwTextGuess const &rGuess,
-                const sal_Int32 nSpaces, const sal_Int16 nWidthOf10Spaces )
+                const sal_Int32 nSpaces, const SwTwips nWidthOf10Spaces )
 {
     // TODO allow letter spacing and glyph scaling in single word lines, too
     if ( nSpaces == 0 )
@@ -371,7 +371,7 @@ void SwTextPortion::SetSpacing( SwTextFormatInfo &rInf, SwTextGuess const &rGues
     // adjust hyphen: remove hyphen width from the line width, because
     // hyphen mark and optional text of the alternative hyphenation will
     // be in an extra portion
-    sal_Int16 nHyphenWidth = 0;
+    SwTwips nHyphenWidth = 0;
     if( rGuess.HyphWord().is() && rGuess.BreakPos() > rInf.GetLineStart()
             && ( rGuess.BreakPos() > rInf.GetIdx() ||
                ( rInf.GetLast() && ! rInf.GetLast()->IsFlyPortion() ) ) )
@@ -594,7 +594,7 @@ bool SwTextPortion::Format_( SwTextFormatInfo &rInf )
             bool bIsPortion = rInf.GetLineWidth() < rInf.GetBreakWidth();
 
             // measure ten spaces for higher precision
-            sal_Int16 nSpaceWidth = rInf.GetTextSize(u"          "_ustr).Width();
+            SwTwips nSpaceWidth = rInf.GetTextSize(u"          "_ustr).Width();
             sal_Int32 nRealSpaces = rInf.GetLineSpaceCount( pGuess->BreakPos() );
 
             bool bOrigHyphenated = pGuess->HyphWord().is() &&

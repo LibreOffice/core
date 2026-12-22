@@ -156,7 +156,7 @@ bool SwTextGuess::maybeAdjustPositionsForBlockAdjust(tools::Long& rMaxSizeDiff,
 // otherwise possible break or hyphenation position is determined
 bool SwTextGuess::Guess( const SwTextPortion& rPor, SwTextFormatInfo &rInf,
                             const sal_uInt16 nPorHeight, sal_Int32 nSpacesInLine,
-                            sal_uInt16 nPropWordSpacing, sal_Int16 nSpaceWidth )
+                            sal_uInt16 nPropWordSpacing, SwTwips nSpaceWidth )
 {
     m_nCutPos = rInf.GetIdx();
 
