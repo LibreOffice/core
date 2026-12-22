@@ -706,6 +706,7 @@ $(WORKDIR)/Clean/LinkTarget/% :
 			) \
 		$(call gb_LinkTarget_get_headers_target,$(LINKTARGET)) \
 		$(call gb_LinkTarget_get_objects_list,$(LINKTARGET)) \
+		$(call gb_LinkTarget_get_flags_target,$(LINKTARGET)) \
 		$(call gb_LinkTarget_get_pch_timestamp,$(LINKTARGETMAKEFILENAME)) \
 		$(call gb_LinkTarget_get_pch_reuse_timestamp,$(LINKTARGETMAKEFILENAME)) \
 		$(ILIBTARGET) \
@@ -990,6 +991,8 @@ $(call gb_LinkTarget_get_target,$(1)) : T_CXX :=
 $(call gb_LinkTarget_get_target,$(1)) : T_USE_LD := $(USE_LD)
 $(call gb_LinkTarget_get_target,$(1)) : T_LTOFLAGS := $(gb_LTOFLAGS)
 $(call gb_LinkTarget_get_target,$(1)) : T_PREJS :=
+$(call gb_LinkTarget_get_flags_target,$(1)) :| \
+	$(dir $(call gb_LinkTarget_get_flags_target,$(1))).dir
 
 ifeq ($(gb_FULLDEPS),$(true))
 ifeq (depcache:,$(filter depcache,$(.FEATURES)):$(gb_PARTIAL_BUILD))
@@ -1478,13 +1481,26 @@ endef
 
 # An object built from an unpacked tarball rebuilds whenever the tarball is unpacked again, because
 # tar keeps the release dates of the files. The tarball name is the first path element after
-# UnpackedTarball/ in the source file name.
-# call gb_LinkTarget__use_unpacked_source,objecttarget,sourcefile
+# UnpackedTarball/ in the source file name. The object also rebuilds when the flags of its link
+# target change.
+# call gb_LinkTarget__use_unpacked_source,objecttarget,sourcefile,linktarget
 define gb_LinkTarget__use_unpacked_source
 $(if $(filter UnpackedTarball/%,$(2)),\
-$(1) : $(call gb_UnpackedTarball_get_final_target,$(firstword $(subst /, ,$(patsubst UnpackedTarball/%,%,$(2))))))
+$(1) : \
+	$(call gb_UnpackedTarball_get_final_target,$(word 2,$(subst /, ,$(2)))) \
+	$(call gb_LinkTarget_get_flags_target,$(3)))
 
 endef
+
+# Only flags common to the whole link target: T_CFLAGS and the like can differ between its objects.
+# Tarballs do not use the defines that dbglevel= and timelog= change.
+gb_LinkTarget__flags = $(strip $(filter-out -DOSL_DEBUG_LEVEL=% -DTIMELOG,$(DEFS)) $(INCLUDE) \
+	$(T_CFLAGS_APPEND) $(T_CXXFLAGS_APPEND) $(T_OBJCFLAGS_APPEND) $(T_OBJCXXFLAGS_APPEND) \
+	$(T_NASMFLAGS_APPEND))
+
+# unchanged flags keep the time stamp
+$(WORKDIR)/LinkTarget/%.flags : $(gb_Helper_PHONY)
+	$(if $(subst x$(gb_LinkTarget__flags)x,,x$(file <$@)x),$(file >$@,$(gb_LinkTarget__flags)))
 
 # call gb_LinkTarget_add_generated_c_object,linktarget,sourcefile,cflags,linktargetmakefilename
 define gb_LinkTarget_add_generated_c_object
@@ -1497,7 +1513,7 @@ $(call gb_GenCObject_get_target,$(2)) : $(call gb_GenCObject_get_source,$(2),$(1
 # That's why we need this order-only dependency on gb_Helper_MISCDUMMY
 $(call gb_GenCObject_get_source,$(2),$(1)) : | $(gb_Helper_MISCDUMMY)
 $(call gb_GenCObject_get_target,$(2)) : | $(call gb_LinkTarget_get_headers_target,$(1))
-$(call gb_LinkTarget__use_unpacked_source,$(call gb_GenCObject_get_target,$(2)),$(2))
+$(call gb_LinkTarget__use_unpacked_source,$(call gb_GenCObject_get_target,$(2)),$(2),$(1))
 $(call gb_GenCObject_get_target,$(2)) : WARNINGS_NOT_ERRORS := $(true)
 $(call gb_GenCObject_get_target,$(2)) : GEN_C_SOURCE := $(call gb_GenCObject_get_source,$(2),$(1))
 $(call gb_GenCObject_get_target,$(2)) : T_CFLAGS += $(call gb_LinkTarget__get_cflags,$(4)) $(3)
@@ -1524,7 +1540,7 @@ $(call gb_GenCxxObject_get_target,$(2)) : $(call gb_GenCxxObject_get_source,$(2)
 # That's why we need this order-only dependency on gb_Helper_MISCDUMMY
 $(call gb_GenCxxObject_get_source,$(2),$(1)) : | $(gb_Helper_MISCDUMMY)
 $(call gb_GenCxxObject_get_target,$(2)) : | $(call gb_LinkTarget_get_headers_target,$(1))
-$(call gb_LinkTarget__use_unpacked_source,$(call gb_GenCxxObject_get_target,$(2)),$(2))
+$(call gb_LinkTarget__use_unpacked_source,$(call gb_GenCxxObject_get_target,$(2)),$(2),$(1))
 $(call gb_GenCxxObject_get_target,$(2)) : WARNINGS_NOT_ERRORS := $(if $(gb_LinkTarget_GENCXX_WERROR_$(call gb_LinkTarget__get_workdir_linktargetname,$(1))),,$(true))
 $(call gb_GenCxxObject_get_target,$(2)) : T_CXXFLAGS += $(call gb_LinkTarget__get_cxxflags,$(4)) $(3) $(5)
 $(call gb_GenCxxObject_get_target,$(2)) : OBJECT_HAS_EXTRA_CXXFLAGS := $(if $(strip $(3)),1)
@@ -1560,7 +1576,7 @@ $(call gb_GenObjCObject_get_target,$(2)) : $(call gb_GenObjCObject_get_source,$(
 # That's why we need this order-only dependency on gb_Helper_MISCDUMMY
 $(call gb_GenObjCObject_get_source,$(2)) : | $(gb_Helper_MISCDUMMY)
 $(call gb_GenObjCObject_get_target,$(2)) : | $(call gb_LinkTarget_get_headers_target,$(1))
-$(call gb_LinkTarget__use_unpacked_source,$(call gb_GenObjCObject_get_target,$(2)),$(2))
+$(call gb_LinkTarget__use_unpacked_source,$(call gb_GenObjCObject_get_target,$(2)),$(2),$(1))
 $(call gb_GenObjCObject_get_target,$(2)) : WARNINGS_NOT_ERRORS := $(true)
 $(call gb_GenObjCObject_get_target,$(2)) : T_OBJCFLAGS += $(call gb_LinkTarget__get_objcflags,$(4)) $(3)
 $(call gb_GenObjCObject_get_target,$(2)) : \
@@ -1586,7 +1602,7 @@ $(call gb_GenAsmObject_get_target,$(2)) : $(call gb_GenAsmObject_get_source,$(2)
 # That's why we need this order-only dependency on gb_Helper_MISCDUMMY
 $(call gb_GenAsmObject_get_source,$(2)) : | $(gb_Helper_MISCDUMMY)
 $(call gb_GenAsmObject_get_target,$(2)) : | $(call gb_LinkTarget_get_headers_target,$(1))
-$(call gb_LinkTarget__use_unpacked_source,$(call gb_GenAsmObject_get_target,$(2)),$(2))
+$(call gb_LinkTarget__use_unpacked_source,$(call gb_GenAsmObject_get_target,$(2)),$(2),$(1))
 $(call gb_GenAsmObject_get_target,$(2)) : T_ASMFLAGS += $(call gb_LinkTarget__get_asmflags,$(4)) $(3)
 $(call gb_GenAsmObject_get_target,$(2)) : \
 	OBJECTOWNER := $(call gb_Object__owner,$(2),$(1))
@@ -1611,7 +1627,7 @@ $(call gb_GenNasmObject_get_target,$(2)) : $(call gb_GenNasmObject_get_source,$(
 # That's why we need this order-only dependency on gb_Helper_MISCDUMMY
 $(call gb_GenNasmObject_get_source,$(2)) : | $(gb_Helper_MISCDUMMY)
 $(call gb_GenNasmObject_get_target,$(2)) : | $(call gb_LinkTarget_get_headers_target,$(1))
-$(call gb_LinkTarget__use_unpacked_source,$(call gb_GenNasmObject_get_target,$(2)),$(2))
+$(call gb_LinkTarget__use_unpacked_source,$(call gb_GenNasmObject_get_target,$(2)),$(2),$(1))
 $(call gb_GenNasmObject_get_target,$(2)) : T_NASMFLAGS += $(call gb_LinkTarget__get_nasmflags,$(4)) $(3)
 $(call gb_GenNasmObject_get_target,$(2)) : \
 	OBJECTOWNER := $(call gb_Object__owner,$(2),$(1))
@@ -1636,6 +1652,7 @@ $(call gb_GenObjCxxObject_get_target,$(2)) : $(call gb_GenObjCxxObject_get_sourc
 # That's why we need this order-only dependency on gb_Helper_MISCDUMMY
 $(call gb_GenObjCxxObject_get_source,$(2)) : | $(gb_Helper_MISCDUMMY)
 $(call gb_GenObjCxxObject_get_target,$(2)) : | $(call gb_LinkTarget_get_headers_target,$(1))
+$(call gb_LinkTarget__use_unpacked_source,$(call gb_GenObjCxxObject_get_target,$(2)),$(2),$(1))
 $(call gb_GenObjCxxObject_get_target,$(2)) : WARNINGS_NOT_ERRORS := $(true)
 $(call gb_GenObjCxxObject_get_target,$(2)) : T_OBJCXXFLAGS += $(call gb_LinkTarget__get_objcxxflags,$(4)) $(3)
 $(call gb_GenObjCxxObject_get_target,$(2)) : \
