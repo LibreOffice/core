@@ -596,14 +596,8 @@ sal_Bool VCLXAccessibleEdit::setText( const OUString& sText )
 
 bool VCLXAccessibleEdit::isComboBoxChild()
 {
-    Reference<XAccessible> xParent = getAccessibleParent();
-    if (xParent.is())
-    {
-        Reference<XAccessibleContext> xParentContext = xParent->getAccessibleContext();
-        if (xParentContext.is() && xParentContext->getAccessibleRole() == AccessibleRole::COMBO_BOX)
-            return true;
-    }
-    return false;
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    return pParent.is() && pParent->getAccessibleRole() == AccessibleRole::COMBO_BOX;
 }
 
 bool VCLXAccessibleEdit::isEditable()
