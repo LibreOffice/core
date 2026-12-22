@@ -186,7 +186,7 @@ OUString VCLXAccessibleEdit::getAccessibleName()
 
     // for combobox edit, return name of the parent
     if (isComboBoxChild())
-        return getAccessibleParent()->getAccessibleContext()->getAccessibleName();
+        return GetAccessibleParent()->getAccessibleName();
 
     return VCLXAccessibleTextComponent::getAccessibleName();
 }
