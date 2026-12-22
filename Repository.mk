@@ -567,6 +567,7 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,reportbuilder, \
 
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,writer, \
 	hwp3 \
+	hwpx \
 	$(if $(ENABLE_LWP),lwpft) \
 	msword \
 	swd \
