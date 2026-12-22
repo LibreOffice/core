@@ -250,18 +250,14 @@ awt::Rectangle OAccessibleMenuItemComponent::implGetBounds()
             awt::Point aWindowScreenLoc = vcl::unohelper::ConvertToAWTPoint(aRect.TopLeft());
 
             // get position of accessible parent in screen coordinates
-            Reference< XAccessible > xParent = getAccessibleParent();
-            if ( xParent.is() )
+            rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+            if (pParent.is())
             {
-                Reference< XAccessibleComponent > xParentComponent( xParent->getAccessibleContext(), UNO_QUERY );
-                if ( xParentComponent.is() )
-                {
-                    awt::Point aParentScreenLoc = xParentComponent->getLocationOnScreen();
+                awt::Point aParentScreenLoc = pParent->getLocationOnScreen();
 
-                    // calculate bounding rectangle of the item relative to the accessible parent
-                    aBounds.X += aWindowScreenLoc.X - aParentScreenLoc.X;
-                    aBounds.Y += aWindowScreenLoc.Y - aParentScreenLoc.Y;
-                }
+                // calculate bounding rectangle of the item relative to the accessible parent
+                aBounds.X += aWindowScreenLoc.X - aParentScreenLoc.X;
+                aBounds.Y += aWindowScreenLoc.Y - aParentScreenLoc.Y;
             }
         }
     }
