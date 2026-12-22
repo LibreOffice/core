@@ -2145,6 +2145,7 @@ namespace xmloff::token {
         XML_USE_INDEX_SOURCE_STYLES,
         XML_USE_KEYS_AS_ENTRIES,
         XML_USE_LABEL,
+        XML_USE_LABELS,
         XML_USE_MATH_OBJECTS,
         XML_USE_OBJECTS,
         XML_USE_OPTIMAL_COLUMN_WIDTH,

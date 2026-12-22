@@ -2056,6 +2056,7 @@ use-index-marks
 use-index-source-styles
 use-keys-as-entries
 use-label
+use-labels
 use-math-objects
 use-objects
 use-optimal-column-width

@@ -59,6 +59,8 @@ ScXMLConsolidationContext::ScXMLConsolidationContext(
                         aTargetAddr, aIter.toString(), *pDoc, ::formula::FormulaGrammar::CONV_OOO, nOffset );
                 }
                 break;
+            case XML_ELEMENT( TABLE, XML_USE_LABELS ):
+            // Our own files had this spelling, which is not in ODF.
             case XML_ELEMENT( TABLE, XML_USE_LABEL ):
                 sUseLabel = aIter.toString();
             break;
