@@ -25,6 +25,11 @@ void writeCells(tools::JsonWriter& rWriter, const ScRange& rCells)
     rWriter.put("endRow", sal_Int32(rCells.aEnd.Row()));
 }
 
+OUString BlockKey::toString() const
+{
+    return OUString::number(mnRow) + ":" + OUString::number(mnColumn);
+}
+
 OString blockCellsJson(const std::map<BlockKey, ScRange>& rBlockCells)
 {
     tools::JsonWriter aWriter;
@@ -33,8 +38,8 @@ OString blockCellsJson(const std::map<BlockKey, ScRange>& rBlockCells)
         for (const auto& [rKey, rCells] : rBlockCells)
         {
             auto aEntry = aWriter.startStruct();
-            aWriter.put("blockRow", rKey.first);
-            aWriter.put("blockColumn", rKey.second);
+            aWriter.put("blockRow", rKey.mnRow);
+            aWriter.put("blockColumn", rKey.mnColumn);
             writeCells(aWriter, rCells);
         }
     }

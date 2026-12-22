@@ -13,10 +13,12 @@
 
 #include <address.hxx>
 #include <rtl/string.hxx>
+#include <rtl/ustring.hxx>
 #include <sal/types.h>
 #include <svx/VectorPart.hxx>
 #include <tools/color.hxx>
 
+#include <compare>
 #include <functional>
 #include <map>
 #include <string_view>
@@ -32,8 +34,29 @@ class JsonWriter;
 /// objects and the tracked changes, each named by an id and carried by one block.
 namespace sc::vector
 {
-/// A block of cells, by block row and block column.
-using BlockKey = std::pair<sal_Int32, sal_Int32>;
+/// The number of rows in a block of cells.
+constexpr SCROW constBlockRows = 64;
+/// The number of columns in a block of cells.
+constexpr SCCOL constBlockColumns = 16;
+
+/// A block of cells, by block row and block column. The keys sort by row, then by column.
+struct BlockKey
+{
+    sal_Int32 mnRow = 0;
+    sal_Int32 mnColumn = 0;
+
+    auto operator<=>(const BlockKey&) const = default;
+
+    SCROW firstRow() const { return mnRow * constBlockRows; }
+    SCCOL firstColumn() const { return SCCOL(mnColumn * constBlockColumns); }
+    /// Not clamped to the sheet, so it can be past the last row or column.
+    SCROW lastRow() const { return firstRow() + constBlockRows - 1; }
+    SCCOL lastColumn() const { return SCCOL(firstColumn() + constBlockColumns - 1); }
+
+    /// The block as "row:column", the way a request and an answer name it.
+    OUString toString() const;
+};
+
 using Version = svx::vector::Version;
 
 struct EntryState

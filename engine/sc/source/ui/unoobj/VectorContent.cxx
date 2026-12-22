@@ -89,6 +89,8 @@
 #include <vector>
 
 using namespace drawinglayer;
+using sc::vector::constBlockColumns;
+using sc::vector::constBlockRows;
 using svx::vector::Version;
 
 namespace
@@ -958,9 +960,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
             // the request before the answer came.
             auto aAsked = rWriter.startArray("blocks");
             for (const BlockRequest& rRequest : rBlocks)
-                rWriter.putSimpleValue(
-                    rtl::Concat2View(OUString::number(rRequest.maKey.first) + ":"
-                                     + OUString::number(rRequest.maKey.second)));
+                rWriter.putSimpleValue(rRequest.maKey.toString());
         }
     };
     // The order of the drawing objects follows the blocks, and a whole answer carries it too, so
@@ -1027,8 +1027,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
                 BlockState& rBlock = rState.maBlocks[rKey];
                 if (!rBlock.dirty())
                     continue;
-                rWriter.putSimpleValue(rtl::Concat2View(OUString::number(rKey.first) + ":"
-                                                        + OUString::number(rKey.second)));
+                rWriter.putSimpleValue(rKey.toString());
                 rBlock.mbStaleSent = true;
             }
         }
@@ -1094,15 +1093,15 @@ void VectorContent::writeBlockEntry(tools::JsonWriter& rWriter, const SheetState
                                     const BlockKey& rKey, const BlockState& rBlock, Version nFrom,
                                     std::set<sal_Int32>& rTextStyles)
 {
-    const sal_Int32 nStartRow = rKey.first * constBlockRows;
+    const sal_Int32 nStartRow = rKey.firstRow();
     auto aEntry = rWriter.startStruct();
     rWriter.put("kind", "cells");
-    rWriter.put("blockRow", rKey.first);
-    rWriter.put("blockColumn", rKey.second);
+    rWriter.put("blockRow", rKey.mnRow);
+    rWriter.put("blockColumn", rKey.mnColumn);
     rWriter.put("startRow", nStartRow);
-    rWriter.put("startColumn", sal_Int32(rKey.second * constBlockColumns));
-    rWriter.put("endRow", sal_Int32((rKey.first + 1) * constBlockRows - 1));
-    rWriter.put("endColumn", sal_Int32((rKey.second + 1) * constBlockColumns - 1));
+    rWriter.put("startColumn", sal_Int32(rKey.firstColumn()));
+    rWriter.put("endRow", sal_Int32(rKey.lastRow()));
+    rWriter.put("endColumn", sal_Int32(rKey.lastColumn()));
     rWriter.put("version", sal_Int64(rBlock.mnVersion.get()));
     rWriter.put("from", sal_Int64(nFrom.get()));
     rWriter.putRaw(Concat2View("\"bounds\": " + rBlock.maBounds));
@@ -1311,7 +1310,7 @@ void VectorContent::resolveDirtyBlocks(SheetState& rState, bool bPush)
         for (const BlockRange& rRange : aShown)
         {
             if (rRange.holds(rKey))
-                nRows |= rRange.shownRows(rKey.first);
+                nRows |= rRange.shownRows(rKey.mnRow);
         }
         if (nRows == 0)
             continue;
@@ -1333,7 +1332,7 @@ sal_uInt64 VectorContent::firstBuiltRows(const SheetState& rState, const BlockKe
     for (const BlockRange& rRange : rShown)
     {
         if (rRange.holds(rKey))
-            nRows |= rRange.shownRows(rKey.first);
+            nRows |= rRange.shownRows(rKey.mnRow);
     }
     // The browser moves only the blocks older than a shift, as for the blocks built for a push.
     if (nRows == 0 || isShifted(rState, rKey))
@@ -1343,8 +1342,8 @@ sal_uInt64 VectorContent::firstBuiltRows(const SheetState& rState, const BlockKe
 
 bool VectorContent::isShifted(const SheetState& rState, const BlockKey& rKey)
 {
-    const SCROW nStartRow = rKey.first * constBlockRows;
-    const SCCOL nStartColumn = rKey.second * constBlockColumns;
+    const SCROW nStartRow = rKey.firstRow();
+    const SCCOL nStartColumn = rKey.firstColumn();
     for (const Shift& rShift : rState.maShifts)
     {
         // The cells from the first removed or inserted row or column on changed.
@@ -1380,8 +1379,7 @@ void VectorContent::writeStaleBlocks(tools::JsonWriter& rWriter, const SheetStat
         // An object in a block out of view may give it a new version before the block is built
         // again, and the push then writes its entry with only the object.
         if (rBlock.dirty() && (!rBlock.mbStaleSent || isPushed(rBlock, nSince)))
-            rWriter.putSimpleValue(
-                rtl::Concat2View(OUString::number(rKey.first) + ":" + OUString::number(rKey.second)));
+            rWriter.putSimpleValue(rKey.toString());
     }
 }
 
@@ -1591,11 +1589,10 @@ VectorContent::writeBlockContent(const SheetState& rState, const BlockKey& rKey,
 {
     ScDocument& rDocument = mrDocShell.GetDocument();
     const SCTAB nTab = rState.mnTab;
-    const SCROW nStartRow = rKey.first * constBlockRows;
-    const SCCOL nStartColumn = rKey.second * constBlockColumns;
-    const SCROW nEndRow = std::min<SCROW>(nStartRow + constBlockRows - 1, rDocument.MaxRow());
-    const SCCOL nEndColumn
-        = std::min<SCCOL>(nStartColumn + constBlockColumns - 1, rDocument.MaxCol());
+    const SCROW nStartRow = rKey.firstRow();
+    const SCCOL nStartColumn = rKey.firstColumn();
+    const SCROW nEndRow = std::min<SCROW>(rKey.lastRow(), rDocument.MaxRow());
+    const SCCOL nEndColumn = std::min<SCCOL>(rKey.lastColumn(), rDocument.MaxCol());
     std::vector<bool> aContentRows(nEndRow - nStartRow + 1);
     for (size_t nIndex = 0; nIndex < aContentRows.size(); ++nIndex)
         aContentRows[nIndex] = isBuiltRow(nRows, nIndex);
@@ -1658,13 +1655,12 @@ std::set<VectorContent::BlockKey> VectorContent::reachingBlocks(const ScDocument
                                                                SCTAB nTab, const BlockKey& rKey)
 {
     std::set<BlockKey> aBlocks;
-    if (rKey.first < 2 && rKey.second < 2)
+    if (rKey.mnRow < 2 && rKey.mnColumn < 2)
         return aBlocks;
-    const SCROW nStartRow = rKey.first * constBlockRows;
-    const SCCOL nStartColumn = rKey.second * constBlockColumns;
-    const SCROW nEndRow = std::min<SCROW>(nStartRow + constBlockRows - 1, rDocument.MaxRow());
-    const SCCOL nEndColumn
-        = std::min<SCCOL>(nStartColumn + constBlockColumns - 1, rDocument.MaxCol());
+    const SCROW nStartRow = rKey.firstRow();
+    const SCCOL nStartColumn = rKey.firstColumn();
+    const SCROW nEndRow = std::min<SCROW>(rKey.lastRow(), rDocument.MaxRow());
+    const SCCOL nEndColumn = std::min<SCCOL>(rKey.lastColumn(), rDocument.MaxCol());
 
     auto addFirstCellBlock = [&](SCCOL nColumn, SCROW nRow)
     {
@@ -1674,7 +1670,7 @@ std::set<VectorContent::BlockKey> VectorContent::reachingBlocks(const ScDocument
         SCROW nFirstRow = nRow;
         rDocument.ExtendOverlapped(nFirstColumn, nFirstRow, nColumn, nRow, nTab);
         const BlockKey aBlock = blockOf(nFirstColumn, nFirstRow);
-        if (aBlock.first <= rKey.first - 2 || aBlock.second <= rKey.second - 2)
+        if (aBlock.mnRow <= rKey.mnRow - 2 || aBlock.mnColumn <= rKey.mnColumn - 2)
             aBlocks.insert(aBlock);
     };
 
@@ -1700,7 +1696,7 @@ std::set<VectorContent::BlockKey> VectorContent::reachingBlocks(const ScDocument
         {
             if (nFirstVisibleRow < 0)
                 nFirstVisibleRow = nRow;
-            if (rKey.second >= 2
+            if (rKey.mnColumn >= 2
                 && rDocument.HasAttrib(nColumn, nRow, nTab, nColumn, nLastRow, nTab,
                                        HasAttrFlags::Overlapped))
             {
@@ -1710,7 +1706,7 @@ std::set<VectorContent::BlockKey> VectorContent::reachingBlocks(const ScDocument
         }
         nRow = nLastRow + 1;
     }
-    if (nFirstVisibleRow >= 0 && rKey.first >= 2
+    if (nFirstVisibleRow >= 0 && rKey.mnRow >= 2
         && rDocument.HasAttrib(nColumn, nFirstVisibleRow, nTab, nEndColumn, nFirstVisibleRow, nTab,
                                HasAttrFlags::Overlapped))
     {
@@ -1727,23 +1723,22 @@ VectorContent::OverflowSources VectorContent::overflowSources(ScDocument& rDocum
                                                               const BlockKey& rKey,
                                                               bool bFromRight)
 {
-    const SCROW nStartRow = rKey.first * constBlockRows;
-    const SCCOL nStartColumn = rKey.second * constBlockColumns;
-    const SCROW nEndRow = std::min<SCROW>(nStartRow + constBlockRows - 1, rDocument.MaxRow());
-    const SCCOL nEndColumn
-        = std::min<SCCOL>(nStartColumn + constBlockColumns - 1, rDocument.MaxCol());
+    const SCROW nStartRow = rKey.firstRow();
+    const SCCOL nStartColumn = rKey.firstColumn();
+    const SCROW nEndRow = std::min<SCROW>(rKey.lastRow(), rDocument.MaxRow());
+    const SCCOL nEndColumn = std::min<SCCOL>(rKey.lastColumn(), rDocument.MaxCol());
     // Columns past the allocated ones hold neither text nor merged cells. A text typed there
     // later is still in the columns read, which run to the end of the sheet.
     const SCCOL nLastAllocated = rDocument.GetAllocatedColumnsCount(nTab) - 1;
     OverflowSources aSources;
-    if (!bFromRight && rKey.second < 2)
+    if (!bFromRight && rKey.mnColumn < 2)
     {
         // No block is far to the left, whatever the cells hold.
         aSources.mnFirstColumn = 0;
         aSources.mnLastColumn = -1;
         return aSources;
     }
-    if (bFromRight && blockOf(nLastAllocated, 0).second < rKey.second + 2)
+    if (bFromRight && blockOf(nLastAllocated, 0).mnColumn < rKey.mnColumn + 2)
     {
         aSources.mnFirstColumn = nEndColumn + 1;
         aSources.mnLastColumn = rDocument.MaxCol();
@@ -1851,9 +1846,9 @@ VectorContent::OverflowSources VectorContent::overflowSources(ScDocument& rDocum
             && !rDocument.HasAttrib(nColumn, nFirst, nTab, nColumn, nLast, nTab,
                                     HasAttrFlags::Merged | HasAttrFlags::Overlapped))
             continue;
-        const sal_Int32 nBlockColumn = blockOf(nColumn, 0).second;
-        const bool bFar = bFromRight ? nBlockColumn >= rKey.second + 2
-                                     : nBlockColumn <= rKey.second - 2;
+        const sal_Int32 nBlockColumn = blockOf(nColumn, 0).mnColumn;
+        const bool bFar = bFromRight ? nBlockColumn >= rKey.mnColumn + 2
+                                     : nBlockColumn <= rKey.mnColumn - 2;
         const tools::Long nDistance
             = bFar ? (bFromRight ? rDocument.GetColWidth(nEdge + 1, nColumn, nTab)
                                  : rDocument.GetColWidth(nColumn, nEdge - 1, nTab))
@@ -2363,8 +2358,8 @@ void VectorContent::markRangeDirty(const ScRange& rRange)
     // parts at their version.
     ScRange aRange(rRange);
     aRange.PutInOrder();
-    const sal_Int32 nFirstBlockRow = VectorContent::blockOf(0, aRange.aStart.Row()).first;
-    const sal_Int32 nLastBlockRow = VectorContent::blockOf(0, aRange.aEnd.Row()).first;
+    const sal_Int32 nFirstBlockRow = VectorContent::blockOf(0, aRange.aStart.Row()).mnRow;
+    const sal_Int32 nLastBlockRow = VectorContent::blockOf(0, aRange.aEnd.Row()).mnRow;
     auto forgetOverflow = [&aRange](std::optional<OverflowSources>& rSources)
     {
         if (rSources && aRange.aStart.Col() <= rSources->mnLastColumn
@@ -2377,11 +2372,11 @@ void VectorContent::markRangeDirty(const ScRange& rRange)
         if (SheetState* pState = stateOf(nTab))
         {
             for (auto aIterator = pState->maBlocks.lower_bound({ nFirstBlockRow, 0 });
-                 aIterator != pState->maBlocks.end() && aIterator->first.first <= nLastBlockRow;
+                 aIterator != pState->maBlocks.end() && aIterator->first.mnRow <= nLastBlockRow;
                  ++aIterator)
             {
-                const SCROW nBlockStartRow = aIterator->first.first * constBlockRows;
-                const SCROW nBlockEndRow = nBlockStartRow + constBlockRows - 1;
+                const SCROW nBlockStartRow = aIterator->first.firstRow();
+                const SCROW nBlockEndRow = aIterator->first.lastRow();
                 const SCROW nStartRow = std::max(aRange.aStart.Row(), nBlockStartRow);
                 const SCROW nEndRow = std::min(aRange.aEnd.Row(), nBlockEndRow);
                 markRowsDirty(aIterator->second,

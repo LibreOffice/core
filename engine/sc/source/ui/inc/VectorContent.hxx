@@ -113,10 +113,6 @@ drawinglayer::primitive2d::Primitive2DContainer inPlaceContentOf(ScDocShell& rDo
 class SAL_DLLPUBLIC_RTTI VectorContent final : public SfxListener
 {
 public:
-    /// The number of rows in a block of cells.
-    static constexpr SCROW constBlockRows = 64;
-    /// The number of columns in a block of cells.
-    static constexpr SCCOL constBlockColumns = 16;
     /// The mode the browser asks in.
     static constexpr sal_Int32 constCellPositionsMode = -1;
     /// The most changed blocks built again at once while no view tells what it shows. Otherwise
@@ -167,9 +163,9 @@ public:
     void writeObjectOnNoSheet(tools::JsonWriter& rWriter, SCTAB nTab, SdrObject& rObject);
 
     /// The block that holds a cell.
-    static std::pair<sal_Int32, sal_Int32> blockOf(SCCOL nColumn, SCROW nRow)
+    static vector::BlockKey blockOf(SCCOL nColumn, SCROW nRow)
     {
-        return { nRow / constBlockRows, nColumn / constBlockColumns };
+        return { nRow / vector::constBlockRows, nColumn / vector::constBlockColumns };
     }
 
     virtual void Notify(SfxBroadcaster& rBroadcaster, const SfxHint& rHint) override;
@@ -182,7 +178,7 @@ private:
 
     /// Every row of a block, as one bit for each row.
     static constexpr sal_uInt64 constAllRows = ~sal_uInt64(0);
-    static_assert(constBlockRows == 64, "the rows of a block are bits of a sal_uInt64");
+    static_assert(vector::constBlockRows == 64, "the rows of a block are bits of a sal_uInt64");
 
     /// The far blocks whose text overflows into a block from one side, and the columns read to
     /// find them. A change in other columns does not change them.
@@ -405,8 +401,8 @@ private:
 
         bool holds(const BlockKey& rKey) const
         {
-            return rKey.first >= mnFirstRow && rKey.first <= mnLastRow
-                   && rKey.second >= mnFirstColumn && rKey.second <= mnLastColumn;
+            return rKey.mnRow >= mnFirstRow && rKey.mnRow <= mnLastRow
+                   && rKey.mnColumn >= mnFirstColumn && rKey.mnColumn <= mnLastColumn;
         }
         /// The shown rows of a block in the range, one bit for each row of the block.
         sal_uInt64 shownRows(sal_Int32 nBlockRow) const;

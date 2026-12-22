@@ -1006,7 +1006,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorOverflowingTextStaysInTheBl
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     // Column P is the last column of the first block, column Q the first of the second.
-    const SCCOL nLast = sc::VectorContent::constBlockColumns - 1;
+    const SCCOL nLast = sc::vector::constBlockColumns - 1;
     setCellString(*pDocShell, nLast, 0,
                   u"A text that is much longer than the width of a single column"_ustr);
     setCellString(*pDocShell, nLast + 1, 0, u"Next"_ustr);
@@ -1643,7 +1643,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedHiddenFirstRowEndsBlo
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     // The same area in column B, which is hidden too, shows nothing.
-    const SCROW nLastRow = sc::VectorContent::constBlockRows - 1;
+    const SCROW nLastRow = sc::vector::constBlockRows - 1;
     for (SCCOL nColumn : { 0, 1 })
     {
         setCellString(*pDocShell, nColumn, nLastRow, u"First row hidden"_ustr);
@@ -1670,7 +1670,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedHiddenFirstColumnEnds
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     // The area in row 3 ends in the second hidden column, so it shows nothing.
-    const SCCOL nLastColumn = sc::VectorContent::constBlockColumns - 1;
+    const SCCOL nLastColumn = sc::vector::constBlockColumns - 1;
     for (const auto& [nRow, nEndColumn] :
          { std::pair<SCROW, SCCOL>{ 0, nLastColumn + 2 }, { 2, nLastColumn + 1 } })
     {
@@ -1698,8 +1698,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFarMergedAreaNamesItsBlock)
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     ScDocument& rDocument = pDocShell->GetDocument();
-    const SCCOL nBlockColumns = sc::VectorContent::constBlockColumns;
-    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    const SCCOL nBlockColumns = sc::vector::constBlockColumns;
+    const SCROW nBlockRows = sc::vector::constBlockRows;
     // A title over four blocks of columns, and an area in column B whose first rows are hidden
     // up to the third block of rows.
     const SCROW nLastHiddenRow = 2 * nBlockRows + 20;
@@ -1735,7 +1735,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFarOverflowNamesItsBlock)
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     ScDocument& rDocument = pDocShell->GetDocument();
-    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    const SCROW nBlockRows = sc::vector::constBlockRows;
     OUStringBuffer aLongText(u"Long ");
     comphelper::string::padToLength(aLongText, 400, 'x');
     const OUString aLong = aLongText.makeStringAndClear();
@@ -1778,8 +1778,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFarOverflowFromTheRightName
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     ScDocument& rDocument = pDocShell->GetDocument();
-    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
-    const SCCOL nColumn = 6 * sc::VectorContent::constBlockColumns + 7;
+    const SCROW nBlockRows = sc::vector::constBlockRows;
+    const SCCOL nColumn = 6 * sc::vector::constBlockColumns + 7;
     OUStringBuffer aLongText(u"Long ");
     comphelper::string::padToLength(aLongText, 400, 'x');
     const OUString aLong = aLongText.makeStringAndClear();
@@ -1804,7 +1804,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFarOverflowFromTheRightName
                      pPattern->GetItem(ATTR_CJK_FONT_HEIGHT).GetHeight(),
                      pPattern->GetItem(ATTR_CTL_FONT_HEIGHT).GetHeight() });
     const tools::Long nDistance
-        = rDocument.GetColWidth(SCCOL(3 * sc::VectorContent::constBlockColumns), nColumn, SCTAB(0));
+        = rDocument.GetColWidth(SCCOL(3 * sc::vector::constBlockColumns), nColumn, SCTAB(0));
     OUStringBuffer aIndentedText;
     comphelper::string::padToLength(aIndentedText, sal_Int32(nDistance / nFontHeight), 'x');
     setCellString(*pDocShell, nColumn, 5 * nBlockRows, aIndentedText.makeStringAndClear());
@@ -1835,7 +1835,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFarOverflowFollowsChanges)
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     ScDocument& rDocument = pDocShell->GetDocument();
-    const SCCOL nBlockColumns = sc::VectorContent::constBlockColumns;
+    const SCCOL nBlockColumns = sc::vector::constBlockColumns;
     OUStringBuffer aLongText(u"Long ");
     comphelper::string::padToLength(aLongText, 400, 'x');
     setCellString(*pDocShell, 0, 0, aLongText.makeStringAndClear());
@@ -2057,7 +2057,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorRowHeightUpdatesMergedAreaF
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     ScDocument& rDocument = pDocShell->GetDocument();
-    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    const SCROW nBlockRows = sc::vector::constBlockRows;
     const SCROW nMergeStart = nBlockRows - 4;
     const SCROW nMergeEnd = nBlockRows + 4;
     setCellString(*pDocShell, 0, nMergeStart, u"Merged"_ustr);
@@ -2960,11 +2960,10 @@ void showCells(ScModelObj* pModelObj, SCCOL nFirstColumn, SCROW nFirstRow, SCCOL
 /// Make the current view show one block of the first sheet.
 void showBlock(ScModelObj* pModelObj, int nBlockRow, int nBlockColumn = 0)
 {
-    const SCCOL nFirstColumn = nBlockColumn * sc::VectorContent::constBlockColumns;
-    const SCROW nFirstRow = nBlockRow * sc::VectorContent::constBlockRows;
-    showCells(pModelObj, nFirstColumn, nFirstRow,
-              nFirstColumn + sc::VectorContent::constBlockColumns,
-              nFirstRow + sc::VectorContent::constBlockRows);
+    const SCCOL nFirstColumn = nBlockColumn * sc::vector::constBlockColumns;
+    const SCROW nFirstRow = nBlockRow * sc::vector::constBlockRows;
+    showCells(pModelObj, nFirstColumn, nFirstRow, nFirstColumn + sc::vector::constBlockColumns,
+              nFirstRow + sc::vector::constBlockRows);
 }
 
 /// The rows of every block in a response, in order.
@@ -3003,8 +3002,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorManyChangedBlocksAreNamedSt
     CPPUNIT_ASSERT(pDocShell);
     const int nBlockRows = int(sc::VectorContent::constEagerBlocks) + 4;
     for (int nBlockRow = 0; nBlockRow < nBlockRows; ++nBlockRow)
-        setCellString(*pDocShell, 0, nBlockRow * sc::VectorContent::constBlockRows,
-                      u"Text"_ustr);
+        setCellString(*pDocShell, 0, nBlockRow * sc::vector::constBlockRows, u"Text"_ustr);
     const std::string aEpoch = requestBlockColumn(pModelObj, nBlockRows);
 
     setColumnWidth(*pDocShell, 0, 3000);
@@ -3035,8 +3033,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFewChangedBlocksArePushedAf
     CPPUNIT_ASSERT(pDocShell);
     const int nBlockRows = int(sc::VectorContent::constEagerBlocks) + 4;
     for (int nBlockRow = 0; nBlockRow < nBlockRows; ++nBlockRow)
-        setCellString(*pDocShell, 0, nBlockRow * sc::VectorContent::constBlockRows,
-                      u"Text"_ustr);
+        setCellString(*pDocShell, 0, nBlockRow * sc::vector::constBlockRows, u"Text"_ustr);
     requestBlockColumn(pModelObj, nBlockRows);
     setColumnWidth(*pDocShell, 0, 3000);
     CPPUNIT_ASSERT_EQUAL(size_t(nBlockRows), staleBlocks(pushCellPositions(pModelObj)).size());
@@ -3044,11 +3041,11 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFewChangedBlocksArePushedAf
     // The client asks for block 2:0, which is built again. A cell typed in it afterwards is
     // pushed at once, although the other blocks are still stale.
     requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=2:0");
-    setCellString(*pDocShell, 0, 2 * sc::VectorContent::constBlockRows + 1, u"Typed"_ustr);
+    setCellString(*pDocShell, 0, 2 * sc::vector::constBlockRows + 1, u"Typed"_ustr);
 
     const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
     CPPUNIT_ASSERT_EQUAL(1, blockCount(aPush));
-    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 2 * sc::VectorContent::constBlockRows + 1));
+    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 2 * sc::vector::constBlockRows + 1));
     // The blocks still stale were named in the push before, so this one names none.
     CPPUNIT_ASSERT(staleBlocks(aPush).empty());
 }
@@ -3062,8 +3059,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorSheetSettingsChangeLeavesBl
     CPPUNIT_ASSERT(pDocShell);
     const int nBlockRows = int(sc::VectorContent::constEagerBlocks) + 4;
     for (int nBlockRow = 0; nBlockRow < nBlockRows; ++nBlockRow)
-        setCellString(*pDocShell, 0, nBlockRow * sc::VectorContent::constBlockRows,
-                      u"Text"_ustr);
+        setCellString(*pDocShell, 0, nBlockRow * sc::vector::constBlockRows, u"Text"_ustr);
     requestBlockColumn(pModelObj, nBlockRows);
 
     CPPUNIT_ASSERT(pDocShell->GetDocFunc().RenameTable(0, u"Renamed"_ustr, false, true));
@@ -3106,8 +3102,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksShownByAViewAr
     CPPUNIT_ASSERT(pDocShell);
     const int nBlockRows = int(sc::VectorContent::constEagerBlocks) + 4;
     for (int nBlockRow = 0; nBlockRow < nBlockRows; ++nBlockRow)
-        setCellString(*pDocShell, 0, nBlockRow * sc::VectorContent::constBlockRows,
-                      u"Text"_ustr);
+        setCellString(*pDocShell, 0, nBlockRow * sc::vector::constBlockRows, u"Text"_ustr);
     requestBlockColumn(pModelObj, nBlockRows);
 
     // Each view shows one block.
@@ -3121,8 +3116,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksShownByAViewAr
 
     const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
     CPPUNIT_ASSERT_EQUAL(2, blockCount(aPush));
-    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 3 * sc::VectorContent::constBlockRows));
-    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 7 * sc::VectorContent::constBlockRows));
+    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 3 * sc::vector::constBlockRows));
+    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 7 * sc::vector::constBlockRows));
     const std::set<std::string> aStale = staleBlocks(aPush);
     CPPUNIT_ASSERT_EQUAL(size_t(nBlockRows - 2), aStale.size());
     for (const char* pShown : { "3:0", "7:0" })
@@ -3139,8 +3134,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFewChangedBlocksOutOfViewAr
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     for (int nBlockRow = 0; nBlockRow < 4; ++nBlockRow)
-        setCellString(*pDocShell, 0, nBlockRow * sc::VectorContent::constBlockRows,
-                      u"Text"_ustr);
+        setCellString(*pDocShell, 0, nBlockRow * sc::vector::constBlockRows, u"Text"_ustr);
     requestBlockColumn(pModelObj, 4);
     showBlock(pModelObj, 2);
 
@@ -3149,7 +3143,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFewChangedBlocksOutOfViewAr
 
     const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
     CPPUNIT_ASSERT_EQUAL(1, blockCount(aPush));
-    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 2 * sc::VectorContent::constBlockRows));
+    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 2 * sc::vector::constBlockRows));
     CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "0:0", "1:0", "3:0" }), staleBlocks(aPush));
 }
 
@@ -3161,8 +3155,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksOfFrozenRowsAr
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     for (int nBlockRow = 0; nBlockRow < 5; ++nBlockRow)
-        setCellString(*pDocShell, 0, nBlockRow * sc::VectorContent::constBlockRows,
-                      u"Text"_ustr);
+        setCellString(*pDocShell, 0, nBlockRow * sc::vector::constBlockRows, u"Text"_ustr);
     dispatchCommand(mxComponent, u".uno:FreezePanesRow"_ustr,
                     { comphelper::makePropertyValue(u"Index"_ustr, sal_Int32(2)) });
     requestBlockColumn(pModelObj, 5);
@@ -3173,7 +3166,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksOfFrozenRowsAr
     const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
     CPPUNIT_ASSERT_EQUAL(2, blockCount(aPush));
     CPPUNIT_ASSERT(cellTextAt(aPush, 0, 0));
-    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 3 * sc::VectorContent::constBlockRows));
+    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 3 * sc::vector::constBlockRows));
     CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "0:0", "1:0", "2:0", "4:0" }), staleBlocks(aPush));
 }
 
@@ -3189,8 +3182,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksOfFrozenColumn
     for (int nBlockColumn = 0; nBlockColumn < 6; ++nBlockColumn)
     {
         for (int nBlockRow = 0; nBlockRow < 2; ++nBlockRow)
-            setCellString(*pDocShell, nBlockColumn * sc::VectorContent::constBlockColumns,
-                          nBlockRow * sc::VectorContent::constBlockRows, u"Text"_ustr);
+            setCellString(*pDocShell, nBlockColumn * sc::vector::constBlockColumns,
+                          nBlockRow * sc::vector::constBlockRows, u"Text"_ustr);
     }
     dispatchCommand(mxComponent, u".uno:FreezePanesColumn"_ustr,
                     { comphelper::makePropertyValue(u"Index"_ustr, sal_Int32(1)) });
@@ -3218,8 +3211,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksShownFarDownAr
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     for (int nBlockRow = 310; nBlockRow <= 314; ++nBlockRow)
-        setCellString(*pDocShell, 0, nBlockRow * sc::VectorContent::constBlockRows,
-                      u"Text"_ustr);
+        setCellString(*pDocShell, 0, nBlockRow * sc::vector::constBlockRows, u"Text"_ustr);
     requestBlocks(pModelObj, "310:0,311:0,312:0,313:0,314:0", 5);
     showBlock(pModelObj, 312);
 
@@ -3227,7 +3219,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksShownFarDownAr
 
     const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
     CPPUNIT_ASSERT_EQUAL(1, blockCount(aPush));
-    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 312 * sc::VectorContent::constBlockRows));
+    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 312 * sc::vector::constBlockRows));
     CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "310:0", "311:0", "313:0", "314:0" }),
                          staleBlocks(aPush));
 }
@@ -3240,11 +3232,11 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedRowsShownByAViewAreP
     ScModelObj* pModelObj = createDoc("empty.ods");
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
-    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    const SCROW nBlockRows = sc::vector::constBlockRows;
     for (SCROW nRow = 0; nRow < nBlockRows; ++nRow)
         setCellString(*pDocShell, 0, nRow, u"Text"_ustr);
     const std::string aEpoch = requestBlockColumn(pModelObj, 1);
-    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+    showCells(pModelObj, 0, 10, sc::vector::constBlockColumns, 21);
 
     // A column too narrow for the text makes it overflow, which changes the text of every row.
     setColumnWidth(*pDocShell, 0, 300);
@@ -3276,10 +3268,10 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorNewBlockShownRowsFirst)
     ScModelObj* pModelObj = createDoc("empty.ods");
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
-    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    const SCROW nBlockRows = sc::vector::constBlockRows;
     for (SCROW nRow = 0; nRow < nBlockRows; ++nRow)
         setCellString(*pDocShell, 0, nRow, u"Text"_ustr);
-    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+    showCells(pModelObj, 0, 10, sc::vector::constBlockColumns, 21);
 
     const boost::property_tree::ptree aFirst
         = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
@@ -3309,10 +3301,10 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorNewBlockOutOfViewIsWhole)
     ScModelObj* pModelObj = createDoc("empty.ods");
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
-    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    const SCROW nBlockRows = sc::vector::constBlockRows;
     for (SCROW nRow = 0; nRow < 4 * nBlockRows; ++nRow)
         setCellString(*pDocShell, 0, nRow, u"Text"_ustr);
-    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+    showCells(pModelObj, 0, 10, sc::vector::constBlockColumns, 21);
 
     const boost::property_tree::ptree aFar
         = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=3:0");
@@ -3335,10 +3327,10 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorNewBlockOtherViewIsWhole)
     ScModelObj* pModelObj = createDoc("empty.ods");
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
-    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    const SCROW nBlockRows = sc::vector::constBlockRows;
     for (SCROW nRow = 0; nRow < nBlockRows; ++nRow)
         setCellString(*pDocShell, 0, nRow, u"Text"_ustr);
-    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+    showCells(pModelObj, 0, 10, sc::vector::constBlockColumns, 21);
     KitHelper::createView();
     pModelObj->initializeForTiledRendering(
         cpo::uno::Sequence<com::sun::star::beans::PropertyValue>());
@@ -3357,11 +3349,11 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangeShownInAStaleBlockIsP
     ScModelObj* pModelObj = createDoc("empty.ods");
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
-    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    const SCROW nBlockRows = sc::vector::constBlockRows;
     for (SCROW nRow = 0; nRow < nBlockRows; ++nRow)
         setCellString(*pDocShell, 0, nRow, u"Text"_ustr);
     requestBlockColumn(pModelObj, 1);
-    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+    showCells(pModelObj, 0, 10, sc::vector::constBlockColumns, 21);
     setColumnWidth(*pDocShell, 0, 300);
     CPPUNIT_ASSERT_EQUAL(std::set<std::string>{ "0:0" }, staleBlocks(pushCellPositions(pModelObj)));
 
@@ -3386,7 +3378,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedAreaIntoTheViewIsPush
     rDocument.ApplyAttr(0, 60, 0, SvxVerJustifyItem(SvxCellVerJustify::Center, ATTR_VER_JUSTIFY));
     Scheduler::ProcessEventsToIdle();
     requestBlockColumn(pModelObj, 2);
-    showCells(pModelObj, 0, 66, sc::VectorContent::constBlockColumns, 81);
+    showCells(pModelObj, 0, 66, sc::vector::constBlockColumns, 81);
 
     // The text is centred in the merged area, so a taller row inside it moves the text.
     const std::vector<sc::ColRowSpan> aSpans{ sc::ColRowSpan(68, 68) };
@@ -3415,7 +3407,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedHiddenFirstRow)
     dispatchCommand(mxComponent, u".uno:FreezePanesRow"_ustr,
                     { comphelper::makePropertyValue(u"Index"_ustr, sal_Int32(10)) });
     const std::string aEpoch = requestBlockColumn(pModelObj, 1);
-    showCells(pModelObj, 0, 30, sc::VectorContent::constBlockColumns, 50);
+    showCells(pModelObj, 0, 30, sc::vector::constBlockColumns, 50);
 
     // A narrower column clips the text, which changes every row of the block.
     setColumnWidth(*pDocShell, 0, 300);
@@ -3440,11 +3432,11 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorShownBlockMovedByARowInsert
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     ScDocument& rDocument = pDocShell->GetDocument();
-    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    const SCROW nBlockRows = sc::vector::constBlockRows;
     for (SCROW nRow = 0; nRow < nBlockRows; ++nRow)
         setCellString(*pDocShell, 0, nRow, "Row " + OUString::number(nRow));
     requestBlockColumn(pModelObj, 2);
-    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+    showCells(pModelObj, 0, 10, sc::vector::constBlockColumns, 21);
 
     CPPUNIT_ASSERT(pDocShell->GetDocFunc().InsertCells(
         ScRange(0, 12, 0, rDocument.MaxCol(), 12, 0), nullptr, INS_INSROWS_BEFORE, false, true));
@@ -3471,8 +3463,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorStaleBlockWithAMovedObjectS
     SdrPage* pPage = pDrawLayer->GetPage(0);
     CPPUNIT_ASSERT(pPage);
     for (int nBlockRow = 0; nBlockRow < 4; ++nBlockRow)
-        setCellString(*pDocShell, 0, nBlockRow * sc::VectorContent::constBlockRows,
-                      u"Text"_ustr);
+        setCellString(*pDocShell, 0, nBlockRow * sc::vector::constBlockRows, u"Text"_ustr);
     // The object starts at about row 200, in block row 3.
     rtl::Reference<SdrRectObj> pObject
         = new SdrRectObj(*pDrawLayer, tools::Rectangle(Point(1000, 90400), Size(2000, 1000)));
@@ -3501,8 +3492,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorAskedStaleBlockIsNotPushedA
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     for (int nBlockRow = 0; nBlockRow < 4; ++nBlockRow)
-        setCellString(*pDocShell, 0, nBlockRow * sc::VectorContent::constBlockRows,
-                      u"Text"_ustr);
+        setCellString(*pDocShell, 0, nBlockRow * sc::vector::constBlockRows, u"Text"_ustr);
     const std::string aEpoch = requestBlockColumn(pModelObj, 4);
     showBlock(pModelObj, 0);
 
@@ -3513,7 +3503,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorAskedStaleBlockIsNotPushedA
 
     const boost::property_tree::ptree aAnswer = requestVectorPrimitives(
         pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&epoch=" + aEpoch + "&blocks=3:0");
-    CPPUNIT_ASSERT(cellTextAt(aAnswer, 0, 3 * sc::VectorContent::constBlockRows));
+    CPPUNIT_ASSERT(cellTextAt(aAnswer, 0, 3 * sc::vector::constBlockRows));
 
     const boost::property_tree::ptree aNext = pushCellPositions(pModelObj);
     CPPUNIT_ASSERT_EQUAL(0, blockCount(aNext));
@@ -3529,7 +3519,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorBlockWithDroppedContentKeep
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     setCellString(*pDocShell, 0, 0, u"Text"_ustr);
-    setCellString(*pDocShell, 0, sc::VectorContent::constBlockRows, u"Other"_ustr);
+    setCellString(*pDocShell, 0, sc::vector::constBlockRows, u"Other"_ustr);
 
     const boost::property_tree::ptree aFirst
         = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
@@ -3567,7 +3557,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorHeldBlockContentIsCompresse
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
     ScDocument& rDocument = pDocShell->GetDocument();
-    for (SCROW nRow = 0; nRow < sc::VectorContent::constBlockRows; ++nRow)
+    for (SCROW nRow = 0; nRow < sc::vector::constBlockRows; ++nRow)
         for (SCCOL nColumn = 0; nColumn < 4; ++nColumn)
             rDocument.SetString(ScAddress(nColumn, nRow, 0), u"Measurement value"_ustr);
     pDocShell->PostPaintGridAll();
@@ -3591,7 +3581,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorHeldBlockContentIsCompresse
     setCellString(*pDocShell, 0, 5, u"Changed"_ustr);
     const boost::property_tree::ptree aWhole
         = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
-    CPPUNIT_ASSERT_EQUAL(size_t(sc::VectorContent::constBlockRows * 4), cellTexts(aWhole).size());
+    CPPUNIT_ASSERT_EQUAL(size_t(sc::vector::constBlockRows * 4), cellTexts(aWhole).size());
     CPPUNIT_ASSERT(cellTextAt(aWhole, 0, 5));
     CPPUNIT_ASSERT(cellTextAt(aWhole, 3, 63));
 }
