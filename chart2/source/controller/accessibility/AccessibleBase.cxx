@@ -530,9 +530,9 @@ css::awt::Rectangle AccessibleBase::implGetBounds()
             // aLogicRect is relative to the page, but we need a value relative
             // to the parent object
             awt::Point aParentLocOnScreen;
-            uno::Reference< XAccessibleComponent > xParent( getAccessibleParent(), uno::UNO_QUERY );
-            if( xParent.is() )
-                aParentLocOnScreen = xParent->getLocationOnScreen();
+            rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+            if (pParent.is())
+                aParentLocOnScreen = pParent->getLocationOnScreen();
 
             awt::Point aULOnScreen = GetUpperLeftOnScreen();
             awt::Point aOffset( aParentLocOnScreen.X - aULOnScreen.X,
