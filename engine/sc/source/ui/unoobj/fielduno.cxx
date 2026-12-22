@@ -146,14 +146,6 @@ SC_SIMPLE_SERVICE_INFO( ScHeaderFieldsObj, u"ScHeaderFieldsObj"_ustr, u"com.sun.
 
 namespace {
 
-enum ScUnoCollectMode
-{
-    SC_UNO_COLLECT_NONE,
-    SC_UNO_COLLECT_COUNT,
-    SC_UNO_COLLECT_FINDINDEX,
-    SC_UNO_COLLECT_FINDPOS
-};
-
 /**
  * This class exists solely to allow searching through field items.  TODO:
  * Look into providing the same functionality directly in EditEngine, to
@@ -161,14 +153,10 @@ enum ScUnoCollectMode
  */
 class ScUnoEditEngine : public ScEditEngineDefaulter
 {
-    ScUnoCollectMode    eMode;
-    sal_uInt16          nFieldCount;
-    sal_Int32           mnFieldType;
     std::unique_ptr<SvxFieldData>
                         pFound;         // local copy
     sal_Int32           nFieldPar;
     sal_Int32           nFieldPos;
-    sal_uInt16          nFieldIndex;
     /// The length of the found field: the link text for a hyperlink span, else 1.
     sal_Int32           mnFieldLength;
     /// Whether the found field is a hyperlink span rather than a placeholder field.
@@ -176,9 +164,6 @@ class ScUnoEditEngine : public ScEditEngineDefaulter
 
 public:
     explicit ScUnoEditEngine(ScEditEngineDefaulter* pSource);
-
-    virtual OUString  CalcFieldValue( const SvxFieldItem& rField, sal_Int32 nPara, sal_Int32 nPos,
-                                   std::optional<Color>& rTxtColor, std::optional<Color>& rFldColor, std::optional<FontLineStyle>& rFldLineStyle ) override;
 
     sal_uInt16 CountFields();
     SvxFieldData* FindByIndex(sal_uInt16 nIndex);
@@ -197,47 +182,13 @@ private:
 
 ScUnoEditEngine::ScUnoEditEngine(ScEditEngineDefaulter* pSource)
     : ScEditEngineDefaulter(*pSource)
-    , eMode(SC_UNO_COLLECT_NONE)
-    , nFieldCount(0)
-    , mnFieldType(text::textfield::Type::UNSPECIFIED)
     , nFieldPar(0)
     , nFieldPos(0)
-    , nFieldIndex(0)
     , mnFieldLength(1)
     , mbFieldIsSpanned(false)
 {
     EditTextObject aData = pSource->CreateTextObject();
     SetTextCurrentDefaults( aData );
-}
-
-OUString ScUnoEditEngine::CalcFieldValue( const SvxFieldItem& rField,
-            sal_Int32 nPara, sal_Int32 nPos, std::optional<Color>& rTxtColor, std::optional<Color>& rFldColor, std::optional<FontLineStyle>& rFldLineStyle )
-{
-    OUString aRet(EditEngine::CalcFieldValue( rField, nPara, nPos, rTxtColor, rFldColor, rFldLineStyle ));
-    if (eMode != SC_UNO_COLLECT_NONE)
-    {
-        const SvxFieldData* pFieldData = rField.GetField();
-        if ( pFieldData )
-        {
-            if (mnFieldType == text::textfield::Type::UNSPECIFIED || pFieldData->GetClassId() == mnFieldType)
-            {
-                if ( eMode == SC_UNO_COLLECT_FINDINDEX && !pFound && nFieldCount == nFieldIndex )
-                {
-                    pFound = pFieldData->Clone();
-                    nFieldPar = nPara;
-                    nFieldPos = nPos;
-                }
-                if ( eMode == SC_UNO_COLLECT_FINDPOS && !pFound &&
-                        nPara == nFieldPar && nPos == nFieldPos )
-                {
-                    pFound = pFieldData->Clone();
-                    nFieldIndex = nFieldCount;
-                }
-                ++nFieldCount;
-            }
-        }
-    }
-    return aRet;
 }
 
 sal_uInt16 ScUnoEditEngine::CountFields()
