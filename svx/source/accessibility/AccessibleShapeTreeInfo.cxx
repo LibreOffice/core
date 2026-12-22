@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-
+#include <comphelper/OAccessible.hxx>
 #include <svx/AccessibleShapeTreeInfo.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/window.hxx>
@@ -36,21 +36,20 @@ AccessibleShapeTreeInfo::AccessibleShapeTreeInfo()
     // Empty.
 }
 
-
-AccessibleShapeTreeInfo::AccessibleShapeTreeInfo (const AccessibleShapeTreeInfo& rInfo)
-    : mxDocumentWindow (rInfo.mxDocumentWindow),
-      mxModelBroadcaster (rInfo.mxModelBroadcaster),
-      mpView (rInfo.mpView),
-      mxController (rInfo.mxController),
-      mpWindow (rInfo.mpWindow),
-      mpViewForwarder (rInfo.mpViewForwarder)
+AccessibleShapeTreeInfo::AccessibleShapeTreeInfo(const AccessibleShapeTreeInfo& rInfo)
+    : mpDocumentWindow(rInfo.mpDocumentWindow)
+    , mxModelBroadcaster(rInfo.mxModelBroadcaster)
+    , mpView(rInfo.mpView)
+    , mxController(rInfo.mxController)
+    , mpWindow(rInfo.mpWindow)
+    , mpViewForwarder(rInfo.mpViewForwarder)
 {
     // Empty.
 }
 
 void AccessibleShapeTreeInfo::dispose()
 {
-    mxDocumentWindow.clear();
+    mpDocumentWindow.clear();
     mxModelBroadcaster.clear();
     mpView = nullptr;
     mxController.clear();
@@ -62,7 +61,7 @@ AccessibleShapeTreeInfo& AccessibleShapeTreeInfo::operator= (const AccessibleSha
 {
     if ( this != &rInfo )
     {
-        mxDocumentWindow = rInfo.mxDocumentWindow;
+        mpDocumentWindow = rInfo.mpDocumentWindow;
         mxModelBroadcaster = rInfo.mxModelBroadcaster;
         mpView = rInfo.mpView;
         mxController = rInfo.mxController;
@@ -81,11 +80,11 @@ AccessibleShapeTreeInfo::~AccessibleShapeTreeInfo()
     }
 }
 
-void AccessibleShapeTreeInfo::SetDocumentWindow (
-    const Reference<XAccessibleComponent>& rxDocumentWindow)
+void AccessibleShapeTreeInfo::SetDocumentWindow(
+    const rtl::Reference<comphelper::OAccessible>& rpViewWindow)
 {
-    if (mxDocumentWindow != rxDocumentWindow)
-        mxDocumentWindow = rxDocumentWindow;
+    if (mpDocumentWindow != rpViewWindow)
+        mpDocumentWindow = rpViewWindow;
 }
 
 void AccessibleShapeTreeInfo::SetModelBroadcaster (

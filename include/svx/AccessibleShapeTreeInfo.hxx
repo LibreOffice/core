@@ -24,9 +24,12 @@
 #include <vcl/vclptr.hxx>
 
 namespace com::sun::star {
-    namespace accessibility { class XAccessibleComponent; }
     namespace document { class XShapeEventBroadcaster; }
     namespace frame { class XController; }
+}
+namespace comphelper
+{
+class OAccessible;
 }
 namespace vcl { class Window; }
 
@@ -73,14 +76,14 @@ public:
 
     /** Deprecated.  Don't use this method.
     */
-    void SetDocumentWindow (const css::uno::Reference<
-        css::accessibility::XAccessibleComponent>& rxViewWindow);
+    void SetDocumentWindow(const rtl::Reference<comphelper::OAccessible>& rpViewWindow);
 
     /** Deprecated.  Don't use this method.
     */
-    const css::uno::Reference<
-        css::accessibility::XAccessibleComponent>&
-        GetDocumentWindow() const { return mxDocumentWindow;}
+    const rtl::Reference<comphelper::OAccessible>& GetDocumentWindow() const
+    {
+        return mpDocumentWindow;
+    }
 
     /** Set a new broadcaster that sends events indicating shape changes.
         The broadcaster usually is or belongs to a document model.
@@ -161,8 +164,7 @@ public:
 private:
     /** Deprecated.
     */
-    css::uno::Reference<
-        css::accessibility::XAccessibleComponent> mxDocumentWindow;
+    rtl::Reference<comphelper::OAccessible> mpDocumentWindow;
 
     /** this broadcaster sends events indicating shape changes.
         The broadcaster usually is or belongs to a document model.

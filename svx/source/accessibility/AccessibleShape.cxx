@@ -1079,7 +1079,8 @@ OUString AccessibleShape::getObjectLink(const css::uno::Reference<css::accessibi
     }
     if (maShapeTreeInfo.GetDocumentWindow().is())
     {
-        Reference< XAccessibleGroupPosition > xGroupPosition( maShapeTreeInfo.GetDocumentWindow(), uno::UNO_QUERY );
+        Reference<XAccessibleGroupPosition> xGroupPosition(
+            maShapeTreeInfo.GetDocumentWindow()->getXWeak(), uno::UNO_QUERY);
         if (xGroupPosition.is())
         {
             aRet = xGroupPosition->getObjectLink(this);
