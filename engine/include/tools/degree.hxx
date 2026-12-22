@@ -21,10 +21,6 @@ template <int N> struct FractionTag;
 // 1/Nth fraction of a degree
 template <typename I, int N> using Degree = o3tl::strong_int<I, FractionTag<N>>;
 
-template <typename I, int N> char (&NofDegree(Degree<I, N>))[N]; // helper
-// Nof<DegreeN> gives compile-time constant N, needed in templates
-template <class D> constexpr int Nof = sizeof(NofDegree(std::declval<D>()));
-
 /** tenths of a Degree, normally rotation */
 typedef Degree<sal_Int16, 10> Degree10;
 
@@ -54,12 +50,19 @@ constexpr Degree60000 operator""_deg60000(unsigned long long n) { return Degree6
 
 template <class To, typename IofFrom, int NofFrom> inline To to(Degree<IofFrom, NofFrom> x)
 {
-    constexpr sal_Int64 m = Nof<To> / std::gcd(Nof<To>, NofFrom);
-    constexpr sal_Int64 d = NofFrom / std::gcd(Nof<To>, NofFrom);
+    constexpr int NofTo = []<typename I, int N>(Degree<I, N>) { return N; }(To{ 0 });
+    constexpr sal_Int64 m = NofTo / std::gcd(NofTo, NofFrom);
+    constexpr sal_Int64 d = NofFrom / std::gcd(NofTo, NofFrom);
     return To{ o3tl::convert(x.get(), m, d) };
 }
 
-template <class D> inline double toRadians(D x) { return basegfx::deg2rad<Nof<D>>(x.get()); }
-template <class D> inline double toDegrees(D x) { return x.get() / static_cast<double>(Nof<D>); }
+template <typename I, int N> double toRadians(Degree<I, N> x)
+{
+    return basegfx::deg2rad<N>(x.get());
+}
+template <typename I, int N> double toDegrees(Degree<I, N> x)
+{
+    return x.get() / static_cast<double>(N);
+}
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */
