@@ -318,6 +318,8 @@ public:
     void PopStream();
 
     sax_fastparser::FSHelperPtr     GetStreamForPath( const OUString& rPath );
+    /// Writes out the buffered data of a part that is complete, and releases its serializer
+    void EndStream( const sax_fastparser::FSHelperPtr& rStream );
 
     template <typename Str, typename... Args>
     void WriteAttributes(sal_Int32 nAttribute, Str&& value, Args&&... rest)

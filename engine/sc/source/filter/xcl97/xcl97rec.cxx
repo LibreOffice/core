@@ -326,6 +326,7 @@ void SaveDrawingMLObjects( XclExpObjList& rList, XclExpXmlStream& rStrm )
     pDrawing->endElement( FSNS( XML_xdr, XML_wsDr ) );
 
     rStrm.PopStream();
+    rStrm.EndStream( pDrawing );
 }
 
 void SaveControlObjects(XclExpObjList& rList, XclExpXmlStream& rStrm)
@@ -437,6 +438,7 @@ void SaveVmlObjects( XclExpObjList& rList, XclExpXmlStream& rStrm )
     pVmlDrawing->endElement( XML_xml );
 
     rStrm.PopStream();
+    rStrm.EndStream( pVmlDrawing );
 }
 
 }

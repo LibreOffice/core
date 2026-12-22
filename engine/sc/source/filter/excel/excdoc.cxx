@@ -964,6 +964,7 @@ void ExcTable::WriteXml( XclExpXmlStream& rStrm )
 
     rStrm.GetCurrentStream()->endElement( XML_worksheet );
     rStrm.PopStream();
+    rStrm.EndStream( pWorksheet );
 }
 
 ExcDocument::ExcDocument( const XclExpRoot& rRoot ) :

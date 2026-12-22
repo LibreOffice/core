@@ -17,6 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+#include <algorithm>
 #include <stdio.h>
 #include <string.h>
 #include <utility>
@@ -981,6 +982,18 @@ sax_fastparser::FSHelperPtr XclExpXmlStream::GetStreamForPath( const OUString& s
     if( maOpenedStreamMap.find( sPath ) == maOpenedStreamMap.end() )
         return sax_fastparser::FSHelperPtr();
     return maOpenedStreamMap[ sPath ].second;
+}
+
+void XclExpXmlStream::EndStream( const sax_fastparser::FSHelperPtr& rStream )
+{
+    auto it = std::find_if(maOpenedStreamMap.begin(), maOpenedStreamMap.end(),
+                           [&rStream](const auto& rEntry)
+                           { return rEntry.second.second == rStream; });
+    if (it == maOpenedStreamMap.end())
+        return;
+
+    rStream->endDocument();
+    maOpenedStreamMap.erase(it);
 }
 
 void XclExpXmlStream::WriteAttribute(sal_Int32 nAttr, std::u16string_view sVal)
