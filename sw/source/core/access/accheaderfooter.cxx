@@ -67,15 +67,10 @@ OUString SAL_CALL SwAccessibleHeaderFooter::getAccessibleDescription()
 
 sal_Int32 SAL_CALL SwAccessibleHeaderFooter::getBackground()
 {
-    Reference< XAccessible > xParent =  getAccessibleParent();
-    if (xParent.is())
-    {
-        Reference< XAccessibleComponent > xAccContext (xParent,UNO_QUERY);
-        if(xAccContext.is())
-        {
-            return xAccContext->getBackground();
-        }
-    }
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
+        return pParent->getBackground();
+
     return SwAccessibleContext::getBackground();
 }
 
