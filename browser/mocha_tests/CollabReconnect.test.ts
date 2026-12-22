@@ -1059,6 +1059,11 @@ describe('The upload of a remote document that failed', function () {
 	});
 
 	it('returns the keyboard focus to the document when a later try uploads', async function () {
+		// The prompt of an earlier test can still have to return the focus.
+		await page.waitFor(
+			() => !page.window.app.layoutingService.hasTasksPending(),
+			'the focus changes of the earlier tests',
+		);
 		page.map.focus();
 		const focusOfDocument = page.window.document.activeElement;
 
