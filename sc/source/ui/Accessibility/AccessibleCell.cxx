@@ -127,14 +127,11 @@ void SAL_CALL ScAccessibleCell::grabFocus(  )
 {
     SolarMutexGuard aGuard;
     ensureAlive();
-    if (getAccessibleParent().is() && mpViewShell)
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is() && mpViewShell)
     {
-        uno::Reference<XAccessibleComponent> xAccessibleComponent(getAccessibleParent()->getAccessibleContext(), uno::UNO_QUERY);
-        if (xAccessibleComponent.is())
-        {
-            xAccessibleComponent->grabFocus();
-            mpViewShell->SetCursor(maCellAddress.Col(), maCellAddress.Row());
-        }
+        pParent->grabFocus();
+        mpViewShell->SetCursor(maCellAddress.Col(), maCellAddress.Row());
     }
 }
 
