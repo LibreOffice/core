@@ -478,16 +478,11 @@ awt::Rectangle ValueSetAcc::implGetBounds()
     tools::Rectangle aBounds(aOutPos, aOutSize);
 
     // subtract absolute parent pos to get relative pos in parent
-    uno::Reference<accessibility::XAccessible> xParent(getAccessibleParent());
-    if (xParent)
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent)
     {
-        uno::Reference<accessibility::XAccessibleContext> xParentContext(xParent->getAccessibleContext());
-        uno::Reference<accessibility::XAccessibleComponent> xParentComponent(xParent->getAccessibleContext(), css::uno::UNO_QUERY);
-        if (xParentComponent.is())
-        {
-            awt::Point aParentPos = xParentComponent->getLocationOnScreen();
-            aBounds.Move(-aParentPos.X, - aParentPos.Y);
-        }
+        awt::Point aParentPos = pParent->getLocationOnScreen();
+        aBounds.Move(-aParentPos.X, -aParentPos.Y);
     }
 
     return vcl::unohelper::ConvertToAWTRect(aBounds);
