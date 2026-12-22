@@ -471,13 +471,9 @@ sal_Int32 AccessibleListBoxEntry::getForeground(    )
     ::osl::MutexGuard aGuard( m_aMutex );
 
     sal_Int32 nColor = 0;
-    Reference< XAccessible > xParent = getAccessibleParent();
-    if ( xParent.is() )
-    {
-        Reference< XAccessibleComponent > xParentComp( xParent->getAccessibleContext(), UNO_QUERY );
-        if ( xParentComp.is() )
-            nColor = xParentComp->getForeground();
-    }
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
+        nColor = pParent->getForeground();
 
     return nColor;
 }
@@ -488,13 +484,9 @@ sal_Int32 AccessibleListBoxEntry::getBackground(  )
     ::osl::MutexGuard aGuard( m_aMutex );
 
     sal_Int32 nColor = 0;
-    Reference< XAccessible > xParent = getAccessibleParent();
-    if ( xParent.is() )
-    {
-        Reference< XAccessibleComponent > xParentComp( xParent->getAccessibleContext(), UNO_QUERY );
-        if ( xParentComp.is() )
-            nColor = xParentComp->getBackground();
-    }
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
+        nColor = pParent->getBackground();
 
     return nColor;
 }
