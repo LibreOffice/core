@@ -25,12 +25,8 @@
 class LoginErrorInfo
 {
 private:
-    OUString m_aServer;
-    OUString m_aAccount;
-    OUString m_aUserName;
     OUString m_aPassword;
     OUString m_aPasswordToModify;
-    OUString m_aErrorText;
     DialogMask m_nRet;
     bool   m_bRecommendToOpenReadonly;
 

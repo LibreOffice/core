@@ -71,7 +71,6 @@ private:
     size_t segmentCount() const { return maX.empty() ? 0 : maX.size() - 1; }
 
     bool mbValid = false;
-    BoundaryCondition meBoundary = BoundaryCondition::Natural;
 
     // Input X and Y coordinates at uniform parameter t = 0, 1, ..., n.
     std::vector<double> maX;

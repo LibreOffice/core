@@ -93,7 +93,6 @@ struct SubtotalColumn
 {
     SCCOL mnCol = -1;
     SCROW mnStartRow = -1;
-    bool mbGrandTotal = false;
 };
 
 /** A row holding subtotal results. Its header cells begin in the column mnStartCol, and
@@ -102,7 +101,6 @@ struct SubtotalRow
 {
     SCROW mnRow = -1;
     SCCOL mnStartCol = -1;
-    bool mbGrandTotal = false;
 };
 
 /** A row field member cell whose content is indented by mnIndent twips. */
@@ -166,14 +164,14 @@ public:
         maRowMemberSpans.push_back(RowMemberSpan{ nField, nCol, nStartRow, nEndRow });
     }
 
-    void addSubtotalColumn(SCCOL nCol, SCROW nStartRow, bool bGrandTotal)
+    void addSubtotalColumn(SCCOL nCol, SCROW nStartRow)
     {
-        maSubtotalColumns.push_back(SubtotalColumn{ nCol, nStartRow, bGrandTotal });
+        maSubtotalColumns.push_back(SubtotalColumn{ nCol, nStartRow });
     }
 
-    void addSubtotalRow(SCROW nRow, SCCOL nStartCol, bool bGrandTotal)
+    void addSubtotalRow(SCROW nRow, SCCOL nStartCol)
     {
-        maSubtotalRows.push_back(SubtotalRow{ nRow, nStartCol, bGrandTotal });
+        maSubtotalRows.push_back(SubtotalRow{ nRow, nStartCol });
     }
 
     void addIndent(SCCOL nCol, SCROW nRow, tools::Long nIndent)

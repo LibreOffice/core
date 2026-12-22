@@ -2802,7 +2802,6 @@ void PDFWriterImpl::addDocumentAttachedFile(OUString const& rFileName, OUString 
     sal_Int32 nObjectID = addEmbeddedFile(std::move(rStream), rMimeType);
     auto& rAttachedFile = m_aDocumentAttachedFiles.emplace_back();
     rAttachedFile.maFilename = rFileName;
-    rAttachedFile.maMimeType = rMimeType;
     rAttachedFile.maDescription = rDescription;
     rAttachedFile.mnEmbeddedFileObjectId = nObjectID;
     rAttachedFile.mnObjectId = createObject();

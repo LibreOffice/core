@@ -159,8 +159,6 @@ void CubicSpline::build(const std::vector<B2DPoint>& rPoints, BoundaryCondition 
     if (rPoints.size() < 2)
         return;
 
-    meBoundary = eBoundary;
-
     maX.resize(rPoints.size());
     maY.resize(rPoints.size());
     for (size_t nI = 0; nI < rPoints.size(); ++nI)

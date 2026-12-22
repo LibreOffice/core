@@ -545,11 +545,10 @@ void ScDPOutput::HeaderCell( SCCOL nCol, SCROW nRow, SCTAB nTab,
     if ( !(nFlags & sheet::MemberResultFlags::SUBTOTAL) )
         return;
 
-    bool bGrandTotal = (nFlags & sheet::MemberResultFlags::GRANDTOTAL) != 0;
     if (bColHeader)
-        mpStyleOutput->addSubtotalColumn(nCol, mnMemberStartRow + SCROW(nLevel), bGrandTotal);
+        mpStyleOutput->addSubtotalColumn(nCol, mnMemberStartRow + SCROW(nLevel));
     else
-        mpStyleOutput->addSubtotalRow(nRow, mnMemberStartCol + SCCOL(nLevel), bGrandTotal);
+        mpStyleOutput->addSubtotalRow(nRow, mnMemberStartCol + SCCOL(nLevel));
 }
 
 void ScDPOutput::MultiFieldCell(SCCOL nCol, SCROW nRow, SCTAB nTab, bool bRowField)

@@ -734,7 +734,6 @@ enum class Mode { DEFAULT, NOWRITE };
 struct PDFDocumentAttachedFile
 {
     OUString maFilename;
-    OUString maMimeType;
     OUString maDescription;
     sal_Int32 mnEmbeddedFileObjectId;
     sal_Int32 mnObjectId;
