@@ -50,6 +50,7 @@
 #include <tools/datetime.hxx>
 #include <sfx2/linkmgr.hxx>
 #include <comphelper/propertyvalue.hxx>
+#include <comphelper/sequenceashashmap.hxx>
 #include <sot/exchange.hxx>
 #include <tools/stream.hxx>
 #include <vcl/graph.hxx>
@@ -431,6 +432,25 @@ CPPUNIT_TEST_FIXTURE(HtmlImportTest, testMetaIsoDates)
 
     CPPUNIT_ASSERT_EQUAL(DateTime(Date(7, 5, 2017), tools::Time(12, 34, 3, 921000000)), aCreated);
     CPPUNIT_ASSERT_EQUAL(DateTime(Date(8, 5, 2017), tools::Time(12, 47, 0, 386000000)), aModified);
+}
+
+CPPUNIT_TEST_FIXTURE(HtmlImportTest, testListStyleShorthandTypeAndNone)
+{
+    // A none in the list-style shorthand next to a type keyword leaves the marker of that type.
+    createSwWebDoc("list-style-shorthand-type-and-none.html");
+
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: I.
+    // - Actual  :
+    CPPUNIT_ASSERT_EQUAL(u"I."_ustr, getProperty<OUString>(getParagraph(1, u"upper-roman"_ustr),
+                                                           u"ListLabelString"_ustr));
+    uno::Reference<container::XIndexAccess> xLevels(
+        getProperty<uno::Reference<container::XIndexAccess>>(getParagraph(2, u"square"_ustr),
+                                                             u"NumberingRules"_ustr));
+    comphelper::SequenceAsHashMap aLevel(xLevels->getByIndex(0));
+    CPPUNIT_ASSERT_EQUAL(style::NumberingType::CHAR_SPECIAL,
+                         aLevel[u"NumberingType"_ustr].get<sal_Int16>());
+    CPPUNIT_ASSERT_EQUAL(u"\uE00B"_ustr, aLevel[u"BulletChar"_ustr].get<OUString>());
 }
 
 CPPUNIT_TEST_FIXTURE(HtmlImportTest, testImageWidthAuto)

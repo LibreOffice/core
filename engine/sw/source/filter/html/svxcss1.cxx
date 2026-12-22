@@ -1695,20 +1695,25 @@ static void ParseCSS1_line_height( const CSS1Expression *pExpr,
 
 }
 
-static void ParseListStyleTypeValue(std::u16string_view rValue, SvxCSS1PropertyInfo& rPropInfo)
+// Returns true if rValue is a list type keyword.
+static bool ParseListStyleTypeValue(std::u16string_view rValue, SvxCSS1PropertyInfo& rPropInfo)
 {
+    bool bType = false;
     // values are context-dependent, so fill both
     sal_uInt16 nEnum;
     if( SvxCSS1Parser::GetEnum( aNumberStyleTable, rValue, nEnum ) )
     {
         rPropInfo.m_bNumbering = true;
         rPropInfo.m_nNumberingType = static_cast<SvxNumType>(nEnum);
+        bType = true;
     }
     if( SvxCSS1Parser::GetEnum( aBulletStyleTable, rValue, nEnum ) )
     {
         rPropInfo.m_bBullet = true;
         rPropInfo.m_cBulletChar = nEnum;
+        bType = true;
     }
+    return bType;
 }
 
 static void ParseCSS1_list_style_type( const CSS1Expression *pExpr,
@@ -1730,12 +1735,22 @@ static void ParseCSS1_list_style(const CSS1Expression* pExpr, SfxItemSet& /*rIte
     assert(pExpr && "no expression");
 
     // The shorthand takes the type, the position and the image in any order. Only the type is
-    // read. Its keywords are distinct from those of the position, and none sets the type to none.
+    // read. Its keywords are distinct from those of the position. The image also takes none, so a
+    // none sets the type only when the shorthand has no other type keyword.
+    bool bType = false;
+    bool bNone = false;
     for (; pExpr; pExpr = pExpr->GetNext())
     {
-        if (pExpr->GetType() == CSS1_IDENT)
-            ParseListStyleTypeValue(pExpr->GetString(), rPropInfo);
+        if (pExpr->GetType() != CSS1_IDENT)
+            continue;
+        const OUString& rValue = pExpr->GetString();
+        if (o3tl::equalsIgnoreAsciiCase(rValue, sCSS1_PV_none))
+            bNone = true;
+        else if (ParseListStyleTypeValue(rValue, rPropInfo))
+            bType = true;
     }
+    if (bNone && !bType)
+        ParseListStyleTypeValue(u"none", rPropInfo);
 }
 
 static void ParseCSS1_font( const CSS1Expression *pExpr,
