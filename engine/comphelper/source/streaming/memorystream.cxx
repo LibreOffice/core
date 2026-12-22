@@ -46,7 +46,7 @@ namespace comphelper
 UNOMemoryStream::UNOMemoryStream()
 : mnCursor(0)
 {
-    maData.reserve(1 * 1024 * 1024);
+    maData.reserve(64 * 1024);
 }
 
 // XServiceInfo

@@ -15,6 +15,7 @@
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <cpo/uno/Sequence.hxx>
 
+#include <algorithm>
 #include <cstring>
 #include <memory>
 
@@ -32,21 +33,40 @@ public:
 class CachedOutputStream
 {
     /// When buffer hits this size, it's written to mxOutputStream
-    static const sal_Int32 mnMaximumSize = 0x100000; // 1Mbyte
+    static constexpr sal_Int32 mnMaximumSize = 0x100000; // 1Mbyte
+    /// The buffer starts at this size and doubles up to mnMaximumSize as the output grows
+    static constexpr sal_Int32 mnInitialSize = 0x10000; // 64 KB
 
     /// ForMerge structure is used for sorting elements in Writer
     std::shared_ptr< ForMergeBase > mpForMerge;
-    const Int8Sequence maCache;
+    Int8Sequence maCache;
     /// Output stream, usually writing data into files.
     cpo::uno::Reference< css::io::XOutputStream > mxOutputStream;
     uno_Sequence *pSeq;
     sal_Int32 mnCacheWrittenSize;
+    sal_Int32 mnCacheSize;
     bool mbWriteToOutStream;
 
+    void grow(sal_Int32 nNeeded)
+    {
+        sal_Int32 nSize = mnCacheSize;
+        while (nSize < nNeeded)
+            nSize *= 2;
+        nSize = std::min(nSize, mnMaximumSize);
+
+        // A new buffer without zero fill, so its pages past the written data stay untouched.
+        Int8Sequence aCache(nSize, rtl::BYTESEQ_NODEFAULT);
+        memcpy(aCache.get()->elements, pSeq->elements, mnCacheWrittenSize);
+        maCache = std::move(aCache);
+        pSeq = maCache.get();
+        mnCacheSize = nSize;
+    }
+
 public:
-    CachedOutputStream() : maCache(mnMaximumSize, rtl::BYTESEQ_NODEFAULT)
+    CachedOutputStream() : maCache(mnInitialSize, rtl::BYTESEQ_NODEFAULT)
                          , pSeq(maCache.get())
                          , mnCacheWrittenSize(0)
+                         , mnCacheSize(mnInitialSize)
                          , mbWriteToOutStream(true)
     {}
 
@@ -94,6 +114,9 @@ public:
                 return;
             }
         }
+
+        if (mnCacheWrittenSize + nLen > mnCacheSize)
+            grow(mnCacheWrittenSize + nLen);
 
         memcpy(pSeq->elements + mnCacheWrittenSize, pStr, nLen);
         mnCacheWrittenSize += nLen;
