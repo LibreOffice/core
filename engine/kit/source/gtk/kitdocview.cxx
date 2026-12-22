@@ -1522,7 +1522,6 @@ callback (gpointer pData)
     case COKitCallbackType::A11Y_SELECTION_CHANGED:
     case COKitCallbackType::CORE_LOG:
     case COKitCallbackType::TOOLTIP:
-    case COKitCallbackType::SHAPE_INNER_TEXT:
     case COKitCallbackType::SHAPE_DRAG_PREVIEW:
     case COKitCallbackType::VECTOR_PRIMITIVES_DELTA:
     case COKitCallbackType::PRESENTATION_INFO:

@@ -1203,12 +1203,6 @@ enum class COKitCallbackType
      */
     TOOLTIP,
 
-    /**
-     * Used for sending the rectangle for text inside a shape/textbox
-     *
-     *  Payload contains the rectangle details
-     */
-    SHAPE_INNER_TEXT,
         /**
      * The key vertical ruler related properties on change are reported by this.
      *
@@ -1600,8 +1594,6 @@ static inline const char* kitCallbackTypeToString(COKitCallbackType eType)
         return "KIT_CALLBACK_CORE_LOG";
     case COKitCallbackType::TOOLTIP:
         return "KIT_CALLBACK_TOOLTIP";
-    case COKitCallbackType::SHAPE_INNER_TEXT:
-        return "KIT_CALLBACK_SHAPE_INNER_TEXT";
     case COKitCallbackType::SHAPE_DRAG_PREVIEW:
         return "KIT_CALLBACK_SHAPE_DRAG_PREVIEW";
     case COKitCallbackType::VECTOR_PRIMITIVES_DELTA:

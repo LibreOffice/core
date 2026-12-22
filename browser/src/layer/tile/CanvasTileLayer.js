@@ -762,9 +762,6 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 			if (this._animatedGifManager)
 				this._animatedGifManager.onGraphicSelectionMessage();
 		}
-		else if (textMsg.startsWith('graphicinnertextarea:')) {
-			return; // Not used.
-		}
 		else if (textMsg.startsWith('shapedragpreview:')) {
 			GraphicSelection.onShapeDragPreview(textMsg);
 		}

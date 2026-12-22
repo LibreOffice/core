@@ -7957,9 +7957,6 @@ void ChildSession::loKitCallback(const COKitCallbackType type, const std::string
     case COKitCallbackType::GRAPHIC_SELECTION:
         sendTextFrame("graphicselection: " + payload);
         break;
-    case COKitCallbackType::SHAPE_INNER_TEXT:
-        sendTextFrame("graphicinnertextarea: " + payload);
-        break;
     case COKitCallbackType::SHAPE_DRAG_PREVIEW:
         sendTextFrame("shapedragpreview: " + payload);
         break;
