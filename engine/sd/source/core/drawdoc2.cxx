@@ -2166,8 +2166,6 @@ void SdDrawDocument::populatePagePreviewsGrid()
 
 void SdDrawDocument::updatePagePreviewsGrid(const SdPage* pPage)
 {
-    if (mbSkipCanvasPreviewUpdates)
-        return;
     SdrObjList* pObjList = mpCanvasPage.get();
     sal_uInt16 nTotalPreviews = 0;
     sal_uInt16 nPageCnt = GetSdPageCount(PageKind::Standard) - 1; // do not count canvas page

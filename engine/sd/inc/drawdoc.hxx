@@ -476,8 +476,6 @@ private:
     /// document, by the loading or the last save, which say nothing about the pages since.
     bool mbCanvasPageSettingUsed = false;
 
-    bool mbSkipCanvasPreviewUpdates = false;
-
     SAL_DLLPRIVATE virtual cpo::uno::Reference< css::frame::XModel > createUnoModel() override;
 
 public:
