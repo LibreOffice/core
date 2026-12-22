@@ -633,6 +633,13 @@ class Document: NSDocument {
     override func restoreWindow(withIdentifier identifier: NSUserInterfaceItemIdentifier,
                                 state: NSCoder,
                                 completionHandler: @escaping (NSWindow?, (any Error)?) -> Void) {
+        // AppKit makes an empty document for a window whose document has no file to read again.
+        guard tempFileURL != nil else {
+            NSDocumentController.shared.removeDocument(self)
+            completionHandler(nil, CocoaError(.fileNoSuchFile))
+            return
+        }
+
         restoredInEditMode = state.decodeBool(forKey: Document.editModeRestorationKey)
         super.restoreWindow(withIdentifier: identifier, state: state,
                             completionHandler: completionHandler)
