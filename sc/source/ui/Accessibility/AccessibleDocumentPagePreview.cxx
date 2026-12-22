@@ -1310,14 +1310,11 @@ void SAL_CALL ScAccessibleDocumentPagePreview::grabFocus()
 {
     SolarMutexGuard aGuard;
     ensureAlive();
-    if (getAccessibleParent().is())
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
     {
-        uno::Reference<XAccessibleComponent> xAccessibleComponent(getAccessibleParent()->getAccessibleContext(), uno::UNO_QUERY);
-        if (xAccessibleComponent.is())
-        {
-            // just grab the focus for the window
-            xAccessibleComponent->grabFocus();
-        }
+        // just grab the focus for the window
+        pParent->grabFocus();
     }
 }
 
