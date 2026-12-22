@@ -95,18 +95,14 @@ awt::Rectangle OAccessibleMenuComponent::implGetBounds()
             aBounds = vcl::unohelper::ConvertToAWTRect(aRect);
 
             // get position of the accessible parent in screen coordinates
-            Reference< XAccessible > xParent = getAccessibleParent();
-            if ( xParent.is() )
+            rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+            if (pParent.is())
             {
-                Reference< XAccessibleComponent > xParentComponent( xParent->getAccessibleContext(), UNO_QUERY );
-                if ( xParentComponent.is() )
-                {
-                    awt::Point aParentScreenLoc = xParentComponent->getLocationOnScreen();
+                awt::Point aParentScreenLoc = pParent->getLocationOnScreen();
 
-                    // calculate position of the window relative to the accessible parent
-                    aBounds.X -= aParentScreenLoc.X;
-                    aBounds.Y -= aParentScreenLoc.Y;
-                }
+                // calculate position of the window relative to the accessible parent
+                aBounds.X -= aParentScreenLoc.X;
+                aBounds.Y -= aParentScreenLoc.Y;
             }
         }
     }
