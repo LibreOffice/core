@@ -52,6 +52,7 @@ private:
     sal_uInt8               nInTable;
     sal_uInt8               nInCell;
     sal_uInt8               nDefListLevel;
+    sal_uInt8               nListLevel;
 
     void                    StartPara( bool bReal );
     void                    Newline();

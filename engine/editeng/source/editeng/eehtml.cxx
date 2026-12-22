@@ -23,6 +23,10 @@
 #include <editeng/adjustitem.hxx>
 #include <editeng/eeitem.hxx>
 #include <editeng/flditem.hxx>
+#include <editeng/numdef.hxx>
+#include <svl/intitem.hxx>
+
+#include <algorithm>
 #include <tools/urlobj.hxx>
 #include <editeng/fhgtitem.hxx>
 #include <editeng/fontitem.hxx>
@@ -51,7 +55,8 @@ EditHTMLParser::EditHTMLParser( SvStream& rIn, OUString _aBaseURL, SvKeyValueIte
     bInTitle(false),
     nInTable(0),
     nInCell(0),
-    nDefListLevel(0)
+    nDefListLevel(0),
+    nListLevel(0)
 {
     DBG_ASSERT( !IsSwitchToUCS2(), "EditHTMLParser::::EditHTMLParser: Switch to UCS2?" );
 
@@ -332,7 +337,21 @@ void EditHTMLParser::NextToken( HtmlTokenId nToken )
     case HtmlTokenId::DT_ON:
     case HtmlTokenId::ORDERLIST_ON:
     case HtmlTokenId::UNORDERLIST_ON:
+        if (nToken == HtmlTokenId::ORDERLIST_ON || nToken == HtmlTokenId::UNORDERLIST_ON)
+        {
+            nListLevel++;
+        }
         Newline();
+        if ((nToken == HtmlTokenId::LI_ON || nToken == HtmlTokenId::LISTHEADER_ON)
+            && nListLevel > 0)
+        {
+            // New list item, set the outline level accordingly.
+            SfxItemSet aItems(mpEditEngine->GetEmptyItemSet());
+            sal_Int16 nOutlLevel = std::min<sal_Int16>(nListLevel - 1, SVX_MAX_NUM - 1);
+            aItems.Put(SfxInt16Item(EE_PARA_OUTLLEVEL, nOutlLevel));
+            EditPaM aPaM(aCurSel.Max());
+            mpEditEngine->SetAttribs(EditSelection(aPaM, aPaM), aItems);
+        }
     break;
 
     case HtmlTokenId::TABLEHEADER_OFF:
@@ -347,7 +366,28 @@ void EditHTMLParser::NextToken( HtmlTokenId nToken )
     case HtmlTokenId::DT_OFF:
     case HtmlTokenId::ORDERLIST_OFF:
     case HtmlTokenId::UNORDERLIST_OFF:
+    {
         EndPara();
+        bool bListOff = nToken == HtmlTokenId::ORDERLIST_OFF || nToken == HtmlTokenId::UNORDERLIST_OFF;
+        if (bListOff && nListLevel > 0)
+        {
+            // The paragraph after the list-off inherited the just-closed item's level: retarget it
+            // to the enclosing list's level, or clear it when we have left every list.
+            nListLevel--;
+            sal_Int32 nNode = mpEditEngine->GetEditDoc().GetPos(aCurSel.Max().GetNode());
+            SfxItemSet aItems(mpEditEngine->GetBaseParaAttribs(nNode));
+            if (nListLevel > 0)
+            {
+                sal_Int16 nOutlLevel = std::min<sal_Int16>(nListLevel - 1, SVX_MAX_NUM - 1);
+                aItems.Put(SfxInt16Item(EE_PARA_OUTLLEVEL, nOutlLevel));
+            }
+            else
+            {
+                aItems.ClearItem(EE_PARA_OUTLLEVEL);
+            }
+            mpEditEngine->SetParaAttribsOnly(nNode, aItems);
+        }
+    }
     break;
 
     case HtmlTokenId::TABLEROW_ON:
