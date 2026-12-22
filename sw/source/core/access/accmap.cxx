@@ -1865,7 +1865,8 @@ void SwAccessibleMap::RemoveGroupContext(const SdrObject *pParentObj)
 }
 //End
 
-void SwAccessibleMap::AddGroupContext(const SdrObject *pParentObj, uno::Reference < XAccessible > const & xAccParent)
+void SwAccessibleMap::AddGroupContext(const SdrObject* pParentObj,
+                                      const rtl::Reference<comphelper::OAccessible>& rpAccParent)
 {
     DBG_TESTSOLARMUTEX();
 
@@ -1876,33 +1877,26 @@ void SwAccessibleMap::AddGroupContext(const SdrObject *pParentObj, uno::Referenc
     if (!pParentObj->IsGroupObject())
         return;
 
-    if (!xAccParent.is())
+    if (!rpAccParent.is())
         return;
 
-    uno::Reference < XAccessibleContext > xContext = xAccParent->getAccessibleContext();
-    if (!xContext.is())
-        return;
-
-    sal_Int64 nChildren = xContext->getAccessibleChildCount();
+    sal_Int64 nChildren = rpAccParent->getAccessibleChildCount();
     for(sal_Int64 i = 0; i<nChildren; i++)
     {
-        uno::Reference < XAccessible > xChild = xContext->getAccessibleChild(i);
-        if (xChild.is())
+        rtl::Reference<comphelper::OAccessible> pChild = rpAccParent->GetAccessibleChild(i);
+        if (pChild.is())
         {
-            uno::Reference < XAccessibleContext > xChildContext = xChild->getAccessibleContext();
-            if (xChildContext.is())
+            short nRole = pChild->getAccessibleRole();
+            if (nRole == AccessibleRole::SHAPE)
             {
-                short nRole = xChildContext->getAccessibleRole();
-                if (nRole == AccessibleRole::SHAPE)
+                ::accessibility::AccessibleShape* pAccShape
+                    = static_cast<::accessibility::AccessibleShape*>(pChild.get());
+                uno::Reference<drawing::XShape> xShape = pAccShape->GetXShape();
+                if (xShape.is())
                 {
-                    ::accessibility::AccessibleShape* pAccShape = static_cast < ::accessibility::AccessibleShape* >( xChild.get());
-                    uno::Reference < drawing::XShape > xShape = pAccShape->GetXShape();
-                    if (xShape.is())
-                    {
-                        SdrObject* pObj = SdrObject::getSdrObjectFromXShape(xShape);
-                        AddShapeContext(pObj, pAccShape);
-                        AddGroupContext(pObj,xChild);
-                    }
+                    SdrObject* pObj = SdrObject::getSdrObjectFromXShape(xShape);
+                    AddShapeContext(pObj, pAccShape);
+                    AddGroupContext(pObj, pChild);
                 }
             }
         }

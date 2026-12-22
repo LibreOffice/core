@@ -172,8 +172,8 @@ public:
     void AddShapeContext(const SdrObject *pObj,
                              rtl::Reference < ::accessibility::AccessibleShape > const & xAccShape);
 
-    void AddGroupContext(const SdrObject *pParentObj,
-                    css::uno::Reference < css::accessibility::XAccessible > const & xAccParent);
+    void AddGroupContext(const SdrObject* pParentObj,
+                         const rtl::Reference<comphelper::OAccessible>& rpAccParent);
     void RemoveGroupContext(const SdrObject *pParentObj);
 
     const SwRect& GetVisArea() const;
