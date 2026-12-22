@@ -163,18 +163,14 @@ awt::Rectangle AccessibleTabBarPage::implGetBounds()
         aBounds = vcl::unohelper::ConvertToAWTRect(m_pTabBar->GetPageRect(m_nPageId));
 
         // get position of the AccessibleTabBarPageList relative to the AccessibleTabBar
-        Reference< XAccessible > xParent = getAccessibleParent();
-        if ( xParent.is() )
+        rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+        if (pParent.is())
         {
-            Reference< XAccessibleComponent > xParentComponent( xParent->getAccessibleContext(), UNO_QUERY );
-            if ( xParentComponent.is() )
-            {
-                awt::Point aParentLoc = xParentComponent->getLocation();
+            awt::Point aParentLoc = pParent->getLocation();
 
-                // calculate bounding rectangle relative to the AccessibleTabBarPageList
-                aBounds.X -= aParentLoc.X;
-                aBounds.Y -= aParentLoc.Y;
-            }
+            // calculate bounding rectangle relative to the AccessibleTabBarPageList
+            aBounds.X -= aParentLoc.X;
+            aBounds.Y -= aParentLoc.Y;
         }
     }
 
