@@ -1768,12 +1768,8 @@ void SwAccessibleParagraph::_correctValues( const sal_Int32 nIndex,
             anyChar >>= backColor;
             if (COL_AUTO == backColor)
             {
-                uno::Reference<XAccessibleComponent> xComponent(this);
-                if (xComponent.is())
-                {
-                    sal_uInt32 crBack = static_cast<sal_uInt32>(xComponent->getBackground());
-                    rValue.Value <<= crBack;
-                }
+                sal_uInt32 crBack = static_cast<sal_uInt32>(getBackground());
+                rValue.Value <<= crBack;
             }
             continue;
         }
@@ -1789,13 +1785,9 @@ void SwAccessibleParagraph::_correctValues( const sal_Int32 nIndex,
 
             if( COL_AUTO == charColor )
             {
-                uno::Reference<XAccessibleComponent> xComponent(this);
-                if (xComponent.is())
-                {
-                    Color cr(ColorTransparency, xComponent->getBackground());
-                    sal_uInt32 crChar = sal_uInt32(cr.IsDark() ? COL_WHITE : COL_BLACK);
-                    rValue.Value <<= crChar;
-                }
+                Color cr(ColorTransparency, getBackground());
+                sal_uInt32 crChar = sal_uInt32(cr.IsDark() ? COL_WHITE : COL_BLACK);
+                rValue.Value <<= crChar;
             }
             continue;
         }
@@ -1808,13 +1800,9 @@ void SwAccessibleParagraph::_correctValues( const sal_Int32 nIndex,
             anyChar >>= underlineColor;
             if ( COL_AUTO == underlineColor )
             {
-                uno::Reference<XAccessibleComponent> xComponent(this);
-                if (xComponent.is())
-                {
-                    Color cr(ColorTransparency, xComponent->getBackground());
-                    underlineColor = cr.IsDark() ? COL_WHITE : COL_BLACK;
-                    rValue.Value <<= underlineColor;
-                }
+                Color cr(ColorTransparency, getBackground());
+                underlineColor = cr.IsDark() ? COL_WHITE : COL_BLACK;
+                rValue.Value <<= underlineColor;
             }
 
             continue;
