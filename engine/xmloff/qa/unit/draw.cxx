@@ -20,6 +20,7 @@
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/drawing/XMasterPageTarget.hpp>
 #include <com/sun/star/table/XCellRange.hpp>
+#include <com/sun/star/table/XTable.hpp>
 #include <com/sun/star/text/XTextField.hpp>
 #include <com/sun/star/text/XTextRange.hpp>
 #include <com/sun/star/text/XTextTable.hpp>
@@ -1260,6 +1261,29 @@ CPPUNIT_TEST_FIXTURE(XmloffDrawTest, testTableDefaultCellStyle)
     auto xSecondRowCell = xTable->getCellByPosition(0, 1).queryThrow<beans::XPropertySet>();
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0x0000ff),
                          xSecondRowCell->getPropertyValue(u"FillColor"_ustr).get<sal_Int32>());
+}
+
+CPPUNIT_TEST_FIXTURE(XmloffDrawTest, testTableHeaderRowsAndGroups)
+{
+    // Given a table on a slide with a header row, an ordinary row, and a row in a group:
+    loadFromFile(u"table-header-rows.fodp");
+
+    // Then all three rows are imported:
+    auto xTable = getShape(0)
+                      .queryThrow<beans::XPropertySet>()
+                      ->getPropertyValue(u"Model"_ustr)
+                      .get<uno::Reference<table::XTable>>();
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 3
+    // - Actual  : 1
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), xTable->getRowCount());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), xTable->getColumnCount());
+    CPPUNIT_ASSERT_EQUAL(
+        u"Header"_ustr,
+        xTable->getCellByPosition(0, 0).queryThrow<text::XTextRange>()->getString());
+    CPPUNIT_ASSERT_EQUAL(
+        u"Grouped"_ustr,
+        xTable->getCellByPosition(0, 2).queryThrow<text::XTextRange>()->getString());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
