@@ -22,6 +22,12 @@
 #include <editeng/lspcitem.hxx>
 #include <editeng/numitem.hxx>
 
+#include <vcl/BitmapReadAccess.hxx>
+#include <vcl/BitmapWriteAccess.hxx>
+#include <vcl/alpha.hxx>
+#include <vcl/animate/Animation.hxx>
+#include <vcl/animate/AnimationFrame.hxx>
+#include <vcl/graph.hxx>
 #include <vcl/metric.hxx>
 #include <vcl/virdev.hxx>
 #include <svx/svdotext.hxx>
@@ -31,6 +37,7 @@
 #include <svx/svdogrp.hxx>
 #include <svx/svdoole2.hxx>
 #include <svx/svdotable.hxx>
+#include <svx/svdxcgv.hxx>
 #include <svx/xfillit0.hxx>
 #include <svx/xflclit.hxx>
 #include <svx/xlineit0.hxx>
@@ -38,6 +45,11 @@
 #include <svx/xlnwtit.hxx>
 #include <svx/sdasitm.hxx>
 #include <svx/sdmetitm.hxx>
+
+#include <drawinglayer/geometry/viewinformation2d.hxx>
+#include <drawinglayer/primitive2d/graphicprimitive2d.hxx>
+#include <drawinglayer/processor2d/baseprocessor2d.hxx>
+#include <drawinglayer/processor2d/processor2dtools.hxx>
 #include <animations/animationnodehelper.hxx>
 #include <sax/tools/converter.hxx>
 #include <docmodel/theme/ColorSet.hxx>
@@ -2603,6 +2615,169 @@ CPPUNIT_TEST_FIXTURE(SdImportTest, testPageGuidDuplicateInFile)
     CPPUNIT_ASSERT(pSecondPage->GetGuid().getOUString() != sStoredGuid);
     CPPUNIT_ASSERT(!pSecondPage->GetGuid().isEmpty());
     CPPUNIT_ASSERT_EQUAL(pFirstPage, pDoc->GetPageByGuid(pFirstPage->GetGuid()));
+}
+
+// Reproduce the frame conversion used by AnimationWindow::AddObj with the reporter's
+// document, then render it through GraphicPrimitive2D. This skips the dialog and page insertion,
+// but keeps the document objects, metafile-to-bitmap conversion, Animation frames, and renderer.
+CPPUNIT_TEST_FIXTURE(SdImportTest, testTdf173073_groupAnimationRenders)
+{
+    createSdImpressDoc("tdf173073.odp");
+    auto* pImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pImpressDocument);
+    SdDrawDocument* pDoc = pImpressDocument->GetDoc();
+    SdPage* pPage = pDoc->GetSdPage(0, PageKind::Standard);
+    CPPUNIT_ASSERT(pPage);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), pPage->GetObjCount());
+    auto* pGroup = dynamic_cast<SdrObjGroup*>(pPage->GetObj(0));
+    CPPUNIT_ASSERT(pGroup);
+    CPPUNIT_ASSERT_EQUAL(size_t(12), pGroup->GetSubList()->GetObjCount());
+
+    std::vector<Bitmap> aFrames;
+    Size aMaxSize;
+    for (const rtl::Reference<SdrObject>& pChild : *pGroup->GetSubList())
+    {
+        Bitmap aFrame(SdrExchangeView::GetObjGraphic(*pChild).GetBitmap());
+        CPPUNIT_ASSERT(!aFrame.IsEmpty());
+        CPPUNIT_ASSERT(!aFrame.HasAlpha());
+        const Size aSize(aFrame.GetSizePixel());
+        aMaxSize.setWidth(std::max(aMaxSize.Width(), aSize.Width()));
+        aMaxSize.setHeight(std::max(aMaxSize.Height(), aSize.Height()));
+        aFrames.push_back(std::move(aFrame));
+    }
+    CPPUNIT_ASSERT_EQUAL(size_t(12), aFrames.size());
+
+    Animation aAnimation;
+    for (const Bitmap& rFrame : aFrames)
+    {
+        const Size aSize(rFrame.GetSizePixel());
+        AnimationFrame aAnimationFrame;
+        aAnimationFrame.maBitmap = rFrame;
+        aAnimationFrame.maPositionPixel = Point((aMaxSize.Width() - aSize.Width()) / 2,
+                                                (aMaxSize.Height() - aSize.Height()) / 2);
+        aAnimationFrame.maSizePixel = aSize;
+        aAnimationFrame.mnWait = 10;
+        aAnimationFrame.meDisposal = Disposal::Back;
+        CPPUNIT_ASSERT(aAnimation.Insert(aAnimationFrame));
+    }
+    aAnimation.SetDisplaySizePixel(aMaxSize);
+
+    // Bitmap object mode creates Graphic(Animation); a SdrGrafObj renders that through
+    // the same GraphicPrimitive2D used here.
+    GraphicObject aGraphicObject{ Graphic(aAnimation) };
+    ScopedVclPtr<VirtualDevice> pOutput
+        = VclPtr<VirtualDevice>::Create(DeviceFormat::WITHOUT_ALPHA);
+    pOutput->EnableMapMode(false);
+    CPPUNIT_ASSERT(pOutput->SetOutputSizePixel(Size(256, 256)));
+    pOutput->SetBackground(Wallpaper(COL_WHITE));
+    pOutput->Erase();
+
+    drawinglayer::geometry::ViewInformation2D aViewInformation;
+    std::unique_ptr<drawinglayer::processor2d::BaseProcessor2D> pProcessor(
+        drawinglayer::processor2d::createProcessor2DFromOutputDevice(*pOutput, aViewInformation));
+    CPPUNIT_ASSERT(pProcessor);
+    basegfx::B2DHomMatrix aTransform;
+    aTransform.scale(256.0, 256.0);
+    const drawinglayer::primitive2d::Primitive2DContainer aPrimitives{
+        rtl::Reference<drawinglayer::primitive2d::GraphicPrimitive2D>(
+            new drawinglayer::primitive2d::GraphicPrimitive2D(aTransform, aGraphicObject))
+    };
+    pProcessor->process(aPrimitives);
+
+    Bitmap aRendered(pOutput->GetBitmap(Point(), pOutput->GetOutputSizePixel()));
+    BitmapScopedReadAccess pAccess(aRendered);
+    sal_Int32 nNonWhitePixels = 0;
+    for (tools::Long y = 0; y < aRendered.GetSizePixel().Height(); ++y)
+    {
+        for (tools::Long x = 0; x < aRendered.GetSizePixel().Width(); ++x)
+        {
+            if (pAccess->GetColor(Point(x, y)) != BitmapColor(COL_WHITE))
+                ++nNonWhitePixels;
+        }
+    }
+    CPPUNIT_ASSERT_MESSAGE("The animated graphic rendered no visible pixels", nNonWhitePixels > 0);
+    pProcessor.reset();
+
+    auto renderOnBackground = [&](const Animation& rTestAnimation, const Color& rBackground)
+    {
+        GraphicObject aTestGraphicObject{ Graphic(rTestAnimation) };
+        pOutput->SetBackground(Wallpaper(rBackground));
+        pOutput->Erase();
+
+        std::unique_ptr<drawinglayer::processor2d::BaseProcessor2D> pTestProcessor(
+            drawinglayer::processor2d::createProcessor2DFromOutputDevice(*pOutput,
+                                                                         aViewInformation));
+        CPPUNIT_ASSERT(pTestProcessor);
+        basegfx::B2DHomMatrix aTestTransform;
+        aTestTransform.scale(256.0, 256.0);
+        const drawinglayer::primitive2d::Primitive2DContainer aTestPrimitives{
+            rtl::Reference<drawinglayer::primitive2d::GraphicPrimitive2D>(
+                new drawinglayer::primitive2d::GraphicPrimitive2D(aTestTransform,
+                                                                  aTestGraphicObject))
+        };
+        pTestProcessor->process(aTestPrimitives);
+
+        return pOutput->GetBitmap(Point(), pOutput->GetOutputSizePixel());
+    };
+
+    // Preserve alpha-bearing frames: the opaque red center is red, and the transparent corner
+    // keeps the blue destination background.
+    Bitmap aAlphaColorBitmap(Size(4, 4), vcl::PixelFormat::N24_BPP);
+    aAlphaColorBitmap.Erase(Color(0xff, 0x00, 0x00));
+    AlphaMask aAlphaMask(Size(4, 4));
+    aAlphaMask.Erase(255); // Erase() takes transparency; this starts fully transparent.
+    {
+        BitmapScopedWriteAccess pAlphaMaskAccess(aAlphaMask);
+        for (tools::Long nY = 1; nY < 3; ++nY)
+        {
+            for (tools::Long nX = 1; nX < 3; ++nX)
+                pAlphaMaskAccess->SetPixelIndex(nX, nY, 255); // Alpha index 255 is opaque.
+        }
+    }
+    Bitmap aAlphaFrame(aAlphaColorBitmap, aAlphaMask);
+    CPPUNIT_ASSERT(aAlphaFrame.HasAlpha());
+    CPPUNIT_ASSERT_EQUAL(Color(ColorAlpha, 255, 255, 0, 0), aAlphaFrame.GetPixelColor(1, 1));
+    CPPUNIT_ASSERT_EQUAL(sal_uInt8(0), aAlphaFrame.GetPixelColor(0, 0).GetAlpha());
+
+    Animation aAlphaAnimation;
+    for (int nFrame = 0; nFrame < 2; ++nFrame)
+    {
+        AnimationFrame aAlphaAnimationFrame;
+        aAlphaAnimationFrame.maBitmap = aAlphaFrame;
+        aAlphaAnimationFrame.maPositionPixel = Point(0, 0);
+        aAlphaAnimationFrame.maSizePixel = aAlphaFrame.GetSizePixel();
+        aAlphaAnimationFrame.mnWait = 10;
+        aAlphaAnimationFrame.meDisposal = Disposal::Not;
+        CPPUNIT_ASSERT(aAlphaAnimation.Insert(aAlphaAnimationFrame));
+    }
+    aAlphaAnimation.SetDisplaySizePixel(aAlphaFrame.GetSizePixel());
+
+    Bitmap aAlphaRendered(renderOnBackground(aAlphaAnimation, COL_BLUE));
+    BitmapScopedReadAccess pAlphaAccess(aAlphaRendered);
+    CPPUNIT_ASSERT_EQUAL(BitmapColor(Color(0xff, 0x00, 0x00)),
+                         pAlphaAccess->GetColor(Point(128, 128)));
+    CPPUNIT_ASSERT_EQUAL(BitmapColor(COL_BLUE), pAlphaAccess->GetColor(Point(16, 16)));
+
+    // Exercise the no-alpha Disposal::Not mask producer as well as the attachment's Back path.
+    Bitmap aOpaqueFrame(Size(4, 4), vcl::PixelFormat::N24_BPP);
+    aOpaqueFrame.Erase(Color(0x00, 0xff, 0x00));
+    Animation aOpaqueNotAnimation;
+    for (int nFrame = 0; nFrame < 2; ++nFrame)
+    {
+        AnimationFrame aOpaqueAnimationFrame;
+        aOpaqueAnimationFrame.maBitmap = aOpaqueFrame;
+        aOpaqueAnimationFrame.maPositionPixel = Point(0, 0);
+        aOpaqueAnimationFrame.maSizePixel = aOpaqueFrame.GetSizePixel();
+        aOpaqueAnimationFrame.mnWait = 10;
+        aOpaqueAnimationFrame.meDisposal = Disposal::Not;
+        CPPUNIT_ASSERT(aOpaqueNotAnimation.Insert(aOpaqueAnimationFrame));
+    }
+    aOpaqueNotAnimation.SetDisplaySizePixel(aOpaqueFrame.GetSizePixel());
+
+    Bitmap aOpaqueNotRendered(renderOnBackground(aOpaqueNotAnimation, COL_BLUE));
+    BitmapScopedReadAccess pOpaqueNotAccess(aOpaqueNotRendered);
+    CPPUNIT_ASSERT_EQUAL(BitmapColor(Color(0x00, 0xff, 0x00)),
+                         pOpaqueNotAccess->GetColor(Point(96, 96)));
 }
 
 CPPUNIT_TEST_FIXTURE(SdImportTest, testAnimateColorByRgbImport)
