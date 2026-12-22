@@ -98,7 +98,6 @@ extern SFX2_DLLPUBLIC bool ParentIsFloatingWindow(const vcl::Window *pParent);
 
 class SFX2_DLLPUBLIC SfxChildWindow
 {
-    VclPtr<vcl::Window>        m_pParent;       // parent window (Topwindow)
     VclPtr<vcl::Window>        pWindow;         // actual contents
     std::unique_ptr< SfxChildWindow_Impl>       pImpl;            // Implementation data
     std::shared_ptr<SfxDialogController> xController;     // actual contents
@@ -109,7 +108,7 @@ class SFX2_DLLPUBLIC SfxChildWindow
 
 protected:
     void                SetWindow(const VclPtr<vcl::Window>& p) { pWindow = p; }
-                        SfxChildWindow(vcl::Window *pParentWindow, sal_uInt16 nId);
+                        SfxChildWindow(sal_uInt16 nId);
 
 public:
     virtual             ~SfxChildWindow();

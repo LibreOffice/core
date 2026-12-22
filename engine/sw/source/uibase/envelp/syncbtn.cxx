@@ -34,7 +34,7 @@ SwSyncChildWin::SwSyncChildWin(vcl::Window* _pParent,
                                sal_uInt16 nId,
                                SfxBindings* pBindings,
                                SfxChildWinInfo* pInfo)
-    : SfxChildWindow(_pParent, nId)
+    : SfxChildWindow(nId)
 {
     SetController(std::make_shared<SwSyncBtnDlg>(pBindings, this, _pParent->GetFrameWeld()));
     SwSyncBtnDlg* pBtnDlg = static_cast<SwSyncBtnDlg*>(GetController().get());

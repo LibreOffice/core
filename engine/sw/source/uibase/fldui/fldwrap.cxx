@@ -26,8 +26,8 @@
 
 SFX_IMPL_CHILDWINDOW_WITHID(SwFieldDlgWrapper, FN_INSERT_FIELD)
 
-SwChildWinWrapper::SwChildWinWrapper(vcl::Window *pParentWindow, sal_uInt16 nId) :
-        SfxChildWindow(pParentWindow, nId),
+SwChildWinWrapper::SwChildWinWrapper(sal_uInt16 nId) :
+        SfxChildWindow(nId),
         m_aUpdateTimer("SwChildWinWrapper m_aUpdateTimer"),
         m_pDocSh(nullptr)
 {
@@ -57,7 +57,7 @@ SfxChildWinInfo SwFieldDlgWrapper::GetInfo() const
 SwFieldDlgWrapper::SwFieldDlgWrapper( vcl::Window* _pParent, sal_uInt16 nId,
                                     SfxBindings* pB,
                                     SfxChildWinInfo*  )
-    : SwChildWinWrapper( _pParent, nId )
+    : SwChildWinWrapper( nId )
 {
     SwAbstractDialogFactory* pFact = SwAbstractDialogFactory::Create();
     m_pDlgInterface = pFact->CreateSwFieldDlg(pB, this, _pParent->GetFrameWeld());
@@ -84,7 +84,7 @@ SfxChildWinInfo SwFieldDataOnlyDlgWrapper::GetInfo() const
 SwFieldDataOnlyDlgWrapper::SwFieldDataOnlyDlgWrapper( vcl::Window* _pParent, sal_uInt16 nId,
                                     SfxBindings* pB,
                                     SfxChildWinInfo* pInfo )
-    : SwChildWinWrapper( _pParent, nId )
+    : SwChildWinWrapper( nId )
 {
     SwAbstractDialogFactory* pFact = SwAbstractDialogFactory::Create();
     m_pDlgInterface = pFact->CreateSwFieldDlg(pB, this, _pParent->GetFrameWeld());

@@ -530,7 +530,7 @@ SFX_IMPL_POS_CHILDWINDOW_WITHID(SfxInfoBarContainerChild, SID_INFOBAR, SFX_OBJEC
 
 SfxInfoBarContainerChild::SfxInfoBarContainerChild(vcl::Window* _pParent, sal_uInt16 nId,
                                                    SfxBindings* pBindings, SfxChildWinInfo*)
-    : SfxChildWindow(_pParent, nId)
+    : SfxChildWindow(nId)
     , m_pBindings(pBindings)
 {
     auto xContainer = VclPtr<SfxInfoBarContainerWindow>::Create(_pParent);

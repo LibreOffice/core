@@ -47,7 +47,7 @@ SfxPartChildWnd_Impl::SfxPartChildWnd_Impl
     SfxBindings* pBindings,
     SfxChildWinInfo* pInfo
 )
-    : SfxChildWindow( pParentWnd, nId )
+    : SfxChildWindow( nId )
 {
     // Create Window
     SetWindow(VclPtr<SfxPartDockWnd_Impl>::Create( pBindings, this, pParentWnd, WB_STDDOCKWIN | WB_CLIPCHILDREN | WB_SIZEABLE | WB_3DLOOK ));

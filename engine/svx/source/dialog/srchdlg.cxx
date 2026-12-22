@@ -2404,7 +2404,7 @@ SFX_IMPL_CHILDWINDOW_WITHID(SvxSearchDialogWrapper, SID_SEARCH_DLG);
 SvxSearchDialogWrapper::SvxSearchDialogWrapper( vcl::Window* _pParent, sal_uInt16 nId,
                                                 SfxBindings* pBindings,
                                                 SfxChildWinInfo const * pInfo )
-    : SfxChildWindow( _pParent, nId )
+    : SfxChildWindow( nId )
 {
     bool bInitialFocusOnReplace = false;
     std::unique_ptr<SvxSearchItem> pItem;

@@ -25,8 +25,8 @@
 #include <sfx2/sfxresid.hxx>
 #include <helpids.h>
 
-SfxNavigatorWrapper::SfxNavigatorWrapper(vcl::Window* pParentWnd, sal_uInt16 nId)
-    : SfxChildWindow(pParentWnd , nId)
+SfxNavigatorWrapper::SfxNavigatorWrapper(sal_uInt16 nId)
+    : SfxChildWindow(nId)
 {
 }
 

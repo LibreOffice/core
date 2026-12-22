@@ -27,7 +27,7 @@ SwInsertIdxMarkWrapper::SwInsertIdxMarkWrapper( vcl::Window *pParentWindow,
                             sal_uInt16 nId,
                             SfxBindings* pBindings,
                             SfxChildWinInfo* pInfo ) :
-        SfxChildWindow(pParentWindow, nId)
+        SfxChildWindow(nId)
 {
     SwAbstractDialogFactory* pFact = SwAbstractDialogFactory::Create();
     m_xAbstDlg = pFact->CreateIndexMarkFloatDlg(pBindings, this, pParentWindow->GetFrameWeld(), pInfo);
@@ -52,7 +52,7 @@ SwInsertAuthMarkWrapper::SwInsertAuthMarkWrapper(   vcl::Window *pParentWindow,
                             sal_uInt16 nId,
                             SfxBindings* pBindings,
                             SfxChildWinInfo* pInfo ) :
-        SfxChildWindow(pParentWindow, nId)
+        SfxChildWindow(nId)
 {
     SwAbstractDialogFactory* pFact = SwAbstractDialogFactory::Create();
     m_xAbstDlg = pFact->CreateAuthMarkFloatDlg(pBindings, this, pParentWindow->GetFrameWeld(), pInfo);

@@ -28,7 +28,7 @@ class SFX2_DLLPUBLIC SfxNavigatorWrapper : public SfxChildWindow
 protected:
     void Initialize();
 public:
-    SfxNavigatorWrapper(vcl::Window* pParent, sal_uInt16 nId);
+    SfxNavigatorWrapper(sal_uInt16 nId);
 };
 
 class SFX2_DLLPUBLIC SfxNavigator : public SfxDockingWindow

@@ -123,7 +123,7 @@ ScInputWindowWrapper::ScInputWindowWrapper( vcl::Window*          pParentP,
                                             sal_uInt16           nId,
                                             SfxBindings*     pBindings,
                                             SfxChildWinInfo* /* pInfo */ )
-    :   SfxChildWindow( pParentP, nId )
+    :   SfxChildWindow( nId )
 {
     VclPtr<ScInputWindow> pWin = VclPtr<ScInputWindow>::Create( pParentP, pBindings );
     SetWindow( pWin );

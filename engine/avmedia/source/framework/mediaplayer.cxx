@@ -34,7 +34,7 @@ namespace avmedia
 {
 
 MediaPlayer::MediaPlayer( vcl::Window* _pParent, sal_uInt16 nId, SfxBindings* _pBindings, SfxChildWinInfo* pInfo ) :
-    SfxChildWindow( _pParent, nId )
+    SfxChildWindow( nId )
 {
     SetWindow( VclPtr<MediaFloater>::Create( _pBindings, this, _pParent ) );
     static_cast< MediaFloater* >( GetWindow() )->Initialize( pInfo );

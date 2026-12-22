@@ -165,7 +165,7 @@ SvxFontWorkChildWindow::SvxFontWorkChildWindow
     SfxBindings* pBindings,
     SfxChildWinInfo* pInfo
 ) :
-    SfxChildWindow( _pParent, nId )
+    SfxChildWindow( nId )
 {
     VclPtrInstance<SvxFontWorkDialog> pDlg(pBindings, this, _pParent);
     SetWindow(pDlg);

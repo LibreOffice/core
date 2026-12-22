@@ -17,7 +17,7 @@ SFX_IMPL_DOCKINGWINDOW_WITHID(DevelopmentToolChildWindow, SID_DEVELOPMENT_TOOLS_
 DevelopmentToolChildWindow::DevelopmentToolChildWindow(vcl::Window* pParentWindow, sal_uInt16 nId,
                                                        SfxBindings* pBindings,
                                                        SfxChildWinInfo* pInfo)
-    : SfxChildWindow(pParentWindow, nId)
+    : SfxChildWindow(nId)
 {
     VclPtr<DevelopmentToolDockingWindow> pWin
         = VclPtr<DevelopmentToolDockingWindow>::Create(pBindings, this, pParentWindow);

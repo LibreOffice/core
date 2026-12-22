@@ -29,7 +29,7 @@ SpellDialogChildWindow::SpellDialogChildWindow (
     vcl::Window* _pParent,
     sal_uInt16 nId,
     SfxBindings* pBindings)
-    : SfxChildWindow (_pParent, nId)
+    : SfxChildWindow(nId)
 {
     SvxAbstractDialogFactory* pFact = SvxAbstractDialogFactory::Create();
     m_xAbstractSpellDialog = pFact->CreateSvxSpellDialog(_pParent->GetFrameWeld(),

@@ -16,8 +16,8 @@
 #include <sfx2/sfxresid.hxx>
 #include <helpids.h>
 
-SfxQuickFindWrapper::SfxQuickFindWrapper(vcl::Window* pParentWnd, sal_uInt16 nId)
-    : SfxChildWindow(pParentWnd, nId)
+SfxQuickFindWrapper::SfxQuickFindWrapper(sal_uInt16 nId)
+    : SfxChildWindow(nId)
 {
 }
 

@@ -28,7 +28,7 @@ SvxColorChildWindow::SvxColorChildWindow( vcl::Window* _pParent,
                                           sal_uInt16 nId,
                                           SfxBindings* pBindings,
                                           SfxChildWinInfo* pInfo ) :
-    SfxChildWindow( _pParent, nId )
+    SfxChildWindow( nId )
 {
     VclPtr<SvxColorDockingWindow> pWin = VclPtr<SvxColorDockingWindow>::Create( pBindings, this,
                                         _pParent );

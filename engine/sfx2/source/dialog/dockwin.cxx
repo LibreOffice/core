@@ -126,7 +126,7 @@ SfxDockingWrapper::SfxDockingWrapper( vcl::Window* pParentWnd ,
                                       sal_uInt16 nId ,
                                       SfxBindings* pBindings ,
                                       SfxChildWinInfo* pInfo )
-                    : SfxChildWindow( pParentWnd , nId )
+                    : SfxChildWindow( nId )
 {
     const uno::Reference< cpo::uno::XComponentContext >& xContext = ::comphelper::getProcessComponentContext();
 

@@ -43,7 +43,7 @@ PaneChildWindow::PaneChildWindow (
     SfxChildWinInfo* pInfo,
     TranslateId pTitleBarResId,
     SfxChildAlignment eAlignment)
-    : SfxChildWindow (pParentWindow, nId)
+    : SfxChildWindow (nId)
 {
     SetWindow( VclPtr<TitledDockingWindow>::Create(
         pBindings,

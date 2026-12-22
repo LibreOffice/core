@@ -1162,7 +1162,7 @@ SFX_IMPL_DOCKINGWINDOW_WITHID(SmCmdBoxWrapper, SID_CMDBOXWINDOW);
 SmCmdBoxWrapper::SmCmdBoxWrapper(vcl::Window *pParentWindow, sal_uInt16 nId,
                                  SfxBindings *pBindings,
                                  SfxChildWinInfo *pInfo) :
-    SfxChildWindow(pParentWindow, nId)
+    SfxChildWindow(nId)
 {
     VclPtrInstance<SmCmdBoxWindow> pDialog(pBindings, this, pParentWindow);
     SetWindow(pDialog);

@@ -2593,7 +2593,7 @@ Svx3DChildWindow::Svx3DChildWindow( vcl::Window* _pParent,
                                                          sal_uInt16 nId,
                                                          SfxBindings* pBindings,
                                                          SfxChildWinInfo* pInfo ) :
-    SfxChildWindow( _pParent, nId )
+    SfxChildWindow( nId )
 {
     // the online client shows dialogs, not docking windows
     if (comphelper::COKit::isActive())

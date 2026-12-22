@@ -78,7 +78,7 @@ SwRedlineAcceptChild::SwRedlineAcceptChild(vcl::Window* _pParent,
                                            sal_uInt16 nId,
                                            SfxBindings* pBindings,
                                            SfxChildWinInfo* pInfo)
-    : SwChildWinWrapper(_pParent, nId)
+    : SwChildWinWrapper(nId)
 {
     auto xDlg = std::make_shared<SwModelessRedlineAcceptDlg>(pBindings, this, _pParent->GetFrameWeld());
     SetController(xDlg);

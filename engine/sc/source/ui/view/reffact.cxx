@@ -70,7 +70,7 @@ namespace
                     sal_uInt16              nId,                        \
                     SfxBindings*        p,                          \
                     SfxChildWinInfo*  pInfo )                     \
-        : SfxChildWindow(pParentP, nId)                             \
+        : SfxChildWindow(nId)                             \
     {                                                               \
         /************************************************************************************/\
         /*      When a new document is creating, the SfxViewFrame may be ready,             */\
@@ -134,7 +134,7 @@ ScSimpleRefDlgWrapper::ScSimpleRefDlgWrapper( vcl::Window* pParentP,
                                 sal_uInt16              nId,
                                 SfxBindings*        p,
                                 SfxChildWinInfo*    pInfo )
-        : SfxChildWindow(pParentP, nId)
+        : SfxChildWindow(nId)
 {
 
     ScTabViewShell* pViewShell = nullptr;
@@ -223,7 +223,7 @@ ScAcceptChgDlgWrapper::ScAcceptChgDlgWrapper(vcl::Window* pParentP,
                                             sal_uInt16 nId,
                                             SfxBindings* pBindings,
                                             SfxChildWinInfo* pInfo ) :
-                                            SfxChildWindow( pParentP, nId )
+                                            SfxChildWindow( nId )
 {
     ScTabViewShell* pViewShell =
         dynamic_cast<ScTabViewShell*>( SfxViewShell::Current()  );
@@ -275,7 +275,7 @@ ScValidityRefChildWin::ScValidityRefChildWin(vcl::Window* pParentP,
                                              sal_uInt16 nId,
                                              const SfxBindings* p,
                                              SAL_UNUSED_PARAMETER SfxChildWinInfo* /*pInfo*/ )
-                                             : SfxChildWindow(pParentP, nId)
+                                             : SfxChildWindow(nId)
                                              , m_bVisibleLock(false)
                                              , m_bFreeWindowLock(false)
 {

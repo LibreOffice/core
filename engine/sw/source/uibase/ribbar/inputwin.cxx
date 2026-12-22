@@ -617,7 +617,7 @@ SwInputChild::SwInputChild(vcl::Window* _pParent,
                                 sal_uInt16 nId,
                                 SfxBindings const * pBindings,
                                 SfxChildWinInfo* ) :
-                                SfxChildWindow( _pParent, nId )
+                                SfxChildWindow( nId )
 {
     m_pDispatch = pBindings->GetDispatcher();
     SetWindow(VclPtr<SwInputWindow>::Create(_pParent, m_pDispatch));

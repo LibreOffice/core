@@ -35,7 +35,7 @@ AnimationChildWindow::AnimationChildWindow(
     sal_uInt16 nId,
     SfxBindings* pBindings,
     SfxChildWinInfo* pInfo )
-    : SfxChildWindow( _pParent, nId )
+    : SfxChildWindow( nId )
 {
     VclPtr<AnimationWindow> pAnimWin = VclPtr<AnimationWindow>::Create(pBindings, this, _pParent);
     SetWindow(pAnimWin);

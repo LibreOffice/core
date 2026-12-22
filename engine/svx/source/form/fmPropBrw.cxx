@@ -84,7 +84,7 @@ SFX_IMPL_MODELESSDIALOGCONTOLLER(FmPropBrwMgr, SID_FM_SHOW_PROPERTIES)
 
 FmPropBrwMgr::FmPropBrwMgr( vcl::Window* _pParent, sal_uInt16 _nId,
                             SfxBindings* _pBindings, const SfxChildWinInfo* _pInfo)
-              :SfxChildWindow(_pParent, _nId)
+              :SfxChildWindow(_nId)
 {
     std::shared_ptr<FmPropBrw> xControl(new FmPropBrw(::comphelper::getProcessComponentContext(), _pBindings,
                                                          this, _pParent->GetFrameWeld(), _pInfo), o3tl::default_delete<FmPropBrw>());

@@ -19,7 +19,7 @@ protected:
     void Initialize();
 
 public:
-    SfxQuickFindWrapper(vcl::Window* pParent, sal_uInt16 nId);
+    SfxQuickFindWrapper(sal_uInt16 nId);
 };
 
 class SFX2_DLLPUBLIC SfxQuickFind : public SfxDockingWindow

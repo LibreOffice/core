@@ -23,7 +23,7 @@ class ChildControllerWrapper : public SfxChildWindow
 public:
     ChildControllerWrapper(vcl::Window* pParentP, sal_uInt16 nId,
                            SfxBindings* pBindings, SfxChildWinInfo* pInfo)
-        : SfxChildWindow(pParentP, nId)
+        : SfxChildWindow(nId)
     {
         ScTabViewShell* pViewShell = getTabViewShell( pBindings );
         if (!pViewShell)

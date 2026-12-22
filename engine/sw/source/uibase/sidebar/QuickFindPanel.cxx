@@ -341,7 +341,7 @@ QuickFindPanelWindow::QuickFindPanelWindow(SfxBindings* _pBindings, SfxChildWind
 
 QuickFindPanelWrapper::QuickFindPanelWrapper(vcl::Window* pParent, sal_uInt16 nId,
                                              SfxBindings* pBindings, SfxChildWinInfo* pInfo)
-    : SfxQuickFindWrapper(pParent, nId)
+    : SfxQuickFindWrapper(nId)
 {
     SetWindow(VclPtr<QuickFindPanelWindow>::Create(pBindings, this, pParent, pInfo));
     Initialize();

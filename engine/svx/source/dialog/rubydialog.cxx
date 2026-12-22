@@ -74,7 +74,7 @@ constexpr OUString cRubySequence = u"RubySequenceNumber"_ustr;
 
 SvxRubyChildWindow::SvxRubyChildWindow(vcl::Window* _pParent, sal_uInt16 nId,
                                        SfxBindings* pBindings, SfxChildWinInfo const* pInfo)
-    : SfxChildWindow(_pParent, nId)
+    : SfxChildWindow(nId)
 {
     auto xDlg = std::make_shared<SvxRubyDialog>(pBindings, this, _pParent->GetFrameWeld());
     SetController(xDlg);

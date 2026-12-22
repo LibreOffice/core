@@ -32,7 +32,7 @@ class SAL_DLLPUBLIC_RTTI SwChildWinWrapper : public SfxChildWindow
 
     // Implementation in fldtdlg.cxx
 protected:
-    SwChildWinWrapper(vcl::Window *pParentWindow, sal_uInt16 nId);
+    SwChildWinWrapper(sal_uInt16 nId);
 
 public:
     void    ReInitDlg();

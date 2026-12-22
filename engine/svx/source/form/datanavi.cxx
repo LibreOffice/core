@@ -2065,7 +2065,7 @@ namespace svxform
     DataNavigatorManager::DataNavigatorManager(
         vcl::Window* _pParent, sal_uInt16 _nId, SfxBindings* _pBindings, SfxChildWinInfo* _pInfo ) :
 
-        SfxChildWindow( _pParent, _nId )
+        SfxChildWindow( _nId )
 
     {
         SetWindow( VclPtr<DataNavigator>::Create( _pBindings, this, _pParent ) );

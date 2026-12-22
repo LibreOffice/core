@@ -1309,7 +1309,7 @@ SFX_IMPL_DOCKINGWINDOW_WITHID(SwNavigatorWrapper, SID_NAVIGATOR);
 
 SwNavigatorWrapper::SwNavigatorWrapper(vcl::Window *_pParent, sal_uInt16 nId,
                                        SfxBindings* pBindings, SfxChildWinInfo* pInfo)
-    : SfxNavigatorWrapper(_pParent, nId)
+    : SfxNavigatorWrapper(nId)
 {
     SetWindow(VclPtr<SwNavigatorWin>::Create(pBindings, this, _pParent, pInfo));
     Initialize();
