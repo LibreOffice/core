@@ -1810,6 +1810,20 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest5, testOverlappingCellStylesPaintEveryRow)
     }
 }
 
+CPPUNIT_TEST_FIXTURE(ScFiltersTest5, testConsolidationKeepsEverySource)
+{
+    // Given a consolidation of two source ranges:
+    createScDoc("fods/consolidation-two-sources.fods");
+
+    // Then both sources are imported:
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 2
+    // - Actual  : 1
+    const ScConsolidateParam* pParam = getScDoc()->GetConsolidateDlgData();
+    CPPUNIT_ASSERT(pParam);
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(2), pParam->nDataAreaCount);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

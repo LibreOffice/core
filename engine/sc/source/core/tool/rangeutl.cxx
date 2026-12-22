@@ -451,7 +451,7 @@ sal_Int32 ScRangeStringConverter::GetTokenCount( std::u16string_view rString, sa
     sal_Int32   nOffset = 0;
     while( nOffset >= 0 )
     {
-        GetTokenByOffset( sToken, rString, nOffset, '\'', cSeparator );
+        GetTokenByOffset( sToken, rString, nOffset, cSeparator, '\'' );
         if( nOffset >= 0 )
             nCount++;
     }
