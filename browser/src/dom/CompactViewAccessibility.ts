@@ -52,6 +52,7 @@ class CompactViewAccessibility {
 		this.accessibilityInputElement.type = 'submit';
 		// role='menubar' prevents screen readers from announcing "Submit button"
 		this.accessibilityInputElement.setAttribute('role', 'menubar');
+		this.accessibilityInputElement.tabIndex = -1;
 		this.accessibilityInputElement.style.width = '0';
 		this.accessibilityInputElement.style.height = '0';
 		this.accessibilityInputElement.id = 'compactViewAccessibilityInput';

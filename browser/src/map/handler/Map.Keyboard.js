@@ -784,6 +784,10 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		    ev.key === 'AltGraph' || ev.key === 'CapsLock' ||
 		    ev.key === 'NumLock')
 			return;
+		if (ev.key === 'Tab') {
+			this._map._docLayer._preview.partsFocused = false;
+			return;
+		}
 		if (this._isSlideSorterKey(ev))
 			return;
 		this._map._docLayer._preview.partsFocused = false;
@@ -1333,7 +1337,6 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 	// Keys that should still be sent to core with modifiers in read-only mode.
 	_isModifierNavigationKey: function (keyCode) {
 		return (keyCode >= this.keyCodes.PAGEUP && keyCode <= this.keyCodes.DOWN) ||
-			keyCode === this.keyCodes.TAB ||
 			keyCode === this.keyCodes.A ||
 			(keyCode >= this.keyCodes.F1 && keyCode <= this.keyCodes.F12);
 	},

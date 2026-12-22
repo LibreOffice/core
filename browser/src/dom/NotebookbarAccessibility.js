@@ -560,6 +560,7 @@ class NotebookbarAccessibility {
 		// role = 'tablist' prevents the screen reader to report "Submit button" when <alt> is pressed
 		// screen reader uses to report 'tablist' role as 'tab control'
 		this.accessibilityInputElement.setAttribute('role', 'tablist');
+		this.accessibilityInputElement.tabIndex = -1;
 		this.accessibilityInputElement.style.width = this.accessibilityInputElement.style.height = '0';
 		this.accessibilityInputElement.id = 'accessibilityInputElement';
 		this.accessibilityInputElement.onfocus = this.onInputFocus.bind(this);

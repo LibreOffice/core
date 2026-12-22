@@ -229,6 +229,13 @@
 	justify-content: space-around;
 }
 
+#presentation-buttons-toolbar .unotoolbutton:focus-visible,
+#presentation-buttons-toolbar .unobutton:focus-visible {
+	outline: 2px solid rgb(var(--doc-type, 11, 135, 231));
+	outline-offset: 2px;
+	border-radius: var(--border-radius);
+}
+
 /* scroll wrapper */
 .ui-scroll-wrapper {
 	overflow: hidden;

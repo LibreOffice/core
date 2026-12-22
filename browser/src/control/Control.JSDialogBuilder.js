@@ -1060,14 +1060,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 			contentDivs.forEach(function(tabPage)
 			{
 				tabPage.addEventListener('keydown', function(e) {
-					// Determine key direction
-					let key;
-					let isTab = e.key === 'Tab';
-					if (isTab) {
-						key = e.shiftKey ? 'ArrowLeft' : 'ArrowRight'; // Reverse if Shift+Tab
-					} else {
-						key = e.key;
-					}
+					let key = e.key;
 					if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) {
 						var currentElement = e.srcElement;
 						// Inside a text-entry widget arrow keys move the cursor, so
@@ -1076,9 +1069,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 						var tag = currentElement.tagName;
 						var arrowsConsumed = tag === 'TEXTAREA' ||
 							(tag === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'reset'].includes(currentElement.type));
-						if (!arrowsConsumed || isTab) {
-							if (isTab)
-								e.preventDefault();
+						if (!arrowsConsumed) {
 							let container = document.getElementsByClassName('ui-tabs-content notebookbar');
 							let elementToFocus;
 							// Use DOM order for left/right (ray-casting misses small
@@ -1099,7 +1090,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 									// When entering an iconview from outside, skip to the selected
 									// entry (per WAI-ARIA toolbar radio group pattern). When already
 									// inside the iconview, arrows move between entries normally.
-									var inIconview = !isTab && currentElement.classList.contains('ui-iconview-entry');
+									var inIconview = currentElement.classList.contains('ui-iconview-entry');
 									var shouldSkip = function(el) {
 										if (inIconview)
 											return false;
@@ -1129,33 +1120,6 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 								elementToFocus.focus();
 							else if (elementToFocus)
 								document.querySelector('.ui-tab.notebookbar.selected').focus();
-							else if (isTab) {
-								// Tab wrap-around only. If the user actually pressed Tab,
-								// wrap to first/last. For arrow keys, leave focus alone so
-								// it stays on the current button when nothing is found.
-								let visibleContainer = Array.from(container[0].children).find(child =>
-									!child.classList.contains('hidden') && child.offsetParent !== null
-								);
-								
-								var allFocusables = visibleContainer ? Array.from(visibleContainer.querySelectorAll('*'))
-									.filter(function(el) { return JSDialog.IsFocusable(el); }) : [];
-
-								// Only leaf-level focusable elements are candidates.
-								var focusables = allFocusables.filter(function(el) {
-									return !allFocusables.some(function(other) { return other !== el && el.contains(other); });
-								});
-
-								if (focusables.length) {
-									let first = focusables[0];
-									let last = focusables[focusables.length - 1];
-									if (e.shiftKey && currentElement === first)
-										last.focus();
-									else if (!e.shiftKey && currentElement === last)
-										first.focus();
-									else
-										(e.shiftKey ? last : first).focus(); // fallback
-								}
-							}
 						}
 					}
 				}.bind(that));

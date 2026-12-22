@@ -343,12 +343,7 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 	},
 
 	_overriddenTabPageHandler: function(parentContainer, data, builder) {
-		var result = builder._tabPageHandler(parentContainer, data, builder);
-
-		var tabPage = parentContainer.lastChild;
-		JSDialog.MakeFocusCycle(tabPage);
-
-		return result;
+		return builder._tabPageHandler(parentContainer, data, builder);
 	},
 
 	_exportMenuButton: function(parentContainer, data, builder) {
