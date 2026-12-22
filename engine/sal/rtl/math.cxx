@@ -590,7 +590,7 @@ double rtl_math_approxValue(double fValue) noexcept
     if (isRepresentableInteger(fValue) || getBitsInFracPart(fValue) <= 11)
         return fOrigValue;
 
-    int nExp = static_cast<int>(floor(log10(fValue)));
+    int nExp = getDecimalExponent(fValue);
     nExp = 14 - nExp;
     double fExpValue = getN10Exp(abs(nExp));
 

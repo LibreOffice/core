@@ -563,6 +563,8 @@ public:
         // in the hundreds, though log10(999.9999999999999) rounds to 3
         CPPUNIT_ASSERT_EQUAL(false, rtl::math::approxEqual(999.9999999999999, 1000.000000000004));
         CPPUNIT_ASSERT_EQUAL(true, rtl::math::approxEqual(1000.0, 1000.000000000004));
+        // 15 significant digits, though log10(999999999999.9989) rounds to 12
+        CPPUNIT_ASSERT_EQUAL(999999999999.999, rtl::math::approxValue(999999999999.9989));
         // 0.3 - 0.2 - 0.1 == 0.0
         CPPUNIT_ASSERT_EQUAL( 0.0, rtl::math::approxSub( rtl::math::approxSub( 0.3, 0.2), 0.1));
         // ((2^53)-1) - ((2^53)-2) == 1.0
