@@ -420,12 +420,9 @@ void SAL_CALL ScAccessiblePreviewTable::grabFocus()
 {
     SolarMutexGuard aGuard;
     ensureAlive();
-    if (getAccessibleParent().is())
-    {
-        uno::Reference<XAccessibleComponent> xAccessibleComponent(getAccessibleParent()->getAccessibleContext(), uno::UNO_QUERY);
-        if (xAccessibleComponent.is())
-            xAccessibleComponent->grabFocus();
-    }
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
+        pParent->grabFocus();
 }
 
 //=====  XAccessibleContext  ==============================================
