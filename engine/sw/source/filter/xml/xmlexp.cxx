@@ -386,16 +386,20 @@ void SwXMLExport::GetViewSettings(Sequence<PropertyValue>& aProps)
     OSL_ENSURE( bTwip, "Map unit for visible area is not in TWIPS!" );
 
     pValue[1].Name = u"ViewAreaTop"_ustr;
-    pValue[1].Value <<= bTwip ? convertTwipToMm100 ( rRect.Top() ) : rRect.Top();
+    pValue[1].Value
+        <<= static_cast<sal_Int32>(bTwip ? convertTwipToMm100(rRect.Top()) : rRect.Top());
 
     pValue[2].Name = u"ViewAreaLeft"_ustr;
-    pValue[2].Value <<= bTwip ? convertTwipToMm100 ( rRect.Left() ) : rRect.Left();
+    pValue[2].Value
+        <<= static_cast<sal_Int32>(bTwip ? convertTwipToMm100(rRect.Left()) : rRect.Left());
 
     pValue[3].Name = u"ViewAreaWidth"_ustr;
-    pValue[3].Value <<= bTwip ? convertTwipToMm100 ( rRect.GetWidth() ) : rRect.GetWidth();
+    pValue[3].Value
+        <<= static_cast<sal_Int32>(bTwip ? convertTwipToMm100(rRect.GetWidth()) : rRect.GetWidth());
 
     pValue[4].Name = u"ViewAreaHeight"_ustr;
-    pValue[4].Value <<= bTwip ? convertTwipToMm100 ( rRect.GetHeight() ) : rRect.GetHeight();
+    pValue[4].Value <<= static_cast<sal_Int32>(bTwip ? convertTwipToMm100(rRect.GetHeight())
+                                                     : rRect.GetHeight());
 
     // "show redline mode" cannot simply be read from the document
     // since it gets changed during execution. If it's in the info

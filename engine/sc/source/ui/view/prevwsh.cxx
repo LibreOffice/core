@@ -924,7 +924,7 @@ void ScPreviewShell::WriteUserDataSequence(cpo::uno::Sequence < beans::PropertyV
     pSeq[1].Name = SC_ZOOMVALUE;
     pSeq[1].Value <<= sal_Int32 (pPreview->GetZoom());
     pSeq[2].Name = u"PageNumber"_ustr;
-    pSeq[2].Value <<= pPreview->GetPageNo();
+    pSeq[2].Value <<= static_cast<sal_Int32>(pPreview->GetPageNo());
 
     // Common SdrModel processing
     if (ScDrawLayer* pDrawLayer = GetDocument().GetDrawLayer())

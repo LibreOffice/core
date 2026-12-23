@@ -2574,7 +2574,8 @@ void DomainMapper::sprmWithProps( Sprm& rSprm, const PropertyMapPtr& rContext )
     {
         //page height, rounded to default values, default: 0x3dc0 twip
         sal_Int32 nHeight = ConversionHelper::convertTwipToMm100_Limited(nIntValue);
-        rContext->Insert( PROP_HEIGHT, cpo::uno::Any( PaperInfo::sloppyFitPageDimension( nHeight ) ) );
+        rContext->Insert(PROP_HEIGHT, cpo::uno::Any(static_cast<sal_Int32>(
+                                          PaperInfo::sloppyFitPageDimension(nHeight))));
     }
     break;
     case NS_ooxml::LN_EG_SectPrContents_textDirection:

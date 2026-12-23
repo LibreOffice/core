@@ -2583,7 +2583,8 @@ bool XFillHatchItem::QueryValue( cpo::uno::Any& rVal, sal_uInt8 nMemberId ) cons
         case MID_HATCH_COLOR:
             rVal <<= m_aHatch.GetColor(); break;
         case MID_HATCH_DISTANCE:
-            rVal <<= m_aHatch.GetDistance(); break;
+            rVal <<= static_cast<sal_Int32>(m_aHatch.GetDistance());
+            break;
         case MID_HATCH_ANGLE:
             rVal <<= m_aHatch.GetAngle().get(); break;
 

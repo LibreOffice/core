@@ -17,6 +17,10 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+#include <sal/config.h>
+
+#include <algorithm>
+
 #include <controls/tabpagemodel.hxx>
 
 #include <vcl/svapp.hxx>
@@ -244,7 +248,12 @@ void UnoControlTabPage::windowResized( const css::awt::WindowEvent& e )
     mbSizeModified = true;
     // Properties in a sequence must be sorted!
     Sequence< OUString > aProps{ u"Height"_ustr, u"Width"_ustr };
-    Sequence< Any > aValues{ Any(aAppFontSize.Height()), Any(aAppFontSize.Width()) };
+    Sequence<Any> aValues{
+        Any(static_cast<sal_Int32>(std::clamp(aAppFontSize.Height(), tools::Long(SAL_MIN_INT32),
+                                              tools::Long(SAL_MAX_INT32)))),
+        Any(static_cast<sal_Int32>(std::clamp(aAppFontSize.Width(), tools::Long(SAL_MIN_INT32),
+                                              tools::Long(SAL_MAX_INT32))))
+    };
 
     ImplSetPropertyValues( aProps, aValues, true );
     mbSizeModified = false;
@@ -266,7 +275,12 @@ void UnoControlTabPage::windowMoved( const css::awt::WindowEvent& e )
     // update the position because of property change event.
     mbPosModified = true;
     Sequence< OUString > aProps{ u"PositionX"_ustr, u"PositionY"_ustr };
-    Sequence< Any > aValues{ Any(aTmp.Width()), Any(aTmp.Height()) };
+    Sequence<Any> aValues{
+        Any(static_cast<sal_Int32>(
+            std::clamp(aTmp.Width(), tools::Long(SAL_MIN_INT32), tools::Long(SAL_MAX_INT32)))),
+        Any(static_cast<sal_Int32>(
+            std::clamp(aTmp.Height(), tools::Long(SAL_MIN_INT32), tools::Long(SAL_MAX_INT32))))
+    };
 
     ImplSetPropertyValues( aProps, aValues, true );
     mbPosModified = false;

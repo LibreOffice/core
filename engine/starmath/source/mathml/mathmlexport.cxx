@@ -494,16 +494,16 @@ void SmXMLExport::GetViewSettings(Sequence<PropertyValue>& aProps)
     tools::Rectangle aRect(pDocShell->GetVisArea());
 
     pValue[nIndex].Name = u"ViewAreaTop"_ustr;
-    pValue[nIndex++].Value <<= aRect.Top();
+    pValue[nIndex++].Value <<= static_cast<sal_Int32>(aRect.Top());
 
     pValue[nIndex].Name = u"ViewAreaLeft"_ustr;
-    pValue[nIndex++].Value <<= aRect.Left();
+    pValue[nIndex++].Value <<= static_cast<sal_Int32>(aRect.Left());
 
     pValue[nIndex].Name = u"ViewAreaWidth"_ustr;
-    pValue[nIndex++].Value <<= aRect.GetWidth();
+    pValue[nIndex++].Value <<= static_cast<sal_Int32>(aRect.GetWidth());
 
     pValue[nIndex].Name = u"ViewAreaHeight"_ustr;
-    pValue[nIndex++].Value <<= aRect.GetHeight();
+    pValue[nIndex++].Value <<= static_cast<sal_Int32>(aRect.GetHeight());
 }
 
 void SmXMLExport::GetConfigurationSettings(Sequence<PropertyValue>& rProps)

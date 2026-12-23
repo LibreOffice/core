@@ -534,16 +534,16 @@ void SmMLExport::GetViewSettings(Sequence<PropertyValue>& aProps)
     tools::Rectangle aRect(pDocShell->GetVisArea());
 
     pValue[0].Name = u"ViewAreaTop"_ustr;
-    pValue[0].Value <<= aRect.Top();
+    pValue[0].Value <<= static_cast<sal_Int32>(aRect.Top());
 
     pValue[1].Name = u"ViewAreaLeft"_ustr;
-    pValue[1].Value <<= aRect.Left();
+    pValue[1].Value <<= static_cast<sal_Int32>(aRect.Left());
 
     pValue[2].Name = u"ViewAreaWidth"_ustr;
-    pValue[2].Value <<= aRect.GetWidth();
+    pValue[2].Value <<= static_cast<sal_Int32>(aRect.GetWidth());
 
     pValue[3].Name = u"ViewAreaHeight"_ustr;
-    pValue[3].Value <<= aRect.GetHeight();
+    pValue[3].Value <<= static_cast<sal_Int32>(aRect.GetHeight());
 }
 
 void SmMLExport::GetConfigurationSettings(Sequence<PropertyValue>& rProps)

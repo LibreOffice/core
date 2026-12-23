@@ -107,8 +107,14 @@ BibConfig::BibConfig()
                     case  0: aPropertyValues[nProp] >>= sDataSource; break;
                     case  1: aPropertyValues[nProp] >>= sTableOrQuery; break;
                     case  2: aPropertyValues[nProp] >>= nTblOrQuery;  break;
-                    case  3: aPropertyValues[nProp] >>= nBeamerSize;  break;
-                    case  4: aPropertyValues[nProp] >>= nViewSize  ;  break;
+                    case 3:
+                        if (sal_Int32 nSize; aPropertyValues[nProp] >>= nSize)
+                            nBeamerSize = nSize;
+                        break;
+                    case 4:
+                        if (sal_Int32 nSize; aPropertyValues[nProp] >>= nSize)
+                            nViewSize = nSize;
+                        break;
                     case  5: aPropertyValues[nProp] >>= sQueryText ;  break;
                     case  6: aPropertyValues[nProp] >>= sQueryField;  break;
                     case  7:
@@ -202,8 +208,8 @@ void    BibConfig::ImplCommit()
     PutProperties(
         GetPropertyNames(),
         {cpo::uno::Any(sDataSource), cpo::uno::Any(sTableOrQuery),
-         cpo::uno::Any(nTblOrQuery), cpo::uno::Any(nBeamerSize),
-         cpo::uno::Any(nViewSize), cpo::uno::Any(sQueryText),
+         cpo::uno::Any(nTblOrQuery), cpo::uno::Any(static_cast<sal_Int32>(nBeamerSize)),
+         cpo::uno::Any(static_cast<sal_Int32>(nViewSize)), cpo::uno::Any(sQueryText),
          cpo::uno::Any(sQueryField),
          cpo::uno::Any(bShowColumnAssignmentWarning)});
     ClearNodeSet(cDataSourceHistory);

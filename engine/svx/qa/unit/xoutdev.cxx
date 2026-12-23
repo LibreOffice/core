@@ -11,12 +11,16 @@
 
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
+#include <cpo/uno/TypeClass.hpp>
 
 #include <sal/types.h>
 #include <tools/stream.hxx>
 #include <unotools/tempfile.hxx>
 #include <vcl/graph.hxx>
 #include <vcl/graphicfilter.hxx>
+#include <svx/unomid.hxx>
+#include <svx/xflhtit.hxx>
+#include <svx/xhatch.hxx>
 #include <svx/xoutbmp.hxx>
 #include <vcl/filter/PDFiumLibrary.hxx>
 #include <docmodel/uno/UnoComplexColor.hxx>
@@ -126,6 +130,19 @@ CPPUNIT_TEST_FIXTURE(XOutdevTest, testFillColorThemeUnoApi)
         CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(8000),
                              aComplexColor.getTransformations()[1].mnValue);
     }
+}
+
+CPPUNIT_TEST_FIXTURE(XOutdevTest, testFillHatchDistanceIsUnoLong)
+{
+    // QueryValue puts Distance as a UNO long, which PutValue accepts
+    const XFillHatchItem aItem(XHatch(COL_BLACK, css::drawing::HatchStyle_SINGLE, 250));
+    cpo::uno::Any aValue;
+
+    CPPUNIT_ASSERT(aItem.QueryValue(aValue, MID_HATCH_DISTANCE));
+    CPPUNIT_ASSERT_EQUAL(cpo::uno::TypeClass_LONG, aValue.getValueTypeClass());
+    XFillHatchItem aCopy;
+    CPPUNIT_ASSERT(aCopy.PutValue(aValue, MID_HATCH_DISTANCE));
+    CPPUNIT_ASSERT_EQUAL(tools::Long(250), aCopy.GetHatchValue().GetDistance());
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
