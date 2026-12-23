@@ -772,12 +772,8 @@ void WinSalGraphics::SetFont(LogicalFontInstance* pFont, int nFallbackLevel)
     mpWinFontEntry[ nFallbackLevel ] = pFontInstance;
 
     HFONT hOldFont = nullptr;
+    pFontInstance->SetGraphics(this); // its previous graphics may be deleted
     HFONT hNewFont = pFontInstance->GetHFONT();
-    if (!hNewFont)
-    {
-        pFontInstance->SetGraphics(this);
-        hNewFont = pFontInstance->GetHFONT();
-    }
     hOldFont = ::SelectFont(getHDC(), hNewFont);
 
     // keep default font

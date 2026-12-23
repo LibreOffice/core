@@ -292,6 +292,12 @@ $(eval $(call gb_Module_add_check_targets,vcl,\
 ))
 endif
 
+ifneq ($(ENABLE_WIN),)
+$(eval $(call gb_Module_add_check_targets,vcl,\
+    CppunitTest_vcl_win \
+))
+endif
+
 # screenshots
 $(eval $(call gb_Module_add_screenshot_targets,vcl,\
     CppunitTest_vcl_dialogs_test \
