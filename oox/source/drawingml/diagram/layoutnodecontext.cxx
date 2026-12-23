@@ -19,6 +19,7 @@
 
 #include "layoutnodecontext.hxx"
 
+#include <basegfx/numeric/ftools.hxx>
 #include <oox/helper/attributelist.hxx>
 #include <oox/drawingml/shapecontext.hxx>
 #include <drawingml/customshapeproperties.hxx>
@@ -28,7 +29,6 @@
 #include <oox/token/tokens.hxx>
 #include <sal/log.hxx>
 #include <sax/fastattribs.hxx>
-#include <cmath>
 #include <utility>
 
 using namespace ::oox::core;
@@ -71,11 +71,7 @@ public:
                 // Half_Circle_Organization_Chart, and the preset pins it to 0: we take the same
                 // angle on the turn, 320
                 if (eKind == CustomShapeProperties::AdjustmentKind::TurnAngle)
-                {
-                    fValue = std::fmod(fValue, 360.0);
-                    if (fValue < 0.0)
-                        fValue += 360.0;
-                }
+                    fValue = basegfx::normalizeToRange(fValue, 360.0);
                 const bool bAngle(eKind != CustomShapeProperties::AdjustmentKind::Part);
                 const sal_Int32 nScaled(
                     static_cast<sal_Int32>(fValue * (bAngle ? 60000.0 : 100000.0)));

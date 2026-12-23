@@ -228,15 +228,7 @@ void GradTransformer::VecToGrad(GradTransVector const & rV, GradTransGradient& r
                 fNewFullAngle += 900.0;
 
                 // clip
-                while(fNewFullAngle < 0.0)
-                {
-                    fNewFullAngle += 3600.0;
-                }
-
-                while(fNewFullAngle >= 3600.0)
-                {
-                    fNewFullAngle -= 3600.0;
-                }
+                fNewFullAngle = basegfx::normalizeToRange(fNewFullAngle, 3600.0);
 
                 // to int and set
                 Degree10 nNewAngle(basegfx::fround<sal_Int16>(fNewFullAngle));
@@ -312,15 +304,7 @@ void GradTransformer::VecToGrad(GradTransVector const & rV, GradTransGradient& r
                 fNewFullAngle += 900.0;
 
                 // clip
-                while(fNewFullAngle < 0.0)
-                {
-                    fNewFullAngle += 3600.0;
-                }
-
-                while(fNewFullAngle >= 3600.0)
-                {
-                    fNewFullAngle -= 3600.0;
-                }
+                fNewFullAngle = basegfx::normalizeToRange(fNewFullAngle, 3600.0);
 
                 // to int and set
                 const Degree10 nNewAngle(basegfx::fround<sal_Int16>(fNewFullAngle));
@@ -407,15 +391,7 @@ void GradTransformer::VecToGrad(GradTransVector const & rV, GradTransGradient& r
                 fNewFullAngle += 900.0;
 
                 // clip
-                while(fNewFullAngle < 0.0)
-                {
-                    fNewFullAngle += 3600.0;
-                }
-
-                while(fNewFullAngle >= 3600.0)
-                {
-                    fNewFullAngle -= 3600.0;
-                }
+                fNewFullAngle = basegfx::normalizeToRange(fNewFullAngle, 3600.0);
 
                 // to int and set
                 const Degree10 nNewAngle(basegfx::fround<sal_Int16>(fNewFullAngle));
@@ -502,15 +478,7 @@ void GradTransformer::VecToGrad(GradTransVector const & rV, GradTransGradient& r
                 fNewFullAngle += 900.0;
 
                 // clip
-                while(fNewFullAngle < 0.0)
-                {
-                    fNewFullAngle += 3600.0;
-                }
-
-                while(fNewFullAngle >= 3600.0)
-                {
-                    fNewFullAngle -= 3600.0;
-                }
+                fNewFullAngle = basegfx::normalizeToRange(fNewFullAngle, 3600.0);
 
                 // to int and set
                 const Degree10 nNewAngle(basegfx::fround<sal_Int16>(fNewFullAngle));
