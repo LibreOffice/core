@@ -693,7 +693,9 @@ void ImpEditView::DrawSelectionXOR( EditSelection aTmpSel, vcl::Region* pRegion,
     // painted into 180 by 101 pixels puts one device pixel at about 88 twips,
     // which is how far such a rectangle can sit from the text it covers. Only a
     // measurement of the view is reported.
-    const bool bRendering = comphelper::COKit::isTiledPainting()
+    const bool bOtherDevice = pTargetDevice && mpOutputWindow
+                              && pTargetDevice != mpOutputWindow->GetOutDev();
+    const bool bRendering = bOtherDevice || comphelper::COKit::isTiledPainting()
                             || comphelper::COKit::isVectorRendering();
 
     if (comphelper::COKit::isActive() && mpViewShell && mpOutputWindow && !bRendering

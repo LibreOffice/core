@@ -2720,6 +2720,42 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testPreviewRenderKeepsReportedTextSel
     CPPUNIT_ASSERT_EQUAL(aSelectionOfTheView, m_aSelection[0]);
 }
 
+// The slide sorter repaints the thumbnail of the slide after each change, and that
+// paint is not a tile. The reported text selection still stays the measurement of
+// the view, so the highlight does not change size when the thumbnail is updated.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testThumbnailPaintKeepsReportedTextSelection)
+{
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    setupCOKitViewCallback(pViewShell->GetViewShellBase());
+
+    uno::Reference<drawing::XDrawPage> xDrawPage(
+        pXImpressDocument->getDrawPages()->getDrawPageByIndex(0));
+    uno::Reference<text::XTextRange> xShape(xDrawPage->getShapeByIndex(0), uno::UNO_QUERY);
+    xShape->setString(u"Aaa bbb."_ustr);
+
+    SdrView* pView = pViewShell->GetView();
+    pView->SdrBeginTextEdit(pViewShell->GetActualPage()->GetObj(0));
+    CPPUNIT_ASSERT(pView->GetTextEditObject());
+    pView->GetTextEditOutlinerView()->GetEditView().SetSelection(ESelection(0, 4, 0, 7));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), m_aSelection.size());
+    const ::tools::Rectangle aSelectionOfTheView = m_aSelection[0];
+
+    // Paint the whole slide into a device of 180 pixels width, outside of tile painting.
+    const Size aPageSize = pViewShell->GetActualPage()->GetSize();
+    ScopedVclPtrInstance<VirtualDevice> pDevice;
+    pDevice->SetOutputSizePixel(Size(180, 180 * aPageSize.Height() / aPageSize.Width()));
+    const double fScale
+        = 180.0 / pDevice->LogicToPixel(aPageSize, MapMode(MapUnit::Map100thMM)).Width();
+    pDevice->SetMapMode(MapMode(MapUnit::Map100thMM, Point(), fScale, fScale));
+    pView->CompleteRedraw(pDevice.get(),
+                          vcl::Region(::tools::Rectangle(Point(), aPageSize)));
+
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), m_aSelection.size());
+    CPPUNIT_ASSERT_EQUAL(aSelectionOfTheView, m_aSelection[0]);
+}
+
 // Two views edit text on two different slides at the same time. What one of
 // them does reaches every view as a document change, and a view that has a
 // slide with an empty placeholder on it rebuilds its layout tags and with them
