@@ -329,6 +329,7 @@
 /// <reference path="../src/layer/vector/CPolyUtil.ts" />
 /// <reference path="../src/layer/vector/CPolygon.ts" />
 /// <reference path="../src/layer/vector/CRectangle.ts" />
+/// <reference path="../src/layer/marker/GlidePace.ts" />
 /// <reference path="../src/layer/marker/Cursor.ts" />
 /// <reference path="../src/layer/vector/CanvasOverlay.ts" />
 /// <reference path="../src/canvas/sections/ScrollSection.ts" />

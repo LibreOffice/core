@@ -843,6 +843,7 @@ COOL_JS_LST =\
 	src/layer/vector/CPolyUtil.ts \
 	src/layer/vector/CPolygon.ts \
 	src/layer/vector/CRectangle.ts \
+	src/layer/marker/GlidePace.ts \
 	src/layer/marker/Cursor.ts \
 	src/layer/vector/CanvasOverlay.ts \
 	src/canvas/sections/RenderGeometrySection.ts \

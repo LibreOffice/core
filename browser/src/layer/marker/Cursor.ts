@@ -327,7 +327,9 @@ class Cursor {
 		// any font.
 		const short = sameLine && Math.abs(place.x - last.x) <= 2 * this.rectangle.height;
 		if (short && RenderManager.drawsSlidesFromVectors() && Cursor.glideTime > 0) {
-			this.container.style.transitionDuration = Cursor.glideTime + 'ms';
+			// A move during a glide starts a new glide from where the caret is shown.
+			this.container.style.transitionDuration =
+				GlidePace.durationAt(performance.now()) + 'ms';
 			window.L.DomUtil.addClass(this.container, 'leaflet-cursor-glides');
 		}
 		else {

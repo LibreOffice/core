@@ -38,6 +38,8 @@ class TextSelectionSection extends CanvasSectionObject {
 	private glidesFrom: Array<Array<cool.SimplePoint>> | null = null;
 	// When the glide began, in the time of performance.now().
 	private glideStart: number = 0;
+	// How long the glide takes, in milliseconds, or 0 while the selection stands.
+	private glideDuration: number = 0;
 	// The animation frame the glide draws next, or null while none is asked for.
 	private glideFrame: number | null = null;
 
@@ -60,8 +62,10 @@ class TextSelectionSection extends CanvasSectionObject {
 			part === this.part &&
 			TextSelectionSection.nearby(this.polygons, polygons) &&
 			window.matchMedia?.('(prefers-reduced-motion: reduce)').matches !== true;
-		this.glidesFrom = glides ? this.shownPolygons(performance.now()) : null;
-		this.glideStart = performance.now();
+		const now = performance.now();
+		this.glidesFrom = glides ? this.shownPolygons(now) : null;
+		this.glideStart = now;
+		this.glideDuration = glides ? GlidePace.durationAt(now) : 0;
 		this.mode = mode;
 		this.part = part;
 		this.polygons = polygons;
@@ -104,13 +108,14 @@ class TextSelectionSection extends CanvasSectionObject {
 	}
 
 	// Draws the canvas again on every frame until the glide is over. A change during a glide
-	// restarts its time, and the frames already asked for carry on.
+	// starts a new glide from the polygons shown, and the frames already asked for carry on.
 	private glide(): void {
 		if (this.glideFrame !== null) return;
 		this.glideFrame = requestAnimationFrame(() => {
 			this.glideFrame = null;
 			app.sectionContainer.requestReDraw();
-			if (performance.now() - this.glideStart < Cursor.glideTime) this.glide();
+			if (performance.now() - this.glideStart < this.glideDuration)
+				this.glide();
 		});
 	}
 
@@ -118,7 +123,7 @@ class TextSelectionSection extends CanvasSectionObject {
 	// ones while the selection glides, slowing down as it arrives, or the new ones.
 	private shownPolygons(now: number): Array<Array<cool.SimplePoint>> {
 		const from = this.glidesFrom;
-		const progress = (now - this.glideStart) / Cursor.glideTime;
+		const progress = (now - this.glideStart) / this.glideDuration;
 		if (!from || !(progress < 1)) {
 			this.glidesFrom = null;
 			return this.polygons;
