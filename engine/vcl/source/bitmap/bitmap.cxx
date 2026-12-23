@@ -2897,11 +2897,7 @@ static bool implTransformNeedsSmooth(const basegfx::B2DHomMatrix& rTransformatio
         return true;
     }
 
-    fRotate = fmod( fRotate, 2 * M_PI );
-    if (fRotate < 0)
-    {
-        fRotate += 2 * M_PI;
-    }
+    fRotate = basegfx::normalizeToRange(fRotate, 2 * M_PI);
     if (!rtl::math::approxEqual(fRotate, 0)
         && !rtl::math::approxEqual(fRotate, M_PI_2)
         && !rtl::math::approxEqual(fRotate, M_PI)
