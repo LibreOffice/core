@@ -9,6 +9,7 @@
 
 #include <xmlsourcedlg.hxx>
 #include <bitmaps.hlst>
+#include <docsh.hxx>
 #include <document.hxx>
 #include <orcusfilters.hxx>
 #include <filter.hxx>
@@ -63,9 +64,9 @@ OUString getXPath(
 }
 
 ScXMLSourceDlg::ScXMLSourceDlg(
-    SfxBindings* pB, SfxChildWindow* pCW, weld::Window* pParent, ScDocument& rDoc)
+    SfxBindings* pB, SfxChildWindow* pCW, weld::Window* pParent, ScDocShell& rDocShell)
     : ScAnyRefDlgController(pB, pCW, pParent, u"modules/scalc/ui/xmlsourcedialog.ui"_ustr, u"XMLSourceDialog"_ustr)
-    , mrDoc(rDoc)
+    , mrDocShell(rDocShell)
     , mbDlgLostFocus(false)
     , mxBtnSelectSource(m_xBuilder->weld_button(u"selectsource"_ustr))
     , mxFtSourceFile(m_xBuilder->weld_label(u"sourcefile"_ustr))
@@ -192,7 +193,7 @@ void ScXMLSourceDlg::LoadSourceFileStructure(const OUString& rPath)
     if (!pOrcus)
         return;
 
-    mpXMLContext = pOrcus->createXMLContext(mrDoc, rPath);
+    mpXMLContext = pOrcus->createXMLContext(mrDocShell.GetDocument(), rPath);
     if (!mpXMLContext)
         return;
 
@@ -250,7 +251,8 @@ void ScXMLSourceDlg::TreeItemSelected()
     const ScAddress& rPos = pUserData->maLinkedPos;
     if (rPos.IsValid())
     {
-        OUString aStr(rPos.Format(ScRefFlags::ADDR_ABS_3D, &mrDoc, mrDoc.GetAddressConvention()));
+        const ScDocument& rDoc = mrDocShell.GetDocument();
+        OUString aStr(rPos.Format(ScRefFlags::ADDR_ABS_3D, &rDoc, rDoc.GetAddressConvention()));
         mxRefEdit->SetRefString(aStr);
     }
     else
@@ -532,8 +534,7 @@ void ScXMLSourceDlg::OkPressed()
     mpXMLContext->importXML(aParam);
 
     // Don't forget to broadcast the change.
-    ScDocShell* pShell = mrDoc.GetDocumentShell();
-    pShell->Broadcast(SfxHint(SfxHintId::ScDataChanged));
+    mrDocShell.Broadcast(SfxHint(SfxHintId::ScDataChanged));
 
     // Repaint the grid to force repaint the cell values.
     ScTabViewShell* pViewShell = ScTabViewShell::GetActiveViewShell();
@@ -556,7 +557,8 @@ void ScXMLSourceDlg::RefEditModified()
     // Preset current sheet in case only address was entered.
     ScAddress aLinkedPos;
     aLinkedPos.SetTab( ScDocShell::GetCurTab());
-    ScRefFlags nRes = aLinkedPos.Parse(aRefStr, mrDoc, mrDoc.GetAddressConvention());
+    const ScDocument& rDoc = mrDocShell.GetDocument();
+    ScRefFlags nRes = aLinkedPos.Parse(aRefStr, rDoc, rDoc.GetAddressConvention());
     bool bValid = ( (nRes & ScRefFlags::VALID) == ScRefFlags::VALID );
 
     // TODO: For some unknown reason, setting the ref invalid will hide the text altogether.

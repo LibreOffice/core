@@ -1796,7 +1796,7 @@ void ScOutputData::DrawRotatedFrame(vcl::RenderContext& rRenderContext)
 
 std::unique_ptr<drawinglayer::processor2d::BaseProcessor2D> ScOutputData::CreateProcessor2D( )
 {
-    mpDoc->InitDrawLayer(mpDoc->GetDocumentShell());
+    mpDoc->InitDrawLayer();
     ScDrawLayer* pDrawLayer = mpDoc->GetDrawLayer();
     if (!pDrawLayer)
         return nullptr;

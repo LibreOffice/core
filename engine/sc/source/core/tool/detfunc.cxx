@@ -1390,8 +1390,9 @@ void ScDetectiveFunc::GetAllSuccs(SCCOL nCol1, SCROW nRow1, SCCOL nCol2, SCROW n
     }
 }
 
-void ScDetectiveFunc::UpdateAllComments( ScDocument& rDoc )
+void ScDetectiveFunc::UpdateAllComments( ScDocShell& rDocShell )
 {
+    ScDocument& rDoc = rDocShell.GetDocument();
     ScDrawLayer* pModel = rDoc.GetDrawLayer();
     if (!pModel)
         return;
@@ -1410,9 +1411,8 @@ void ScDetectiveFunc::UpdateAllComments( ScDocument& rDoc )
 
     aNewData.InitFromStyle(pStyleSheet);
 
-    ScDocShell* pDocSh = rDoc.GetDocumentShell();
-    pDocSh->GetUndoManager()->AddUndoAction(
-        std::make_unique<ScUndoModifyStyle>(*pDocSh, pStyleSheet->GetFamily(), aOldData, aNewData));
+    rDocShell.GetUndoManager()->AddUndoAction(
+        std::make_unique<ScUndoModifyStyle>(rDocShell, pStyleSheet->GetFamily(), aOldData, aNewData));
 }
 
 void ScDetectiveFunc::UpdateAllArrowColors()

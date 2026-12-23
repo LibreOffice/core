@@ -219,7 +219,7 @@ void ScModule::ConfigurationChanged(utl::ConfigurationBroadcaster* p, Configurat
                         if ( bArrows )
                             ScDetectiveFunc( pDocSh->GetDocument(), 0 ).UpdateAllArrowColors();
                         if ( bComments )
-                            ScDetectiveFunc::UpdateAllComments( pDocSh->GetDocument() );
+                            ScDetectiveFunc::UpdateAllComments( *pDocSh );
                     }
                     pObjSh = SfxObjectShell::GetNext( *pObjSh );
                 }
