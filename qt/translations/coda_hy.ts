@@ -93,19 +93,19 @@
     </message>
     <message>
         <source>Save As</source>
-        <translation type="unfinished"></translation>
+        <translation>Պահել որպես</translation>
     </message>
     <message>
         <source>The document is open under this name. To save it as %1, choose another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Փաստաթուղթը բացված է այս անունով։ Այն %1 անունով պահպանելու համար ընտրեք այլ անուն։</translation>
     </message>
     <message>
         <source>The document is open under this name. Choose another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Փաստաթուղթը բացված է այս անունով։ Ընտրեք այլ անուն։</translation>
     </message>
     <message>
         <source>The name ends in .%1, but the document is saved as %2. Choose a name ending in .%3.</source>
-        <translation type="unfinished"></translation>
+        <translation>Անունն ավարտվում է .%1-ով, սակայն փաստաթուղթը պահպանվում է որպես %2։ Ընտրեք .%3-ով ավարտվող անուն։</translation>
     </message>
     <message>
         <source>Add Template</source>
@@ -157,16 +157,17 @@
     </message>
     <message>
         <source>The file %1 does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 նիշքը գոյություն չունի։</translation>
     </message>
     <message>
         <source>These files do not exist:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Այս նիշքերը գոյություն չունեն:
+%1</translation>
     </message>
     <message>
         <source>File Not Found</source>
-        <translation type="unfinished"></translation>
+        <translation>Նիշքը չի գտնվել</translation>
     </message>
     <message>
         <source>New Document Error</source>
@@ -270,7 +271,7 @@
     </message>
     <message>
         <source>The page shows a second frame from the document&apos;s server, so the document was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Էջը ցուցադրում է փաստաթղթի սերվերից ստացված երկրորդ շրջանակը, ուստի փաստաթուղթը չի բացվել։</translation>
     </message>
     <message>
         <source>The editor frame went to another site before the server&apos;s editor could start.</source>

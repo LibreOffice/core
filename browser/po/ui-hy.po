@@ -8,12 +8,11 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0100\n"
-"PO-Revision-Date: 2026-12-15 12:52+0000\n"
-"Last-Translator: Tigran Zargaryan "
-"<tigranflib@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-20 04:01+0000\n"
+"Last-Translator: tigran54 <tigran54@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Armenian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/hy/>\n"
-"Language: \n"
+"Language: hy\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -490,6 +489,8 @@ msgid ""
 "coolwsd.xml has no alias_groups element, so a document opened through two "
 "names of one WOPI host is opened twice"
 msgstr ""
+"coolwsd.xml-ը չի պարունակում alias_groups տարր, ուստի մեկ WOPI հոսթի երկու "
+"անվանումների միջոցով բացված փաստաթուղթը բացվում է երկու անգամ"
 
 #: admin/src/AdminSocketServerAudit.js:64
 #: src/control/Control.ServerAuditDialog.ts:143
@@ -2290,9 +2291,8 @@ msgstr "Ընթացիկ տարբերակ"
 #. document with
 #. every tracked change marked.
 #: src/canvas/sections/CompareChangesLabelSection.ts:172
-#, fuzzy
 msgid "Changes"
-msgstr "Փոխված"
+msgstr "Փոփոխություններ"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:185
 msgid "%1: Initial Version"
@@ -2307,7 +2307,7 @@ msgstr "%1: Ընթացիկ տարբերակ"
 #. every tracked change marked. %1 is the file name.
 #: src/canvas/sections/CompareChangesLabelSection.ts:191
 msgid "%1: Changes"
-msgstr ""
+msgstr "%1: Փոփոխություններ"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:218
 msgid "Last edited by %1 on %2"
@@ -2323,11 +2323,11 @@ msgstr "Փաստաթուղթը պարունակում է չաջակցվող մե
 
 #: src/canvas/sections/SelectionSection.ts:452
 msgid "Turn"
-msgstr ""
+msgstr "Շրջել"
 
 #: src/canvas/sections/SelectionSection.ts:460
 msgid "Shear"
-msgstr ""
+msgstr "Սահք"
 
 #: src/canvas/sections/SelectionSection.ts:2435
 msgid "Waiting for redo..."
@@ -2339,7 +2339,7 @@ msgstr "Սպասում է հետարկելուն..."
 
 #: src/canvas/sections/Turn3DInteraction.ts:1043
 msgid "Turn about %1 and %2"
-msgstr ""
+msgstr "Շրջել %1-ի և %2-ի շուրջ"
 
 #: src/canvas/sections/URLPopUpSection.ts:89
 #: src/control/Control.HyperlinkWizard.ts:41
@@ -4169,9 +4169,8 @@ msgid "export your documents in different formats"
 msgstr "արտահանեք ձեր փաստաթղթերը տարբեր ձևաչափերով"
 
 #: src/control/Control.BackstageView.ts:1419
-#, fuzzy
 msgid "save your document in a different format"
-msgstr "արտահանեք ձեր փաստաթղթերը տարբեր ձևաչափերով"
+msgstr "պահպանեք ձեր փաստաթուղթը այլ ձևաչափով"
 
 #: src/control/Control.BackstageView.ts:1495
 msgid "Text Document"
@@ -4619,49 +4618,51 @@ msgstr "Վանել"
 
 #: src/control/SignInPage.tsx:43
 msgid "Signing in opens a new window."
-msgstr ""
+msgstr "Մուտք գործելը բացում է նոր պատուհան։"
 
 #: src/control/SignInPage.tsx:52
 msgid "Sign in"
-msgstr ""
+msgstr "Մուտք գործել"
 
 #: src/control/SignInPage.tsx:72
 msgid "Your sign-in has expired"
-msgstr ""
+msgstr "Ձեր մուտք գործելու ժամկետը լրացել է"
 
 #: src/control/SignInPage.tsx:73
 msgid "This document is protected"
-msgstr ""
+msgstr "Այս փաստաթուղթը պաշտպանված է"
 
 #: src/control/SignInPage.tsx:77
 msgid "Sign in again to save the document."
-msgstr ""
+msgstr "Փաստաթուղթը պահպանելու համար կրկին մուտք գործեք։"
 
 #: src/control/SignInPage.tsx:78
 msgid "Sign in to open it."
-msgstr ""
+msgstr "Այն բացելու համար մուտք գործեք։"
 
 #: src/control/SignInPage.tsx:82
 msgid "The sign-in did not succeed. Try again."
-msgstr ""
+msgstr "Մուտք գործելը չհաջողվեց։ Փորձեք կրկին։"
 
 #: src/control/SignInPage.tsx:153
 msgid ""
 "The browser blocked the sign-in window. Allow pop-ups for this page and try "
 "again."
 msgstr ""
+"Զննարկիչը արգելափակել է մուտք գործելու պատուհանը։ Թույլատրեք բացվող "
+"պատուհանները այս էջի համար և փորձեք կրկին։"
 
 #: src/control/SignInPage.tsx:158
 msgid "Complete the sign-in in the new window."
-msgstr ""
+msgstr "Ավարտեք մուտք գործելու գործընթացը նոր պատուհանում։"
 
 #: src/control/SignInPage.tsx:159
 msgid "Open the sign-in window again"
-msgstr ""
+msgstr "Կրկին բացեք մուտք գործելու պատուհանը"
 
 #: src/control/SignInPage.tsx:175
 msgid "Signing in..."
-msgstr ""
+msgstr "Մուտք գործել..."
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
@@ -4832,13 +4833,16 @@ msgid ""
 "to the [step-by-step instructions] and build {0}. You can also help out "
 "with [translations] or by [filing a bug report]."
 msgstr ""
+"Ցանկանո՞ւմ եք ներդրում ունենալ, բայց չգիտե՞ք՝ որտեղից սկսել։ Ծանոթացեք [քայլ "
+"առ քայլ հրահանգներին] և ստեղծեք {0}-ը։ Կարող եք նաև օգնել՝ մասնակցելով "
+"[թարգմանություններին] կամ [հայտնելով ծրագրային սխալի մասին]։"
 
 #. TRANSLATORS: {0} is the name of the product, such as Collabora Online
 #. TRANSLATORS: {0} is the name of the product, such as Collabora Office
 #: src/control/Control.LatestUpdates.tsx:421
 #: src/control/Control.LatestUpdates.tsx:457
 msgid "Meet {0}"
-msgstr ""
+msgstr "Հանդիպեք {0}-ի հետ"
 
 #. TRANSLATORS: The word in square brackets is a link. Keep the brackets
 #. around
@@ -4849,6 +4853,10 @@ msgid ""
 "to explore and to use with others in the browser. Various [apps] are also "
 "available for mobile."
 msgstr ""
+"Օգտվե՛ք առցանց արտադրողականության ոլորտի վերջին նորամուծություններից․ դրանք "
+"հասանելի են անվճար՝ թույլ տալով ուսումնասիրել և օգտագործել դրանք զննարկիչում"
+"՝ այլոց հետ համատեղ։ Բջջային սարքերի համար նույնպես հասանելի են տարբեր "
+"[apps]։"
 
 #: src/control/Control.LatestUpdates.tsx:435
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:28-7
@@ -4864,10 +4872,12 @@ msgid ""
 "Check the [release notes] and learn all about the latest {0}, aimed at home "
 "users and small teams."
 msgstr ""
+"Ծանոթացե՛ք [թողարկման նշումներին] և իմացե՛ք ամեն ինչ վերջին {0}-ի մասին, որը "
+"նախատեսված է տնային օգտատերերի և փոքր թիմերի համար։"
 
 #: src/control/Control.LatestUpdates.tsx:458
 msgid "Same look. Same code. Your files, your device."
-msgstr ""
+msgstr "Նույն տեսքը։ Նույն կոդը։ Ձեր նիշքերը, ձեր սարքը։"
 
 #. TRANSLATORS: The words in square brackets are a link. Keep the brackets
 #. around
@@ -4880,14 +4890,20 @@ msgid ""
 "beautiful interface that helps you get work done without getting in the "
 "way. Check the [release notes] and learn all about the latest {0}."
 msgstr ""
+"Collabora Online-ի ծանոթ և հզոր հնարավորություններն այժմ հասանելի են տեղային "
+"ռեժիմով՝ Windows, macOS և Linux համակարգերում։ Անկախ նրանից՝ գործ ունեք ODF "
+"կամ DOCX նիշքերի հետ, կատարում եք արագ խմբագրումներ, թե խորացված աշխատանք՝ "
+"մաքուր և գեղեցիկ միջերեսը թույլ կտա արդյունավետ աշխատել՝ առանց ավելորդ "
+"խոչընդոտների։ Ծանոթացեք [թողարկման նշումներին] և իմացեք ամեն ինչ վերջին {0}-"
+"ի մասին։"
 
 #: src/control/Control.LatestUpdates.tsx:470
 msgid "Presentations That Move"
-msgstr ""
+msgstr "Շնորհանդեսներ, որոնք հուզում են"
 
 #: src/control/Control.LatestUpdates.tsx:471
 msgid "3D transitions and animations"
-msgstr ""
+msgstr "3D անցումներ և անիմացիաներ"
 
 #: src/control/Control.LatestUpdates.tsx:474
 msgid ""
@@ -4895,14 +4911,18 @@ msgid ""
 "Everything renders locally on your graphics card, so it stays smooth even "
 "without an internet connection."
 msgstr ""
+"Կյանքի կոչեք ձեր սահիկները՝ օգտագործելով 3D անցումներ և օբյեկտների "
+"անիմացիաներ։ Ամբողջ գործընթացն իրականացվում է տեղային մակարդակում՝ ձեր "
+"գրաֆիկական քարտի միջոցով, ուստի աշխատանքը մնում է սահուն նույնիսկ առանց "
+"ինտերնետ կապի։"
 
 #: src/control/Control.LatestUpdates.tsx:480
 msgid "Open Source And Community"
-msgstr ""
+msgstr "Բաց կոդ և համայնք"
 
 #: src/control/Control.LatestUpdates.tsx:481
 msgid "Your files, your device"
-msgstr ""
+msgstr "Ձեր նիշքերը, ձեր սարքերը"
 
 #. TRANSLATORS: The words in square brackets are links. Keep the brackets, in
 #. the
@@ -4914,24 +4934,30 @@ msgid ""
 "to the [step-by-step instructions], help out with [translations] or [file a "
 "bug report]."
 msgstr ""
+"{0}-ը լիովին բաց կոդով է. չկան թաքնված գործարկվող նիշքեր կամ լրտեսող ծրագրեր"
+"։ Ձեր փաստաթղթերը երբեք դուրս չեն գալիս ձեր սարքից, եթե ինքներդ այդպես "
+"չորոշեք։ Ցանկանո՞ւմ եք միանալ։ Ծանոթացեք [քայլ առ քայլ հրահանգներին], օգնեք "
+"[թարգմանությունների] հարցում կամ [հայտնեք ծրագրային սխալի մասին]։"
 
 #: src/control/Control.LatestUpdates.tsx:505
 msgid "Learn By Doing"
-msgstr ""
+msgstr "Սովորի՛ր՝ գործելո՛վ"
 
 #: src/control/Control.LatestUpdates.tsx:509
 msgid ""
 "A ready-made document walks you through the features step by step. You try "
 "them as you go."
 msgstr ""
+"Պատրաստի փաստաթուղթը քայլ առ քայլ ներկայացնում է գործառույթները։ Դուք "
+"փորձարկում եք դրանք ընթացքում։"
 
 #: src/control/Control.LatestUpdates.tsx:637
 msgid "Explore Introduction Template"
-msgstr ""
+msgstr "Ուսումնասիրեք ներածության ձևանմուշը"
 
 #: src/control/Control.LatestUpdates.tsx:640
 msgid "A detailed walkthrough of what you can do"
-msgstr ""
+msgstr "Ձեր հնարավորությունների մանրամասն ակնարկ"
 
 #: src/control/Control.Command.js:73
 msgid "Unlock"
@@ -5637,7 +5663,7 @@ msgstr "Կողք կողքի"
 #: src/control/Control.Menubar.ts:190
 #: src/control/jsdialog/Definitions.Menu.ts:1889
 msgid "Changes and Original"
-msgstr ""
+msgstr "Փոփոխություններ և բնօրինակ"
 
 #: src/control/Control.Menubar.ts:191 src/control/Control.Menubar.ts:557
 #: src/control/Control.NotebookbarImpress.js:843
@@ -6381,11 +6407,11 @@ msgstr "Տևողություն"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:117
 msgid "Sound"
-msgstr ""
+msgstr "Ձայն"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:134
 msgid "Loop Until Next Sound"
-msgstr ""
+msgstr "Կրկնել մինչև հաջորդ հնչյունը"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:156
 msgid "On Mouse Click"
@@ -7949,12 +7975,18 @@ msgid ""
 "in the browser. If they are already allowed, ask your administrator to "
 "enable recording."
 msgstr ""
+"Այստեղ հնարավոր չէ օգտագործել տեսախցիկը կամ խոսափողը։ Թույլատրեք դրանց "
+"օգտագործումը այս կայքի համար զննարկիչում։ Եթե դրանք արդեն թույլատրված են, "
+"խնդրեք ձեր ադմինիստրատորին՝ միացնել ձայնագրումը։"
 
 #: src/control/MediaCapture.tsx:103
 msgid ""
 "The microphone cannot be used here. Allow it for this site in the browser. "
 "If it is already allowed, ask your administrator to enable recording."
 msgstr ""
+"Այստեղ հնարավոր չէ օգտագործել խոսափողը։ Թույլատրեք դրա օգտագործումը այս "
+"կայքի համար զննարկիչում։ Եթե թույլտվությունն արդեն տրված է, խնդրեք ձեր "
+"ադմինիստրատորին՝ միացնել ձայնագրման հնարավորությունը։"
 
 #: src/control/MediaCapture.tsx:107
 msgid ""
@@ -10001,7 +10033,7 @@ msgstr "Խմբագրման ռեժիմ"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:238
 msgid "Go to Slide"
-msgstr ""
+msgstr "Գնա սահիկին"
 
 #: src/control/jsdialog/Widget.LineWidthCustom.ts:77
 msgid "Last Custom Value"
@@ -10345,7 +10377,7 @@ msgstr "Դուք այս փաստաթղթին հասանելիություն չո
 
 #: src/errormessages.ts:37
 msgid "The sign-in did not complete. Refresh the page to sign in again."
-msgstr ""
+msgstr "Մուտք գործելը անավարտ է։ Թարմացրեք էջը՝ կրկին մուտք գործելու համար։"
 
 #: src/errormessages.ts:40
 msgid ""
@@ -10367,6 +10399,8 @@ msgid ""
 "The settings for this document could not be loaded. Please try again later "
 "and report to your administrator if the issue persists."
 msgstr ""
+"Հնարավոր չեղավ բեռնել այս փաստաթղթի կարգավորումները։ Խնդրում ենք փորձել "
+"ավելի ուշ, իսկ եթե խնդիրը շարունակվի՝ տեղեկացնել ձեր ադմինիստրատորին։"
 
 #: src/errormessages.ts:48
 msgid "Authorization error was: '{errormessage}'."
@@ -11313,11 +11347,11 @@ msgstr "Collabora Office ողջույն"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {productname}"
-msgstr ""
+msgstr "Հետազոտե՛ք նոր {productname} -ը"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
 msgid "{productname}"
-msgstr ""
+msgstr "{productname}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11334,7 +11368,6 @@ msgstr ""
 "solutions/collabora-office-android-ios/\">apps</a>:"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:30-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11343,15 +11376,14 @@ msgid ""
 msgstr ""
 "Ստուգեք <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">թողարկման նշումները</a> "
-"և իմացեք ամեն ինչ Collabora Office-ի մշակման վերջին հրատարակության մասին, "
-"որը նախատեսված է տնային օգտատերերի և փոքր թիմերի համար:"
+"և իմացեք ամեն ինչ {productname}-ի վերջին հրատարակության մասին, որը "
+"նախատեսված է տնային օգտատերերի և փոքր թիմերի համար:"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
 msgid "www.collaboraoffice.org"
-msgstr ""
+msgstr "www.collaboraoffice.org"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
-#, fuzzy
 msgid ""
 "Are you interested in contributing but don't know where to start? Head over "
 "to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
@@ -11364,12 +11396,11 @@ msgid ""
 msgstr ""
 "Հետաքրքրվա՞ծ եք ներդրում ունենալով, բայց չգիտե՞ք որտեղից սկսել: Անցեք <a "
 "target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
-"post/build-code/\">քայլ առ քայլ հրահանգներ</a> և կառուցեք CODE-ը զրոյից։ "
+"post/build-code/\">քայլ առ քայլ հրահանգներ</a> և կառուցեք {productname}-ը։ "
 "Դուք կարող եք նաև օգնել <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.org/post/translate/\">թարգմանություններ</a> կամ <a "
+"www.collaboraoffice.org/post/translate/\">թարգմանություններով</a> կամ <a "
 "target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
-"post/filebugs/\">սխալի մասին հաղորդում ներկայացնելը</a> ՝ այն վերարտադրելու "
-"բոլոր անհրաժեշտ քայլերով:"
+"post/filebugs/\">սխալի մասին հաղորդում ներկայացնելով</a>."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div:41-5
 msgid ""
