@@ -1849,6 +1849,7 @@ struct ListWindow
 {
     std::vector<ListItemText> aItems;
     std::vector<uno::Reference<accessibility::XAccessibleContext>> aParagraphs;
+    size_t nCaretItem = 0;
 };
 
 // The run of list paragraphs around the caret's one, in the flow of the text it is in.
@@ -1910,6 +1911,7 @@ void collectListWindow(const SfxViewShell* pViewShell,
                         std::make_move_iterator(aBefore.aItems.rend()));
     rList.aParagraphs.assign(aBefore.aParagraphs.rbegin(), aBefore.aParagraphs.rend());
 
+    rList.nCaretItem = rList.aItems.size();
     rList.aItems.push_back(item(nCaretLevel, xContext, xAccText));
     rList.aParagraphs.push_back(xContext);
 
@@ -2791,6 +2793,7 @@ void KitDocumentFocusListener::paragraphPropertiesToTree(boost::property_tree::p
         }
         boost::property_tree::ptree aList;
         aList.add_child("items", aItems);
+        aList.put("caretItem", m_aList.nCaretItem);
         aPayloadTree.add_child("list", aList);
     }
     if (!m_aTable.aRows.empty())

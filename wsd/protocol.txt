@@ -2476,10 +2476,11 @@ a11yfocuschanged: <payload>
         afterComments, beforeContentControls, afterContentControls: one
         array per paragraph of that side, as for this one, present where a
         paragraph of that side has such elements.
-    list: {"items": [{"level", "text", "rect"}]}, for a Writer paragraph
-        with a bullet or a number outside tables: the run of list
+    list: {"items": [{"level", "text", "rect"}], "caretItem"}, for a Writer
+        paragraph with a bullet or a number outside tables: the run of list
         paragraphs including this one, up to 25 on each side, with the list
-        level from 0 and the rectangle as for beforeRects.
+        level from 0 and the rectangle as for beforeRects; caretItem is the
+        index of this paragraph in items, from 0.
     table: {"rowCount", "colCount", "rows": [{"row", "cells": [{"col",
         "text", "rowSpan", "colSpan"}]}]}, for a Writer paragraph in a
         table: the rows of the innermost table holding it, from 25 above

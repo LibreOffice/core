@@ -5096,6 +5096,44 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yContextHeadingsInOutline)
                              ->second.get_value<std::string>());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yListCaretItem)
+{
+    // Create a bulleted list of three items:
+    createDoc();
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"One"_ustr);
+    dispatchCommand(mxComponent, u".uno:DefaultBullet"_ustr, {});
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"Two"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"Three"_ustr);
+    pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
+
+    // When the cursor is on the first item:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then caretItem is the index of the first item:
+    // Without the fix, the list had no caretItem.
+    CPPUNIT_ASSERT_EQUAL(size_t(3), aView.m_aA11yFocusedParagraph.get_child("list.items").size());
+    CPPUNIT_ASSERT_EQUAL(0, aView.m_aA11yFocusedParagraph.get<int>("list.caretItem", -1));
+
+    // And when the cursor moves down to the second item:
+    pWrtShell->Down(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then caretItem is the index of the second item:
+    CPPUNIT_ASSERT_EQUAL(1, aView.m_aA11yFocusedParagraph.get<int>("list.caretItem", -1));
+
+    // And when the cursor moves down to the third item:
+    pWrtShell->Down(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then caretItem is the index of the third item:
+    CPPUNIT_ASSERT_EQUAL(2, aView.m_aA11yFocusedParagraph.get<int>("list.caretItem", -1));
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteShapeFromPresentationAtCaret)
 {
     // A shape copied in a presentation and pasted into a text document lands at the caret, on

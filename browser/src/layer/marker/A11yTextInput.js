@@ -1107,6 +1107,7 @@ class A11yTextInput extends window.L.TextInput {
 		this._contextBefore = createContextRegion('a11y-context-before');
 		this._contextList = createContextRegion('a11y-context-list');
 		this._contextTable = createContextRegion('a11y-context-table');
+		this._contextListAfter = createContextRegion('a11y-context-list-after');
 		this._contextAfter = createContextRegion('a11y-context-after');
 		this._headingsBelow = createContextRegion('a11y-headings-below');
 		this._commentsBelow = createContextRegion('a11y-comments-below');
@@ -1117,11 +1118,13 @@ class A11yTextInput extends window.L.TextInput {
 		}
 		window.L.DomEvent.on(this._contextList, 'focusin', this._onContextFocus, this);
 		window.L.DomEvent.on(this._contextTable, 'focusin', this._onContextFocus, this);
+		window.L.DomEvent.on(this._contextListAfter, 'focusin', this._onContextFocus, this);
 		this._container.insertBefore(this._headingsAbove, this._textArea);
 		this._container.insertBefore(this._contextBefore, this._textArea);
 		this._container.insertBefore(this._contextList, this._textArea);
 		this._container.insertBefore(this._contextTable, this._textArea);
 		this._container.insertBefore(this._contextAfter, this._textArea.nextSibling);
+		this._container.insertBefore(this._contextListAfter, this._contextAfter);
 		this._container.insertBefore(this._headingsBelow, this._contextAfter.nextSibling);
 
 		// present from the start, as a live region added just before its text can go unheard
@@ -1137,11 +1140,17 @@ class A11yTextInput extends window.L.TextInput {
 			return;
 
 		const items = list && Array.isArray(list.items) ? list.items : [];
-		const key = JSON.stringify([window.L.Browser.win, items]);
+		const caretItem = items.length ? parseInt(list.caretItem) : -1;
+		// the editable holds the caret's item: only its level shapes the regions
+		const shown = items.map(function (item, index) {
+			return index === caretItem ? item.level : item;
+		});
+		const key = JSON.stringify([window.L.Browser.win, shown, caretItem]);
 		if (key === this._contextListKey)
 			return;
 		this._contextListKey = key;
 		this._contextList.replaceChildren();
+		this._contextListAfter.replaceChildren();
 		if (items.length === 0)
 			return;
 
@@ -1149,7 +1158,10 @@ class A11yTextInput extends window.L.TextInput {
 			return parseInt(item.level);
 		});
 		const root = document.createElement('ul');
-		const stack = [{ level: Math.min.apply(null, levels), element: root }];
+		let after = null;
+		const outer = { level: Math.min.apply(null, levels), element: root, siblings: [] };
+		const stack = [outer];
+		const groups = [outer.siblings];
 		items.forEach((item, index) => {
 			const level = levels[index];
 			while (stack.length > 1 && stack[stack.length - 1].level > level)
@@ -1157,9 +1169,24 @@ class A11yTextInput extends window.L.TextInput {
 			let top = stack[stack.length - 1];
 			if (level > top.level) {
 				const nested = document.createElement('ul');
-				(top.element.lastElementChild || top.element).appendChild(nested);
-				top = { level: level, element: nested };
+				// into the last item, never into a nested list
+				const last = top.element.lastElementChild;
+				const parent = last && last.tagName === 'LI' ? last : top.element;
+				parent.appendChild(nested);
+				top = { level: level, element: nested, siblings: [] };
+				groups.push(top.siblings);
 				stack.push(top);
+			}
+			// the rest follow the editable
+			if (index === caretItem) {
+				top.siblings.push(null); // counted, not shown
+				stack.forEach(function (entry, depth) {
+					entry.element = document.createElement('ul');
+					if (depth)
+						stack[depth - 1].element.appendChild(entry.element);
+				});
+				after = stack[0].element;
+				return;
 			}
 			const li = document.createElement('li');
 			li.append(...this._createLinkedNodes(this._withCommentAnchors(item.text, item.comments),
@@ -1168,9 +1195,30 @@ class A11yTextInput extends window.L.TextInput {
 				li.tabIndex = -1;
 			if (typeof item.rect === 'string')
 				li.dataset.twips = item.rect;
+			// Firefox's own level needs lists nested in items
+			li.setAttribute('aria-level', stack.length);
+			top.siblings.push(li);
 			top.element.appendChild(li);
 		});
-		this._contextList.appendChild(root);
+		groups.forEach(function (siblings) {
+			siblings.forEach(function (li, index) {
+				if (!li)
+					return;
+				li.setAttribute('aria-posinset', index + 1);
+				li.setAttribute('aria-setsize', siblings.length);
+			});
+		});
+		// a level left empty by the split
+		for (const tree of after ? [root, after] : [root]) {
+			for (const nested of Array.from(tree.querySelectorAll('ul')).reverse()) {
+				if (!nested.firstElementChild)
+					nested.remove();
+			}
+		}
+		if (root.firstElementChild)
+			this._contextList.appendChild(root);
+		if (after && after.firstElementChild)
+			this._contextListAfter.appendChild(after);
 		this._linkCommentDetails();
 	}
 
@@ -1688,7 +1736,9 @@ class A11yTextInput extends window.L.TextInput {
 		if (!this._contextBefore)
 			return [];
 		return [...this._contextBefore.children, ...this._contextList.querySelectorAll('li'),
-			...this._contextTable.querySelectorAll('td'), ...this._contextAfter.children];
+			...this._contextTable.querySelectorAll('td'),
+			...this._contextListAfter.querySelectorAll('li'),
+			...this._contextAfter.children];
 	}
 
 	_contextLineOf(element) {
@@ -1702,7 +1752,7 @@ class A11yTextInput extends window.L.TextInput {
 				return line;
 			}
 		}
-		if (this._contextList.contains(element))
+		if (this._contextList.contains(element) || this._contextListAfter.contains(element))
 			return element.closest('li');
 		if (this._contextTable.contains(element))
 			return element.closest('td');
@@ -1821,8 +1871,9 @@ class A11yTextInput extends window.L.TextInput {
 			this._jumpToComment(active.dataset.commentLink);
 			return;
 		}
-		const inContext = active && (this._contextBefore.contains(active) || this._contextList.contains(active)
-			|| this._contextTable.contains(active) || this._contextAfter.contains(active));
+		const regions = [this._contextBefore, this._contextList, this._contextTable,
+			this._contextListAfter, this._contextAfter];
+		const inContext = active && regions.some((region) => region.contains(active));
 		if (active !== document.body && !inContext)
 			return;
 		const anchor = window.getSelection() ? window.getSelection().anchorNode : null;
@@ -1846,8 +1897,11 @@ class A11yTextInput extends window.L.TextInput {
 				|| (down ? this._contextAfter.firstElementChild : this._contextBefore.lastElementChild) || paragraph;
 		} else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
 			const down = ev.key === 'ArrowDown';
-			const paragraphs = Array.from(this._contextBefore.children).concat(
-				Array.from(this._contextList.querySelectorAll('li')), Array.from(this._contextAfter.children));
+			const above = Array.from(this._contextBefore.children).concat(
+				Array.from(this._contextList.querySelectorAll('li')));
+			const paragraphs = above.concat(
+				Array.from(this._contextListAfter.querySelectorAll('li')),
+				Array.from(this._contextAfter.children));
 			const next = paragraphs[paragraphs.indexOf(paragraph) + (down ? 1 : -1)];
 			// the rows a cell starts in
 			const rows = Array.from(this._contextTable.querySelectorAll('tr'))
@@ -1859,9 +1913,9 @@ class A11yTextInput extends window.L.TextInput {
 				this._jumpToCell(entry, false);
 				return;
 			}
-			// in a list the caret's paragraph is one of its items; otherwise it sits between the regions
-			if (!this._contextList.firstChild && (paragraph.parentNode === this._contextBefore) === down
-				&& (!next || next.parentNode !== paragraph.parentNode)) {
+			// the caret's paragraph, a list item too, follows the paragraphs above
+			if (above.includes(paragraph) === down
+				&& (!next || above.includes(next) !== down)) {
 				this._textArea.focus({ preventScroll: true });
 				return;
 			}

@@ -105,7 +105,7 @@ describe(['tagdesktop'], 'Writer comments in the list and table being edited', {
 	it('a comment in another item of the list is marked with its details', function () {
 		onPlatforms(function () {
 			moveTo('{downarrow}', 'First item');
-			expectComment('#a11y-context-list', 'li', 'Alice About the second item.');
+			expectComment('#a11y-context-list-after', 'li', 'Alice About the second item.');
 		});
 	});
 

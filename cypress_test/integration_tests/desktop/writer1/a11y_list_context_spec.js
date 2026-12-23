@@ -22,8 +22,8 @@ describe(['tagdesktop'], 'Writer list given to the reader', { testIsolation: fal
 	}
 
 	// queryAXTree is in document order: an item's text is the static text up to the next item.
-	function listItems() {
-		return a11yHelper.getAXNodesWithin('#a11y-context-list').then(function (nodes) {
+	function readItemsWithin(selector) {
+		return a11yHelper.getAXNodesWithin(selector).then(function (nodes) {
 			const items = [];
 			nodes.forEach(function (node) {
 				if (node.ignored)
@@ -34,6 +34,15 @@ describe(['tagdesktop'], 'Writer list given to the reader', { testIsolation: fal
 					items[items.length - 1].text += node.name;
 			});
 			return items;
+		});
+	}
+
+	// the items before the one being edited, and then the items after it
+	function listItems() {
+		return readItemsWithin('#a11y-context-list').then(function (before) {
+			return readItemsWithin('#a11y-context-list-after').then(function (after) {
+				return before.concat(after);
+			});
 		});
 	}
 
@@ -65,25 +74,27 @@ describe(['tagdesktop'], 'Writer list given to the reader', { testIsolation: fal
 
 	it('outside a list the reader is given none', function () {
 		cy.cGet('#a11y-context-list').should('be.empty');
+		cy.cGet('#a11y-context-list-after').should('be.empty');
 	});
 
 	it('the list being edited reaches the reader', function () {
 		move('{downarrow}');
 		editing('Apples');
-		cy.cGet('#a11y-context-list').should('contain.text', 'Pears');
+		cy.cGet('#a11y-context-list-after').should('contain.text', 'Pears');
 
 		cy.then(function () {
 			return listItems().then(function (items) {
-				expect(items, 'an item for each entry of the list').to.have.length(FRUIT.length);
-				FRUIT.forEach(function (text) {
+				expect(items, 'an item for each other entry').to.have.length(FRUIT.length - 1);
+				FRUIT.slice(1).forEach(function (text) {
 					expect(holding(items, text), 'an item holding ' + text).to.not.equal(undefined);
 				});
+				expect(holding(items, 'Apples'), 'an item of Apples').to.equal(undefined);
 				expect(holding(items, 'First step'), 'an item of the next list').to.equal(undefined);
 			});
 		});
 
 		cy.then(function () {
-			return a11yHelper.getAXNodesWithin('#a11y-context-list').then(function (nodes) {
+			return a11yHelper.getAXNodesWithin('#a11y-context-list-after').then(function (nodes) {
 				const markers = nodes.filter(function (node) {
 					return !node.ignored && node.role === 'ListMarker';
 				});
@@ -104,6 +115,78 @@ describe(['tagdesktop'], 'Writer list given to the reader', { testIsolation: fal
 		});
 	});
 
+	// Readers move by item in the order of the page.
+	it('the entries before the edited one precede the editable, the rest follow it', function () {
+		move('{downarrow}{downarrow}');
+		editing('Lemons');
+
+		regionText('a11y-context-list').then(function (text) {
+			expect(text, 'the entries before').to.contain('Apples');
+			expect(text, 'the entries before').to.contain('Citrus');
+			expect(text, 'the entries before').to.not.contain('Oranges');
+		});
+		regionText('a11y-context-list-after').then(function (text) {
+			expect(text, 'the entries after').to.contain('Oranges');
+			expect(text, 'the entries after').to.contain('Pears');
+			expect(text, 'the entries after').to.not.contain('Citrus');
+		});
+		cy.then(function () {
+			const before = win.document.getElementById('a11y-context-list');
+			const editable = win.document.getElementById('clipboard-area');
+			const after = win.document.getElementById('a11y-context-list-after');
+			const following = win.Node.DOCUMENT_POSITION_FOLLOWING;
+			expect(before.compareDocumentPosition(editable) & following,
+				'the editable past the entries before').to.not.equal(0);
+			expect(editable.compareDocumentPosition(after) & following,
+				'the entries after past the editable').to.not.equal(0);
+			expect(win.document.querySelectorAll('#a11y-context-list ul:empty').length,
+				'a nested list with no entry').to.equal(0);
+		});
+
+		// entries are as deep and counted with their siblings on both sides of the editable
+		cy.then(function () {
+			return listItems().then(function (items) {
+				const top = holding(items, 'Citrus').level;
+				expect(holding(items, 'Oranges').level, 'the level of Oranges').to.equal(top + 1);
+				expect(holding(items, 'Pears').level, 'the level of Pears').to.equal(top);
+			});
+		});
+		cy.then(function () {
+			const describePosition = function (text) {
+				const item = entry(text);
+				return item.getAttribute('aria-posinset') + ' of '
+					+ item.getAttribute('aria-setsize') + ', level '
+					+ item.getAttribute('aria-level');
+			};
+			expect(describePosition('Citrus'), 'Citrus').to.equal('2 of 3, level 1');
+			expect(describePosition('Oranges'), 'Oranges').to.equal('2 of 2, level 2');
+			expect(describePosition('Pears'), 'Pears').to.equal('3 of 3, level 1');
+		});
+
+		move('{ctrl}{home}{downarrow}');
+		editing('Apples');
+	});
+
+	it('a list that the split leaves with no entry is left out', function () {
+		// Oranges is the last entry of the nested list, Pears the last of the whole list
+		move('{downarrow}{downarrow}{downarrow}');
+		editing('Oranges');
+		cy.cGet('#a11y-context-list-after').should('contain.text', 'Pears');
+		cy.then(function () {
+			const selector = '#a11y-context-list ul:empty, #a11y-context-list-after ul:empty';
+			expect(win.document.querySelectorAll(selector).length, 'a nested list with no entry')
+				.to.equal(0);
+		});
+
+		move('{downarrow}');
+		editing('Pears');
+		cy.cGet('#a11y-context-list').should('contain.text', 'Oranges');
+		cy.cGet('#a11y-context-list-after').should('be.empty');
+
+		move('{ctrl}{home}{downarrow}');
+		editing('Apples');
+	});
+
 	function onWindows(windows) {
 		cy.then(function () {
 			win.L.Browser.win = windows;
@@ -113,7 +196,9 @@ describe(['tagdesktop'], 'Writer list given to the reader', { testIsolation: fal
 	}
 
 	function entry(text) {
-		return Array.from(win.document.querySelectorAll('#a11y-context-list li')).find(function (item) {
+		const items = win.document.querySelectorAll(
+			'#a11y-context-list li, #a11y-context-list-after li');
+		return Array.from(items).find(function (item) {
 			return item.firstChild.textContent.indexOf(text) !== -1;
 		});
 	}
@@ -138,11 +223,12 @@ describe(['tagdesktop'], 'Writer list given to the reader', { testIsolation: fal
 		[false, true].forEach(function (windows) {
 			onWindows(windows);
 			cy.then(function () {
-				return a11yHelper.getAXNodesWithin('#a11y-context-list').then(function (nodes) {
+				const after = '#a11y-context-list-after';
+				return a11yHelper.getAXNodesWithin(after).then(function (nodes) {
 					const entries = nodes.filter(function (node) {
 						return !node.ignored && node.role === 'listitem';
 					});
-					expect(entries, 'the entries').to.have.length(FRUIT.length);
+					expect(entries, 'the entries after Apples').to.have.length(FRUIT.length - 1);
 					entries.forEach(function (node, index) {
 						expect(node.properties.focusable === true, 'entry ' + index + ' focusable, on Windows: ' + windows)
 							.to.equal(windows);
@@ -181,12 +267,20 @@ describe(['tagdesktop'], 'Writer list given to the reader', { testIsolation: fal
 
 	// Orca enters focus mode with the focus on the page and the selection where it was reading.
 	[
-		{ from: 'Lemons', key: 'ArrowDown', keyCode: 40, to: 'Oranges' },
-		{ from: 'Lemons', key: 'ArrowUp', keyCode: 38, to: 'Citrus' },
-		{ from: 'Pears', key: 'ArrowDown', keyCode: 40, to: 'Paragraph between.' },
-		{ from: 'Apples', key: 'ArrowUp', keyCode: 38, to: 'Paragraph above.' },
+		{ caret: 'Apples', from: 'Lemons', key: 'ArrowDown', keyCode: 40, to: 'Oranges' },
+		{ caret: 'Apples', from: 'Lemons', key: 'ArrowUp', keyCode: 38, to: 'Citrus' },
+		{ caret: 'Apples', from: 'Pears', key: 'ArrowDown', keyCode: 40, to: 'Paragraph between.' },
+		{ caret: 'Apples', from: 'Citrus', key: 'ArrowUp', keyCode: 38, to: 'Apples' },
+		{ caret: 'Lemons', from: 'Citrus', key: 'ArrowDown', keyCode: 40, to: 'Lemons' },
+		{ caret: 'Lemons', from: 'Oranges', key: 'ArrowUp', keyCode: 38, to: 'Lemons' },
+		{ caret: 'Lemons', from: 'Apples', key: 'ArrowUp', keyCode: 38, to: 'Paragraph above.' },
 	].forEach(function (step) {
-		it('a key reaching the page from ' + step.from + ' moves the caret to ' + step.to, function () {
+		it('with the caret on ' + step.caret + ', a key reaching the page from ' + step.from
+			+ ' puts it on ' + step.to, function () {
+			if (step.caret === 'Lemons') {
+				move('{downarrow}{downarrow}');
+				editing('Lemons');
+			}
 			cy.then(function () {
 				const element = entry(step.from);
 				win.document.activeElement.blur();
@@ -234,12 +328,12 @@ describe(['tagdesktop'], 'Writer list given to the reader', { testIsolation: fal
 	it('another list is given on its own', function () {
 		move('{downarrow}{downarrow}{downarrow}');
 		editing(STEPS[0]);
-		cy.cGet('#a11y-context-list').should('contain.text', STEPS[1]);
-		cy.cGet('#a11y-context-list').should('not.contain.text', 'Apples');
+		cy.cGet('#a11y-context-list-after').should('contain.text', STEPS[1]);
+		cy.cGet('#a11y-context-list').should('be.empty');
 
 		cy.then(function () {
 			return listItems().then(function (items) {
-				expect(items, 'the entries of the numbered list').to.have.length(STEPS.length);
+				expect(items, 'the other entries').to.have.length(STEPS.length - 1);
 			});
 		});
 	});
@@ -248,6 +342,7 @@ describe(['tagdesktop'], 'Writer list given to the reader', { testIsolation: fal
 		move('{downarrow}{downarrow}');
 		editing('Paragraph below.');
 		cy.cGet('#a11y-context-list').should('be.empty');
+		cy.cGet('#a11y-context-list-after').should('be.empty');
 		cy.cGet('#a11y-context-before').should('contain.text', STEPS[1]);
 	});
 });

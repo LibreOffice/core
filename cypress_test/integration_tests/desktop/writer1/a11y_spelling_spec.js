@@ -80,7 +80,7 @@ describe(['tagdesktop'], 'Writer spelling errors reach the reader', { testIsolat
 		});
 
 		cy.cGet('#readable-content').should('contain.text', 'First item');
-		waitForErrorRanges('#a11y-context-list', function (ranges) {
+		waitForErrorRanges('#a11y-context-list-after', function (ranges) {
 			return ranges.includes('spelling: Secondd');
 		});
 	});
