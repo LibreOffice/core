@@ -5676,7 +5676,37 @@
      </table:table-cell>
      <table:table-cell table:number-columns-repeated="13"/>
     </table:table-row>
-    <table:table-row table:style-name="ro2" table:number-rows-repeated="65">
+    <table:table-row table:style-name="ro2">
+     <table:table-cell table:formula="of:=COM.MICROSOFT.XLOOKUP(&quot;c&quot;;[.Q138:.T138];[.Q139:.T139];;0;2)" office:value-type="float" office:value="30" calcext:value-type="float">
+      <text:p>30</text:p>
+     </table:table-cell>
+     <table:table-cell office:value-type="float" office:value="30" calcext:value-type="float">
+      <text:p>30</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ce31" table:formula="of:=[.A138]=[.B138]" office:value-type="boolean" office:boolean-value="true" calcext:value-type="boolean">
+      <text:p>IGAZ</text:p>
+     </table:table-cell>
+     <table:table-cell table:formula="of:=FORMULA([.A138])" office:value-type="string" office:string-value="=XLOOKUP(&quot;c&quot;;Q138:T138;Q139:T139;;0;2)" calcext:value-type="string">
+      <text:p>=XLOOKUP(&quot;c&quot;;Q138:T138;Q139:T139;;0;2)</text:p>
+     </table:table-cell>
+     <table:table-cell office:value-type="string" calcext:value-type="string">
+      <text:p>Horizontal exact binary search</text:p>
+     </table:table-cell>
+     <table:table-cell/>
+     <table:table-cell table:number-columns-repeated="10"/>
+     <table:table-cell office:value-type="string" office:string-value="a" calcext:value-type="string"><text:p>a</text:p></table:table-cell>
+     <table:table-cell office:value-type="string" office:string-value="b" calcext:value-type="string"><text:p>b</text:p></table:table-cell>
+     <table:table-cell office:value-type="string" office:string-value="c" calcext:value-type="string"><text:p>c</text:p></table:table-cell>
+     <table:table-cell office:value-type="string" office:string-value="d" calcext:value-type="string"><text:p>d</text:p></table:table-cell>
+    </table:table-row>
+    <table:table-row table:style-name="ro2">
+     <table:table-cell table:number-columns-repeated="16"/>
+     <table:table-cell office:value-type="float" office:value="10" calcext:value-type="float"><text:p>10</text:p></table:table-cell>
+     <table:table-cell office:value-type="float" office:value="20" calcext:value-type="float"><text:p>20</text:p></table:table-cell>
+     <table:table-cell office:value-type="float" office:value="30" calcext:value-type="float"><text:p>30</text:p></table:table-cell>
+     <table:table-cell office:value-type="float" office:value="40" calcext:value-type="float"><text:p>40</text:p></table:table-cell>
+    </table:table-row>
+    <table:table-row table:style-name="ro2" table:number-rows-repeated="63">
      <table:table-cell table:number-columns-repeated="2"/>
      <table:table-cell table:style-name="ce31"/>
      <table:table-cell table:number-columns-repeated="17"/>
