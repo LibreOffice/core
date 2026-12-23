@@ -147,7 +147,7 @@ SvxBitmapTabPage::SvxBitmapTabPage(weld::Container* pPage, weld::DialogControlle
     if (comphelper::COKit::isActive())
     {
         if (sfx2::COKitFilePicker::isAvailable())
-            m_xBtnImport->set_label(CuiResId(RID_CUISTR_ADD_IMAGE));
+            m_xBtnImport->set_label(CuiResId(RID_CUISTR_ADD));
         else
             m_xBtnImport->hide();
     }

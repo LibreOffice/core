@@ -41,7 +41,7 @@ describe(['tagdesktop'], 'Slide background image from a file', function() {
 		cy.then(function() {
 			win.document.getElementById('filepicker').click = function() {};
 		});
-		cy.cGet('#BTN_IMPORT-button').should('have.text', 'Add Image').click();
+		cy.cGet('#BTN_IMPORT-button').should('have.text', 'Add').click();
 
 		cy.cGet('#filepicker[type=file]').should('have.attr', 'accept').and('include', '.png');
 		cy.cGet('#filepicker[type=file]').attachFile('/desktop/writer/image_to_insert.png');
@@ -55,7 +55,7 @@ describe(['tagdesktop'], 'Slide background image from a file', function() {
 		helper.processToIdle(win);
 	}
 
-	it('Add Image puts the selected file in the grid and selects it', function() {
+	it('Add puts the selected file in the grid and selects it', function() {
 		var countBefore = 0;
 		cy.cGet('#image_iconview .ui-iconview-entry').should(function($entries) {
 			countBefore = $entries.length;
