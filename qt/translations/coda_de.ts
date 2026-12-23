@@ -93,7 +93,7 @@
     </message>
     <message>
         <source>Save As</source>
-        <translation type="unfinished"></translation>
+        <translation>Speichern unter</translation>
     </message>
     <message>
         <source>The document is open under this name. To save it as %1, choose another name.</source>
@@ -157,16 +157,17 @@
     </message>
     <message>
         <source>The file %1 does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Datei %1 existiert nicht.</translation>
     </message>
     <message>
         <source>These files do not exist:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Diese Dateien existieren nicht:
+%1</translation>
     </message>
     <message>
         <source>File Not Found</source>
-        <translation type="unfinished"></translation>
+        <translation>Datei nicht gefunden</translation>
     </message>
     <message>
         <source>New Document Error</source>

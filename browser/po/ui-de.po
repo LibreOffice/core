@@ -12,11 +12,12 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0100\n"
-"PO-Revision-Date: 2026-12-15 12:52+0000\n"
-"Last-Translator: timseiband <timseiband@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-20 04:01+0000\n"
+"Last-Translator: Ettore Atalan <atalanttore@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: German <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/de/>\n"
-"Language: \n"
+"Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -2321,9 +2322,8 @@ msgstr "Aktuelle Version"
 #. document with
 #. every tracked change marked.
 #: src/canvas/sections/CompareChangesLabelSection.ts:172
-#, fuzzy
 msgid "Changes"
-msgstr "Geändert"
+msgstr "Änderungen"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:185
 msgid "%1: Initial Version"
@@ -2338,7 +2338,7 @@ msgstr "%1: Aktuelle Version"
 #. every tracked change marked. %1 is the file name.
 #: src/canvas/sections/CompareChangesLabelSection.ts:191
 msgid "%1: Changes"
-msgstr ""
+msgstr "%1: Änderungen"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:218
 msgid "Last edited by %1 on %2"
@@ -2354,7 +2354,7 @@ msgstr "Dokument enthält nicht unterstützte Medien"
 
 #: src/canvas/sections/SelectionSection.ts:452
 msgid "Turn"
-msgstr ""
+msgstr "Drehen"
 
 #: src/canvas/sections/SelectionSection.ts:460
 msgid "Shear"
@@ -2370,7 +2370,7 @@ msgstr "Warte auf Rückgängigmachung..."
 
 #: src/canvas/sections/Turn3DInteraction.ts:1043
 msgid "Turn about %1 and %2"
-msgstr ""
+msgstr "Drehen um %1 und %2"
 
 #: src/canvas/sections/URLPopUpSection.ts:89
 #: src/control/Control.HyperlinkWizard.ts:41
@@ -4174,7 +4174,7 @@ msgstr "Info"
 #: src/control/Control.NotebookbarWriter.js:233
 #: src/control/Control.NotebookbarWriter.js:378 src/control/Permission.js:1142
 msgid "Save As"
-msgstr "Speichern als"
+msgstr "Speichern unter"
 
 #: src/control/Control.BackstageView.ts:267
 msgid "Export"
@@ -4243,9 +4243,8 @@ msgid "export your documents in different formats"
 msgstr "exportieren Sie Ihre Dokumente in verschiedenen Formaten"
 
 #: src/control/Control.BackstageView.ts:1419
-#, fuzzy
 msgid "save your document in a different format"
-msgstr "exportieren Sie Ihre Dokumente in verschiedenen Formaten"
+msgstr "speichern Sie Ihr Dokument in einem anderen Format"
 
 #: src/control/Control.BackstageView.ts:1495
 msgid "Text Document"
@@ -4693,31 +4692,31 @@ msgstr "Verwerfen"
 
 #: src/control/SignInPage.tsx:43
 msgid "Signing in opens a new window."
-msgstr ""
+msgstr "Durch die Anmeldung wird ein neues Fenster geöffnet."
 
 #: src/control/SignInPage.tsx:52
 msgid "Sign in"
-msgstr ""
+msgstr "Anmelden"
 
 #: src/control/SignInPage.tsx:72
 msgid "Your sign-in has expired"
-msgstr ""
+msgstr "Ihre Anmeldung ist abgelaufen"
 
 #: src/control/SignInPage.tsx:73
 msgid "This document is protected"
-msgstr ""
+msgstr "Dieses Dokument ist geschützt"
 
 #: src/control/SignInPage.tsx:77
 msgid "Sign in again to save the document."
-msgstr ""
+msgstr "Melden Sie sich erneut an, um das Dokument zu speichern."
 
 #: src/control/SignInPage.tsx:78
 msgid "Sign in to open it."
-msgstr ""
+msgstr "Melden Sie sich an, um es zu öffnen."
 
 #: src/control/SignInPage.tsx:82
 msgid "The sign-in did not succeed. Try again."
-msgstr ""
+msgstr "Die Anmeldung war nicht erfolgreich. Versuchen Sie es erneut."
 
 #: src/control/SignInPage.tsx:153
 msgid ""
@@ -4727,15 +4726,15 @@ msgstr ""
 
 #: src/control/SignInPage.tsx:158
 msgid "Complete the sign-in in the new window."
-msgstr ""
+msgstr "Schließen Sie die Anmeldung im neuen Fenster ab."
 
 #: src/control/SignInPage.tsx:159
 msgid "Open the sign-in window again"
-msgstr ""
+msgstr "Öffnen Sie das Anmeldefenster erneut"
 
 #: src/control/SignInPage.tsx:175
 msgid "Signing in..."
-msgstr ""
+msgstr "Wird angemeldet..."
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
@@ -4915,7 +4914,7 @@ msgstr ""
 #: src/control/Control.LatestUpdates.tsx:421
 #: src/control/Control.LatestUpdates.tsx:457
 msgid "Meet {0}"
-msgstr ""
+msgstr "{0} treffen"
 
 #. TRANSLATORS: The word in square brackets is a link. Keep the brackets
 #. around
@@ -4944,7 +4943,7 @@ msgstr ""
 
 #: src/control/Control.LatestUpdates.tsx:458
 msgid "Same look. Same code. Your files, your device."
-msgstr ""
+msgstr "Gleiches Aussehen. Gleicher Code. Ihre Dateien, Ihr Gerät."
 
 #. TRANSLATORS: The words in square brackets are a link. Keep the brackets
 #. around
@@ -4960,11 +4959,11 @@ msgstr ""
 
 #: src/control/Control.LatestUpdates.tsx:470
 msgid "Presentations That Move"
-msgstr ""
+msgstr "Präsentationen, die bewegen"
 
 #: src/control/Control.LatestUpdates.tsx:471
 msgid "3D transitions and animations"
-msgstr ""
+msgstr "3D-Übergänge und Animationen"
 
 #: src/control/Control.LatestUpdates.tsx:474
 msgid ""
@@ -4979,7 +4978,7 @@ msgstr ""
 
 #: src/control/Control.LatestUpdates.tsx:481
 msgid "Your files, your device"
-msgstr ""
+msgstr "Ihre Dateien, Ihr Gerät"
 
 #. TRANSLATORS: The words in square brackets are links. Keep the brackets, in
 #. the
@@ -4994,17 +4993,19 @@ msgstr ""
 
 #: src/control/Control.LatestUpdates.tsx:505
 msgid "Learn By Doing"
-msgstr ""
+msgstr "Lernen durch praktisches Tun"
 
 #: src/control/Control.LatestUpdates.tsx:509
 msgid ""
 "A ready-made document walks you through the features step by step. You try "
 "them as you go."
 msgstr ""
+"Ein vorgefertigtes Dokument führt Sie Schritt für Schritt durch die "
+"Funktionen. Sie probieren diese dabei direkt aus."
 
 #: src/control/Control.LatestUpdates.tsx:637
 msgid "Explore Introduction Template"
-msgstr ""
+msgstr "Einführungsvorlage entdecken"
 
 #: src/control/Control.LatestUpdates.tsx:640
 msgid "A detailed walkthrough of what you can do"
@@ -5719,7 +5720,7 @@ msgstr "Nebeneinander"
 #: src/control/Control.Menubar.ts:190
 #: src/control/jsdialog/Definitions.Menu.ts:1889
 msgid "Changes and Original"
-msgstr ""
+msgstr "Änderungen und Original"
 
 #: src/control/Control.Menubar.ts:191 src/control/Control.Menubar.ts:557
 #: src/control/Control.NotebookbarImpress.js:843
@@ -10111,7 +10112,7 @@ msgstr "Bearbeitungsmodus"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:238
 msgid "Go to Slide"
-msgstr ""
+msgstr "Wechseln zu Folie"
 
 #: src/control/jsdialog/Widget.LineWidthCustom.ts:77
 msgid "Last Custom Value"
@@ -10486,6 +10487,9 @@ msgid ""
 "The settings for this document could not be loaded. Please try again later "
 "and report to your administrator if the issue persists."
 msgstr ""
+"Die Einstellungen für dieses Dokument konnten nicht geladen werden. Bitte "
+"versuchen Sie es später erneut und wenden Sie sich an Ihren Administrator, "
+"falls das Problem weiterhin besteht."
 
 #: src/errormessages.ts:48
 msgid "Authorization error was: '{errormessage}'."
@@ -11459,11 +11463,11 @@ msgstr "Begrüßung bei Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {productname}"
-msgstr ""
+msgstr "Das neue {productname} entdecken"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
 msgid "{productname}"
-msgstr ""
+msgstr "{productname}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11494,7 +11498,7 @@ msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
 msgid "www.collaboraoffice.org"
-msgstr ""
+msgstr "www.collaboraoffice.org"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
 #, fuzzy
