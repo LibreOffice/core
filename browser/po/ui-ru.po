@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0100\n"
-"PO-Revision-Date: 2026-12-19 08:38+0000\n"
+"PO-Revision-Date: 2026-12-20 06:39+0000\n"
 "Last-Translator: Valdemar Ischeryakov "
 "<valdemar1st@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
@@ -3360,11 +3360,11 @@ msgstr "Ошибка обработки данных"
 
 #: src/control/Control.AIChatSidebar.ts:4171
 msgid "Design (optional):"
-msgstr "Дизайн (опционально):"
+msgstr "Оформление (опционально):"
 
 #: src/control/Control.AIChatSidebar.ts:4188
 msgid "No design"
-msgstr "Без дизайна"
+msgstr "Без оформления"
 
 #: src/control/Control.AIChatSidebar.ts:4189
 msgid "Continue without a design template"
@@ -6295,7 +6295,7 @@ msgstr "Включить ИИ-ассистент"
 #: src/control/Notebookbar.CalcTableTab.ts:45
 #: src/control/Notebookbar.TableDesignTabBase.ts:54
 msgid "Table Design"
-msgstr "Оформление таблицы"
+msgstr "Конструктор таблиц"
 
 #: src/control/Notebookbar.CalcTableTab.ts:105
 msgid "Tools"
@@ -6379,7 +6379,7 @@ msgstr "Форма"
 #: src/control/Notebookbar.WriterTableDesignTab.ts:27
 #: src/control/Control.NotebookbarImpress.js:124
 msgid "Design"
-msgstr "Дизайн"
+msgstr "Конструктор"
 
 #: src/control/Notebookbar.ImpressFormTab.ts:229
 #: src/control/Control.Zotero.js:313 src/control/Control.Zotero.js:436
@@ -6566,7 +6566,7 @@ msgstr "Разметка страницы"
 
 #: src/control/Control.NotebookbarCalc.js:54
 msgid "Formulas"
-msgstr "Формула"
+msgstr "Формулы"
 
 #: src/control/Control.NotebookbarCalc.js:60
 msgid "Data"
@@ -9699,7 +9699,7 @@ msgstr "Оттенки серого"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2485
 msgid "Black/White"
-msgstr "Чёрно-белый"
+msgstr "Чёрный/Белый"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2490
 msgid "Watermark"
