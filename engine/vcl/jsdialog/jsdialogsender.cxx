@@ -151,7 +151,8 @@ void JSDialogNotifyIdle::takeCarriedByDumpOf(const vcl::Window& rWindow,
     auto it = m_aMessageQueue.begin();
     while (it != m_aMessageQueue.end())
     {
-        if (isCarriedByDumpOf(*it, rWindow))
+        // A full update queued here dumps rWindow too.
+        if (it->m_eType == jsdialog::MessageType::FullUpdate || isCarriedByDumpOf(*it, rWindow))
         {
             rTaken.push_back(*it);
             it = m_aMessageQueue.erase(it);
