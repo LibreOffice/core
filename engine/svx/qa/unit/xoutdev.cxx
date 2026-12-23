@@ -19,8 +19,10 @@
 #include <vcl/graph.hxx>
 #include <vcl/graphicfilter.hxx>
 #include <svx/unomid.hxx>
+#include <svx/xdash.hxx>
 #include <svx/xflhtit.hxx>
 #include <svx/xhatch.hxx>
+#include <svx/xlndsit.hxx>
 #include <svx/xoutbmp.hxx>
 #include <vcl/filter/PDFiumLibrary.hxx>
 #include <docmodel/uno/UnoComplexColor.hxx>
@@ -143,6 +145,31 @@ CPPUNIT_TEST_FIXTURE(XOutdevTest, testFillHatchDistanceIsUnoLong)
     XFillHatchItem aCopy;
     CPPUNIT_ASSERT(aCopy.PutValue(aValue, MID_HATCH_DISTANCE));
     CPPUNIT_ASSERT_EQUAL(tools::Long(250), aCopy.GetHatchValue().GetDistance());
+}
+
+CPPUNIT_TEST_FIXTURE(XOutdevTest, testLineDashLengthsAreUnoLongs)
+{
+    // QueryValue puts each length as a UNO long, truncated, which PutValue accepts
+    const XLineDashItem aItem(XDash(css::drawing::DashStyle_RECT, 1, 150.7, 1, 250, 350));
+    cpo::uno::Any aValue;
+
+    CPPUNIT_ASSERT(aItem.QueryValue(aValue, MID_LINEDASH_DOTLEN));
+    CPPUNIT_ASSERT_EQUAL(cpo::uno::TypeClass_LONG, aValue.getValueTypeClass());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(150), aValue.get<sal_Int32>());
+    XLineDashItem aCopy;
+    CPPUNIT_ASSERT(aCopy.PutValue(aValue, MID_LINEDASH_DOTLEN));
+
+    CPPUNIT_ASSERT(aItem.QueryValue(aValue, MID_LINEDASH_DASHLEN));
+    CPPUNIT_ASSERT_EQUAL(cpo::uno::TypeClass_LONG, aValue.getValueTypeClass());
+    CPPUNIT_ASSERT(aCopy.PutValue(aValue, MID_LINEDASH_DASHLEN));
+
+    CPPUNIT_ASSERT(aItem.QueryValue(aValue, MID_LINEDASH_DISTANCE));
+    CPPUNIT_ASSERT_EQUAL(cpo::uno::TypeClass_LONG, aValue.getValueTypeClass());
+    CPPUNIT_ASSERT(aCopy.PutValue(aValue, MID_LINEDASH_DISTANCE));
+
+    CPPUNIT_ASSERT_EQUAL(150.0, aCopy.GetDashValue().GetDotLen());
+    CPPUNIT_ASSERT_EQUAL(250.0, aCopy.GetDashValue().GetDashLen());
+    CPPUNIT_ASSERT_EQUAL(350.0, aCopy.GetDashValue().GetDistance());
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

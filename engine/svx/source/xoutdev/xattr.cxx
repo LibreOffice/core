@@ -34,6 +34,7 @@
 #include <comphelper/propertyvalue.hxx>
 #include <o3tl/string_view.hxx>
 #include <o3tl/any.hxx>
+#include <o3tl/float_int_conversion.hxx>
 #include <svl/itempool.hxx>
 #include <editeng/memberids.h>
 #include <docmodel/uno/UnoGradientTools.hxx>
@@ -788,7 +789,7 @@ bool XLineDashItem::QueryValue( cpo::uno::Any& rVal, sal_uInt8 nMemberId ) const
         case MID_LINEDASH_DOTLEN:
         {
             const XDash& rXD = GetDashValue();
-            rVal <<= rXD.GetDotLen();
+            rVal <<= o3tl::saturating_cast<sal_Int32>(rXD.GetDotLen());
             break;
         }
 
@@ -802,14 +803,14 @@ bool XLineDashItem::QueryValue( cpo::uno::Any& rVal, sal_uInt8 nMemberId ) const
         case MID_LINEDASH_DASHLEN:
         {
             const XDash& rXD = GetDashValue();
-            rVal <<= rXD.GetDashLen();
+            rVal <<= o3tl::saturating_cast<sal_Int32>(rXD.GetDashLen());
             break;
         }
 
         case MID_LINEDASH_DISTANCE:
         {
             const XDash& rXD = GetDashValue();
-            rVal <<= rXD.GetDistance();
+            rVal <<= o3tl::saturating_cast<sal_Int32>(rXD.GetDistance());
             break;
         }
 
