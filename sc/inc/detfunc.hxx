@@ -29,6 +29,7 @@
 class SdrObject;
 
 class ScDetectiveData;
+class ScDocShell;
 class ScDocument;
 
 #define SC_DET_MAXCIRCLE    1000
@@ -132,7 +133,7 @@ public:
     void        GetAllPreds(SCCOL nCol1, SCROW nRow1, SCCOL nCol2, SCROW nRow2, ::std::vector<ScTokenRef>& rRefTokens);
     void        GetAllSuccs(SCCOL nCol1, SCROW nRow1, SCCOL nCol2, SCROW nRow2, ::std::vector<ScTokenRef>& rRefTokens);
 
-    static void UpdateAllComments( ScDocument& rDoc );        ///< on all tables
+    static void UpdateAllComments( ScDocShell& rDocShell );        ///< on all tables
     void        UpdateAllArrowColors();     ///< on all tables
 
     static bool IsNonAlienArrow( const SdrObject* pObject );

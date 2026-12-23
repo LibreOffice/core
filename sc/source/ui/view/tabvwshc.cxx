@@ -426,7 +426,7 @@ ScTabViewShell::CreateRefDialogController(SfxBindings& rBindings, SfxChildWindow
         }
         case SID_MANAGE_XML_SOURCE:
         {
-            xResult = std::make_shared<ScXMLSourceDlg>(&rBindings, pCW, pParent, rDoc);
+            xResult = std::make_shared<ScXMLSourceDlg>(&rBindings, pCW, pParent, *GetViewData().GetDocShell());
             break;
         }
         case SID_OPENDLG_PIVOTTABLE:

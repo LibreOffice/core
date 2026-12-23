@@ -634,8 +634,7 @@ void ScDrawView::UpdateUserViewOptions()
 
 SdrObject* ScDrawView::GetObjectByName(std::u16string_view rName)
 {
-    ScDocShell* pShell = rDoc.GetDocumentShell();
-    if (pShell)
+    if (rViewData.GetDocShell())
     {
         SdrModel& rDrawLayer = GetModel();
         sal_uInt16 nTabCount = rDoc.GetTableCount();
@@ -667,8 +666,7 @@ void ScDrawView::SelectCurrentViewObject( std::u16string_view rName )
 {
     sal_uInt16 nObjectTab = 0;
     SdrObject* pFound = nullptr;
-    ScDocShell* pShell = rDoc.GetDocumentShell();
-    if (pShell)
+    if (rViewData.GetDocShell())
     {
         SdrModel& rDrawLayer = GetModel();
         sal_uInt16 nTabCount = rDoc.GetTableCount();
@@ -721,8 +719,7 @@ bool ScDrawView::SelectObject( std::u16string_view rName )
     SCTAB nObjectTab = 0;
     SdrObject* pFound = nullptr;
 
-    ScDocShell* pShell = rDoc.GetDocumentShell();
-    if (pShell)
+    if (rViewData.GetDocShell())
     {
         SdrModel& rDrawLayer = GetModel();
         SCTAB nTabCount = rDoc.GetTableCount();
