@@ -3,8 +3,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0200\n"
-"PO-Revision-Date: 2025-11-29 11:00+0000\n"
-"Last-Translator: Braden DeForest <btdefores@gmail.com>\n"
+"PO-Revision-Date: 2026-12-23 15:04+0000\n"
+"Last-Translator: \"HI MI (coco)\" "
+"<mokacoro0301@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Japanese <https://hosted.weblate.org/projects/collabora-"
 "online/help/ja/>\n"
 "Language: ja\n"
@@ -12,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
@@ -104,7 +105,7 @@ msgstr "印刷（PDFとしてダウンロード）"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:23-70
 msgid "Print"
-msgstr ""
+msgstr "プリント"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:24-54
 msgid "Find"

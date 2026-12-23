@@ -8,16 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0100\n"
-"PO-Revision-Date: 2025-11-29 11:00+0000\n"
-"Last-Translator: Braden DeForest <btdefores@gmail.com>\n"
+"PO-Revision-Date: 2026-12-23 15:04+0000\n"
+"Last-Translator: \"HI MI (coco)\" "
+"<mokacoro0301@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Japanese <https://hosted.weblate.org/projects/collabora-"
-"online/ui/ja/>\n"
-"Language: \n"
+"online/collabora-ui/ja/>\n"
+"Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.15-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -59,7 +60,7 @@ msgstr "ステータス"
 
 #: admin/admin.strings.js:24
 msgid "Details"
-msgstr ""
+msgstr "詳細"
 
 #: admin/admin.strings.js:25 src/control/Control.ServerAuditDialog.ts:390
 msgid "No issues found"
@@ -312,7 +313,7 @@ msgstr "メモリ"
 
 #: admin/src/AdminClusterOverview.js:540
 msgid "Please wait kubernetes cluster is scaling..."
-msgstr ""
+msgstr "しばらくお待ちください、システムの処理能力を調整しています..."
 
 #: admin/src/AdminClusterOverview.js:550 admin/src/AdminSocketOverview.js:423
 msgid "Failed to set jwt authentication cookie over insecure connection"
@@ -441,7 +442,7 @@ msgstr "WOPI サーバーが安全ではありません: SSL 認証が失敗し�
 msgid ""
 "Documents are not effectively contained: missing capabilities, namespaces "
 "and landlock."
-msgstr ""
+msgstr "ドキュメントを安全に処理するためのセキュリティ機能が不足してます."
 
 #: admin/src/AdminSocketServerAudit.js:45
 #: src/control/Control.ServerAuditDialog.ts:97
@@ -449,11 +450,15 @@ msgid ""
 "BPF filtering of potentially risky system calls (seccomp) is not enabled; a "
 "security hazard."
 msgstr ""
+"危険なシステム操作を制限する安全機能が無効になっているため、セキュリティ上の"
+"問題があります."
 
 #: admin/src/AdminSocketServerAudit.js:50
 #: src/control/Control.ServerAuditDialog.ts:107
 msgid "No WOPI host configured: trusting the first host that connects"
 msgstr ""
+"接続を許可するサーバーが事前に指定されていないため、最初に接続したホストを信"
+"頼します"
 
 #: admin/src/AdminSocketServerAudit.js:53
 #: src/control/Control.ServerAuditDialog.ts:113
@@ -461,6 +466,8 @@ msgid ""
 "No WOPI host is allowed: alias_groups mode is \"groups\" but no group is "
 "defined"
 msgstr ""
+"接続を許可するサーバーのグループが設定されていないため、どのサーバーからも接"
+"続できない状態"
 
 #: admin/src/AdminSocketServerAudit.js:56
 #: src/control/Control.ServerAuditDialog.ts:120
@@ -468,6 +475,8 @@ msgid ""
 "The alias_groups groups are ignored because the mode is \"first\", not "
 "\"groups\""
 msgstr ""
+"接続を許可するグループの設定が適用されず、最初に接続したホストを信頼する設定"
+"になっています"
 
 #: admin/src/AdminSocketServerAudit.js:59
 #: src/control/Control.ServerAuditDialog.ts:127
@@ -475,29 +484,35 @@ msgid ""
 "coolwsd.xml has no alias_groups element, so a document opened through two "
 "names of one WOPI host is opened twice"
 msgstr ""
+"同じサーバーでも名前が異なると別のサーバーとして認識され、同じドキュメントが"
+"重複して開かれてしまいます"
 
 #: admin/src/AdminSocketServerAudit.js:64
 #: src/control/Control.ServerAuditDialog.ts:143
 msgid ""
 "Your server is configured with insufficient hardware resources, which may "
 "lead to poor performance."
-msgstr ""
+msgstr "サーバーのハードウェアリソースが不足しており、動作が遅くなる可能性があります."
 
 #: admin/src/AdminSocketServerAudit.js:68
 #: src/control/Control.ServerAuditDialog.ts:157
 msgid "Slow Kit jail setup with copying, cannot bind-mount."
 msgstr ""
+"ファイルを直接参照できずコピーする必要があるため、隔離環境の準備に時間がかか"
+"ります."
 
 #: admin/src/AdminSocketServerAudit.js:69
 #: src/control/Control.ServerAuditDialog.ts:172
 msgid "Fast kit jail bind mounting not configured"
-msgstr ""
+msgstr "隔離環境を高速に準備するための機能が設定されていません"
 
 #: admin/src/AdminSocketServerAudit.js:73
 msgid ""
 "Some clients connected with the old WebSocket URL form, which is planned "
 "for removal. Check that your proxy passes the compact form through."
 msgstr ""
+"古い接続形式が使用されてるため、新しい接続形式に対応できるように、プロキシの"
+"設定を確認してください."
 
 #: admin/src/AdminSocketServerAudit.js:109
 #: admin/src/integrator/AdminIntegratorSettings.ts:6608
@@ -507,7 +522,7 @@ msgstr "エラー"
 
 #: admin/src/AdminSocketServerAudit.js:125
 msgid "Learn more"
-msgstr ""
+msgstr "詳細を見る"
 
 #: admin/src/AdminSocketSettings.js:46
 msgid "Are you sure you want to shut down the server?"
@@ -515,114 +530,113 @@ msgstr "このサーバーをシャットダウンしてもよろしいですか
 
 #: admin/src/AdminSocketSettings.js:112
 msgid "Warning: the installed packages don't match"
-msgstr ""
+msgstr "警告:インストールされているパッケージが一致していません"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:497
 msgid "Shared Config URL is missing in initial variables."
-msgstr ""
+msgstr "初期変数に共有設定のURLが指定されていません."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:501
 msgid "Access token is missing in initial variables."
-msgstr ""
+msgstr "初期変数にアクセストークンが含まれていません."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:594
 msgid ""
 "Something went wrong while fetching setting file. Please try to refresh the "
 "page."
-msgstr ""
+msgstr "設定ファイルの取得中にエラーが発生しました.ページを再読み込みしてください."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:742
 msgid "Invalid request"
-msgstr ""
+msgstr "無効なリクエスト"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:743
 #: src/control/Control.AIChatSidebar.ts:2916
 msgid "Invalid API key"
-msgstr ""
+msgstr "無効なAPI key"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:744
 #: src/control/Control.AIChatSidebar.ts:2917
 msgid "API key lacks permissions"
-msgstr ""
+msgstr "API keyの権限が不足"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:747
 msgid ""
 "This AI host is not in the server's allowed AI host list "
 "(ai.allowed_hosts). Ask your administrator to permit it."
 msgstr ""
+"このAIホストは、サーバーの許可済みAIホスト一覧(ai.allowed_hosts).に含まれてい"
+"ません、管理者に許可を依頼してください."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:749
 #: src/control/Control.AIChatSidebar.ts:2921
 msgid "Rate limited - please wait a moment and retry"
-msgstr ""
+msgstr "リクエスト回数の制限に達しました。しばらく待ってから再試行してください"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:750
 #: src/control/Control.AIChatSidebar.ts:2922
 msgid "API server error - try again later"
-msgstr ""
+msgstr "APIサーバーエラーが発生しました。しばらくしてから再試行してください"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:751
 #: src/control/Control.AIChatSidebar.ts:2923
 msgid "Service temporarily unavailable"
-msgstr ""
+msgstr "サービスは一時的に利用できません"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:824
 msgid "Signature Certificate"
-msgstr ""
+msgstr "著名証明書"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:825
-#, fuzzy
 msgid "Signature Key"
-msgstr "署名"
+msgstr "署名鍵"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:826
-#, fuzzy
 msgid "Signature CA"
-msgstr "署名"
+msgstr "署名認証局"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:827
 #: admin/src/integrator/AdminIntegratorSettings.ts:831
 #: admin/src/integrator/AdminIntegratorSettings.ts:5389
-#, fuzzy
 msgid "Provider"
-msgstr "プロバイダー:"
+msgstr "プロバイダー"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:828
 #: admin/src/integrator/AdminIntegratorSettings.ts:832
 #: admin/src/integrator/AdminIntegratorSettings.ts:5124
 #: admin/src/integrator/AdminIntegratorSettings.ts:5485
 msgid "API key"
-msgstr ""
+msgstr "API 認証鍵"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:829
 #: admin/src/integrator/AdminIntegratorSettings.ts:834
 msgid "Model"
-msgstr ""
+msgstr "モデル"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:830
 #: admin/src/integrator/AdminIntegratorSettings.ts:833
 msgid "Base URL"
-msgstr ""
+msgstr "基本URL"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:835
 msgid "Image size"
-msgstr ""
+msgstr "画像サイズ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:836
 msgid "Request timeout"
-msgstr ""
+msgstr "リクエストタイムアウト"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:839
 msgid "Client ID"
-msgstr ""
+msgstr "クライアントID"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:840
 msgid "Secret"
-msgstr ""
+msgstr "シークレット"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:843
 msgid "In-document Screen Reader"
-msgstr ""
+msgstr "ドキュメント内のスクリーンリーダー"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:844
 #: src/control/Control.Menubar.ts:224 src/control/Control.Menubar.ts:560
@@ -638,27 +652,27 @@ msgstr "ダークモード"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:845
 msgid "Automatic Spell Checking"
-msgstr ""
+msgstr "自動スペルチェック"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:846
 msgid "Use this server's zoom settings"
-msgstr ""
+msgstr "このサーバーのズーム設定を利用する"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:847
 msgid "Smart Zoom"
-msgstr ""
+msgstr "スマートズーム"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:848
 msgid "Default Zoom"
-msgstr ""
+msgstr "デフォルトのズーム倍率"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:849
 msgid "Smooth scrolling"
-msgstr ""
+msgstr "スムーズスクロール"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:850
 msgid "Compact layout"
-msgstr ""
+msgstr "コンパクトレイアウト"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:851
 #, fuzzy
@@ -672,33 +686,32 @@ msgstr "ルーラーの表示"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:853
 msgid "Show Formatting Marks"
-msgstr ""
+msgstr "編集記号を表示する"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:854
 #: src/control/Control.NotebookbarWriter.js:2479
 #: src/control/Control.NotebookbarWriter.js:2495
 #: src/control/jsdialog/Widget.HTMLContent.ts:52
-#, fuzzy
 msgid "Show Comments"
-msgstr "コメントはありません"
+msgstr "コメントを表示する"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:855
 msgid "Accessibility Checker"
-msgstr ""
+msgstr "利用しやすさの確認"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:856
 #: src/control/Control.NavigatorPanel.ts:49
 #: src/control/Control.NavigatorPanel.ts:350
 msgid "Navigator"
-msgstr ""
+msgstr "ナビゲータ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:857
 msgid "Show Sidebar"
-msgstr ""
+msgstr "サイドバーを表示する"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:858
 msgid "Custom Animation"
-msgstr ""
+msgstr "カスタムアニメーション"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:861
 #: src/control/Control.Menubar.ts:227 src/control/Control.Menubar.ts:966
@@ -712,18 +725,18 @@ msgstr "スタイル一覧"
 #: src/control/Control.NotebookbarDraw.js:560
 #: src/control/Control.NotebookbarImpress.js:860
 msgid "Grid"
-msgstr ""
+msgstr "グリッド"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:865
 #: src/control/Control.BackstageView.ts:259
 msgid "Print"
-msgstr ""
+msgstr "プリント"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:866
 #: src/control/backstage/CloudProviderKinds.ts:65
 #: src/control/backstage/CloudProviderKinds.ts:160
 msgid "Other"
-msgstr ""
+msgstr "その他"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:867
 #: src/control/Control.NotebookbarImpress.js:872
@@ -732,11 +745,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:868
 msgid "Snap to grid"
-msgstr ""
+msgstr "グリッドに合わせる"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:869
 msgid "Synchronize axes"
-msgstr ""
+msgstr "軸を同期する"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:870
 msgid "Empty Pages"
@@ -744,7 +757,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:871
 msgid "Force Breaks"
-msgstr ""
+msgstr "強制改行"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:872
 #: src/control/Control.Menubar.ts:912 src/control/Control.TopToolbar.js:193
@@ -762,7 +775,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:875
 msgid "Show Boundaries"
-msgstr ""
+msgstr "境界線を表示する"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:876
 #: src/control/Control.BackstageView.ts:1498
@@ -783,7 +796,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:879
 msgid "Tile pages"
-msgstr ""
+msgstr "ページをタイル状に並べる"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:880
 msgid "Booklet"
@@ -791,11 +804,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:881
 msgid "Booklet front"
-msgstr ""
+msgstr "小冊子の表面"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:882
 msgid "Booklet back"
-msgstr ""
+msgstr "小冊子の裏面"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:883
 msgid "Page name"
@@ -846,95 +859,97 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:892
 msgid "Handout horizontal"
-msgstr ""
+msgstr "配布資料"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:893
 #: src/control/Control.CleanupSidebar.ts:216
 msgid "Images"
-msgstr ""
+msgstr "画像"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:894
 #: src/control/Notebookbar.ImpressFormTab.ts:155
 msgid "Controls"
-msgstr ""
+msgstr "コントロール"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:895
 msgid "Background"
-msgstr ""
+msgstr "背景"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:896
 msgid "Print Black"
-msgstr ""
+msgstr "黒色で印刷する"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:897
 msgid "Hidden text"
-msgstr ""
+msgstr "非表示テキスト"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:898
 msgid "Placeholders"
-msgstr ""
+msgstr "プレースホルダー"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:899
 msgid "Left pages"
-msgstr ""
+msgstr "左ページ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:900
 msgid "Right pages"
-msgstr ""
+msgstr "右ページ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:901
 msgid "Brochure"
-msgstr ""
+msgstr "小冊子"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:902
 msgid "Brochure Right to Left"
-msgstr ""
+msgstr "小冊子（右から左へ）"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:912
 msgid "English"
-msgstr ""
+msgstr "英語"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:913
 msgid "Hungarian"
-msgstr ""
+msgstr "ハンガリー語"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:914
 msgid "Portuguese (Brazil)"
-msgstr ""
+msgstr "ポルトガル語"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:915
 msgid "Russian"
-msgstr ""
+msgstr "ロシア語"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1697
 msgid "Invalid JSON file"
-msgstr ""
+msgstr "無効なJSONファイル"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1701
 msgid "Error reading file"
-msgstr ""
+msgstr "ファイルの読み込みエラー"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1710
 msgid "The file is not a JSON file. Please choose a .json file."
-msgstr ""
+msgstr "このファイルはJSON形式ではありません。JSONファイルを選択してください。"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1714
 msgid "The file is larger than 512 KB."
-msgstr ""
+msgstr "ファイルサイズが512KBを超えています."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1726
 msgid "The file is not a cloud provider list."
-msgstr ""
+msgstr "このファイルはクラウドプロバイダーの一覧ではありません."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1736
 msgid "Autotext"
-msgstr ""
+msgstr "定型文"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1738
 msgid ""
 "Upload reusable text snippets (.bau). To insert the text in your document, "
 "type the shortcut for an AutoText entry and press F3."
 msgstr ""
+"再利用可能な定型文をアップロードします。文書に定型文を挿入するには登録された"
+"ショートカットを入力し、F３キーを押してください."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1744
 msgid "Upload Autotext"
