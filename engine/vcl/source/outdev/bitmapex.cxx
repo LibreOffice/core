@@ -373,11 +373,7 @@ void OutputDevice::DrawTransformedBitmapEx(
     else
     {
         // Just rotation, can do that directly.
-        fFullRotate = fmod(fFullRotate * -1, 2 * M_PI);
-        if (fFullRotate < 0)
-        {
-            fFullRotate += 2 * M_PI;
-        }
+        fFullRotate = basegfx::normalizeToRange(-fFullRotate, 2 * M_PI);
         Degree10 nAngle10(basegfx::fround(basegfx::rad2deg<10>(fFullRotate)));
         aTransformed.Rotate(nAngle10, COL_TRANSPARENT);
     }

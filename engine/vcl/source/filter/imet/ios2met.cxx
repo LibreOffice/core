@@ -1125,8 +1125,9 @@ void OS2METReader::ReadArc(bool bGivenPos)
     rx=r/q; ry=r/p;
     // We now have to find out how the starting and the end point
     // have to be chosen so that point no. 2 lies inside the drawn arc:
-    w1=fmod((atan2(x1-cx,y1-cy)-atan2(x2-cx,y2-cy)),tau); if (w1<0) w1+=tau;
-    w3=fmod((atan2(x3-cx,y3-cy)-atan2(x2-cx,y2-cy)),tau); if (w3<0) w3+=tau;
+    double w2 = atan2(x2 - cx, y2 - cy);
+    w1 = basegfx::normalizeToRange(atan2(x1 - cx, y1 - cy) - w2, tau);
+    w3 = basegfx::normalizeToRange(atan2(x3 - cx, y3 - cy) - w2, tau);
     if (w3<w1) {
         pVirDev->DrawArc(tools::Rectangle(static_cast<sal_Int32>(cx-rx),static_cast<sal_Int32>(cy-ry),
                                    static_cast<sal_Int32>(cx+rx),static_cast<sal_Int32>(cy+ry)),aP1,aP3);

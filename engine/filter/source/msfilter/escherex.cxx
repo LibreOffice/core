@@ -2672,9 +2672,7 @@ void EscherPropertyContainer::CreateCustomShapeProperties( const MSO_SPT eShapeT
             double f = 0;
             if ( rProp.Value >>= f )
             {
-                double fTextRotateAngle = fmod( f, 360.0 );
-                if ( fTextRotateAngle < 0 )
-                    fTextRotateAngle = 360 + fTextRotateAngle;
+                double fTextRotateAngle = basegfx::normalizeToRange(f, 360.0);
                 if ( ( fTextRotateAngle < 271.0 ) && ( fTextRotateAngle > 269.0 ) )
                     AddOpt( DFF_Prop_cdirFont, mso_cdir90 );
                 else if ( ( fTextRotateAngle < 181.0 ) && ( fTextRotateAngle > 179.0 ) )

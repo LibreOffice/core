@@ -1552,10 +1552,7 @@ void SdrObjCustomShape::NbcResize( const Point& rRef, double rxFact, double ryFa
         else
             m_fObjectRotation = fAngle;
     }
-    while (m_fObjectRotation < 0)
-        m_fObjectRotation += 360.0;
-    while (m_fObjectRotation >= 360.0)
-        m_fObjectRotation -= 360.0;
+    m_fObjectRotation = basegfx::normalizeToRange(m_fObjectRotation, 360.0);
 
     InvalidateRenderGeometry();
 }
@@ -1565,9 +1562,7 @@ void SdrObjCustomShape::NbcRotate( const Point& rRef, Degree100 nAngle, double s
     bool bMirroredX = IsMirroredX();
     bool bMirroredY = IsMirroredY();
 
-    m_fObjectRotation = fmod( m_fObjectRotation, 360.0 );
-    if ( m_fObjectRotation < 0 )
-        m_fObjectRotation = 360 + m_fObjectRotation;
+    m_fObjectRotation = basegfx::normalizeToRange(m_fObjectRotation, 360.0);
 
     // the rotation angle for ashapes is stored in fObjectRotation, this rotation
     // has to be applied to the text object (which is internally using maGeo.nAngle).
@@ -1596,9 +1591,8 @@ void SdrObjCustomShape::NbcRotate( const Point& rRef, Degree100 nAngle, double s
         nSwap ^= 1;
 
     double fAngle = toDegrees(nAngle);     // updating to our new object rotation
-    m_fObjectRotation = fmod( nSwap ? m_fObjectRotation - fAngle : m_fObjectRotation + fAngle, 360.0 );
-    if ( m_fObjectRotation < 0 )
-        m_fObjectRotation = 360 + m_fObjectRotation;
+    m_fObjectRotation = basegfx::normalizeToRange(
+        nSwap ? m_fObjectRotation - fAngle : m_fObjectRotation + fAngle, 360.0);
 
     SdrTextObj::NbcRotate( rRef, nAngle, sn, cs );                           // applying text rotation
     InvalidateRenderGeometry();
@@ -1637,12 +1631,7 @@ void SdrObjCustomShape::NbcMirror( const Point& rRef1, const Point& rRef2 )
 
             bool bSingleFlip = (IsMirroredX()!= IsMirroredY());
 
-            m_fObjectRotation = fmod( bSingleFlip ? -fAngle : fAngle, 360.0 );
-
-            if ( m_fObjectRotation < 0 )
-            {
-                m_fObjectRotation = 360.0 + m_fObjectRotation;
-            }
+            m_fObjectRotation = basegfx::normalizeToRange(bSingleFlip ? -fAngle : fAngle, 360.0);
          }
     }
 
@@ -1676,10 +1665,7 @@ void SdrObjCustomShape::NbcShear( const Point& rRef, Degree100 nAngle, double tn
         else
             m_fObjectRotation = fAngle;
     }
-    while (m_fObjectRotation < 0)
-        m_fObjectRotation += 360.0;
-    while (m_fObjectRotation >= 360.0)
-        m_fObjectRotation -= 360.0;
+    m_fObjectRotation = basegfx::normalizeToRange(m_fObjectRotation, 360.0);
 
     InvalidateRenderGeometry();
 }

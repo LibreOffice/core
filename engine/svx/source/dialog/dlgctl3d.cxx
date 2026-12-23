@@ -634,15 +634,7 @@ bool Svx3DLightControl::MouseMove(const MouseEvent& rMEvt)
             double fNewRotY = mfSaveActionStartHor + basegfx::deg2rad(aDeltaPos.X());
 
             // cut horizontal
-            while(fNewRotY < 0.0)
-            {
-                fNewRotY += 2 * M_PI;
-            }
-
-            while(fNewRotY >= 2 * M_PI)
-            {
-                fNewRotY -= 2 * M_PI;
-            }
+            fNewRotY = basegfx::normalizeToRange(fNewRotY, 2 * M_PI);
 
             // cut vertical
             if(fNewRotX < -M_PI_2)

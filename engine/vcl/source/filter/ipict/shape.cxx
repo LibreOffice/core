@@ -31,6 +31,9 @@ Here, we choose:
 - in the other case, we keep the same shape (even if this means some "bad" coordinates)
 */
 
+#include <sal/config.h>
+
+#include <basegfx/numeric/ftools.hxx>
 #include <basegfx/polygon/b2dpolygon.hxx>
 #include <basegfx/polygon/b2dpolygontools.hxx>
 #include "shape.hxx"
@@ -181,8 +184,7 @@ namespace PictReaderShape {
     if (angl2 >= angl1 + 2 * M_PI) angl2 = angl1-0.001;
 
     // We must have angl2 between 0 and 2PI
-    while (angl2 < 0.0) angl2 += 2 * M_PI;
-    while (angl2 >= 2 * M_PI) angl2 -= 2 * M_PI;
+    angl2 = basegfx::normalizeToRange(angl2, 2 * M_PI);
 
     B2DPolygon poly = basegfx::utils::createPolygonFromEllipseSegment(center, 0.5*(X[1]-X[0]), 0.5*(Y[1]-Y[0]), angl1, angl2);
     if (drawFrame)

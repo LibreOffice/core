@@ -21,6 +21,7 @@
 #include <com/sun/star/drawing/EnhancedCustomShapeParameterPair.hpp>
 #include <com/sun/star/drawing/ProjectionMode.hpp>
 #include <com/sun/star/drawing/ShadeMode.hpp>
+#include <basegfx/numeric/ftools.hxx>
 #include <comphelper/sequenceashashmap.hxx>
 #include <oox/token/namespaces.hxx>
 #include <oox/token/tokens.hxx>
@@ -163,15 +164,6 @@ bool lcl_GrabBagHas3D(const Reference<XPropertySet>& rXPropSet, bool bIsText)
            && a3DEffects.hasElements();
 }
 
-// The two angles normalised to the same turn for a comparison.
-double lcl_NormalisedAngle(double fDegrees)
-{
-    double fResult = std::fmod(fDegrees, 360.0);
-    if (fResult < 0)
-        fResult += 360.0;
-    return fResult;
-}
-
 // The legacy camera preset of the extrusion: the direction whose skew angle and origin match, or
 // the front when the skew has no amount; the nearest direction by its origin otherwise.
 std::string_view lcl_CameraPreset(const Extrusion& rExtrusion)
@@ -186,8 +178,8 @@ std::string_view lcl_CameraPreset(const Extrusion& rExtrusion)
     {
         const double fDistance = std::abs(rCamera.fOriginX - rExtrusion.fOriginX)
                                  + std::abs(rCamera.fOriginY - rExtrusion.fOriginY);
-        const bool bSameSkew = lcl_NormalisedAngle(rCamera.fSkewAngle)
-                               == lcl_NormalisedAngle(rExtrusion.fSkewAngle);
+        const bool bSameSkew = basegfx::normalizeToRange(rCamera.fSkewAngle, 360.0)
+                               == basegfx::normalizeToRange(rExtrusion.fSkewAngle, 360.0);
         if (rExtrusion.bParallel && bSameSkew && fDistance < 0.01)
             return rCamera.sParallel;
         if (!pBest || fDistance < fBestDistance)
@@ -249,8 +241,10 @@ const char* lcl_Material(const Extrusion& rExtrusion)
 // angles of RotateAngle, which are the same turns in the same order with the x angle negated.
 void lcl_CameraRotation(const Extrusion& rExtrusion, sal_Int32& rLat, sal_Int32& rLon)
 {
-    rLat = static_cast<sal_Int32>(std::lround(lcl_NormalisedAngle(-rExtrusion.fRotateX) * 60000));
-    rLon = static_cast<sal_Int32>(std::lround(lcl_NormalisedAngle(rExtrusion.fRotateY) * 60000));
+    rLat = static_cast<sal_Int32>(
+        std::lround(basegfx::normalizeToRange(-rExtrusion.fRotateX, 360.0) * 60000));
+    rLon = static_cast<sal_Int32>(
+        std::lround(basegfx::normalizeToRange(rExtrusion.fRotateY, 360.0) * 60000));
 }
 }
 

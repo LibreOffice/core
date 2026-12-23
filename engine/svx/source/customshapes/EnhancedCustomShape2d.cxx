@@ -1802,13 +1802,12 @@ static basegfx::B2DPolygon CreateArc( const tools::Rectangle& rRect, const Point
 static double lcl_getNormalizedCircleAngleRad(const double fWR, const double fHR, const double fEllipseAngleDeg)
 {
     double fRet(0.0);
-    double fEAngleDeg(fmod(fEllipseAngleDeg, 360.0));
-    if (fEAngleDeg < 0.0)
-        fEAngleDeg += 360.0;
+    double fEAngleDeg(basegfx::normalizeToRange(fEllipseAngleDeg, 360.0));
+    const double fEAngleRad(basegfx::deg2rad(fEAngleDeg));
     if (fEAngleDeg == 0.0 || fEAngleDeg == 90.0 || fEAngleDeg == 180.0 || fEAngleDeg == 270.0)
-        return basegfx::deg2rad(fEAngleDeg);
-    const double fX(fHR * cos(basegfx::deg2rad(fEAngleDeg)));
-    const double fY(fWR * sin(basegfx::deg2rad(fEAngleDeg)));
+        return fEAngleRad;
+    const double fX(fHR * cos(fEAngleRad));
+    const double fY(fWR * sin(fEAngleRad));
     if (fX != 0.0 || fY != 0.0)
     {
         fRet = atan2(fY, fX);
@@ -1820,10 +1819,7 @@ static double lcl_getNormalizedCircleAngleRad(const double fWR, const double fHR
 
 static double lcl_getNormalizedAngleRad(const double fCircleAngleDeg)
 {
-    double fRet(fmod(fCircleAngleDeg, 360.0));
-    if (fRet < 0.0)
-        fRet += 360.0;
-    return basegfx::deg2rad(fRet);
+    return basegfx::deg2rad(basegfx::normalizeToRange(fCircleAngleDeg, 360.0));
 }
 
 void EnhancedCustomShape2d::CreateSubPath(
