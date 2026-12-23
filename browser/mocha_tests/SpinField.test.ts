@@ -152,6 +152,126 @@ describe('JSDialog spin field', function () {
 		nodeassert.strictEqual(input.value, '');
 	});
 
+	// The answer of core to a change of the field.
+	function answer(text: string): void {
+		app.map.jsdialog.onJSAction({
+			data: {
+				jsontype: 'dialog',
+				action: 'action',
+				id: 'spinfield-test',
+				data: { control_id: 'leftmf', action_type: 'setText', text: text },
+			},
+		});
+		drainLayout();
+	}
+
+	it('keeps the newest value while the answers to earlier steps arrive', function () {
+		const input = openField(englishField, '.');
+		click('up');
+		click('up');
+		click('up');
+
+		// Core answers each step more than once.
+		for (const text of ['0.02', '0.02', '0.04', '0.04', '0.06', '0.06']) {
+			answer(text);
+			nodeassert.strictEqual(parseFloat(input.value), 0.06, 'after ' + text);
+		}
+	});
+
+	it('keeps a step made between two answers to the step before it', function () {
+		const input = openField(englishField, '.');
+		click('up');
+		answer('0.02');
+		click('up');
+		answer('0.02');
+		nodeassert.strictEqual(parseFloat(input.value), 0.04);
+	});
+
+	// The input is replaced when core rebuilds the field, so it is looked up each time.
+	function shown(): number {
+		return parseFloat(
+			(document.getElementById('leftmf-input') as HTMLInputElement).value,
+		);
+	}
+
+	// Core sends the whole field again, as it does a moment after a change.
+	function rebuild(value: number): void {
+		const control = field(value.toFixed(2) + '\u2033', 1.97, 0.02);
+		control.value = value;
+		app.map.jsdialog.onJSUpdate({
+			data: {
+				jsontype: 'dialog',
+				action: 'update',
+				id: 'spinfield-test',
+				control: control,
+			},
+			callback: () => {},
+		});
+		drainLayout();
+	}
+
+	it('keeps the newest value when core rebuilds the field with an earlier one', function () {
+		openField(englishField, '.');
+		click('up');
+		click('up');
+		rebuild(0.02);
+		nodeassert.strictEqual(shown(), 0.04);
+		rebuild(0.04);
+		nodeassert.strictEqual(shown(), 0.04);
+		// A value that no step asked for is shown at once.
+		rebuild(0.5);
+		nodeassert.strictEqual(shown(), 0.5);
+	});
+
+	it('keeps a step made after a rebuild while older answers still arrive', function () {
+		openField(englishField, '.');
+		click('up');
+		rebuild(0.02);
+		// The rebuilt field starts from the value it shows.
+		click('up');
+		answer('0.02');
+		nodeassert.strictEqual(shown(), 0.04);
+		rebuild(0.02);
+		nodeassert.strictEqual(shown(), 0.04);
+	});
+
+	it('keeps the newest value when an older answer comes after its own', function () {
+		openField(englishField, '.');
+		click('up');
+		click('up');
+		answer('0.04');
+		answer('0.02');
+		nodeassert.strictEqual(shown(), 0.04);
+	});
+
+	it('goes back to an earlier value when core stays at it, e.g. after an undo', function () {
+		openField(englishField, '.');
+		// The registry belongs to this dialog page only.
+		let applyHeldAnswer: () => void = undefined;
+		app.timerRegistry.setTimeout = (_tag: string, callback: () => void) => {
+			applyHeldAnswer = callback;
+			return 0 as any;
+		};
+		click('up');
+		click('up');
+		answer('0.04');
+		answer('0.02');
+		applyHeldAnswer();
+		drainLayout();
+		nodeassert.strictEqual(shown(), 0.02);
+	});
+
+	it('shows a value that core chose instead of the one it was sent', function () {
+		const input = openField(englishField, '.');
+		click('up');
+		click('up');
+		answer('0.5');
+		nodeassert.strictEqual(parseFloat(input.value), 0.5);
+		// and a value that comes later without a step, e.g. for another selection
+		answer('0.02');
+		nodeassert.strictEqual(parseFloat(input.value), 0.02);
+	});
+
 	it('Ctrl+End sets the maximum value', function () {
 		const input = openField(englishField, '.');
 		press(input, 'End', true);

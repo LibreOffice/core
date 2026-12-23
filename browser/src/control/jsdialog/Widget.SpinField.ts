@@ -20,10 +20,57 @@
  * 	- _parseSpinFieldValue
  * 	- _formatSpinFieldValue
  * 	- _setSpinFieldValue
+ * 	- _holdBackSpinFieldValue
  * 	- followCommandState
  */
 
 declare var JSDialog: any;
+
+const IN_FLIGHT_TIMEOUT_MS = 1500;
+
+/// The values of a field that were sent to the engine. The engine answers each of them, once or
+/// more, and the answers of two steps can arrive in either order.
+class ValuesInFlight {
+	private values: string[] = [];
+	private lastSentAt = 0;
+	private heldAnswer?: ReturnType<typeof setTimeout>;
+
+	sent(value: string) {
+		this.dropHeldAnswer();
+		this.values.push(value);
+		this.lastSentAt = Date.now();
+	}
+
+	/// Returns true for the answer to a value that a newer one has replaced already. Such an answer
+	/// is applied later, when no step and no other answer follows it. So the field shows the value
+	/// of the engine in the end, also when an undo brings back an earlier one.
+	holdBack(answer: string, apply: () => void): boolean {
+		this.dropHeldAnswer();
+
+		const remaining = this.lastSentAt + IN_FLIGHT_TIMEOUT_MS - Date.now();
+		// A value that no step asked for, e.g. the one of another selection, ends the wait too.
+		if (remaining <= 0 || !this.values.includes(answer)) this.values = [];
+
+		const index = this.values.lastIndexOf(answer);
+		if (index === this.values.length - 1) return false;
+
+		this.heldAnswer = app.timerRegistry.setTimeout(
+			'held-field-answer',
+			() => {
+				this.values = [];
+				apply();
+			},
+			remaining,
+		);
+		return true;
+	}
+
+	private dropHeldAnswer() {
+		if (this.heldAnswer !== undefined)
+			app.timerRegistry.clearTimeout(this.heldAnswer);
+		this.heldAnswer = undefined;
+	}
+}
 
 interface SpinFieldContainer extends HTMLDivElement {
 	_step: number;
@@ -31,6 +78,7 @@ interface SpinFieldContainer extends HTMLDivElement {
 	_max?: number;
 	_digits?: number;
 	_unit: string;
+	_inFlight?: ValuesInFlight;
 }
 
 type SpinFieldControls = {
@@ -145,6 +193,11 @@ const _clampSpinFieldValue = function (
 	return value;
 };
 
+// Brings a value to one form, so that "0.10" and "0.1" compare as equal.
+const _toComparableValue = function (value: string) {
+	return String(parseFloat(_cleanValueFromUnits(value)));
+};
+
 const _getStepPrecision = function (step: number) {
 	const str = '' + Math.abs(step);
 	const dot = str.indexOf('.');
@@ -163,6 +216,7 @@ const listenNumericChanges = function (
 		if (customCallback) {
 			customCallback('spinfield', 'change', controls.container, value, builder);
 		} else {
+			controls.container._inFlight?.sent(_toComparableValue(value));
 			builder.callback(
 				'spinfield',
 				'change',
@@ -193,6 +247,7 @@ JSDialog.baseSpinField = function (
 		parentContainer,
 	);
 	div.id = data.id;
+	div._inFlight = new ValuesInFlight();
 
 	const spinfield: HTMLInputElement = window.L.DomUtil.create(
 		'input',
@@ -393,7 +448,8 @@ JSDialog.spinfieldControl = function (
 		const value = _clampSpinFieldValue(controls.container, this.value);
 		if (customCallback)
 			customCallback('spinfield', 'change', controls.container, value, builder);
-		else
+		else {
+			controls.container._inFlight?.sent(_toComparableValue(value));
 			builder.callback(
 				'spinfield',
 				'change',
@@ -401,6 +457,7 @@ JSDialog.spinfieldControl = function (
 				value,
 				builder,
 			);
+		}
 	});
 
 	updateFunction();
@@ -536,7 +593,15 @@ JSDialog._setSpinFieldValue = function (
 	else spinfield.removeAttribute('aria-valuetext');
 };
 
-const IN_FLIGHT_TIMEOUT_MS = 1500;
+JSDialog._holdBackSpinFieldValue = function (
+	container: SpinFieldContainer,
+	text: string,
+	apply: () => void,
+): boolean {
+	// The spin field of the mobile wizard does not record what it sends.
+	if (!container._inFlight) return false;
+	return container._inFlight.holdBack(_toComparableValue(text), apply);
+};
 
 JSDialog.followCommandState = function (
 	builder: JSBuilder,
@@ -544,27 +609,19 @@ JSDialog.followCommandState = function (
 	command: string,
 	apply: (state: string) => void,
 ): (sentValue: string | number) => void {
-	const inFlight: string[] = [];
-	let lastSentAt = 0;
+	const inFlight = new ValuesInFlight();
 
 	builder.map.on('commandstatechanged', function (e: any) {
 		if (e.commandName !== command || !container.isConnected) return;
 
-		if (Date.now() - lastSentAt > IN_FLIGHT_TIMEOUT_MS) inFlight.length = 0;
-
 		const state = String(e.state);
-		const index = inFlight.indexOf(state);
-		if (index !== -1 && index < inFlight.length - 1) {
-			inFlight.splice(0, index + 1);
-			return;
-		}
-
-		inFlight.length = 0;
-		apply(state);
+		const applyState = () => {
+			if (container.isConnected) apply(state);
+		};
+		if (!inFlight.holdBack(state, applyState)) applyState();
 	});
 
 	return function (sentValue: string | number) {
-		inFlight.push(String(sentValue));
-		lastSentAt = Date.now();
+		inFlight.sent(String(sentValue));
 	};
 };

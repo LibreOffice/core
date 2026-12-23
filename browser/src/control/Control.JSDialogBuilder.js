@@ -2287,6 +2287,9 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 				control = innerInput;
 
 			var currentText = this._cleanText(data.text);
+			if (isSpinField && JSDialog._holdBackSpinFieldValue(control.parentElement, currentText,
+				() => { if (container.isConnected) this.executeActionImpl(container, data); }))
+				break;
 			if (isSpinField && control.parentElement._unit)
 				currentText = JSDialog._formatSpinFieldValue(currentText, control.parentElement._unit);
 			if (isSpinField)
@@ -2418,6 +2421,13 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 		if (control.matches('[data-thumb-held]') || control.querySelector('[data-thumb-held]'))
 			return;
 
+		// A spin field that was stepped further since the engine wrote this update keeps its newer
+		// value, and takes the update later if the engine sends no other.
+		if (control.classList.contains('spinfieldcontainer')
+			&& JSDialog._holdBackSpinFieldValue(control, data.text,
+				() => { if (container.isConnected) this._updateWidgetImpl(container, data, buildFunc); }))
+			return;
+
 		// Restore expander depth so heading levels are correct when
 		// rebuilding a nested expander on-demand (see _expanderHandler).
 		var savedExpanderDepth = this._expanderDepth;
@@ -2472,6 +2482,9 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 			newControl.style.gridColumn = backupGridColSpan;
 			newControl.style.gridRow = backupGridRowSpan;
 			newControl.style.width = backupWidth;
+			// Answers to the steps made before the rebuild can still arrive.
+			if (control._inFlight)
+				newControl._inFlight = control._inFlight;
 			if (userHidden)
 				window.L.DomUtil.addClass(newControl, 'user-hidden');
 
