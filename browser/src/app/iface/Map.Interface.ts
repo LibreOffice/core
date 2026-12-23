@@ -44,6 +44,8 @@ interface MapInterface extends Evented {
 		update(): void;
 		requestKeyboardWhenCaretAppears(): void;
 		cancelKeyboardRequest(): void;
+		// The element that takes the text typed into the document.
+		activeElement(): HTMLElement;
 	};
 	addressInputField: AddressInputField;
 

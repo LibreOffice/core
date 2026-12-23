@@ -1919,13 +1919,83 @@ class DebugManager {
 		return waitTime;
 	}
 
+	// The typer types only while the document has the focus.
 	private _typerTimeout() {
-		const letter = this._typerLorem.charCodeAt(
-			this._typerLoremPos % this._typerLorem.length,
-		);
-		this._typeChar(letter);
-		this._typerLoremPos++;
+		const textInput = this._map._textInput;
+		if (textInput && document.activeElement === textInput.activeElement()) {
+			this._typeKey(
+				this._typerLorem.charAt(this._typerLoremPos % this._typerLorem.length),
+			);
+			this._typerLoremPos++;
+		}
 		this._typerTimeoutId = setTimeout(this._typerTimeout.bind(this), 50);
+	}
+
+	// Types the character as a real key does: a keydown, the insert by the browser with its
+	// beforeinput and input events, and a keyup. A newline is Enter.
+	private _typeKey(character: string): void {
+		if (this.tileInvalidationsOn) {
+			this.addTileInvalidationKeypress();
+		}
+		const target = this._map._textInput.activeElement();
+		const enter = character === '\n';
+		const key = enter ? 'Enter' : character;
+		const keyCode = DebugManager._legacyKeyCode(character);
+		const press = (type: string) => {
+			const event = new KeyboardEvent(type, {
+				key: key,
+				code: DebugManager._physicalKeyName(character),
+				shiftKey: character !== character.toLowerCase(),
+				bubbles: true,
+				cancelable: true,
+			});
+			Object.defineProperty(event, 'keyCode', { get: () => keyCode });
+			Object.defineProperty(event, 'which', { get: () => keyCode });
+			return target.dispatchEvent(event);
+		};
+
+		// A cancelled keydown inserts nothing, as in the browser.
+		if (press('keydown')) {
+			if (enter) document.execCommand('insertParagraph');
+			else document.execCommand('insertText', false, character);
+		}
+		press('keyup');
+	}
+
+	// The legacy keyCode of the key for the character on a US keyboard, or 0.
+	private static _legacyKeyCode(character: string): number {
+		const punctuation: { [character: string]: number } = {
+			',': 188,
+			'.': 190,
+			'-': 189,
+			';': 186,
+			'/': 191,
+			"'": 222,
+		};
+		if (character === '\n') return 13;
+		if (character in punctuation) return punctuation[character];
+		const upper = character.toUpperCase();
+		if (/^[A-Z0-9 ]$/.test(upper)) return upper.charCodeAt(0);
+		return 0;
+	}
+
+	// The code of the key for the character on a US keyboard, or an empty string.
+	private static _physicalKeyName(character: string): string {
+		const names: { [character: string]: string } = {
+			'\n': 'Enter',
+			' ': 'Space',
+			',': 'Comma',
+			'.': 'Period',
+			'-': 'Minus',
+			';': 'Semicolon',
+			'/': 'Slash',
+			"'": 'Quote',
+		};
+		if (character in names) return names[character];
+		const upper = character.toUpperCase();
+		if (/^[A-Z]$/.test(upper)) return 'Key' + upper;
+		if (/^[0-9]$/.test(upper)) return 'Digit' + upper;
+		return '';
 	}
 
 	private _typeText(text: string, delayMs: number) {
