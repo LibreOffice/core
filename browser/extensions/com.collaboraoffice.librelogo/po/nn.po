@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.librelogo\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 18:34+0000\n"
-"PO-Revision-Date: 2026-11-24 08:14+0000\n"
+"PO-Revision-Date: 2026-12-20 12:42+0000\n"
 "Last-Translator: Roy-Magne Mo <gaupe@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Norwegian Nynorsk <https://hosted.weblate.org/projects/"
 "collabora-online/extensions/librelogo/nn/>\n"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: panel.js:449
 msgid "%1 has no embedded LibreLogo program."
@@ -240,7 +240,7 @@ msgstr ""
 #: panel.js:473
 msgid "The editor is empty, so there is no program to write to the document."
 msgstr ""
-"Redigeringsprogrammet er tomt, så det finst ikkje noko program å skriva til "
+"Redigeringsfeltet er tomt, så det finst ikkje noko program å skriva til "
 "dokumentet."
 
 #: index.html:47

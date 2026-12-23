@@ -8,11 +8,11 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0100\n"
-"PO-Revision-Date: 2026-12-11 20:42+0000\n"
+"PO-Revision-Date: 2026-12-21 15:50+0000\n"
 "Last-Translator: Roy-Magne Mo <gaupe@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Norwegian Nynorsk <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/nn/>\n"
-"Language: \n"
+"Language: nn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -486,6 +486,8 @@ msgid ""
 "coolwsd.xml has no alias_groups element, so a document opened through two "
 "names of one WOPI host is opened twice"
 msgstr ""
+"coolwsd.xml har ikkje noko alias_groups-element, så eit dokument som vert "
+"opna gjennom to namn på same WOPI-vert, vert opna to gonger"
 
 #: admin/src/AdminSocketServerAudit.js:64
 #: src/control/Control.ServerAuditDialog.ts:143
@@ -2280,9 +2282,8 @@ msgstr "Gjeldande versjon"
 #. document with
 #. every tracked change marked.
 #: src/canvas/sections/CompareChangesLabelSection.ts:172
-#, fuzzy
 msgid "Changes"
-msgstr "Endra"
+msgstr "Endringar"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:185
 msgid "%1: Initial Version"
@@ -2297,7 +2298,7 @@ msgstr "%1: Gjeldande versjon"
 #. every tracked change marked. %1 is the file name.
 #: src/canvas/sections/CompareChangesLabelSection.ts:191
 msgid "%1: Changes"
-msgstr ""
+msgstr "%1: Endringar"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:218
 msgid "Last edited by %1 on %2"
@@ -2313,11 +2314,11 @@ msgstr "Dokumentet inneheld medium som ikkje er støtta"
 
 #: src/canvas/sections/SelectionSection.ts:452
 msgid "Turn"
-msgstr ""
+msgstr "Roter"
 
 #: src/canvas/sections/SelectionSection.ts:460
 msgid "Shear"
-msgstr ""
+msgstr "Skråstill"
 
 #: src/canvas/sections/SelectionSection.ts:2435
 msgid "Waiting for redo..."
@@ -2329,7 +2330,7 @@ msgstr "Ventar på å angra..."
 
 #: src/canvas/sections/Turn3DInteraction.ts:1043
 msgid "Turn about %1 and %2"
-msgstr ""
+msgstr "Roter om %1 og %2"
 
 #: src/canvas/sections/URLPopUpSection.ts:89
 #: src/control/Control.HyperlinkWizard.ts:41
@@ -4152,9 +4153,8 @@ msgid "export your documents in different formats"
 msgstr "eksporter dokumenta dine til ulike format"
 
 #: src/control/Control.BackstageView.ts:1419
-#, fuzzy
 msgid "save your document in a different format"
-msgstr "eksporter dokumenta dine til ulike format"
+msgstr "lagra dokumentet ditt i eit anna format"
 
 #: src/control/Control.BackstageView.ts:1495
 msgid "Text Document"
@@ -4599,49 +4599,51 @@ msgstr "Lukk"
 
 #: src/control/SignInPage.tsx:43
 msgid "Signing in opens a new window."
-msgstr ""
+msgstr "Innlogginga opnar eit nytt vindauge."
 
 #: src/control/SignInPage.tsx:52
 msgid "Sign in"
-msgstr ""
+msgstr "Logg inn"
 
 #: src/control/SignInPage.tsx:72
 msgid "Your sign-in has expired"
-msgstr ""
+msgstr "Innlogginga di er utgått"
 
 #: src/control/SignInPage.tsx:73
 msgid "This document is protected"
-msgstr ""
+msgstr "Dette dokumentet er verna"
 
 #: src/control/SignInPage.tsx:77
 msgid "Sign in again to save the document."
-msgstr ""
+msgstr "Logg inn på nytt for å lagra dokumentet."
 
 #: src/control/SignInPage.tsx:78
 msgid "Sign in to open it."
-msgstr ""
+msgstr "Logg inn for å opna det."
 
 #: src/control/SignInPage.tsx:82
 msgid "The sign-in did not succeed. Try again."
-msgstr ""
+msgstr "Klarte ikkje logga inn. Prøv igjen."
 
 #: src/control/SignInPage.tsx:153
 msgid ""
 "The browser blocked the sign-in window. Allow pop-ups for this page and try "
 "again."
 msgstr ""
+"Nettlesaren blokkerte innloggingsvindauget. Tillat sprettoppvindauge for "
+"denne sida, og prøv igjen."
 
 #: src/control/SignInPage.tsx:158
 msgid "Complete the sign-in in the new window."
-msgstr ""
+msgstr "Fullfør innlogginga i det nye vindauget."
 
 #: src/control/SignInPage.tsx:159
 msgid "Open the sign-in window again"
-msgstr ""
+msgstr "Opna innloggingsvindauget på nytt"
 
 #: src/control/SignInPage.tsx:175
 msgid "Signing in..."
-msgstr ""
+msgstr "Loggar inn …"
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
@@ -4809,13 +4811,16 @@ msgid ""
 "to the [step-by-step instructions] and build {0}. You can also help out "
 "with [translations] or by [filing a bug report]."
 msgstr ""
+"Har du lyst til å bidra, men veit ikkje kvar du skal byrja? Sjå [steg-for-"
+"steg-rettleiinga] og bygg {0}. Du kan òg hjelpa til med [omsetjing] eller "
+"ved å [melda ein feil]."
 
 #. TRANSLATORS: {0} is the name of the product, such as Collabora Online
 #. TRANSLATORS: {0} is the name of the product, such as Collabora Office
 #: src/control/Control.LatestUpdates.tsx:421
 #: src/control/Control.LatestUpdates.tsx:457
 msgid "Meet {0}"
-msgstr ""
+msgstr "Møt {0}"
 
 #. TRANSLATORS: The word in square brackets is a link. Keep the brackets
 #. around
@@ -4826,6 +4831,8 @@ msgid ""
 "to explore and to use with others in the browser. Various [apps] are also "
 "available for mobile."
 msgstr ""
+"Nyt det nyaste innan produktivitet på nettet – gratis å bruka, utforska og "
+"dela med andre i nettlesaren. Ulike [appar] finst òg for mobil."
 
 #: src/control/Control.LatestUpdates.tsx:435
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:28-7
@@ -4841,10 +4848,12 @@ msgid ""
 "Check the [release notes] and learn all about the latest {0}, aimed at home "
 "users and small teams."
 msgstr ""
+"Les [utgivingsnotata] og lær alt om den nyaste versjonen av {0}, som er "
+"meint for heimebrukarar og små team."
 
 #: src/control/Control.LatestUpdates.tsx:458
 msgid "Same look. Same code. Your files, your device."
-msgstr ""
+msgstr "Same utsjånad. Same kode. Filene dine, eininga di."
 
 #. TRANSLATORS: The words in square brackets are a link. Keep the brackets
 #. around
@@ -4857,14 +4866,19 @@ msgid ""
 "beautiful interface that helps you get work done without getting in the "
 "way. Check the [release notes] and learn all about the latest {0}."
 msgstr ""
+"Den velkjende og kraftige Collabora Online-opplevinga, som no køyrer lokalt "
+"på Windows, macOS og Linux. ODF eller DOCX, raske endringar eller grundig "
+"arbeid: eit reint og vakkert grensesnitt som hjelper deg å få arbeidet gjort "
+"utan å vera i vegen. Les [utgivingsnotata] og lær alt om den nyaste "
+"versjonen av {0}."
 
 #: src/control/Control.LatestUpdates.tsx:470
 msgid "Presentations That Move"
-msgstr ""
+msgstr "Presentasjonar i rørsle"
 
 #: src/control/Control.LatestUpdates.tsx:471
 msgid "3D transitions and animations"
-msgstr ""
+msgstr "3D-overgangar og animasjonar"
 
 #: src/control/Control.LatestUpdates.tsx:474
 msgid ""
@@ -4872,14 +4886,16 @@ msgid ""
 "Everything renders locally on your graphics card, so it stays smooth even "
 "without an internet connection."
 msgstr ""
+"Gje lysbileta liv med 3D-overgangar og objektanimasjonar. Alt vert teikna "
+"lokalt på skjermkortet ditt, så det flyt jamt òg utan nettilgang."
 
 #: src/control/Control.LatestUpdates.tsx:480
 msgid "Open Source And Community"
-msgstr ""
+msgstr "Open kjeldekode og fellesskap"
 
 #: src/control/Control.LatestUpdates.tsx:481
 msgid "Your files, your device"
-msgstr ""
+msgstr "Filene dine, eininga di"
 
 #. TRANSLATORS: The words in square brackets are links. Keep the brackets, in
 #. the
@@ -4891,24 +4907,30 @@ msgid ""
 "to the [step-by-step instructions], help out with [translations] or [file a "
 "bug report]."
 msgstr ""
+"{0} har fullt ut open kjeldekode: ingen gøymde programfiler, ingen "
+"spionprogram. Dokumenta dine forlèt aldri eininga di med mindre du seier "
+"det. Vil du vera med? Sjå [steg-for-steg-rettleiinga], hjelp til med "
+"[omsetjing] eller [meld ein feil]."
 
 #: src/control/Control.LatestUpdates.tsx:505
 msgid "Learn By Doing"
-msgstr ""
+msgstr "Lær ved å prøva sjølv"
 
 #: src/control/Control.LatestUpdates.tsx:509
 msgid ""
 "A ready-made document walks you through the features step by step. You try "
 "them as you go."
 msgstr ""
+"Eit ferdig dokument viser deg funksjonane steg for steg. Du prøver dei "
+"undervegs."
 
 #: src/control/Control.LatestUpdates.tsx:637
 msgid "Explore Introduction Template"
-msgstr ""
+msgstr "Utforsk introduksjonsmalen"
 
 #: src/control/Control.LatestUpdates.tsx:640
 msgid "A detailed walkthrough of what you can do"
-msgstr ""
+msgstr "Ein grundig gjennomgang av kva du kan gjera"
 
 #: src/control/Control.Command.js:73
 msgid "Unlock"
@@ -5616,7 +5638,7 @@ msgstr "Side ved side"
 #: src/control/Control.Menubar.ts:190
 #: src/control/jsdialog/Definitions.Menu.ts:1889
 msgid "Changes and Original"
-msgstr ""
+msgstr "Endringar og original"
 
 #: src/control/Control.Menubar.ts:191 src/control/Control.Menubar.ts:557
 #: src/control/Control.NotebookbarImpress.js:843
@@ -6357,11 +6379,11 @@ msgstr "Varigheit"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:117
 msgid "Sound"
-msgstr ""
+msgstr "Lyd"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:134
 msgid "Loop Until Next Sound"
-msgstr ""
+msgstr "Gjenta til neste lyd"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:156
 msgid "On Mouse Click"
@@ -7920,12 +7942,18 @@ msgid ""
 "in the browser. If they are already allowed, ask your administrator to "
 "enable recording."
 msgstr ""
+"Kameraet eller mikrofonen kan ikkje brukast her. Tillat dei for denne "
+"nettstaden i nettlesaren. Er dei alt tillatne, kan du be administratoren om "
+"å slå på opptak."
 
 #: src/control/MediaCapture.tsx:103
 msgid ""
 "The microphone cannot be used here. Allow it for this site in the browser. "
 "If it is already allowed, ask your administrator to enable recording."
 msgstr ""
+"Mikrofonen kan ikkje brukast her. Tillat han for denne nettstaden i "
+"nettlesaren. Er han alt tillaten, kan du be administratoren om å slå på "
+"opptak."
 
 #: src/control/MediaCapture.tsx:107
 msgid ""
@@ -9951,7 +9979,7 @@ msgstr "Redigeringsmodus"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:238
 msgid "Go to Slide"
-msgstr ""
+msgstr "Gå til lysbilete"
 
 #: src/control/jsdialog/Widget.LineWidthCustom.ts:77
 msgid "Last Custom Value"
@@ -10291,6 +10319,7 @@ msgstr "Du har ikkje tilgang til dette dokumentet."
 #: src/errormessages.ts:37
 msgid "The sign-in did not complete. Refresh the page to sign in again."
 msgstr ""
+"Klarte ikkje fullføra innlogginga. Last sida på nytt for å logga inn igjen."
 
 #: src/errormessages.ts:40
 msgid ""
@@ -10312,6 +10341,8 @@ msgid ""
 "The settings for this document could not be loaded. Please try again later "
 "and report to your administrator if the issue persists."
 msgstr ""
+"Klarte ikkje lasta innstillingane for dette dokumentet. Prøv igjen seinare, "
+"og meld frå til administratoren viss problemet held fram."
 
 #: src/errormessages.ts:48
 msgid "Authorization error was: '{errormessage}'."
@@ -11243,11 +11274,11 @@ msgstr "Velkomen til Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {productname}"
-msgstr ""
+msgstr "Utforsk den nye {productname}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
 msgid "{productname}"
-msgstr ""
+msgstr "{productname}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11263,7 +11294,6 @@ msgstr ""
 "ios/\">appar</a> finst òg for mobil."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:30-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11272,15 +11302,14 @@ msgid ""
 msgstr ""
 "Les <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">utgivingsnotata</a> og "
-"lær alt om den nyaste Collabora Office Development Edition, som er meint for "
+"lær alt om den nyaste versjonen av {productname}, som er meint for "
 "heimebrukarar og små team."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
 msgid "www.collaboraoffice.org"
-msgstr ""
+msgstr "www.collaboraoffice.org"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
-#, fuzzy
 msgid ""
 "Are you interested in contributing but don't know where to start? Head over "
 "to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
@@ -11293,12 +11322,11 @@ msgid ""
 msgstr ""
 "Har du lyst til å bidra, men veit ikkje kvar du skal byrja? Sjå <a "
 "target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
-"post/build-code/\">steg-for-steg-rettleiinga</a> og bygg CODE frå grunnen "
-"av. Du kan òg hjelpa til med <a target=\"_blank\" rel=\"noopener\" "
-"href=\"https://www.collaboraoffice.org/post/translate/\">omsetjing</a> eller "
-"ved å <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.org/post/filebugs/\">melda ein feil</a> med alle stega "
-"som trengst for å gjenskapa han."
+"post/build-code/\">steg-for-steg-rettleiinga</a> og bygg {productname}. Du "
+"kan òg hjelpa til med <a target=\"_blank\" rel=\"noopener\" href=\"https://"
+"www.collaboraoffice.org/post/translate/\">omsetjing</a> eller ved å <a "
+"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
+"post/filebugs/\">melda ein feil</a>."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div:41-5
 msgid ""

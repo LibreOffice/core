@@ -21,7 +21,7 @@
     </message>
     <message>
         <source>Save As</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagra som</translation>
     </message>
     <message>
         <source>This folder holds the drafts and is cleaned up automatically. Choose another location.</source>
@@ -29,15 +29,15 @@
     </message>
     <message>
         <source>The document is open under this name. To save it as %1, choose another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dokumentet er ope under dette namnet. Vel eit anna namn for å lagra det som %1.</translation>
     </message>
     <message>
         <source>The document is open under this name. Choose another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dokumentet er ope under dette namnet. Vel eit anna namn.</translation>
     </message>
     <message>
         <source>The name ends in .%1, but the document is saved as %2. Choose a name ending in .%3.</source>
-        <translation type="unfinished"></translation>
+        <translation>Namnet sluttar på .%1, men dokumentet vert lagra som %2. Vel eit namn som sluttar på .%3.</translation>
     </message>
     <message>
         <source>Cannot open remote document</source>
@@ -81,16 +81,17 @@
     </message>
     <message>
         <source>The file %1 does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fila %1 finst ikkje.</translation>
     </message>
     <message>
         <source>These files do not exist:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Desse filene finst ikkje:
+%1</translation>
     </message>
     <message>
         <source>File Not Found</source>
-        <translation type="unfinished"></translation>
+        <translation>Fann ikkje fila</translation>
     </message>
     <message>
         <source>New Document Error</source>
@@ -270,7 +271,7 @@
     </message>
     <message>
         <source>The page shows a second frame from the document&apos;s server, so the document was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sida viser ei ramme til frå tenaren til dokumentet, så dokumentet vart ikkje opna.</translation>
     </message>
     <message>
         <source>The editor frame went to another site before the server&apos;s editor could start.</source>
