@@ -203,7 +203,16 @@ void putMarkedRanges(tools::JsonWriter& rWriter, std::string_view aName,
                      const ScMarkData& rMarkData, SCTAB nTab)
 {
     ScRangeList aMarkedRanges;
-    rMarkData.FillRangeListWithMarks(&aMarkedRanges, false, nTab);
+    if (rMarkData.IsMarkNegative())
+    {
+        // Apply the deselecting block first, or its range counts as marked.
+        ScMarkData aAppliedMark(rMarkData);
+        aAppliedMark.SetMarking(false);
+        aAppliedMark.MarkToMulti();
+        aAppliedMark.FillRangeListWithMarks(&aMarkedRanges, false, nTab);
+    }
+    else
+        rMarkData.FillRangeListWithMarks(&aMarkedRanges, false, nTab);
 
     const auto aArray = rWriter.startArray(aName);
     for (const ScRange& rRange : aMarkedRanges)

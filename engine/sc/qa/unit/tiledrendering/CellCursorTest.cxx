@@ -20,6 +20,7 @@
 #include <sfx2/kit/helper.hxx>
 #include <sfx2/viewsh.hxx>
 #include <tools/json_writer.hxx>
+#include <vcl/event.hxx>
 #include <vcl/keycodes.hxx>
 #include <vcl/scheduler.hxx>
 
@@ -1285,6 +1286,42 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testLocalCellCursorOtherViews)
     aSelection = toRanges(aView1.m_aCellViewSelection.get_child("ranges"));
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), aSelection.size());
     CPPUNIT_ASSERT_EQUAL(ScRange(4, 1, 0, 5, 2, 0), aSelection[0]);
+}
+
+// A Ctrl+click on a selected cell deselects it, and the view receives a
+// cell selection without that cell.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCtrlClickDeselectsCell)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    CPPUNIT_ASSERT(pModelObj);
+    ScTestViewCallback aView;
+
+    // Click the middle of C4, with the modifier keys given.
+    const ScDocument& rDoc = *pModelObj->GetDocument();
+    const ScAddress aC4(2, 3, 0);
+    const tools::Long nCellLeft = rDoc.GetColOffset(aC4.Col(), 0);
+    const tools::Long nCellTop = rDoc.GetRowOffset(aC4.Row(), 0);
+    const tools::Long nX = nCellLeft + rDoc.GetColWidth(aC4.Col(), 0) / 2;
+    const tools::Long nY = nCellTop + rDoc.GetRowHeight(aC4.Row(), 0) / 2;
+    auto clickC4 = [&](int nModifier) {
+        pModelObj->postMouseEvent(COKitMouseEventType::BUTTONDOWN, nX, nY, 1, MOUSE_LEFT,
+                                  nModifier);
+        pModelObj->postMouseEvent(COKitMouseEventType::BUTTONUP, nX, nY, 1, MOUSE_LEFT,
+                                  nModifier);
+        Scheduler::ProcessEventsToIdle();
+    };
+
+    // Put the cursor on C4, then Ctrl+click C4 to select it.
+    clickC4(0);
+    clickC4(KEY_MOD1);
+    // {"part": 0, "ranges": [[2, 3, 2, 3]]}
+    const std::vector<ScRange> aOnlyC4{ ScRange(aC4) };
+    assertRangesEqual(aOnlyC4, toRanges(aView.m_aCellSelection.get_child("ranges")));
+
+    // Ctrl+click C4 again to deselect it.
+    clickC4(KEY_MOD1);
+    // {"part": 0, "ranges": []}
+    CPPUNIT_ASSERT(aView.m_aCellSelection.get_child("ranges").empty());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
