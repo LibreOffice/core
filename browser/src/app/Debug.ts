@@ -174,6 +174,8 @@ class DebugManager {
 	private _typerLorem: string;
 	private _typerLoremPos: number;
 	private _typerTimeoutId: TimeoutHdl;
+	// How fast the typer types, in characters a second on average.
+	private _typerCharactersPerSecond: number = 20;
 
 	private _automatedUserTimeoutId: TimeoutHdl;
 	private _automatedUserTask?: string;
@@ -1213,6 +1215,14 @@ class DebugManager {
 			onRemove: function () {
 				clearTimeout(self._typerTimeoutId);
 			},
+			input: {
+				value: this._typerCharactersPerSecond,
+				min: 1,
+				unit: 'characters a second',
+				onChange: function (value: number) {
+					self._typerCharactersPerSecond = value;
+				},
+			},
 		});
 
 		this._addDebugTool({
@@ -1919,7 +1929,8 @@ class DebugManager {
 		return waitTime;
 	}
 
-	// The typer types only while the document has the focus.
+	// The typer types only while the document has the focus, at an uneven pace. Each pause is
+	// between half and one and a half times the average one.
 	private _typerTimeout() {
 		const textInput = this._map._textInput;
 		if (textInput && document.activeElement === textInput.activeElement()) {
@@ -1928,7 +1939,11 @@ class DebugManager {
 			);
 			this._typerLoremPos++;
 		}
-		this._typerTimeoutId = setTimeout(this._typerTimeout.bind(this), 50);
+		const averagePause = 1000 / this._typerCharactersPerSecond;
+		this._typerTimeoutId = setTimeout(
+			this._typerTimeout.bind(this),
+			averagePause * (0.5 + Math.random()),
+		);
 	}
 
 	// Types the character as a real key does: a keydown, the insert by the browser with its
