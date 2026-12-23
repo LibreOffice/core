@@ -97,15 +97,15 @@
     </message>
     <message>
         <source>The document is open under this name. To save it as %1, choose another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Dokument ist unter diesem Namen geöffnet. Um es als %1 zu speichern, wählen Sie einen anderen Namen.</translation>
     </message>
     <message>
         <source>The document is open under this name. Choose another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Dokument ist unter diesem Namen geöffnet. Wählen Sie einen anderen Namen.</translation>
     </message>
     <message>
         <source>The name ends in .%1, but the document is saved as %2. Choose a name ending in .%3.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Name endet auf .%1, das Dokument wird aber als %2 gespeichert. Wählen Sie einen Namen, der auf .%3 endet.</translation>
     </message>
     <message>
         <source>Add Template</source>
@@ -271,7 +271,7 @@
     </message>
     <message>
         <source>The page shows a second frame from the document&apos;s server, so the document was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Dokument wurde nicht geöffnet, weil die Seite ein weiteres eingebettetes Fenster vom Server des Dokuments enthält.</translation>
     </message>
     <message>
         <source>The editor frame went to another site before the server&apos;s editor could start.</source>

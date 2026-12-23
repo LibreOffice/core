@@ -12,9 +12,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0100\n"
-"PO-Revision-Date: 2026-12-20 04:01+0000\n"
-"Last-Translator: Ettore Atalan <atalanttore@users.noreply.hosted.weblate.org>"
-"\n"
+"PO-Revision-Date: 2026-12-21 15:45+0000\n"
+"Last-Translator: timseiband <timseiband@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/de/>\n"
 "Language: de\n"
@@ -496,6 +495,8 @@ msgid ""
 "coolwsd.xml has no alias_groups element, so a document opened through two "
 "names of one WOPI host is opened twice"
 msgstr ""
+"coolwsd.xml enthält kein Element alias_groups. Ein Dokument, das über zwei "
+"Namen desselben WOPI-Hosts geöffnet wird, wird deshalb zweimal geöffnet."
 
 #: admin/src/AdminSocketServerAudit.js:64
 #: src/control/Control.ServerAuditDialog.ts:143
@@ -2358,7 +2359,7 @@ msgstr "Drehen"
 
 #: src/canvas/sections/SelectionSection.ts:460
 msgid "Shear"
-msgstr ""
+msgstr "Scheren"
 
 #: src/canvas/sections/SelectionSection.ts:2435
 msgid "Waiting for redo..."
@@ -4723,6 +4724,8 @@ msgid ""
 "The browser blocked the sign-in window. Allow pop-ups for this page and try "
 "again."
 msgstr ""
+"Der Browser hat das Anmeldefenster blockiert. Erlauben Sie Pop-ups für diese "
+"Seite und versuchen Sie es erneut."
 
 #: src/control/SignInPage.tsx:158
 msgid "Complete the sign-in in the new window."
@@ -4908,6 +4911,9 @@ msgid ""
 "to the [step-by-step instructions] and build {0}. You can also help out "
 "with [translations] or by [filing a bug report]."
 msgstr ""
+"Sie möchten sich einbringen, wissen aber nicht, wo Sie anfangen sollen? "
+"Folgen Sie der [Schritt-für-Schritt-Anleitung] und kompilieren Sie {0} "
+"selbst. Sie können auch bei [Übersetzungen] helfen oder [Fehler melden]."
 
 #. TRANSLATORS: {0} is the name of the product, such as Collabora Online
 #. TRANSLATORS: {0} is the name of the product, such as Collabora Office
@@ -4925,6 +4931,9 @@ msgid ""
 "to explore and to use with others in the browser. Various [apps] are also "
 "available for mobile."
 msgstr ""
+"Profitieren Sie von den neuesten Entwicklungen in Online-Produktivität, die "
+"Sie kostenlos nutzen, erkunden und mit anderen im Browser verwenden können. "
+"Verschiedene [Apps] sind auch für Mobilgeräte verfügbar."
 
 #: src/control/Control.LatestUpdates.tsx:435
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:28-7
@@ -4940,6 +4949,8 @@ msgid ""
 "Check the [release notes] and learn all about the latest {0}, aimed at home "
 "users and small teams."
 msgstr ""
+"Schauen Sie sich die [Release Notes] an und erfahren Sie alles über die "
+"neueste Version von {0}, die sich an Heimanwender und kleine Teams richtet."
 
 #: src/control/Control.LatestUpdates.tsx:458
 msgid "Same look. Same code. Your files, your device."
@@ -4956,6 +4967,11 @@ msgid ""
 "beautiful interface that helps you get work done without getting in the "
 "way. Check the [release notes] and learn all about the latest {0}."
 msgstr ""
+"Das vertraute, leistungsstarke Collabora Online – jetzt lokal unter Windows, "
+"macOS und Linux. Ob ODF oder DOCX, ob schnelle Änderung oder intensive "
+"Arbeit: eine klare, schöne Oberfläche, die Ihnen bei der Arbeit hilft, ohne "
+"im Weg zu stehen. Schauen Sie sich die [Release Notes] an und erfahren Sie "
+"alles über die neueste Version von {0}."
 
 #: src/control/Control.LatestUpdates.tsx:470
 msgid "Presentations That Move"
@@ -4971,10 +4987,13 @@ msgid ""
 "Everything renders locally on your graphics card, so it stays smooth even "
 "without an internet connection."
 msgstr ""
+"Erwecken Sie Ihre Folien mit 3D-Übergängen und Objektanimationen zum Leben. "
+"Die Darstellung läuft direkt auf Ihrer Grafikkarte – flüssig, auch ohne "
+"Internetverbindung."
 
 #: src/control/Control.LatestUpdates.tsx:480
 msgid "Open Source And Community"
-msgstr ""
+msgstr "Open Source und Community"
 
 #: src/control/Control.LatestUpdates.tsx:481
 msgid "Your files, your device"
@@ -4990,6 +5009,10 @@ msgid ""
 "to the [step-by-step instructions], help out with [translations] or [file a "
 "bug report]."
 msgstr ""
+"{0} ist vollständig Open Source: keine versteckten ausführbaren Dateien, "
+"keine Spyware. Ihre Dokumente verlassen Ihr Gerät nur, wenn Sie es wollen. "
+"Sie möchten sich einbringen? Folgen Sie der [Schritt-für-Schritt-Anleitung], "
+"helfen Sie bei [Übersetzungen] oder [melden Sie Fehler]."
 
 #: src/control/Control.LatestUpdates.tsx:505
 msgid "Learn By Doing"
@@ -5009,7 +5032,7 @@ msgstr "Einführungsvorlage entdecken"
 
 #: src/control/Control.LatestUpdates.tsx:640
 msgid "A detailed walkthrough of what you can do"
-msgstr ""
+msgstr "Ein ausführlicher Überblick über Ihre Möglichkeiten"
 
 #: src/control/Control.Command.js:73
 msgid "Unlock"
@@ -6468,11 +6491,11 @@ msgstr "Dauer"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:117
 msgid "Sound"
-msgstr ""
+msgstr "Klang"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:134
 msgid "Loop Until Next Sound"
-msgstr ""
+msgstr "Wiederholen bis zum nächsten Klang"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:156
 msgid "On Mouse Click"
@@ -8048,12 +8071,18 @@ msgid ""
 "in the browser. If they are already allowed, ask your administrator to "
 "enable recording."
 msgstr ""
+"Die Kamera oder das Mikrofon kann hier nicht verwendet werden. Erlauben Sie "
+"den Zugriff für diese Website im Browser. Wenn er bereits erlaubt ist, "
+"bitten Sie Ihren Administrator, die Aufnahme zu aktivieren."
 
 #: src/control/MediaCapture.tsx:103
 msgid ""
 "The microphone cannot be used here. Allow it for this site in the browser. "
 "If it is already allowed, ask your administrator to enable recording."
 msgstr ""
+"Das Mikrofon kann hier nicht verwendet werden. Erlauben Sie den Zugriff für "
+"diese Website im Browser. Wenn er bereits erlaubt ist, bitten Sie Ihren "
+"Administrator, die Aufnahme zu aktivieren."
 
 #: src/control/MediaCapture.tsx:107
 msgid ""
@@ -10465,6 +10494,8 @@ msgstr "Sie haben keinen Zugriff auf dieses Dokument."
 #: src/errormessages.ts:37
 msgid "The sign-in did not complete. Refresh the page to sign in again."
 msgstr ""
+"Die Anmeldung wurde nicht abgeschlossen. Aktualisieren Sie die Seite, um "
+"sich erneut anzumelden."
 
 #: src/errormessages.ts:40
 msgid ""
@@ -11477,14 +11508,13 @@ msgid ""
 "solutions/collabora-office-android-ios/\">apps</a> are also available for "
 "mobile."
 msgstr ""
-"Profitieren Sie von den neuesten Entwicklungen in der Online-Produktivität, "
-"die Sie kostenlos nutzen, erkunden und mit anderen im Browser verwenden "
-"können. Verschiedene <a target=\"_blank\" rel=\"noopener\" href=\"https://"
+"Profitieren Sie von den neuesten Entwicklungen in Online-Produktivität, die "
+"Sie kostenlos nutzen, erkunden und mit anderen im Browser verwenden können. "
+"Verschiedene <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/solutions/collabora-office-android-ios/\">Apps</a> "
-"sind auch für Mobiltelefone verfügbar."
+"sind auch für Mobilgeräte verfügbar."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:30-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11493,15 +11523,14 @@ msgid ""
 msgstr ""
 "Schauen Sie sich die <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">Release Notes</a> an und "
-"erfahren Sie alles über die neueste Collabora Office Development Edition, "
-"die für Heimanwender und kleine Teams geeignet ist."
+"erfahren Sie alles über die neueste Version von {productname}, die sich an "
+"Heimanwender und kleine Teams richtet."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
 msgid "www.collaboraoffice.org"
 msgstr "www.collaboraoffice.org"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
-#, fuzzy
 msgid ""
 "Are you interested in contributing but don't know where to start? Head over "
 "to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
@@ -11513,13 +11542,13 @@ msgid ""
 "report</a>."
 msgstr ""
 "Sie möchten sich einbringen, wissen aber nicht, wo Sie anfangen sollen? "
-"Besuchen Sie die <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraonline.org/post/build-code/\">Schritt-für-Schritt-Anleitung</a> "
-"und erzeugen Sie einen CODE-Build. Sie können auch mit <a target=\"_blank\" "
-"rel=\"noopener\" href=\"https://www.collaboraonline.org/post/translate/\">"
-"Übersetzungen</a> oder durch <a target=\"_blank\" rel=\"noopener\" "
-"href=\"https://www.collaboraonline.org/post/filebugs/\">Meldung eines Bugs</"
-"a> mit allen wichtigen Schritten zur Reproduktion des Fehlers helfen."
+"Folgen Sie der <a target=\"_blank\" rel=\"noopener\" href=\"https://"
+"www.collaboraoffice.org/post/build-code/\">Schritt-für-Schritt-Anleitung</a> "
+"und kompilieren Sie {productname} selbst. Sie können auch bei <a "
+"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
+"post/translate/\">Übersetzungen</a> helfen oder <a target=\"_blank\" "
+"rel=\"noopener\" href=\"https://www.collaboraoffice.org/post/filebugs/\">"
+"Fehler melden</a>."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div:41-5
 msgid ""
