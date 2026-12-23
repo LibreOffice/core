@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0200\n"
-"PO-Revision-Date: 2026-12-19 09:57+0000\n"
+"PO-Revision-Date: 2026-12-20 04:01+0000\n"
 "Last-Translator: Temuri Doghonadze "
 "<norwayfun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
@@ -208,7 +208,7 @@ msgstr "აბზაცის დაფორმატება"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:52-76
 msgid "Align Center"
-msgstr ""
+msgstr "ცენტრზე სწორება"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:53-64
 msgid "Align Left"
@@ -1101,7 +1101,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.h2:177-9
 msgid "Cell formatting"
-msgstr ""
+msgstr "უჯრედის დაფორმატება"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:185-38
 msgid "Display comment"
@@ -1115,7 +1115,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:186-38
 msgid "Fill Down"
-msgstr ""
+msgstr "შევსება ქვემოთ"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:186-74
 msgid ""
@@ -1325,7 +1325,7 @@ msgstr "სლაიდშოუ"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:366-13
 msgid "Slide pane"
-msgstr ""
+msgstr "სლაიდის პანელი"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:368-13
 msgid "Presentations"
@@ -1576,7 +1576,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.h4:491-5
 msgid "Document repair"
-msgstr ""
+msgstr "დოკუმენტის შეკეთება"
 
 #: html/cool-help.html%2Bdiv.div.div.p:492-5
 msgid ""
@@ -1615,7 +1615,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.h4:499-5
 msgid "Idle document"
-msgstr ""
+msgstr "უქმე დოკუმენტი"
 
 #: html/cool-help.html%2Bdiv.div.div.p:500-5
 msgid ""

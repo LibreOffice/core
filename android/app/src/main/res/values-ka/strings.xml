@@ -40,4 +40,12 @@
     <string name="pref_enable_chrome_debugger">Chrome-ის გამართვა</string>
     <string name="pref_sort_title">ფაილების მიმდევრობა</string>
     <string name="new_presentation">ახალი პრეზენტაცია</string>
+    <string name="pref_category_editor">რედაქტორის მორგება</string>
+    <string name="document_locations">დოკუმენტის მდებარეობები</string>
+    <string name="sort">დალაგების პირობა</string>
+    <string name="file_icon_desc">ფაილის ხატულა</string>
+    <string name="sort_newest">ჯერ უახლესი</string>
+    <string name="pref_user_name">მომხმარებლის სახელი</string>
+    <string name="about_notice">გაფრთხილების ჩვენება</string>
+    <string name="pref_show_hidden_files">დამალული ფაილები/საქაღალდეები</string>
 </resources>
