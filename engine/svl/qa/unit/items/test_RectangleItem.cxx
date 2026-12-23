@@ -40,9 +40,9 @@ CPPUNIT_TEST_FIXTURE(RectangleItemTest, testMembersAreUnoLongs)
     SfxRectangleItem aCopy(1, tools::Rectangle(Point(1, 2), Size(3, 4)));
     CPPUNIT_ASSERT(aCopy.PutValue(aValue, MID_RECT_LEFT));
 
-    CPPUNIT_ASSERT(aItem.QueryValue(aValue, MID_RECT_RIGHT));
+    CPPUNIT_ASSERT(aItem.QueryValue(aValue, MID_RECT_TOP));
     CPPUNIT_ASSERT_EQUAL(cpo::uno::TypeClass_LONG, aValue.getValueTypeClass());
-    CPPUNIT_ASSERT(aCopy.PutValue(aValue, MID_RECT_RIGHT));
+    CPPUNIT_ASSERT(aCopy.PutValue(aValue, MID_RECT_TOP));
 
     CPPUNIT_ASSERT(aItem.QueryValue(aValue, MID_WIDTH));
     CPPUNIT_ASSERT_EQUAL(cpo::uno::TypeClass_LONG, aValue.getValueTypeClass());

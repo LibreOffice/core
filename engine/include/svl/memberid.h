@@ -26,7 +26,6 @@
 #define MID_RECT_TOP     4
 #define MID_WIDTH   5
 #define MID_HEIGHT  6
-#define MID_RECT_RIGHT   7
 
 // SvxSizeItem
 #define MID_SIZE_SIZE       0
