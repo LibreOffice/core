@@ -41,6 +41,7 @@
 #include <editeng/unoprnms.hxx>
 #include <editeng/unotext.hxx>
 #include <svx/svdpage.hxx>
+#include <svx/svdtrans.hxx>
 #include <sfx2/bindings.hxx>
 #include <svl/zforlist.hxx>
 #include <svl/zformat.hxx>
@@ -2033,11 +2034,7 @@ static void lcl_SetCellProperty( const SfxItemPropertyMapEntry& rEntry, const cp
                     throw lang::IllegalArgumentException();
 
                 //  stored value is always between 0 and 360 deg.
-                nRotVal %= 36000;
-                if ( nRotVal < 0 )
-                    nRotVal += 36000;
-
-                rSet.Put( ScRotateValueItem( Degree100(nRotVal) ) );
+                rSet.Put(ScRotateValueItem(NormAngle36000(Degree100(nRotVal))));
 
             }
             break;

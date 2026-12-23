@@ -346,7 +346,6 @@ bool DialControl::KeyInput( const KeyEvent& rKEvt )
     if (nStep != 0)
     {
         sal_Int32 nNewAngle = GetRotation().get() + nStep;
-        nNewAngle = (nNewAngle + 36000) % 36000;
         SetRotation( Degree100(nNewAngle), true );
         return true;
     }

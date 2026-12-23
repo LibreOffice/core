@@ -24,6 +24,7 @@
 #include <editeng/langitem.hxx>
 #include <editeng/numitem.hxx>
 #include <svx/pageitem.hxx>
+#include <svx/svdtrans.hxx>
 #include <editeng/pbinitem.hxx>
 #include <svx/unomid.hxx>
 #include <svx/unoshape.hxx>
@@ -1642,10 +1643,7 @@ void ScStyleObj::setPropertyValue_Impl( std::u16string_view rPropertyName, const
                             if (*pValue >>= nRotVal)
                             {
                                 //  stored value is always between 0 and 360 deg.
-                                nRotVal %= 36000;
-                                if (nRotVal < 0)
-                                    nRotVal += 36000;
-                                rSet.Put(ScRotateValueItem(Degree100(nRotVal)));
+                                rSet.Put(ScRotateValueItem(NormAngle36000(Degree100(nRotVal))));
                             }
                         }
                         break;

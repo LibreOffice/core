@@ -24,6 +24,7 @@
 #include <editeng/frmdiritem.hxx>
 #include <editeng/justifyitem.hxx>
 #include <svl/numformat.hxx>
+#include <svx/svdtrans.hxx>
 #include <unotools/charclass.hxx>
 
 using namespace css;
@@ -176,7 +177,7 @@ void normalizeTextRotation(Degree100& rRotate, SvxRotateMode& rRotateMode)
     static const sal_Int32 nMinRad(50);
 
     // bring the rotation to the range [0..36000[
-    rRotate = Degree100(((rRotate.get() % 36000) + 36000) % 36000);
+    rRotate = NormAngle36000(rRotate);
 
     // check for to be avoided extreme values and correct
     if (rRotate < Degree100(nMinRad))
