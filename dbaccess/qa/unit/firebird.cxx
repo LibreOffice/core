@@ -64,64 +64,7 @@ using namespace ::com::sun::star::uno;
 class FirebirdTest
     : public DBTestBase
 {
-public:
-    void testEmptyDBConnection();
-    void testIntegerDatabase();
-    void testTdf132924();
-    void testTdf153057();
-    void testTdf153057_RangeFilter();
-    void testTdf153057_FractionalFilter();
-    void testTdf173589_TableStandardFilter();
-    void testTdf164328_AliasColumn();
-    void testTdf164328_SameRealName();
-    void testTdf164328_Aggregate();
-    void testTdf96372_DerivedTableColumns();
-    void testTdf96372_DerivedTableAutoFilter();
-    void testTdf58586_JoinWithDerivedTable();
-    void testRecoveryFileAfterSave();
-    void testRecoveryFileWithUnsavedData();
-    void testRecoveryFileKeepsOriginal();
-    void testSaveACopyWithUnsavedData();
-    void testSaveACopyKeepsOriginal();
-    void testUnsavedDataNeedsRecovery();
-    void testDataAfterRecoveryFileSavedOnClose();
-    void testTdf174314_UnnamedParametersOnOneColumn();
-    void testTdf156464_AutoValueWithTableAlias();
-    void testTdf168012_GetColumns();
-    void testTdf163996_ParameterIsNull();
-    void testTdf105220_InsertReturning();
-    void testTdf164324_SubformLinkByAlias();
-
-    CPPUNIT_TEST_SUITE(FirebirdTest);
-    CPPUNIT_TEST(testEmptyDBConnection);
-    CPPUNIT_TEST(testIntegerDatabase);
-    CPPUNIT_TEST(testTdf132924);
-    CPPUNIT_TEST(testTdf153057);
-    CPPUNIT_TEST(testTdf153057_RangeFilter);
-    CPPUNIT_TEST(testTdf153057_FractionalFilter);
-    CPPUNIT_TEST(testTdf173589_TableStandardFilter);
-    CPPUNIT_TEST(testTdf164328_AliasColumn);
-    CPPUNIT_TEST(testTdf164328_SameRealName);
-    CPPUNIT_TEST(testTdf164328_Aggregate);
-    CPPUNIT_TEST(testTdf96372_DerivedTableColumns);
-    CPPUNIT_TEST(testTdf96372_DerivedTableAutoFilter);
-    CPPUNIT_TEST(testTdf58586_JoinWithDerivedTable);
-    CPPUNIT_TEST(testRecoveryFileAfterSave);
-    CPPUNIT_TEST(testRecoveryFileWithUnsavedData);
-    CPPUNIT_TEST(testRecoveryFileKeepsOriginal);
-    CPPUNIT_TEST(testSaveACopyWithUnsavedData);
-    CPPUNIT_TEST(testSaveACopyKeepsOriginal);
-    CPPUNIT_TEST(testUnsavedDataNeedsRecovery);
-    CPPUNIT_TEST(testDataAfterRecoveryFileSavedOnClose);
-    CPPUNIT_TEST(testTdf174314_UnnamedParametersOnOneColumn);
-    CPPUNIT_TEST(testTdf156464_AutoValueWithTableAlias);
-    CPPUNIT_TEST(testTdf168012_GetColumns);
-    CPPUNIT_TEST(testTdf163996_ParameterIsNull);
-    CPPUNIT_TEST(testTdf105220_InsertReturning);
-    CPPUNIT_TEST(testTdf164324_SubformLinkByAlias);
-    CPPUNIT_TEST_SUITE_END();
-
-private:
+protected:
     enum class StoredCopy
     {
         RecoveryFile,
@@ -137,7 +80,7 @@ private:
  * Test the loading of an "empty" file, i.e. the embedded database has not yet
  * been initialised (as occurs when a new .odb is created and opened by base).
  */
-void FirebirdTest::testEmptyDBConnection()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testEmptyDBConnection)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference< XOfficeDatabaseDocument > xDocument =
@@ -150,7 +93,7 @@ void FirebirdTest::testEmptyDBConnection()
  * Test reading of integers from a known .odb to verify that the data
  * can still be read on all systems.
  */
-void FirebirdTest::testIntegerDatabase()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testIntegerDatabase)
 {
     loadFromFile(u"firebird_integer_ods12.odb");
     uno::Reference< XOfficeDatabaseDocument > xDocument(mxComponent, UNO_QUERY_THROW);
@@ -185,7 +128,7 @@ void FirebirdTest::testIntegerDatabase()
     CPPUNIT_ASSERT(!xResultSet->next()); // Should only be one row
 }
 
-void FirebirdTest::testTdf132924()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf132924)
 {
     loadFromFile(u"tdf132924.odb");
     uno::Reference< XOfficeDatabaseDocument > xDocument(mxComponent, UNO_QUERY_THROW);
@@ -217,7 +160,7 @@ void FirebirdTest::testTdf132924()
  * "Incorrect type for setString" when a filter string was applied to such
  * a column in Base.
  */
-void FirebirdTest::testTdf153057()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf153057)
 {
     // Create a fresh embedded Firebird database in a temp file.
     createTempCopy(u"firebird_empty.odb");
@@ -296,7 +239,7 @@ void FirebirdTest::testTdf153057()
  * a whole-second TIME value got ".000000000" into
  * the generated SQL, which Firebird rejects.
  */
-void FirebirdTest::testTdf153057_RangeFilter()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf153057_RangeFilter)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -354,7 +297,7 @@ void FirebirdTest::testTdf153057_RangeFilter()
  * Regression test for a fractional-seconds TIME filter, distinct from
  * testTdf153057_RangeFilter() above.
  */
-void FirebirdTest::testTdf153057_FractionalFilter()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf153057_FractionalFilter)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -405,7 +348,7 @@ void FirebirdTest::testTdf153057_FractionalFilter()
  * Filter dialog on a raw table (Table Data View) returned an
  * empty result.
  */
-void FirebirdTest::testTdf173589_TableStandardFilter()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf173589_TableStandardFilter)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -580,7 +523,7 @@ OUString lcl_autoFilter(const uno::Reference<XConnection>& xConnection, const OU
  * tdf#164328: the Standard Filter on a query column with an alias passes the
  * real column name, while the composer's select columns are named by alias.
  */
-void FirebirdTest::testTdf164328_AliasColumn()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf164328_AliasColumn)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -601,7 +544,7 @@ void FirebirdTest::testTdf164328_AliasColumn()
  * tdf#164328: two select columns with the same real name from different
  * tables; the value must be converted using the column of the filtered table.
  */
-void FirebirdTest::testTdf164328_SameRealName()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf164328_SameRealName)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -624,7 +567,7 @@ void FirebirdTest::testTdf164328_SameRealName()
  * which the Standard Filter adds as a HAVING condition; the function must still be
  * handled as a function and not be matched by its real name.
  */
-void FirebirdTest::testTdf164328_Aggregate()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf164328_Aggregate)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -647,7 +590,7 @@ void FirebirdTest::testTdf164328_Aggregate()
  * metadata (the inner table for Firebird, SYSTEM_SUBQUERY for HSQLDB), so filters and subform
  * links built from it referred to a table which does not exist in the outer query.
  */
-void FirebirdTest::testTdf96372_DerivedTableColumns()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf96372_DerivedTableColumns)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -696,7 +639,7 @@ void FirebirdTest::testTdf96372_DerivedTableColumns()
  * tdf#96372: AutoFilter on a query selecting from a sub query. Before the fix, Firebird rejected
  * the generated condition on "DETAIL"."Number", or on ""."Number" without range variable.
  */
-void FirebirdTest::testTdf96372_DerivedTableAutoFilter()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf96372_DerivedTableAutoFilter)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -720,7 +663,7 @@ void FirebirdTest::testTdf96372_DerivedTableAutoFilter()
  * tdf#58586: a table joined with a sub query. Before the fix, "*" was only expanded for the
  * table, and the AutoFilter on the aggregate of the sub query generated an empty table name.
  */
-void FirebirdTest::testTdf58586_JoinWithDerivedTable()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf58586_JoinWithDerivedTable)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -834,13 +777,13 @@ void FirebirdTest::checkStoredCopy(bool bSaveBefore, StoredCopy eCopy)
  * Control case: the data was saved before autorecovery ran, so the recovery
  * file must contain it.
  */
-void FirebirdTest::testRecoveryFileAfterSave() { checkStoredCopy(true, StoredCopy::RecoveryFile); }
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testRecoveryFileAfterSave) { checkStoredCopy(true, StoredCopy::RecoveryFile); }
 
 /**
  * The data was not saved before autorecovery ran. The recovery file should
  * still contain it, since recovering from a crash is what it is for.
  */
-void FirebirdTest::testRecoveryFileWithUnsavedData()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testRecoveryFileWithUnsavedData)
 {
     checkStoredCopy(false, StoredCopy::RecoveryFile);
 }
@@ -869,7 +812,7 @@ void FirebirdTest::checkCopyKeepsOriginal(StoredCopy eCopy)
     CPPUNIT_ASSERT_MESSAGE("unsaved data written into the document file", !bWritten);
 }
 
-void FirebirdTest::testRecoveryFileKeepsOriginal()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testRecoveryFileKeepsOriginal)
 {
     checkCopyKeepsOriginal(StoredCopy::RecoveryFile);
 }
@@ -878,9 +821,9 @@ void FirebirdTest::testRecoveryFileKeepsOriginal()
  * File - Save a Copy writes the document as it is now to another file, so the
  * copy should contain the data entered since the last save.
  */
-void FirebirdTest::testSaveACopyWithUnsavedData() { checkStoredCopy(false, StoredCopy::SaveACopy); }
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testSaveACopyWithUnsavedData) { checkStoredCopy(false, StoredCopy::SaveACopy); }
 
-void FirebirdTest::testSaveACopyKeepsOriginal() { checkCopyKeepsOriginal(StoredCopy::SaveACopy); }
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testSaveACopyKeepsOriginal) { checkCopyKeepsOriginal(StoredCopy::SaveACopy); }
 
 /**
  * Autorecovery only saves documents which report changes. Entering data into
@@ -888,7 +831,7 @@ void FirebirdTest::testSaveACopyKeepsOriginal() { checkCopyKeepsOriginal(StoredC
  * Save prompt for data, which is written on close), but autorecovery must
  * still save it.
  */
-void FirebirdTest::testUnsavedDataNeedsRecovery()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testUnsavedDataNeedsRecovery)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -908,7 +851,7 @@ void FirebirdTest::testUnsavedDataNeedsRecovery()
  * testRecoveryFileKeepsOriginal). The data, including what was entered after
  * the recovery save, must still be written when the document is closed.
  */
-void FirebirdTest::testDataAfterRecoveryFileSavedOnClose()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testDataAfterRecoveryFileSavedOnClose)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -1034,7 +977,7 @@ OUString lcl_executeWithParameters(const uno::Reference<XConnection>& xConnectio
  * were named after the column, the parameter dialog asked for one value, and
  * "BETWEEN ? AND ?" ran as "BETWEEN x AND x".
  */
-void FirebirdTest::testTdf174314_UnnamedParametersOnOneColumn()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf174314_UnnamedParametersOnOneColumn)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -1121,7 +1064,7 @@ sal_Int32 lcl_insertAndGetID(const uno::Reference<XConnection>& xConnection, con
  * auto-increment key of the new row was 0, as the new value was looked up in a table named
  * like the alias.
  */
-void FirebirdTest::testTdf156464_AutoValueWithTableAlias()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf156464_AutoValueWithTableAlias)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -1151,7 +1094,7 @@ void FirebirdTest::testTdf156464_AutoValueWithTableAlias()
  * dropping columns. getColumns() must return columns in their
  * actual order with continuous ORDINAL_POSITION values.
  */
-void FirebirdTest::testTdf168012_GetColumns()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf168012_GetColumns)
 {
     createTempCopy(u"firebird_empty.odb");
 
@@ -1212,7 +1155,7 @@ void FirebirdTest::testTdf168012_GetColumns()
     CPPUNIT_ASSERT(!xFilteredColumns->next());
 }
 
-void FirebirdTest::testTdf163996_ParameterIsNull()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf163996_ParameterIsNull)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference< XOfficeDatabaseDocument > xDocument =
@@ -1303,7 +1246,7 @@ void FirebirdTest::testTdf163996_ParameterIsNull()
  * Regression test for tdf#105220: Firebird INSERT ... RETURNING statements
  * must expose the returned row through the SDBC result set.
  */
-void FirebirdTest::testTdf105220_InsertReturning()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf105220_InsertReturning)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument =
@@ -1339,7 +1282,7 @@ void FirebirdTest::testTdf105220_InsertReturning()
     xConnection->commit();
 }
 
-void FirebirdTest::testTdf164324_SubformLinkByAlias()
+CPPUNIT_TEST_FIXTURE(FirebirdTest, testTdf164324_SubformLinkByAlias)
 {
     createTempCopy(u"firebird_empty.odb");
     uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
@@ -1413,8 +1356,6 @@ void FirebirdTest::testTdf164324_SubformLinkByAlias()
 
     uno::Reference<lang::XComponent>(xMainForm, UNO_QUERY_THROW)->dispose();
 }
-
-CPPUNIT_TEST_SUITE_REGISTRATION(FirebirdTest);
 
 CPPUNIT_PLUGIN_IMPLEMENT();
 
