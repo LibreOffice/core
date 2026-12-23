@@ -37,8 +37,9 @@
 
 #include <fast_float/fast_float.h>
 
-constexpr int minExp = -323, maxExp = 308;
+constexpr int minExp = -324, maxExp = 309;
 constexpr double n10s[] = {
+    0.0, // 1e-324 and below
     1e-323, 1e-322, 1e-321, 1e-320, 1e-319, 1e-318, 1e-317, 1e-316, 1e-315, 1e-314, 1e-313, 1e-312,
     1e-311, 1e-310, 1e-309, 1e-308, 1e-307, 1e-306, 1e-305, 1e-304, 1e-303, 1e-302, 1e-301, 1e-300,
     1e-299, 1e-298, 1e-297, 1e-296, 1e-295, 1e-294, 1e-293, 1e-292, 1e-291, 1e-290, 1e-289, 1e-288,
@@ -92,16 +93,12 @@ constexpr double n10s[] = {
     1e277,  1e278,  1e279,  1e280,  1e281,  1e282,  1e283,  1e284,  1e285,  1e286,  1e287,  1e288,
     1e289,  1e290,  1e291,  1e292,  1e293,  1e294,  1e295,  1e296,  1e297,  1e298,  1e299,  1e300,
     1e301,  1e302,  1e303,  1e304,  1e305,  1e306,  1e307,  1e308,
+    std::numeric_limits<double>::infinity(), // 1e309 and above
 };
 static_assert(SAL_N_ELEMENTS(n10s) == maxExp - minExp + 1);
 
-// return pow(10.0,nExp) optimized for exponents in the interval [-323,308] (i.e., incl. denormals)
-static double getN10Exp(int nExp)
-{
-    if (nExp < minExp || nExp > maxExp)
-        return pow(10.0, static_cast<double>(nExp)); // will return 0 or INF with IEEE 754
-    return n10s[nExp - minExp];
-}
+// return 10^nExp, incl. denormals; 0 or INF when out of the range of double
+static double getN10Exp(int nExp) { return n10s[std::clamp(nExp, minExp, maxExp) - minExp]; }
 
 namespace
 {
