@@ -31,7 +31,6 @@
 #include <com/sun/star/style/ParagraphAdjust.hpp>
 #include <com/sun/star/style/TabAlign.hpp>
 #include <cpo/uno/Reference.hxx>
-#include <basegfx/numeric/ftools.hxx>
 #include <o3tl/unit_conversion.hxx>
 #include <docmodel/theme/FormatScheme.hxx>
 #include <oox/dllapi.h>
@@ -187,7 +186,7 @@ inline OString calcRotationValue(sal_Int32 nRotation)
  * rounded to the nearest 100th and normalized to 0..35999. */
 inline Degree100 MSORotateAngleToAPIAngle(sal_Int32 nMSORotationAngle)
 {
-    return NormAngle36000(-Degree100(basegfx::fround(nMSORotationAngle / 600.0)));
+    return NormAngle36000(-to<Degree100>(Degree60000(nMSORotationAngle)));
 }
 
 /** Converts the passed 32-bit integer value from 1/100 mm to EMUs. */

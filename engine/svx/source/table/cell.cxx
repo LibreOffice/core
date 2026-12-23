@@ -1090,7 +1090,7 @@ void Cell::setPropertyValueImpl( const OUString& rPropertyName, const Any& rValu
         if (nRotVal != 27000 && nRotVal != 9000 && nRotVal != 0)
             throw IllegalArgumentException();
 
-        rSet.Put(SvxTextRotateItem(Degree10(nRotVal/10), SDRATTR_TABLE_TEXT_ROTATION));
+        rSet.Put(SvxTextRotateItem(to<Degree10>(Degree100(nRotVal)), SDRATTR_TABLE_TEXT_ROTATION));
         return;
     }
     case SDRATTR_TABLE_CELL_GRABBAG:
