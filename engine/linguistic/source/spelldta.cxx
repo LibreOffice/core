@@ -24,6 +24,7 @@
 #include <i18nlangtag/languagetag.hxx>
 
 #include <algorithm>
+#include <cstdlib>
 #include <utility>
 #include <vector>
 
@@ -67,6 +68,8 @@ void SearchSimilarText( const OUString &rText, LanguageType nLanguage,
     if (!xDicList.is())
         return;
 
+    const sal_Int32 nMaxDistance = 2;
+
     for (const Reference<XDictionary>& xDic : xDicList->getDictionaries())
     {
         LanguageType nLang = LinguLocaleToLanguage( xDic->getLocale() );
@@ -88,7 +91,10 @@ void SearchSimilarText( const OUString &rText, LanguageType nLanguage,
                     // remove characters used to determine hyphenation positions
                     aEntryTxt = rEntry->getDictionaryWord().replaceAll("=", "");
                 }
-                if (!aEntryTxt.isEmpty()  &&  aEntryTxt.getLength() > 1  &&  LevDistance( rText, aEntryTxt ) <= 2)
+                // each edit changes the length by at most one
+                if (!aEntryTxt.isEmpty()  &&  aEntryTxt.getLength() > 1
+                    && std::abs(rText.getLength() - aEntryTxt.getLength()) <= nMaxDistance
+                    && LevDistance( rText, aEntryTxt ) <= nMaxDistance)
                     rDicListProps.push_back( aEntryTxt );
             }
         }
