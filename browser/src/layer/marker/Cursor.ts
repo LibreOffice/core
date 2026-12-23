@@ -307,8 +307,8 @@ class Cursor {
 		app.layoutingService.appendLayoutingTask(() => this.showColor());
 	};
 
-	// In a vector view the caret glides a character or two along its line, so the eye follows
-	// it. Any other move, to another line, far along the line or of the view, is immediate.
+	// In a vector view the caret glides along its line, however far it moves, so the eye follows
+	// it. Any other move, to another line or of the view, is immediate.
 	private glideAlongTheLine() {
 		const view = app.activeDocument.activeLayout.viewedRectangle;
 		const place = {
@@ -323,10 +323,7 @@ class Cursor {
 		if (sameLine && last.x === place.x)
 			return;
 
-		// A character or two is as far as the caret glides: twice its height covers that in
-		// any font.
-		const short = sameLine && Math.abs(place.x - last.x) <= 2 * this.rectangle.height;
-		if (short && RenderManager.drawsSlidesFromVectors() && Cursor.glideTime > 0) {
+		if (sameLine && RenderManager.drawsSlidesFromVectors() && Cursor.glideTime > 0) {
 			// A move during a glide starts a new glide from where the caret is shown.
 			this.container.style.transitionDuration =
 				GlidePace.durationAt(performance.now()) + 'ms';

@@ -36,8 +36,12 @@ describe('TextSelectionSection glide', function () {
 		nodeassert.strictEqual(nearby([line(100, 400)], [line(250, 400)]), true);
 	});
 
-	it('is drawn at once when a selection of the same shape appears elsewhere', function () {
-		nodeassert.strictEqual(nearby([line(100, 400)], [line(2100, 2400)]), false);
+	it('glides when an end of the selection moves far along its line', function () {
+		nodeassert.strictEqual(nearby([line(100, 400)], [line(100, 4400)]), true);
+		nodeassert.strictEqual(nearby([line(100, 400)], [line(2100, 2400)]), true);
+	});
+
+	it('is drawn at once when a selection of the same shape appears on another line', function () {
 		nodeassert.strictEqual(
 			nearby([line(100, 400)], [line(100, 400, 3000)]),
 			false,

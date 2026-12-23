@@ -74,9 +74,10 @@ class TextSelectionSection extends CanvasSectionObject {
 
 	/*
 		In a view drawn from vector primitives the selection glides to its new place when it
-		keeps its polygons and their corners and no corner moves far, as when Shift and an
-		arrow grow or shrink it on a line, so the eye follows the end that moves. A selection
-		that changes its shape, or one of the same shape elsewhere, is drawn at once.
+		keeps its polygons and their corners and every corner stays near its line, as when Shift
+		and an arrow grow or shrink it on a line, so the eye follows the end that moves. A corner
+		can move any distance along its line. A selection that changes its shape, or one of the
+		same shape on other lines, is drawn at once.
 	*/
 	private static nearby(
 		before: Array<Array<cool.SimplePoint>>,
@@ -86,13 +87,11 @@ class TextSelectionSection extends CanvasSectionObject {
 		return before.every((polygon, i) => {
 			const other = after[i];
 			if (polygon.length === 0 || polygon.length !== other.length) return false;
-			// A character or two is as far as a corner moves: twice the height of its
-			// polygon covers that in any font.
+			// A corner stays near its line when it moves up or down by at most twice the
+			// height of its polygon.
 			const reach = 2 * TextSelectionSection.heightOf(polygon);
 			return polygon.every(
-				(corner, j) =>
-					Math.abs(corner.x - other[j].x) <= reach &&
-					Math.abs(corner.y - other[j].y) <= reach,
+				(corner, j) => Math.abs(corner.y - other[j].y) <= reach,
 			);
 		});
 	}
