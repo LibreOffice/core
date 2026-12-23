@@ -859,222 +859,248 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
     // A shape text edit then reports every keystroke, which the entry for the edit draws.
     if (ScDrawLayer* pDrawLayer = mrDocShell.GetDocument().GetDrawLayer())
         pDrawLayer->SetDrawnFromModel(true);
-    const SCTAB nTab = rState.mnTab;
-    OString aTextEdits;
 
+    // A push goes to the clients that have the sheet.
+    if (bPush && !rState.maVerTracker.isServed())
+        return;
+
+    const Version nFrom = rState.maVerTracker.stepFrom(nSinceVersion, bPush);
+    const bool bDelta = nFrom != Version::Whole;
+
+    // A change only marked what may differ. The comparison decides whether
+    // the version counts up, so it runs before the version is read.
+    const std::set<BlockKey> aPartlyBuilt = resolveAll(rState, rBlocks, nFrom, bPush);
+    const OString aTextEdits = writeTextEdits(rState.mnTab);
+
+    // A push carries the blocks changed since the last one from their content, which a block
+    // built by a request in between may have dropped since.
+    if (bPush)
+    {
+        for (auto& [rKey, rBlock] : rState.maBlocks)
+        {
+            if (isPushed(rBlock, nFrom) && rBlock.maPacked.empty())
+                resolveBlock(rState, rKey);
+        }
+    }
+
+    // Skip a push that has nothing new to send.
+    if (bPush && !rState.maVerTracker.isChangedSince(nFrom) && !isPushDue(rState, aTextEdits))
+        return;
+
+    writeHeader(rWriter, rState, bDelta, nMode, rBlocks, bPush, oRequestId);
+    svx::vector::writeAnswerVersions(rWriter, nFrom, rState.maVerTracker.getVersion());
+    writeEntries(rWriter, rState, rBlocks, nFrom, bPush, aPartlyBuilt, aTextEdits);
+
+    rState.maVerTracker.noteWritten(bPush);
+    dropOldContent();
+}
+
+std::set<vector::BlockKey> VectorContent::resolveAll(SheetState& rState,
+                                                     const std::vector<BlockRequest>& rBlocks,
+                                                     Version nSince, bool bPush)
+{
     // The blocks asked for that were built only in the rows a view shows.
     std::set<BlockKey> aPartlyBuilt;
 
-    svx::vector::PartCallbacks aCallbacks;
-    aCallbacks.maResolve = [&](Version nSince)
+    // Hints only mark what may differ. Comparing the rewritten content decides on a new
+    // version.
+    resolveDirtyBlocks(rState, bPush);
+    std::optional<std::vector<BlockRange>> oShown;
+    for (const BlockRequest& rRequest : rBlocks)
     {
-        // Hints only mark what may differ. Comparing the rewritten content decides on a new
-        // version.
-        resolveDirtyBlocks(rState, bPush);
-        std::optional<std::vector<BlockRange>> oShown;
+        auto aIterator = rState.maBlocks.find(rRequest.maKey);
+        if (aIterator == rState.maBlocks.end())
+        {
+            if (!oShown)
+            {
+                // Another view may show only a few rows of a block that this client asks
+                // for ahead of its own view, so only the area of the asking view counts.
+                oShown.emplace();
+                if (auto* pViewShell = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+                    pViewShell && pViewShell->GetObjectShell() == &mrDocShell)
+                    addShownBlocks(*oShown, *pViewShell, rState.mnTab);
+            }
+            const BlockRowSet aRows = firstBuiltRows(rState, rRequest.maKey, *oShown);
+            resolveBlock(rState, rRequest.maKey, aRows);
+            if (aRows != BlockRowSet::all())
+                aPartlyBuilt.insert(rRequest.maKey);
+            continue;
+        }
+        const bool bNamedStale = aIterator->second.dirty() && aIterator->second.mbStaleSent;
+        resolveBlock(rState, rRequest.maKey);
+        if (bNamedStale)
+        {
+            BlockState& rBlock = aIterator->second;
+            rBlock.mnAskedVersion = rBlock.mnVersion;
+        }
+    }
+    // A whole answer compares every object and tracked change again, so a change that came
+    // without a hint shows too.
+    if (nSince == Version::Whole && !bPush)
+    {
+        rState.mbObjectsDirty = true;
+        rState.maTrackedChanges.markDirty();
+    }
+    resolveObjects(rState);
+    rState.maTrackedChanges.resolve(mrDocShell.GetDocument(), rState.mnTab, rState.maVerTracker,
+                                    bumpBlockOf(rState), [&rState](const BlockKey& rKey)
+                                    { return rState.maBlocks.contains(rKey); });
+    resolveSheet(rState);
+    return aPartlyBuilt;
+}
+
+bool VectorContent::isPushDue(const SheetState& rState, std::string_view rTextEdits)
+{
+    // A push also names the blocks that became stale since the last one, tells the rows and
+    // columns that moved, and carries a text edit that changed.
+    const bool bNewStale
+        = std::ranges::any_of(rState.maBlocks, [](const auto& rEntry)
+                              { return rEntry.second.dirty() && !rEntry.second.mbStaleSent; });
+    return rTextEdits != rState.maLastTextEdits || rState.mbTextEditChanged || bNewStale
+           || !rState.maShifts.empty();
+}
+
+void VectorContent::writeHeader(tools::JsonWriter& rWriter, const SheetState& rState, bool bDelta,
+                                sal_Int32 nMode, const std::vector<BlockRequest>& rBlocks,
+                                bool bPush, std::optional<sal_Int64> oRequestId) const
+{
+    svx::vector::writeAnswerHeader(rWriter, bDelta, nMode, rState.maPartId, maResources.getEpoch());
+    rWriter.put("docType", "spreadsheet");
+    if (oRequestId)
+        rWriter.put("requestId", *oRequestId);
+    if (!bPush)
+    {
+        // The blocks asked for, so the client knows which it has current even when it forgot
+        // the request before the answer came.
+        auto aAsked = rWriter.startArray("blocks");
         for (const BlockRequest& rRequest : rBlocks)
-        {
-            auto aIterator = rState.maBlocks.find(rRequest.maKey);
-            if (aIterator == rState.maBlocks.end())
-            {
-                if (!oShown)
-                {
-                    // Another view may show only a few rows of a block that this client asks
-                    // for ahead of its own view, so only the area of the asking view counts.
-                    oShown.emplace();
-                    if (auto* pViewShell = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
-                        pViewShell && pViewShell->GetObjectShell() == &mrDocShell)
-                        addShownBlocks(*oShown, *pViewShell, nTab);
-                }
-                const BlockRowSet aRows = firstBuiltRows(rState, rRequest.maKey, *oShown);
-                resolveBlock(rState, rRequest.maKey, aRows);
-                if (aRows != BlockRowSet::all())
-                    aPartlyBuilt.insert(rRequest.maKey);
-                continue;
-            }
-            const bool bNamedStale = aIterator->second.dirty() && aIterator->second.mbStaleSent;
-            resolveBlock(rState, rRequest.maKey);
-            if (bNamedStale)
-            {
-                BlockState& rBlock = aIterator->second;
-                rBlock.mnAskedVersion = rBlock.mnVersion;
-            }
-        }
-        // A whole answer compares every object and tracked change again, so a change that came
-        // without a hint shows too.
-        if (nSince == Version::Whole && !bPush)
-        {
-            rState.mbObjectsDirty = true;
-            rState.maTrackedChanges.markDirty();
-        }
-        resolveObjects(rState);
-        rState.maTrackedChanges.resolve(mrDocShell.GetDocument(), nTab, rState.maVerTracker,
-                                        bumpBlockOf(rState), [&rState](const BlockKey& rKey)
-                                        { return rState.maBlocks.contains(rKey); });
-        resolveSheet(rState);
-        aTextEdits = writeTextEdits(nTab);
+            rWriter.putSimpleValue(rRequest.maKey.toString());
+    }
+}
 
-        // A push carries the blocks changed since the last one from their content, which a block
-        // built by a request in between may have dropped since.
+// The order of the drawing objects follows the blocks, and a whole answer carries it too, so
+// it is written with the entries.
+void VectorContent::writeEntries(tools::JsonWriter& rWriter, SheetState& rState,
+                                 const std::vector<BlockRequest>& rBlocks, Version nSince,
+                                 bool bPush, const std::set<BlockKey>& rPartlyBuilt,
+                                 const OString& rTextEdits)
+{
+    auto isNew = [&](Version nVersion) { return nVersion > nSince; };
+
+    rWriter.put("blockRows", sal_Int32(constBlockRows));
+    rWriter.put("blockColumns", sal_Int32(constBlockColumns));
+
+    if (isNew(rState.maSheet.mnVersion))
+        rWriter.putRaw(Concat2View("\"sheet\": " + rState.maSheet.maContent));
+
+    // The text styles that the cell text written here names.
+    std::set<sal_Int32> aTextStyles;
+    {
+        auto aObjects = rWriter.startArray("objects");
         if (bPush)
         {
-            for (auto& [rKey, rBlock] : rState.maBlocks)
+            // A push carries each block with a part changed after the last push. A client
+            // holds a block from its first write or later, so parts of that write are left
+            // out, and a block built since the last push is not written. Neither are the
+            // parts a client asked for after a push had named the block stale.
+            for (const auto& [rKey, rBlock] : rState.maBlocks)
             {
-                if (isPushed(rBlock, nSince) && rBlock.maPacked.empty())
-                    resolveBlock(rState, rKey);
+                if (isPushed(rBlock, nSince))
+                    writeBlockEntry(rWriter, rState, rKey, rBlock, pushedFrom(rBlock, nSince),
+                                    aTextStyles);
             }
         }
-    };
-    aCallbacks.maIsPushDue = [&]()
-    {
-        // A push also names the blocks that became stale since the last one, tells the rows and
-        // columns that moved, and carries a text edit that changed.
-        const bool bNewStale
-            = std::ranges::any_of(rState.maBlocks, [](const auto& rEntry)
-                                  { return rEntry.second.dirty() && !rEntry.second.mbStaleSent; });
-        return aTextEdits != rState.maLastTextEdits || rState.mbTextEditChanged || bNewStale
-               || !rState.maShifts.empty();
-    };
-    aCallbacks.maWriteHeader = [&](bool bDelta)
-    {
-        svx::vector::writeAnswerHeader(rWriter, bDelta, nMode, rState.maPartId,
-                                       maResources.getEpoch());
-        rWriter.put("docType", "spreadsheet");
-        if (oRequestId)
-            rWriter.put("requestId", *oRequestId);
-        if (!bPush)
+        else
         {
-            // The blocks asked for, so the client knows which it has current even when it forgot
-            // the request before the answer came.
-            auto aAsked = rWriter.startArray("blocks");
+            // A pull carries the requested blocks, apart from those the client has up to date.
             for (const BlockRequest& rRequest : rBlocks)
-                rWriter.putSimpleValue(rRequest.maKey.toString());
-        }
-    };
-    // The order of the drawing objects follows the blocks, and a whole answer carries it too, so
-    // it is written with the entries.
-    aCallbacks.maWriteEntries = [&](Version nSince)
-    {
-        auto isNew = [&](Version nVersion) { return nVersion > nSince; };
-
-        rWriter.put("blockRows", sal_Int32(constBlockRows));
-        rWriter.put("blockColumns", sal_Int32(constBlockColumns));
-
-        if (isNew(rState.maSheet.mnVersion))
-            rWriter.putRaw(Concat2View("\"sheet\": " + rState.maSheet.maContent));
-
-        // The text styles that the cell text written here names.
-        std::set<sal_Int32> aTextStyles;
-        {
-            auto aObjects = rWriter.startArray("objects");
-            if (bPush)
             {
-                // A push carries each block with a part changed after the last push. A client
-                // holds a block from its first write or later, so parts of that write are left
-                // out, and a block built since the last push is not written. Neither are the
-                // parts a client asked for after a push had named the block stale.
-                for (const auto& [rKey, rBlock] : rState.maBlocks)
-                {
-                    if (isPushed(rBlock, nSince))
-                        writeBlockEntry(rWriter, rState, rKey, rBlock,
-                                        pushedFrom(rBlock, nSince), aTextStyles);
-                }
-            }
-            else
-            {
-                // A pull carries the requested blocks, apart from those the client has up to date.
-                for (const BlockRequest& rRequest : rBlocks)
-                {
-                    auto aIterator = rState.maBlocks.find(rRequest.maKey);
-                    if (aIterator == rState.maBlocks.end())
-                        continue;
-                    if (rRequest.mnClientVersion >= aIterator->second.mnVersion)
-                        continue;
-                    writeBlockEntry(rWriter, rState, rRequest.maKey, aIterator->second,
-                                    rRequest.mnClientVersion, aTextStyles);
-                }
-            }
-        }
-
-        if (!aTextStyles.empty())
-        {
-            auto aStyles = rWriter.startNode("textStyles");
-            for (const sal_Int32 nStyle : aTextStyles)
-                rWriter.putRaw(Concat2View("\"" + OString::number(nStyle)
-                                           + "\": " + maTextStyles.fieldsOf(nStyle)));
-        }
-
-        // A pull names the blocks that it built only in the rows a view shows, and the client asks
-        // for each of them again for the other rows.
-        if (!aPartlyBuilt.empty())
-        {
-            auto aStale = rWriter.startArray("stale");
-            for (const BlockKey& rKey : aPartlyBuilt)
-            {
-                // A block named twice in the request is built whole for the second time.
-                BlockState& rBlock = rState.maBlocks[rKey];
-                if (!rBlock.dirty())
+                auto aIterator = rState.maBlocks.find(rRequest.maKey);
+                if (aIterator == rState.maBlocks.end())
                     continue;
-                rWriter.putSimpleValue(rKey.toString());
+                if (rRequest.mnClientVersion >= aIterator->second.mnVersion)
+                    continue;
+                writeBlockEntry(rWriter, rState, rRequest.maKey, aIterator->second,
+                                rRequest.mnClientVersion, aTextStyles);
+            }
+        }
+    }
+
+    if (!aTextStyles.empty())
+    {
+        auto aStyles = rWriter.startNode("textStyles");
+        for (const sal_Int32 nStyle : aTextStyles)
+            rWriter.putRaw(Concat2View("\"" + OString::number(nStyle)
+                                       + "\": " + maTextStyles.fieldsOf(nStyle)));
+    }
+
+    // A pull names the blocks that it built only in the rows a view shows, and the client asks
+    // for each of them again for the other rows.
+    if (!rPartlyBuilt.empty())
+    {
+        auto aStale = rWriter.startArray("stale");
+        for (const BlockKey& rKey : rPartlyBuilt)
+        {
+            // A block named twice in the request is built whole for the second time.
+            BlockState& rBlock = rState.maBlocks[rKey];
+            if (!rBlock.dirty())
+                continue;
+            rWriter.putSimpleValue(rKey.toString());
+            rBlock.mbStaleSent = true;
+        }
+    }
+
+    // A push names the held blocks that were not built again since the last push, once. A
+    // client asks for the ones it shows, and does not take the versions of the pushes for
+    // them.
+    if (bPush)
+    {
+        writeStaleBlocks(rWriter, rState, nSince);
+        for (auto& [rKey, rBlock] : rState.maBlocks)
+        {
+            if (rBlock.dirty())
                 rBlock.mbStaleSent = true;
-            }
         }
+    }
 
-        // A push names the held blocks that were not built again since the last push, once. A
-        // client asks for the ones it shows, and does not take the versions of the pushes for
-        // them.
-        if (bPush)
+    // A push tells the rows and columns moved since the last one, once.
+    if (bPush && !rState.maShifts.empty())
+    {
+        auto aShifts = rWriter.startArray("shifts");
+        for (const Shift& rShift : rState.maShifts)
         {
-            writeStaleBlocks(rWriter, rState, nSince);
-            for (auto& [rKey, rBlock] : rState.maBlocks)
-            {
-                if (rBlock.dirty())
-                    rBlock.mbStaleSent = true;
-            }
+            auto aShift = rWriter.startStruct();
+            rWriter.put("axis", rShift.mbRows ? "rows" : "columns");
+            rWriter.put("at", sal_Int32(rShift.mnAt));
+            rWriter.put("by", sal_Int32(rShift.mnBy));
+            auto aAcross = rWriter.startArray("across");
+            rWriter.putSimpleValue(sal_Int32(rShift.mnAcrossFirst));
+            rWriter.putSimpleValue(sal_Int32(rShift.mnAcrossLast));
         }
+        rState.maShifts.clear();
+    }
 
-        // A push tells the rows and columns moved since the last one, once.
-        if (bPush && !rState.maShifts.empty())
-        {
-            auto aShifts = rWriter.startArray("shifts");
-            for (const Shift& rShift : rState.maShifts)
-            {
-                auto aShift = rWriter.startStruct();
-                rWriter.put("axis", rShift.mbRows ? "rows" : "columns");
-                rWriter.put("at", sal_Int32(rShift.mnAt));
-                rWriter.put("by", sal_Int32(rShift.mnBy));
-                auto aAcross = rWriter.startArray("across");
-                rWriter.putSimpleValue(sal_Int32(rShift.mnAcrossFirst));
-                rWriter.putSimpleValue(sal_Int32(rShift.mnAcrossLast));
-            }
-            rState.maShifts.clear();
-        }
+    if (isNew(rState.maObjectBlocks.mnVersion))
+        rWriter.putRaw(Concat2View("\"objectBlocks\": " + rState.maObjectBlocks.maContent));
+    if (isNew(rState.maTrackedChanges.blocksVersion()))
+        rState.maTrackedChanges.writeSheet(rWriter);
 
-        if (isNew(rState.maObjectBlocks.mnVersion))
-            rWriter.putRaw(Concat2View("\"objectBlocks\": " + rState.maObjectBlocks.maContent));
-        if (isNew(rState.maTrackedChanges.blocksVersion()))
-            rState.maTrackedChanges.writeSheet(rWriter);
+    if (isNew(rState.maVerTracker.getOrderVersion()))
+    {
+        auto aOrder = rWriter.startArray("drawOrder");
+        for (const sal_uInt64 nId : rState.maObjectOrder)
+            rWriter.putSimpleValue(sal_Int64(nId));
+    }
 
-        if (isNew(rState.maVerTracker.getOrderVersion()))
-        {
-            auto aOrder = rWriter.startArray("drawOrder");
-            for (const sal_uInt64 nId : rState.maObjectOrder)
-                rWriter.putSimpleValue(sal_Int64(nId));
-        }
+    // The text edits are always sent whole, so they list only the edits that are open.
+    rWriter.putRaw(Concat2View("\"textEdits\": " + rTextEdits));
 
-        // The text edits are always sent whole, so they list only the edits that are open.
-        rWriter.putRaw(Concat2View("\"textEdits\": " + aTextEdits));
-
-        // The text edits the readers hold go with the mark. The first pull sets the version
-        // pushes count from, and no client holds an older one.
-        if (bPush || !rState.maVerTracker.isServed())
-            rState.maLastTextEdits = aTextEdits;
-        if (bPush)
-            rState.mbTextEditChanged = false;
-    };
-
-    if (svx::vector::writePart(rWriter, rState.maVerTracker, nSinceVersion, bPush, aCallbacks))
-        dropOldContent();
+    // The text edits the readers hold go with the mark. The first pull sets the version
+    // pushes count from, and no client holds an older one.
+    if (bPush || !rState.maVerTracker.isServed())
+        rState.maLastTextEdits = rTextEdits;
+    if (bPush)
+        rState.mbTextEditChanged = false;
 }
 
 void VectorContent::writeBlockEntry(tools::JsonWriter& rWriter, const SheetState& rState,

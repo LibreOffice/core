@@ -167,11 +167,6 @@ public:
         return nFrom == Version::Whole || mnVersion > nFrom;
     }
 
-private:
-    friend SVXCORE_DLLPUBLIC bool writePart(tools::JsonWriter& rWriter,
-                                            PartVersionTracker& rVerTracker, Version nSinceVersion,
-                                            bool bPush, const PartCallbacks& rCallbacks);
-
     /** Moves the mark once an answer wrote the version. A push moves it to the version the push
         carried. A pull makes the part served, and moves the mark only when the part was not
         served before: nothing held the part then, and starting the mark at what the pull carried
@@ -180,6 +175,7 @@ private:
      */
     void noteWritten(bool bPush);
 
+private:
     Version mnVersion = Version::First;
     /// The version the part was last pushed at, or the one the first answer carried.
     Version mnLastSentVersion = Version::First;

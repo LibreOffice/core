@@ -356,6 +356,27 @@ private:
                                const std::vector<BlockRequest>& rBlocks, Version nSinceVersion,
                                bool bPush, std::optional<sal_Int64> oRequestId = std::nullopt);
 
+    /**
+     * Compare the sheet with what was written last, and count the version
+     * up for what differs. Return the requested blocks that were built only
+     * in the rows a view shows.
+     */
+    std::set<BlockKey> resolveAll(SheetState& rState, const std::vector<BlockRequest>& rBlocks,
+                                  Version nSince, bool bPush);
+
+    /** Check whether a push has something to send while the version is unchanged. */
+    static bool isPushDue(const SheetState& rState, std::string_view rTextEdits);
+
+    /** Write the fields that come before "from" and "version". */
+    void writeHeader(tools::JsonWriter& rWriter, const SheetState& rState, bool bDelta,
+                     sal_Int32 nMode, const std::vector<BlockRequest>& rBlocks, bool bPush,
+                     std::optional<sal_Int64> oRequestId) const;
+
+    /** Write the content of the sheet that is newer than nSince. */
+    void writeEntries(tools::JsonWriter& rWriter, SheetState& rState,
+                      const std::vector<BlockRequest>& rBlocks, Version nSince, bool bPush,
+                      const std::set<BlockKey>& rPartlyBuilt, const OString& rTextEdits);
+
     void listenToDrawLayer();
     /// Listen for the cells that get new results on the sheet with this GUID, which is at nTab.
     void listenToSheet(const tools::Guid& rGuid, SCTAB nTab);
