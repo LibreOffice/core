@@ -26,6 +26,17 @@
 #include <tools/helpers.hxx>
 #include <vcl/canvastools.hxx>
 
+namespace
+{
+Degree10 calcGradientAngle(basegfx::B2DVector aDirection)
+{
+    aDirection.normalize();
+    double fAngle(basegfx::rad2deg(atan2(aDirection.getY(), aDirection.getX())));
+    fAngle *= -10.0;
+    fAngle += 900.0;
+    return Degree10(basegfx::fround<sal_Int16>(basegfx::normalizeToRange(fAngle, 3600.0)));
+}
+}
 
 void GradTransformer::GradToVec(GradTransGradient const & rG, GradTransVector& rV, const SdrObject* pObj)
 {
@@ -221,17 +232,7 @@ void GradTransformer::VecToGrad(GradTransVector const & rV, GradTransGradient& r
                     aFullVec = aEndPos - aCenter;
                 }
 
-                aFullVec.normalize();
-
-                double fNewFullAngle(basegfx::rad2deg(atan2(aFullVec.getY(), aFullVec.getX())));
-                fNewFullAngle *= -10.0;
-                fNewFullAngle += 900.0;
-
-                // clip
-                fNewFullAngle = basegfx::normalizeToRange(fNewFullAngle, 3600.0);
-
-                // to int and set
-                Degree10 nNewAngle(basegfx::fround<sal_Int16>(fNewFullAngle));
+                Degree10 nNewAngle(calcGradientAngle(aFullVec));
 
                 if(nNewAngle != rGOld.aGradient.GetAngle())
                 {
@@ -298,16 +299,7 @@ void GradTransformer::VecToGrad(GradTransVector const & rV, GradTransGradient& r
                     rG.aGradient.SetBorder(static_cast<sal_uInt16>(nNewBorder));
                 }
 
-                aFullVec.normalize();
-                double fNewFullAngle(basegfx::rad2deg(atan2(aFullVec.getY(), aFullVec.getX())));
-                fNewFullAngle *= -10.0;
-                fNewFullAngle += 900.0;
-
-                // clip
-                fNewFullAngle = basegfx::normalizeToRange(fNewFullAngle, 3600.0);
-
-                // to int and set
-                const Degree10 nNewAngle(basegfx::fround<sal_Int16>(fNewFullAngle));
+                const Degree10 nNewAngle(calcGradientAngle(aFullVec));
 
                 if(nNewAngle != rGOld.aGradient.GetAngle())
                 {
@@ -385,16 +377,7 @@ void GradTransformer::VecToGrad(GradTransVector const & rV, GradTransGradient& r
 
                 // angle is not definitely necessary for these modes, but it makes
                 // controlling more fun for the user
-                aFullVec.normalize();
-                double fNewFullAngle(basegfx::rad2deg(atan2(aFullVec.getY(), aFullVec.getX())));
-                fNewFullAngle *= -10.0;
-                fNewFullAngle += 900.0;
-
-                // clip
-                fNewFullAngle = basegfx::normalizeToRange(fNewFullAngle, 3600.0);
-
-                // to int and set
-                const Degree10 nNewAngle(basegfx::fround<sal_Int16>(fNewFullAngle));
+                const Degree10 nNewAngle(calcGradientAngle(aFullVec));
 
                 if(nNewAngle != rGOld.aGradient.GetAngle())
                 {
@@ -472,16 +455,7 @@ void GradTransformer::VecToGrad(GradTransVector const & rV, GradTransGradient& r
 
                 // angle is not definitely necessary for these modes, but it makes
                 // controlling more fun for the user
-                aFullVec.normalize();
-                double fNewFullAngle(basegfx::rad2deg(atan2(aFullVec.getY(), aFullVec.getX())));
-                fNewFullAngle *= -10.0;
-                fNewFullAngle += 900.0;
-
-                // clip
-                fNewFullAngle = basegfx::normalizeToRange(fNewFullAngle, 3600.0);
-
-                // to int and set
-                const Degree10 nNewAngle(basegfx::fround<sal_Int16>(fNewFullAngle));
+                const Degree10 nNewAngle(calcGradientAngle(aFullVec));
 
                 if(nNewAngle != rGOld.aGradient.GetAngle())
                 {
