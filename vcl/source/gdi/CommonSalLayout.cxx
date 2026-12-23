@@ -45,7 +45,6 @@
 #include <hb-icu.h>
 #include <hb-aat.h>
 
-#include <algorithm>
 #include <map>
 #include <memory>
 #include <set>
