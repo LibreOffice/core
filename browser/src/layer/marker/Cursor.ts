@@ -273,7 +273,7 @@ class Cursor {
 				y = Math.round(this.rectangle.v1Y / app.dpiScale);
 			}
 
-			this.slideAlongTheLine();
+			this.glideAlongTheLine();
 			this.container.style.top = y + 'px';
 			this.container.style.left = this.transformX(x) + 'px';
 			this.container.style.zIndex = this.zIndex + '';
@@ -307,9 +307,9 @@ class Cursor {
 		app.layoutingService.appendLayoutingTask(() => this.showColor());
 	};
 
-	// In a vector view the caret slides a character or two along its line, so the eye follows
+	// In a vector view the caret glides a character or two along its line, so the eye follows
 	// it. Any other move, to another line, far along the line or of the view, is immediate.
-	private slideAlongTheLine() {
+	private glideAlongTheLine() {
 		const view = app.activeDocument.activeLayout.viewedRectangle;
 		const place = {
 			x: this.rectangle.x1,
@@ -323,27 +323,27 @@ class Cursor {
 		if (sameLine && last.x === place.x)
 			return;
 
-		// A character or two is as far as the caret slides: twice its height covers that in
+		// A character or two is as far as the caret glides: twice its height covers that in
 		// any font.
 		const short = sameLine && Math.abs(place.x - last.x) <= 2 * this.rectangle.height;
-		if (short && RenderManager.drawsSlidesFromVectors() && Cursor.slideTime > 0) {
-			this.container.style.transitionDuration = Cursor.slideTime + 'ms';
-			window.L.DomUtil.addClass(this.container, 'leaflet-cursor-slides');
+		if (short && RenderManager.drawsSlidesFromVectors() && Cursor.glideTime > 0) {
+			this.container.style.transitionDuration = Cursor.glideTime + 'ms';
+			window.L.DomUtil.addClass(this.container, 'leaflet-cursor-glides');
 		}
 		else {
 			this.container.style.transitionDuration = '';
-			window.L.DomUtil.removeClass(this.container, 'leaflet-cursor-slides');
+			window.L.DomUtil.removeClass(this.container, 'leaflet-cursor-glides');
 		}
 		this.lastPlace = place;
 	}
 
 	// How long the caret and the text selection usually take to move to a new place, in
 	// milliseconds.
-	static readonly usualSlideTime: number = 60;
+	static readonly usualGlideTime: number = 60;
 
 	// How long the caret and the text selection take to move to a new place, in milliseconds,
 	// 0 to move them at once.
-	static slideTime: number = Cursor.usualSlideTime;
+	static glideTime: number = Cursor.usualGlideTime;
 
 	static hotSpot = new Map<string, cool.Point>([['fill', new cool.Point(7, 16)]]);
 

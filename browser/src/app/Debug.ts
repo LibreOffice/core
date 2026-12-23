@@ -152,16 +152,16 @@ class DebugManager {
 	// The most changes in flight at a time that the tool sets.
 	private _mostInFlight: number = ChangeOutbox.usualMostInFlight;
 	public textWaitOn: boolean;
-	public slideOn: boolean;
-	// How long the caret and the text selection slide while the tool is on, in milliseconds.
-	private _slideMs: number = Cursor.usualSlideTime;
+	public glideOn: boolean;
+	// How long the caret and the text selection glide while the tool is on, in milliseconds.
+	private _glideMs: number = Cursor.usualGlideTime;
 	/// The longest round trip a drag runs on copies in the engine with, in milliseconds.
 	private _engineCopiesMs: number =
 		CloneInteraction.limit() || CloneInteraction.usualLimit;
-	public cellCursorSlideOn: boolean;
-	// How long the cell cursor slides while the tool is on, in milliseconds. It jumps while
+	public cellCursorGlideOn: boolean;
+	// How long the cell cursor glides while the tool is on, in milliseconds. It jumps while
 	// the tool is off.
-	private _cellCursorSlideMs: number = CellCursorSection.initialSlideTime;
+	private _cellCursorGlideMs: number = CellCursorSection.initialGlideTime;
 	// How long typed text waits to be combined while the tool is on, in milliseconds.
 	private _textWaitMs: number = 100;
 
@@ -751,25 +751,25 @@ class DebugManager {
 
 		if (vectorDocument)
 			this._addDebugTool({
-				name: 'Caret and selection slide',
+				name: 'Caret and selection glide',
 				category: 'Render',
 				startsOn: false,
 				dependsOn: 'Vector',
 				onAdd: function () {
-					self.slideOn = true;
-					Cursor.slideTime = self._slideMs;
+					self.glideOn = true;
+					Cursor.glideTime = self._glideMs;
 				},
 				onRemove: function () {
-					self.slideOn = false;
-					Cursor.slideTime = Cursor.usualSlideTime;
+					self.glideOn = false;
+					Cursor.glideTime = Cursor.usualGlideTime;
 				},
 				input: {
-					value: this._slideMs,
+					value: this._glideMs,
 					min: 0,
 					unit: 'ms',
 					onChange: function (value: number) {
-						self._slideMs = value;
-						if (self.slideOn) Cursor.slideTime = value;
+						self._glideMs = value;
+						if (self.glideOn) Cursor.glideTime = value;
 					},
 				},
 			});
@@ -816,26 +816,26 @@ class DebugManager {
 
 		if (docType === 'spreadsheet')
 			this._addDebugTool({
-				name: 'Cell cursor slide',
+				name: 'Cell cursor glide',
 				category: 'Functionality',
 				startsOn: true,
 				dependsOn: 'Local cell cursor',
 				onAdd: function () {
-					self.cellCursorSlideOn = true;
-					CellCursorSection.slideTime = self._cellCursorSlideMs;
+					self.cellCursorGlideOn = true;
+					CellCursorSection.glideTime = self._cellCursorGlideMs;
 				},
 				onRemove: function () {
 					// The cell cursor jumps while the tool is off.
-					self.cellCursorSlideOn = false;
-					CellCursorSection.slideTime = 0;
+					self.cellCursorGlideOn = false;
+					CellCursorSection.glideTime = 0;
 				},
 				input: {
-					value: this._cellCursorSlideMs,
+					value: this._cellCursorGlideMs,
 					min: 0,
 					unit: 'ms',
 					onChange: function (value: number) {
-						self._cellCursorSlideMs = value;
-						if (self.cellCursorSlideOn) CellCursorSection.slideTime = value;
+						self._cellCursorGlideMs = value;
+						if (self.cellCursorGlideOn) CellCursorSection.glideTime = value;
 					},
 				},
 			});

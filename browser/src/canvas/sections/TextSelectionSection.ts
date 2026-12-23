@@ -55,7 +55,7 @@ class TextSelectionSection extends CanvasSectionObject {
 	) {
 		const glides =
 			RenderManager.drawsSlidesFromVectors() &&
-			Cursor.slideTime > 0 &&
+			Cursor.glideTime > 0 &&
 			mode === this.mode &&
 			part === this.part &&
 			TextSelectionSection.nearby(this.polygons, polygons) &&
@@ -110,7 +110,7 @@ class TextSelectionSection extends CanvasSectionObject {
 		this.glideFrame = requestAnimationFrame(() => {
 			this.glideFrame = null;
 			app.sectionContainer.requestReDraw();
-			if (performance.now() - this.glideStart < Cursor.slideTime) this.glide();
+			if (performance.now() - this.glideStart < Cursor.glideTime) this.glide();
 		});
 	}
 
@@ -118,7 +118,7 @@ class TextSelectionSection extends CanvasSectionObject {
 	// ones while the selection glides, slowing down as it arrives, or the new ones.
 	private shownPolygons(now: number): Array<Array<cool.SimplePoint>> {
 		const from = this.glidesFrom;
-		const progress = (now - this.glideStart) / Cursor.slideTime;
+		const progress = (now - this.glideStart) / Cursor.glideTime;
 		if (!from || !(progress < 1)) {
 			this.glidesFrom = null;
 			return this.polygons;

@@ -298,17 +298,17 @@ describe(['tagdesktop'], 'Local cell cursor and selection', function() {
 		}.bind(this));
 	});
 
-	it('keeps the cell cursor sliding when its cell is reported again', function() {
+	it('keeps the cell cursor gliding when its cell is reported again', function() {
 		calcHelper.enterCellAddressAndConfirm(this.win, 'A1');
 
 		cy.then(function() {
 			var docLayer = this.win.app.map._docLayer;
 			var section = docLayer._cellCursorSection;
 			var sectionClass = section.constructor;
-			var slideTime = sectionClass.slideTime;
+			const glideTime = sectionClass.glideTime;
 
-			// Make the slide long enough to still run at the checks below.
-			sectionClass.slideTime = 60000; // 60 seconds
+			// Make the glide long enough to still run at the checks below.
+			sectionClass.glideTime = 60000; // 60 seconds
 
 			// Move to C3; the cursor should be drawn on its way there.
 			docLayer.setCellCursor({ col: 2, row: 2 });
@@ -316,13 +316,13 @@ describe(['tagdesktop'], 'Local cell cursor and selection', function() {
 			expect(section.getDrawnRectangle().x1).to.be.lessThan(target.x1);
 
 			// Set the cursor on C3 again, as a second report of the same
-			// move from the engine does; the slide should continue.
+			// move from the engine does. The glide should continue.
 			docLayer.setCellCursor({ col: 2, row: 2 });
 			expect(section.getDrawnRectangle().x1).to.be.lessThan(target.x1);
 
-			// End the slide; the cursor should be drawn on C3.  Hiding the
-			// cursor first prevents the cursor from sliding.
-			sectionClass.slideTime = slideTime;
+			// End the glide. The cursor should be drawn on C3. Hiding the
+			// cursor first prevents the cursor from gliding.
+			sectionClass.glideTime = glideTime;
 			docLayer.setCellCursor(null); // hide the cursor
 			docLayer.setCellCursor({ col: 2, row: 2 });
 			expect(section.getDrawnRectangle().x1).to.equal(target.x1);

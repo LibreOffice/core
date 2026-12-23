@@ -2003,14 +2003,13 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		const sameSheet = sheet === app.calc.cellCursor.sheet;
 		app.calc.cellCursor.sheet = sheet;
 
-		// Slide the cursor to another cell.  Keep the slide running if an
-		// updated cell cursor position is the same as the current cell
-		// position.
+		// Glide the cursor to another cell. Keep the glide running if an updated cell
+		// cursor position is the same as the current cell position.
 		if (!cell || !drawnBefore || !sameSheet)
 			// The cursor is or was not visible, or it changed sheets.
-			this._cellCursorSection.endSlide();
+			this._cellCursorSection.endGlide();
 		else if (!sameAddress)
-			this._cellCursorSection.startSlideFrom(drawnBefore);
+			this._cellCursorSection.startGlideFrom(drawnBefore);
 
 		var isFollowingOwnCursor = parseInt(app.getFollowedViewId()) === parseInt(this._viewId);
 		var notJump = sameAddress || !isFollowingOwnCursor;

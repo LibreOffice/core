@@ -65,28 +65,28 @@ class CellCursorSection extends CanvasSectionObject {
 	}
 
 	/**
-	 * How long the cursor takes to slide to another cell at the start, in
+	 * How long the cursor takes to glide to another cell at the start, in
 	 * milliseconds.
 	 */
-	public static readonly initialSlideTime: number = 100;
+	public static readonly initialGlideTime: number = 100;
 
 	/**
-	 * How long the cursor takes to slide to another cell, in milliseconds;
-	 * 0 makes it jump.
+	 * How long the cursor takes to glide to another cell, in milliseconds. A
+	 * time of 0 makes it jump.
 	 */
-	public static slideTime: number = CellCursorSection.initialSlideTime;
+	public static glideTime: number = CellCursorSection.initialGlideTime;
 
 	/**
-	 * The rectangle that the cursor slides from, or null while the cursor is
-	 * not sliding.
+	 * The rectangle that the cursor glides from, or null while the cursor is
+	 * not gliding.
 	 */
-	private slideFrom: cool.SimpleRectangle | null = null;
+	private glideFrom: cool.SimpleRectangle | null = null;
 
-	/** The time the slide started, as performance.now() gives it. */
-	private slideStart: number = 0;
+	/** The time the glide started, as performance.now() gives it. */
+	private glideStart: number = 0;
 
-	/** The animation frame that draws the slide next, or null. */
-	private slideFrame: number | null = null;
+	/** The animation frame that draws the glide next, or null. */
+	private glideFrame: number | null = null;
 
 	/**
 	 * Get a rectangle on the way between two. Progress runs from 0 to 1, and
@@ -100,7 +100,7 @@ class CellCursorSection extends CanvasSectionObject {
 		progress: number,
 	): cool.SimpleRectangle {
 		if (Number.isNaN(progress) || progress < 0 || progress > 1)
-			throw new Error('Slide progress out of range: ' + progress);
+			throw new Error('Glide progress out of range: ' + progress);
 
 		const eased = 1 - (1 - progress) * (1 - progress);
 		const x = from.x1 + (to.x1 - from.x1) * eased;
@@ -112,7 +112,7 @@ class CellCursorSection extends CanvasSectionObject {
 
 	/**
 	 * Get the rectangle that the cursor is drawn at now: on its way while
-	 * it slides, otherwise its own. Null when the cursor is not visible.
+	 * it glides, otherwise its own. Null when the cursor is not visible.
 	 */
 	public getDrawnRectangle(): cool.SimpleRectangle | null {
 		if (!app.calc.cellCursor.visible) return null;
@@ -120,90 +120,90 @@ class CellCursorSection extends CanvasSectionObject {
 		const target =
 			app.calc.cellCursor.rectangle ?? new cool.SimpleRectangle(0, 0, 0, 0);
 
-		const slideTime = CellCursorSection.slideTime;
-		if (!this.slideFrom || slideTime <= 0)
-			// No slide runs, or the slide was turned off.
+		const glideTime = CellCursorSection.glideTime;
+		if (!this.glideFrom || glideTime <= 0)
+			// No glide runs, or the glide was turned off.
 			return target.clone();
 
-		const progress = (performance.now() - this.slideStart) / slideTime;
+		const progress = (performance.now() - this.glideStart) / glideTime;
 		if (progress >= 1)
-			// The slide has run its course.
+			// The glide has run its course.
 			return target.clone();
 
-		return CellCursorSection.interpolate(this.slideFrom, target, progress);
+		return CellCursorSection.interpolate(this.glideFrom, target, progress);
 	}
 
 	/**
-	 * Start a slide from the given rectangle to the rectangle that the cursor
+	 * Start a glide from the given rectangle to the rectangle that the cursor
 	 * has now, app.calc.cellCursor.rectangle. The cursor jumps when the move
-	 * does not allow a slide.
+	 * does not allow a glide.
 	 */
-	public startSlideFrom(from: cool.SimpleRectangle): void {
-		this.slideFrom = null;
-		this.slideStart = performance.now();
+	public startGlideFrom(from: cool.SimpleRectangle): void {
+		this.glideFrom = null;
+		this.glideStart = performance.now();
 
-		if (!this.canSlideFrom(from))
+		if (!this.canGlideFrom(from))
 			return;
 
-		this.slideFrom = from.clone();
+		this.glideFrom = from.clone();
 
 		// Keep the fill handle on the cursor from the first frame on.
 		this.placeFillHandle();
-		this.drawSlide();
+		this.drawGlide();
 	}
 
-	/** End the slide, if one runs; the cursor is drawn on its cell. */
-	public endSlide(): void {
-		this.slideFrom = null;
+	/** End the glide, if one runs. The cursor is then drawn on its cell. */
+	public endGlide(): void {
+		this.glideFrom = null;
 	}
 
 	/**
-	 * Test whether the cursor can actually slide from the specified rectangle
+	 * Test whether the cursor can actually glide from the specified rectangle
 	 * to the current cursor position.
 	 */
-	private canSlideFrom(from: cool.SimpleRectangle): boolean {
+	private canGlideFrom(from: cool.SimpleRectangle): boolean {
 		const target = app.calc.cellCursor.rectangle;
 		if (!target || !app.calc.cellCursor.visible)
-			// There is no cursor to slide.
+			// There is no cursor to glide.
 			return false;
 
 		if (!LocalCellCursor.isEnabled())
-			// The cursor slides only in the local mode.
+			// The cursor glides only in the local mode.
 			return false;
 
-		if (CellCursorSection.slideTime <= 0)
-			// The slide is turned off.
+		if (CellCursorSection.glideTime <= 0)
+			// The glide is turned off.
 			return false;
 
 		if (DomUtil.prefersReducedMotion())
 			return false;
 
 		// Both source and target must be in the same visible frame for the
-		// sliding to happen.
+		// gliding to happen.
 		const fromInView = app.isRectangleVisibleInTheDisplayedArea(from.toArray());
 		const targetInView = app.isRectangleVisibleInTheDisplayedArea(target.toArray());
 		return fromInView && targetInView;
 	}
 
-	/** Draw the canvas again on every frame until the slide is over. */
-	private drawSlide(): void {
-		if (this.slideFrame !== null)
+	/** Draw the canvas again on every frame until the glide is over. */
+	private drawGlide(): void {
+		if (this.glideFrame !== null)
 			// A frame is already scheduled - bail out.
 			return;
 
-		this.slideFrame = requestAnimationFrame(() => {
-			this.slideFrame = null;
-			const running = performance.now() - this.slideStart < CellCursorSection.slideTime;
+		this.glideFrame = requestAnimationFrame(() => {
+			this.glideFrame = null;
+			const running = performance.now() - this.glideStart < CellCursorSection.glideTime;
 			if (!running)
-				// The time is up - end the slide animation.
-				this.slideFrom = null;
+				// The time is up - end the glide animation.
+				this.glideFrom = null;
 
 			this.placeFillHandle();
 			app.sectionContainer.requestReDraw();
 
 			if (running)
 				// Schedule the next frame.
-				this.drawSlide();
+				this.drawGlide();
 		});
 	}
 
