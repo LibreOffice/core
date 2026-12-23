@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 19:34+0100\n"
+"POT-Creation-Date: 2026-12-23 16:26+0100\n"
 "PO-Revision-Date: 2026-04-23 22:09+0000\n"
 "Last-Translator: Adolfo Jayme Barrientos <fitojb@ubuntu.com>\n"
 "Language-Team: Aragonese <https://hosted.weblate.org/projects/collabora-"
@@ -113,7 +113,7 @@ msgid "PID"
 msgstr "PID"
 
 #: admin/admin.strings.js:37 admin/src/AdminClusterOverview.js:352
-#: src/control/Control.BackstageView.ts:1502
+#: src/control/Control.BackstageView.ts:1500
 msgid "Document"
 msgstr "Documento"
 
@@ -167,18 +167,18 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:6477
 #: admin/src/integrator/WordBook.ts:394 admin/src/integrator/Xcu.ts:681
 #: src/canvas/sections/CommentListSection.ts:983
-#: src/canvas/sections/CommentSection.ts:213
-#: src/canvas/sections/CommentSection.ts:783
-#: src/canvas/sections/CommentSection.ts:1959
-#: src/control/Control.BackstageView.ts:233
-#: src/control/Control.Notebookbar.js:889
+#: src/canvas/sections/CommentSection.ts:217
+#: src/canvas/sections/CommentSection.ts:787
+#: src/canvas/sections/CommentSection.ts:1963
+#: src/control/Control.BackstageView.ts:236
+#: src/control/Control.Notebookbar.js:924
 #: src/control/Control.NotebookbarBuilder.js:207
-#: src/control/Control.NotebookbarBuilder.js:575
+#: src/control/Control.NotebookbarBuilder.js:570
 #: src/control/Control.NotebookbarDraw.js:29
 #: src/control/Control.NotebookbarDraw.js:196
 #: src/control/Control.NotebookbarImpress.js:30 src/control/Permission.js:1000
 #: src/control/Permission.js:1062 src/control/Permission.js:1214
-#: src/map/handler/Map.Settings.ts:256
+#: src/map/handler/Map.Settings.ts:267
 msgid "Save"
 msgstr "Alzar"
 
@@ -270,8 +270,8 @@ msgstr ""
 #: src/control/Control.AlertDialog.js:115
 #: src/control/backstage/CloudDialogs.tsx:318
 #: src/control/Control.VersionHistory.js:88
-#: src/control/Control.MobileWizardWindow.js:280
-#: src/control/Control.UIManager.ts:3751 src/control/Control.Zotero.js:191
+#: src/control/Control.MobileWizardWindow.js:278
+#: src/control/Control.UIManager.ts:3804 src/control/Control.Zotero.js:191
 #: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1087
 #: src/app/Socket.ts:2808 src/app/Socket.ts:3233 src/app/Socket.ts:3244
 #: welcome/welcome.html%2Bhtml.body.button:53-3
@@ -290,7 +290,7 @@ msgstr "Información d'a versión"
 msgid "License"
 msgstr ""
 
-#: admin/admin.strings.js:72 src/control/Control.BackstageView.ts:325
+#: admin/admin.strings.js:72 src/control/Control.BackstageView.ts:323
 #: src/control/Control.Menubar.ts:496 src/control/Control.Menubar.ts:717
 #: src/control/Control.Menubar.ts:891 src/control/Control.Menubar.ts:1218
 #: src/control/Control.Menubar.ts:1276 src/control/Control.Menubar.ts:1334
@@ -342,26 +342,26 @@ msgstr ""
 #: src/control/Control.DocumentRepair.js:77
 #: src/control/Control.ESignatureDialog.ts:132
 #: src/control/Control.LanguageDialog.js:120
-#: src/control/Control.PartsPreview.js:2380
-#: src/control/Control.PartsPreview.js:2534
+#: src/control/Control.PartsPreview.js:2385
+#: src/control/Control.PartsPreview.js:2539 src/slideimport/SlideLinks.ts:1449
 #: src/control/Control.ServerAuditDialog.ts:404
 #: src/control/Control.TableStylesDialog.ts:83 src/control/Control.Tabs.js:724
 #: src/control/Control.Tabs.js:733 src/control/Control.Tabs.js:772
 #: src/control/Control.Tabs.js:776 src/control/Control.Zotero.js:365
-#: src/control/Control.Zotero.js:411 src/control/Parts.js:713
+#: src/control/Control.Zotero.js:411 src/control/Parts.js:717
 #: src/control/Permission.js:145 src/control/Permission.js:155
 #: src/control/Permission.js:419 src/control/Toolbar.js:340
 #: src/control/Toolbar.js:880 src/app/Socket.ts:1153 src/app/Socket.ts:2187
 #: src/app/Socket.ts:2372 src/app/Socket.ts:3132 src/app/Socket.ts:3147
 #: src/app/Socket.ts:3285 src/main.js:149 src/main.js:152 src/main.js:775
-#: src/map/Clipboard.js:1714 src/map/handler/Map.Feedback.js:103
+#: src/map/Clipboard.js:1752 src/map/handler/Map.Feedback.js:103
 #: src/map/handler/Map.SlideShow.js:60 src/map/handler/Map.SlideShow.js:177
 #: src/map/handler/Map.SlideShow.js:305 src/map/handler/Map.SlideShow.js:316
 #: src/map/handler/Map.WOPI.js:971 src/map/handler/Map.WOPI.js:1088
-#: src/slideshow/SlideShowPresenter.ts:1650
-#: src/slideshow/SlideShowPresenter.ts:1665
-#: src/slideshow/SlideShowPresenter.ts:1680
-#: src/slideshow/SlideShowPresenter.ts:1706
+#: src/slideshow/SlideShowPresenter.ts:1644
+#: src/slideshow/SlideShowPresenter.ts:1659
+#: src/slideshow/SlideShowPresenter.ts:1674
+#: src/slideshow/SlideShowPresenter.ts:1700
 #: src/control/Control.Extension.ts:1961
 msgid "OK"
 msgstr "Acceptar"
@@ -372,10 +372,10 @@ msgstr "Acceptar"
 #: admin/src/integrator/WordBook.ts:386
 #: src/control/VideoBackgroundDialog.ts:113
 #: src/canvas/sections/CommentListSection.ts:978
-#: src/canvas/sections/CommentSection.ts:212
-#: src/canvas/sections/CommentSection.ts:215
-#: src/canvas/sections/CommentSection.ts:1960
-#: src/canvas/sections/CommentSection.ts:1965
+#: src/canvas/sections/CommentSection.ts:216
+#: src/canvas/sections/CommentSection.ts:219
+#: src/canvas/sections/CommentSection.ts:1964
+#: src/canvas/sections/CommentSection.ts:1969
 #: src/control/Control.AIChatSidebar.ts:1442
 #: src/control/Control.AIChatSidebar.ts:1444
 #: src/control/Control.AIChatSidebar.ts:1536
@@ -392,15 +392,15 @@ msgstr "Acceptar"
 #: src/control/Control.DownloadProgress.js:81
 #: src/control/Control.VersionHistory.js:255
 #: src/control/Control.LanguageDialog.js:114
-#: src/control/Control.MobileTopBar.ts:43
+#: src/control/Control.MobileTopBar.ts:43 src/slideimport/SlideLinks.ts:967
 #: src/control/Control.TableStylesDialog.ts:78
-#: src/control/Control.UIManager.ts:3177 src/control/Control.UIManager.ts:3272
-#: src/control/Control.UIManager.ts:3438 src/control/Control.UIManager.ts:3530
-#: src/control/Control.UIManager.ts:3715 src/control/Control.Zotero.js:360
-#: src/control/Parts.js:708 src/control/Permission.js:947
+#: src/control/Control.UIManager.ts:3230 src/control/Control.UIManager.ts:3325
+#: src/control/Control.UIManager.ts:3491 src/control/Control.UIManager.ts:3583
+#: src/control/Control.UIManager.ts:3768 src/control/Control.Zotero.js:360
+#: src/control/Parts.js:712 src/control/Permission.js:947
 #: src/control/Permission.js:1060 src/control/Permission.js:1131
 #: src/control/Permission.js:1212 src/app/Socket.ts:2118
-#: src/map/handler/Map.Settings.ts:251 src/control/Control.Extension.ts:1962
+#: src/map/handler/Map.Settings.ts:262 src/control/Control.Extension.ts:1962
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -627,10 +627,10 @@ msgstr ""
 #: src/control/Control.Menubar.ts:769 src/control/Control.Menubar.ts:962
 #: src/control/Control.Menubar.ts:1260 src/control/Control.Menubar.ts:1305
 #: src/control/Control.Menubar.ts:1362 src/control/Control.Menubar.ts:1416
-#: src/control/Control.NotebookbarCalc.js:1740
-#: src/control/Control.NotebookbarDraw.js:601
-#: src/control/Control.NotebookbarImpress.js:902
-#: src/control/Control.NotebookbarWriter.js:1933
+#: src/control/Control.NotebookbarCalc.js:1734
+#: src/control/Control.NotebookbarDraw.js:595
+#: src/control/Control.NotebookbarImpress.js:896
+#: src/control/Control.NotebookbarWriter.js:1927
 msgid "Dark Mode"
 msgstr ""
 
@@ -672,8 +672,8 @@ msgid "Show Formatting Marks"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:854
-#: src/control/Control.NotebookbarWriter.js:2479
-#: src/control/Control.NotebookbarWriter.js:2495
+#: src/control/Control.NotebookbarWriter.js:2473
+#: src/control/Control.NotebookbarWriter.js:2489
 #: src/control/jsdialog/Widget.HTMLContent.ts:52
 msgid "Show Comments"
 msgstr ""
@@ -683,8 +683,8 @@ msgid "Accessibility Checker"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:856
-#: src/control/Control.NavigatorPanel.ts:49
-#: src/control/Control.NavigatorPanel.ts:350
+#: src/control/Control.NavigatorPanel.ts:53
+#: src/control/Control.NavigatorPanel.ts:353
 msgid "Navigator"
 msgstr ""
 
@@ -698,20 +698,20 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:861
 #: src/control/Control.Menubar.ts:227 src/control/Control.Menubar.ts:966
-#: src/control/Control.NotebookbarCalc.js:3014
+#: src/control/Control.NotebookbarCalc.js:3008
 #: src/control/Control.NotebookbarWriter.js:1200
 msgid "Style List"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:864
 #: src/control/Control.NotebookbarCalc.js:1231
-#: src/control/Control.NotebookbarDraw.js:560
-#: src/control/Control.NotebookbarImpress.js:860
+#: src/control/Control.NotebookbarDraw.js:554
+#: src/control/Control.NotebookbarImpress.js:854
 msgid "Grid"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:865
-#: src/control/Control.BackstageView.ts:259
+#: src/control/Control.BackstageView.ts:262
 msgid "Print"
 msgstr ""
 
@@ -722,7 +722,7 @@ msgid "Other"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:867
-#: src/control/Control.NotebookbarImpress.js:872
+#: src/control/Control.NotebookbarImpress.js:866
 msgid "Show Grid"
 msgstr ""
 
@@ -761,14 +761,14 @@ msgid "Show Boundaries"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:876
-#: src/control/Control.BackstageView.ts:1498
+#: src/control/Control.BackstageView.ts:1496
 #: src/control/backstage/TemplatesView.tsx:183
 msgid "Drawing"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:877
-#: src/control/Control.NotebookbarDraw.js:1284
-#: src/control/Control.NotebookbarDraw.js:1565
+#: src/control/Control.NotebookbarDraw.js:1278
+#: src/control/Control.NotebookbarDraw.js:1559
 #: src/control/Control.NotebookbarWriter.js:1334
 msgid "Page"
 msgstr "Pachina"
@@ -819,7 +819,7 @@ msgid "From printer setup"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:888
-#: src/control/Control.BackstageView.ts:1497
+#: src/control/Control.BackstageView.ts:1495
 #: src/control/backstage/TemplatesView.tsx:182
 msgid "Presentation"
 msgstr "Presentación"
@@ -835,8 +835,8 @@ msgid "Handouts"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:891
-#: src/control/Control.NavigatorPanel.ts:227
-#: src/control/Control.TopToolbar.js:609
+#: src/control/Control.NavigatorPanel.ts:230
+#: src/control/Control.TopToolbar.js:610
 msgid "Outline"
 msgstr ""
 
@@ -1085,10 +1085,7 @@ msgid "Notebookbar View"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3016
-#: src/control/Control.NotebookbarCalc.js:1699
-#: src/control/Control.NotebookbarDraw.js:514
-#: src/control/Control.NotebookbarImpress.js:786
-#: src/control/Control.NotebookbarWriter.js:1862
+#: src/control/Control.Notebookbar.js:1426
 msgid "Compact View"
 msgstr ""
 
@@ -1098,16 +1095,16 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3207
 #: src/app/HandleGroups.ts:2276 src/app/HandleGroups.ts:3172
-#: src/canvas/sections/CommentSection.ts:1871
-#: src/canvas/sections/CommentSection.ts:1876
+#: src/canvas/sections/CommentSection.ts:1875
+#: src/canvas/sections/CommentSection.ts:1880
 #: src/control/Control.AIChatSidebar.ts:1543
 #: src/control/Control.AIChatSidebar.ts:2248
 #: src/control/backstage/CloudDialogs.tsx:273
 #: src/control/Control.VersionHistory.js:254
-#: src/control/Control.PartsPreview.js:2377
+#: src/control/Control.PartsPreview.js:2382
 #: src/control/jsdialog/Control.ContextMenu.ts:549
 #: src/control/jsdialog/Definitions.DialogModification.ts:185
-#: src/docdispatcher.ts:1163
+#: src/docdispatcher.ts:1226
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -1118,7 +1115,7 @@ msgid ""
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3233
-#: src/control/Control.BackstageView.ts:1514 src/control/Permission.js:329
+#: src/control/Control.BackstageView.ts:1512 src/control/Permission.js:329
 msgid "Edit"
 msgstr "Editar"
 
@@ -1166,7 +1163,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3506
 #: admin/src/integrator/AdminIntegratorSettings.ts:6099
-#: src/control/Control.BackstageView.ts:275
+#: src/control/Control.BackstageView.ts:278
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
@@ -1300,7 +1297,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4028
 #: src/control/Control.NotebookbarCalc.js:1048
-#: src/control/jsdialog/Definitions.Menu.ts:2475
+#: src/control/jsdialog/Definitions.Menu.ts:2496
 msgid "Default"
 msgstr ""
 
@@ -1902,7 +1899,7 @@ msgid "Default connector entry points cannot be edited."
 msgstr ""
 
 #: src/app/HandleGroups.ts:2598 src/app/HandleGroups.ts:3825
-#: src/control/jsdialog/Definitions.Menu.ts:2539
+#: src/control/jsdialog/Definitions.Menu.ts:2560
 msgid "Add Point"
 msgstr ""
 
@@ -1942,23 +1939,23 @@ msgstr ""
 msgid "Open Path"
 msgstr ""
 
-#: src/app/HandleGroups.ts:3830 src/control/jsdialog/Definitions.Menu.ts:2552
+#: src/app/HandleGroups.ts:3830 src/control/jsdialog/Definitions.Menu.ts:2573
 msgid "Close Path"
 msgstr ""
 
-#: src/app/HandleGroups.ts:3837 src/control/jsdialog/Definitions.Menu.ts:2561
+#: src/app/HandleGroups.ts:3837 src/control/jsdialog/Definitions.Menu.ts:2582
 msgid "Simplify Curves"
 msgstr ""
 
-#: src/app/HandleGroups.ts:3843 src/control/jsdialog/Definitions.Menu.ts:2566
+#: src/app/HandleGroups.ts:3843 src/control/jsdialog/Definitions.Menu.ts:2587
 msgid "Simplify All"
 msgstr ""
 
-#: src/app/LOUtil.ts:1847
+#: src/app/LOUtil.ts:1850
 msgid "{0} website, opens in new tab"
 msgstr ""
 
-#: src/app/LOUtil.ts:1850
+#: src/app/LOUtil.ts:1853
 msgid "file type icon"
 msgstr ""
 
@@ -2040,7 +2037,7 @@ msgstr ""
 
 #: src/control/VideoBackgroundDialog.ts:72
 #: src/control/VideoBackgroundDialog.ts:83
-#: src/control/Control.NotebookbarImpress.js:2185
+#: src/control/Control.NotebookbarImpress.js:2187
 msgid "Background Video"
 msgstr ""
 
@@ -2053,6 +2050,7 @@ msgid "Choose Your Own Video..."
 msgstr ""
 
 #: src/control/VideoBackgroundDialog.ts:117
+#: src/control/Control.SlideLinkCompare.tsx:871
 msgid "Apply"
 msgstr ""
 
@@ -2079,121 +2077,124 @@ msgstr ""
 
 #: src/canvas/sections/CommentListSection.ts:2352
 #: src/control/Control.SlideLinkToolbar.tsx:176
-#: src/control/LinkedChapters.tsx:148 src/slideimport/SlideLinks.ts:550
+#: src/control/Control.SlideLinkCompare.tsx:1026
+#: src/control/LinkedChapters.tsx:237 src/slideimport/SlideLinks.ts:945
+#: src/slideimport/SlideLinks.ts:969
 msgid "Update"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:45
+#: src/canvas/sections/CommentSection.ts:49
 msgid "Edit comment"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:46
+#: src/canvas/sections/CommentSection.ts:50
 msgid "Reply comment"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:47
+#: src/canvas/sections/CommentSection.ts:51
 msgid "Open menu"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:216
-#: src/canvas/sections/CommentSection.ts:787
-#: src/canvas/sections/CommentSection.ts:1384
-#: src/canvas/sections/CommentSection.ts:1964
+#: src/canvas/sections/CommentSection.ts:220
+#: src/canvas/sections/CommentSection.ts:791
+#: src/canvas/sections/CommentSection.ts:1388
+#: src/canvas/sections/CommentSection.ts:1968
 msgid "Reply"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:351
+#: src/canvas/sections/CommentSection.ts:355
 msgid "comment"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:588
+#: src/canvas/sections/CommentSection.ts:592
 msgid "Press Ctrl + Enter to post"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:606
+#: src/canvas/sections/CommentSection.ts:610
 msgid "Reply to {0}"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:676
-#: src/canvas/sections/CommentSection.ts:677
+#: src/canvas/sections/CommentSection.ts:680
+#: src/canvas/sections/CommentSection.ts:681
 msgid "Accept change"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:683
-#: src/canvas/sections/CommentSection.ts:684
+#: src/canvas/sections/CommentSection.ts:687
+#: src/canvas/sections/CommentSection.ts:688
 msgid "Reject change"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:708
+#: src/canvas/sections/CommentSection.ts:712
 msgid "Resolved"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:718
+#: src/canvas/sections/CommentSection.ts:722
 msgid "Removed"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1371
+#: src/canvas/sections/CommentSection.ts:1375
 #: src/control/jsdialog/Widget.Comment.ts:177
 #: src/layer/marker/TextInput.js:613 src/layer/marker/TextInput.js:629
-#: src/layer/tile/CanvasTileLayer.js:4320
-#: src/layer/tile/CanvasTileLayer.js:4331
+#: src/layer/tile/CanvasTileLayer.js:4339
+#: src/layer/tile/CanvasTileLayer.js:4350
 msgid "Comment"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1381
+#: src/canvas/sections/CommentSection.ts:1385
 msgid "Modify"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1387
+#: src/canvas/sections/CommentSection.ts:1391
 #: src/control/Control.CleanupSidebar.ts:389
 #: src/control/backstage/MyTemplatesView.tsx:267
 #: src/control/backstage/CloudDialogs.tsx:82
 #: src/control/Notebookbar.ImpressAnimationTab.ts:83
+#: src/control/Control.SlideLinkCompare.tsx:1026
 msgid "Remove"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1391
+#: src/canvas/sections/CommentSection.ts:1395
 msgid "Remove Thread"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1398
+#: src/canvas/sections/CommentSection.ts:1402
 msgid "Resolve"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1398
+#: src/canvas/sections/CommentSection.ts:1402
 msgid "Unresolve"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1405
+#: src/canvas/sections/CommentSection.ts:1409
 msgid "Unresolve Thread"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1405
+#: src/canvas/sections/CommentSection.ts:1409
 msgid "Resolve Thread"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1411
+#: src/canvas/sections/CommentSection.ts:1415
 msgid "Promote to top comment"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1416
+#: src/canvas/sections/CommentSection.ts:1420
 msgid "Show on the side"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1416
+#: src/canvas/sections/CommentSection.ts:1420
 msgid "Open in full view"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1423
+#: src/canvas/sections/CommentSection.ts:1427
 msgid "Show in navigator"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1841
+#: src/canvas/sections/CommentSection.ts:1845
 msgid "Press Ctrl + Enter to post, or %1 to discard"
 msgstr ""
 
-#: src/canvas/sections/CommentSection.ts:1870
-#: src/canvas/sections/CommentSection.ts:1875
+#: src/canvas/sections/CommentSection.ts:1874
+#: src/canvas/sections/CommentSection.ts:1879
 #: src/control/Control.SaveState.tsx:160
 #, fuzzy
 msgid "Saved"
@@ -2301,12 +2302,12 @@ msgid "Help fix this error with AI"
 msgstr ""
 
 #: src/canvas/sections/HeaderFooterBoundarySection.ts:151
-#: src/layer/marker/A11yTextInput.js:850
+#: src/layer/marker/A11yTextInput.js:935
 msgid "Header"
 msgstr ""
 
 #: src/canvas/sections/HeaderFooterBoundarySection.ts:159
-#: src/layer/marker/A11yTextInput.js:852
+#: src/layer/marker/A11yTextInput.js:937
 msgid "Footer"
 msgstr ""
 
@@ -2332,7 +2333,7 @@ msgstr "Color automatica"
 
 #: src/control/Control.AboutDialog.ts:87 src/control/backstage/Sidebar.tsx:130
 #: src/control/Control.LatestUpdates.tsx:594
-#: src/control/jsdialog/Widget.TreeView.ts:1023
+#: src/control/jsdialog/Widget.TreeView.ts:1029
 msgid "(opens in new tab)"
 msgstr ""
 
@@ -2527,9 +2528,9 @@ msgstr ""
 #: src/control/Control.NotebookbarCalc.js:42
 #: src/control/Control.NotebookbarCalc.js:1287
 #: src/control/Control.NotebookbarDraw.js:76
-#: src/control/Control.NotebookbarDraw.js:1192
+#: src/control/Control.NotebookbarDraw.js:1186
 #: src/control/Control.NotebookbarImpress.js:118
-#: src/control/Control.NotebookbarImpress.js:2394
+#: src/control/Control.NotebookbarImpress.js:2396
 #: src/control/Control.NotebookbarWriter.js:81
 #: src/control/Control.NotebookbarWriter.js:1077 src/control/Styles.js:38
 msgid "Insert"
@@ -2623,7 +2624,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:1291
 #: src/control/Control.StatusBar.js:191
-#: src/control/jsdialog/Definitions.Menu.ts:1904
+#: src/control/jsdialog/Definitions.Menu.ts:1925
 msgid "Off"
 msgstr ""
 
@@ -3606,9 +3607,9 @@ msgid "Cropped images"
 msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:236
-#: src/control/Control.BackstageView.ts:1497
-#: src/control/Control.NavigatorPanel.ts:206
-#: src/control/Control.NotebookbarImpress.js:1649
+#: src/control/Control.BackstageView.ts:1495
+#: src/control/Control.NavigatorPanel.ts:209
+#: src/control/Control.NotebookbarImpress.js:1651
 #: src/control/Control.PartsPreview.js:188
 #: src/slideshow/PresenterConsole.js:37
 msgid "Slides"
@@ -3689,7 +3690,7 @@ msgid "Master slide, image %1"
 msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:562
-#: src/control/Control.PartsPreview.js:1074 src/slideimport/SlideLinks.ts:1265
+#: src/control/Control.PartsPreview.js:1074 src/slideimport/SlideLinks.ts:2542
 msgid "Slide %1"
 msgstr ""
 
@@ -3781,7 +3782,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/control/Control.CleanupSidebar.ts:772
-#: src/control/Control.BackstageView.ts:313 src/control/Control.Menubar.ts:166
+#: src/control/Control.BackstageView.ts:316 src/control/Control.Menubar.ts:166
 #: src/control/Control.Menubar.ts:514 src/control/Control.Menubar.ts:735
 #: src/control/Control.Menubar.ts:908
 #: src/control/Control.NotebookbarCalc.js:443
@@ -3789,7 +3790,7 @@ msgstr[1] ""
 #: src/control/Control.NotebookbarImpress.js:534
 #: src/control/Control.NotebookbarWriter.js:502
 #: src/control/Control.SlideImportPane.tsx:1964 src/control/IFrameDialog.js:41
-#: src/map/handler/Map.Settings.ts:247
+#: src/map/handler/Map.Settings.ts:258
 msgid "Options"
 msgstr "Opcions"
 
@@ -3841,18 +3842,18 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:1158
 #: src/control/Control.SlideImportPane.tsx:938
-#: src/control/LinkedChapters.tsx:56
+#: src/control/LinkedChapters.tsx:94
 msgid "Not checked"
 msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:1262
 #: src/control/Control.Menubar.ts:697
-#: src/control/Control.NotebookbarImpress.js:2314
-#: src/control/Control.NotebookbarImpress.js:2315
+#: src/control/Control.NotebookbarImpress.js:2316
+#: src/control/Control.NotebookbarImpress.js:2317
 msgid "Clean Up"
 msgstr ""
 
-#: src/control/Control.CleanupSidebar.ts:2439
+#: src/control/Control.CleanupSidebar.ts:2444
 msgid "The cleanup did not answer. Please try again."
 msgstr ""
 
@@ -3893,7 +3894,7 @@ msgid ""
 "administrator."
 msgstr ""
 
-#: src/control/Control.AlertDialog.js:100 src/map/Clipboard.js:1715
+#: src/control/Control.AlertDialog.js:100 src/map/Clipboard.js:1753
 msgid "Don’t show this again"
 msgstr ""
 
@@ -3905,8 +3906,8 @@ msgstr ""
 msgid "The server encountered a {0} error while parsing the {1} command."
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:178
-#: src/control/Control.BackstageView.ts:385
+#: src/control/Control.BackstageView.ts:181
+#: src/control/Control.BackstageView.ts:383
 #: src/control/Control.NotebookbarCalc.js:35
 #: src/control/Control.NotebookbarDraw.js:69
 #: src/control/Control.NotebookbarImpress.js:111
@@ -3914,20 +3915,20 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:188
-#: src/control/Control.BackstageView.ts:889
-#: src/control/Control.NotebookbarImpress.js:1039
-#: src/control/Control.NotebookbarImpress.js:1656
+#: src/control/Control.BackstageView.ts:191
+#: src/control/Control.BackstageView.ts:887
+#: src/control/Control.NotebookbarImpress.js:1033
+#: src/control/Control.NotebookbarImpress.js:1658
 msgid "New"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:198
+#: src/control/Control.BackstageView.ts:201
 #: src/control/backstage/OpenView.tsx:44
 msgid "Open"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:217
-#: src/control/Control.Notebookbar.js:1302
+#: src/control/Control.BackstageView.ts:220
+#: src/control/Control.Notebookbar.js:1337
 #: src/control/Control.NotebookbarCalc.js:230
 #: src/control/Control.NotebookbarCalc.js:264
 #: src/control/Control.NotebookbarDraw.js:242
@@ -3937,17 +3938,17 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:353
 #: src/control/Control.NotebookbarWriter.js:272
 #: src/control/Control.NotebookbarWriter.js:305
-#: src/control/PermissionMode.ts:325
+#: src/control/PermissionMode.ts:326
 #, fuzzy
 msgid "Share"
 msgstr "Formas"
 
-#: src/control/Control.BackstageView.ts:225
+#: src/control/Control.BackstageView.ts:228
 msgid "Info"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:241
-#: src/control/Control.BackstageView.ts:1418
+#: src/control/Control.BackstageView.ts:244
+#: src/control/Control.BackstageView.ts:1416
 #: src/control/Control.NotebookbarCalc.js:193
 #: src/control/Control.NotebookbarCalc.js:334
 #: src/control/Control.NotebookbarImpress.js:280
@@ -3957,98 +3958,94 @@ msgstr ""
 msgid "Save As"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:267
+#: src/control/Control.BackstageView.ts:270
 msgid "Export"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:283
+#: src/control/Control.BackstageView.ts:286
 msgid "Sign"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:306
+#: src/control/Control.BackstageView.ts:309
 msgid "Quit"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:319
-msgid "Open Options from the File tab of a document"
-msgstr ""
-
-#: src/control/Control.BackstageView.ts:386
+#: src/control/Control.BackstageView.ts:384
 msgid "Start something new, or continue where you left off."
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:419
+#: src/control/Control.BackstageView.ts:417
 #: src/control/jsdialog/Widget.ColorPicker.ts:485
 msgid "Recent"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:803
+#: src/control/Control.BackstageView.ts:801
 msgid ""
 "Close the windows and documents of this account before you change its "
 "address."
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:850
+#: src/control/Control.BackstageView.ts:848
 msgid "Close the windows and documents of this account before you remove it."
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1004
+#: src/control/Control.BackstageView.ts:1002
 msgid "Template removed from favorites"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1005
+#: src/control/Control.BackstageView.ts:1003
 msgid "Template added to favorites"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1360
+#: src/control/Control.BackstageView.ts:1358
 msgid "Document Info"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1361
+#: src/control/Control.BackstageView.ts:1359
 msgid "View document properties and information"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1391
+#: src/control/Control.BackstageView.ts:1389
 msgid "Master document, a document per chapter"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1398
+#: src/control/Control.BackstageView.ts:1396
 msgid "Export Document"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1399
+#: src/control/Control.BackstageView.ts:1397
 msgid "export your documents in different formats"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1419
+#: src/control/Control.BackstageView.ts:1417
 msgid "save your document in a different format"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1495
+#: src/control/Control.BackstageView.ts:1493
 msgid "Text Document"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1495
-#: src/control/Control.BackstageView.ts:1498
+#: src/control/Control.BackstageView.ts:1493
+#: src/control/Control.BackstageView.ts:1496
 #: src/control/Control.PartsPreview.js:188
 #, fuzzy
 msgid "Pages"
 msgstr "Pachina"
 
-#: src/control/Control.BackstageView.ts:1496
+#: src/control/Control.BackstageView.ts:1494
 #: src/control/backstage/TemplatesView.tsx:181
 msgid "Spreadsheet"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1496 src/control/Control.Tabs.js:218
+#: src/control/Control.BackstageView.ts:1494 src/control/Control.Tabs.js:218
 msgid "Sheets"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1503
+#: src/control/Control.BackstageView.ts:1501
 msgid "Parts"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1507
+#: src/control/Control.BackstageView.ts:1505
 #: src/control/backstage/TemplatesView.tsx:211
 #: src/control/backstage/MyTemplatesView.tsx:220
 #: src/control/backstage/CloudDialogs.tsx:168
@@ -4056,32 +4053,32 @@ msgstr ""
 msgid "Type"
 msgstr "Tipo"
 
-#: src/control/Control.BackstageView.ts:1513
+#: src/control/Control.BackstageView.ts:1511
 msgid "Mode"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1514
+#: src/control/Control.BackstageView.ts:1512
 msgid "View Only"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1521
+#: src/control/Control.BackstageView.ts:1519
 msgid "File Name"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1629
+#: src/control/Control.BackstageView.ts:1627
 msgid "Blank Spreadsheet"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1633
+#: src/control/Control.BackstageView.ts:1631
 #, fuzzy
 msgid "Blank Presentation"
 msgstr "Presentación"
 
-#: src/control/Control.BackstageView.ts:1637
+#: src/control/Control.BackstageView.ts:1635
 msgid "Blank Drawing"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1642
+#: src/control/Control.BackstageView.ts:1640
 msgid "Blank Document"
 msgstr ""
 
@@ -4131,10 +4128,10 @@ msgstr ""
 
 #: src/control/backstage/TemplatesView.tsx:180
 #: src/control/Control.NotebookbarCalc.js:867
-#: src/control/Control.NotebookbarCalc.js:2075
-#: src/control/Control.NotebookbarCalc.js:2250
-#: src/control/Control.NotebookbarDraw.js:1810
-#: src/control/Control.NotebookbarImpress.js:1971
+#: src/control/Control.NotebookbarCalc.js:2069
+#: src/control/Control.NotebookbarCalc.js:2244
+#: src/control/Control.NotebookbarDraw.js:1804
+#: src/control/Control.NotebookbarImpress.js:1973
 #: src/control/Control.NotebookbarWriter.js:1606
 msgid "Text"
 msgstr ""
@@ -4237,7 +4234,7 @@ msgstr ""
 #: src/control/Control.NotebookbarDraw.js:420
 #: src/control/Control.NotebookbarImpress.js:516
 #: src/control/Control.NotebookbarWriter.js:469
-#: src/control/Control.UIManager.ts:695
+#: src/control/Control.UIManager.ts:699
 msgid "Rename"
 msgstr ""
 
@@ -4263,8 +4260,8 @@ msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:402
 #: src/control/Control.NotebookbarCalc.js:1128
-#: src/control/Control.NotebookbarDraw.js:1255
-#: src/control/Control.NotebookbarImpress.js:1529
+#: src/control/Control.NotebookbarDraw.js:1249
+#: src/control/Control.NotebookbarImpress.js:1531
 #: src/control/Control.NotebookbarWriter.js:1152
 msgid "Replace"
 msgstr ""
@@ -4624,12 +4621,13 @@ msgid "Done"
 msgstr ""
 
 #: src/control/onboarding/Control.OnboardingTour.ts:319
-#: src/control/Control.LatestUpdates.tsx:358 src/control/Control.Zotero.js:270
-#: src/control/Control.Zotero.js:469
+#: src/control/Control.LatestUpdates.tsx:358
+#: src/control/Control.SlideLinkCompare.tsx:920
+#: src/control/Control.Zotero.js:270 src/control/Control.Zotero.js:469
 #: src/slideshow/engine/SlideShowHandler.ts:117
 #: src/slideshow/PresenterConsole.js:34
-#: src/slideshow/SlideShowPresenter.ts:1025
-#: src/slideshow/SlideShowPresenter.ts:1078
+#: src/slideshow/SlideShowPresenter.ts:1008
+#: src/slideshow/SlideShowPresenter.ts:1061
 #: welcome/welcome.html%2Bhtml.body.div.div.div.button:48-6
 msgid "Next"
 msgstr ""
@@ -4839,8 +4837,8 @@ msgstr ""
 #: src/control/Control.DownloadProgress.js:87
 #: src/control/Control.DownloadProgress.js:112
 #: src/control/Control.PartsPreview.js:773
-#: src/control/Control.PartsPreview.js:1171
-#: src/control/jsdialog/Widget.FormulabarEdit.js:508 src/map/Clipboard.js:1768
+#: src/control/Control.PartsPreview.js:1176
+#: src/control/jsdialog/Widget.FormulabarEdit.js:570 src/map/Clipboard.js:1806
 msgid "Copy"
 msgstr ""
 
@@ -4878,7 +4876,7 @@ msgstr ""
 #: src/control/Control.Menubar.ts:1454
 #: src/control/Notebookbar.WriterTableTab.ts:209
 #: src/control/Control.NotebookbarCalc.js:1199
-#: src/control/Control.NotebookbarWriter.js:1971
+#: src/control/Control.NotebookbarWriter.js:1965
 #: src/control/jsdialog/Widget.HTMLContent.ts:77
 msgid "Size"
 msgstr ""
@@ -5281,71 +5279,71 @@ msgstr "Cuadrau"
 msgid "Fixed size"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1264
+#: src/control/Control.JSDialogBuilder.js:1228
 msgid "From"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1267
+#: src/control/Control.JSDialogBuilder.js:1231
 msgid "To"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1270
+#: src/control/Control.JSDialogBuilder.js:1234
 #: src/control/jsdialog/Widget.ColorPicker.ts:265
 msgid "Color"
 msgstr "Color"
 
-#: src/control/Control.JSDialogBuilder.js:1312
+#: src/control/Control.JSDialogBuilder.js:1276
 msgid "Font Name"
 msgstr "Nombre d'o tipo de letra"
 
-#: src/control/Control.JSDialogBuilder.js:1314
+#: src/control/Control.JSDialogBuilder.js:1278
 msgid "Font Size"
 msgstr "Grandaria d'a letra"
 
-#: src/control/Control.JSDialogBuilder.js:1316
+#: src/control/Control.JSDialogBuilder.js:1280
 #: src/control/Control.NotebookbarCalc.js:1027
-#: src/control/Control.NotebookbarCalc.js:2987
-#: src/control/Control.NotebookbarDraw.js:1915
-#: src/control/Control.NotebookbarImpress.js:1550
+#: src/control/Control.NotebookbarCalc.js:2981
+#: src/control/Control.NotebookbarDraw.js:1909
+#: src/control/Control.NotebookbarImpress.js:1552
 #: src/control/Control.NotebookbarWriter.js:1173
 msgid "Style"
 msgstr "Estilo"
 
-#: src/control/Control.JSDialogBuilder.js:1812
+#: src/control/Control.JSDialogBuilder.js:1776
 msgid "Toggle dropdown"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1814
+#: src/control/Control.JSDialogBuilder.js:1778
 msgid "Dialog dropdown"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1816
+#: src/control/Control.JSDialogBuilder.js:1780
 #: src/control/Control.NotebookbarWriter.js:1721
 msgid "Dropdown"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1818
+#: src/control/Control.JSDialogBuilder.js:1782
 msgid "Apply action dropdown"
 msgstr ""
 
 #. TRANSLATORS: keep {name} as it is, untranslated: it is replaced with the
 #. name of the control
-#: src/control/Control.JSDialogBuilder.js:1845
+#: src/control/Control.JSDialogBuilder.js:1809
 #: src/control/jsdialog/Widget.Combobox.js:315
 msgid "Open {name}"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:2158
+#: src/control/Control.JSDialogBuilder.js:2122
 #: src/control/Control.Menubar.ts:1096
 msgid "Rows"
 msgstr "Ringleras"
 
-#: src/control/Control.JSDialogBuilder.js:2159
+#: src/control/Control.JSDialogBuilder.js:2123
 #: src/control/Control.Menubar.ts:1099
 msgid "Columns"
 msgstr "Columnas"
 
-#: src/control/Control.JSDialogBuilder.js:2179
+#: src/control/Control.JSDialogBuilder.js:2143
 msgid "Insert Table"
 msgstr "Ficar tabla"
 
@@ -5393,7 +5391,7 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:159 src/control/Control.Menubar.ts:506
 #: src/control/Control.Menubar.ts:727 src/control/Control.Menubar.ts:901
-#: src/control/Control.UIManager.ts:695
+#: src/control/Control.UIManager.ts:699
 msgid "Rename Document"
 msgstr ""
 
@@ -5420,7 +5418,7 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:169 src/control/Control.Menubar.ts:520
 #: src/control/Control.Menubar.ts:737 src/control/Control.Menubar.ts:914
-#: src/control/Control.Toolbar.js:1366
+#: src/control/Control.Toolbar.js:1365
 msgid "Close Document"
 msgstr ""
 
@@ -5441,28 +5439,28 @@ msgid "Find"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:187
-#: src/control/Control.NotebookbarWriter.js:2564
+#: src/control/Control.NotebookbarWriter.js:2558
 msgid "View Changes"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:188
-#: src/control/jsdialog/Definitions.Menu.ts:1875
+#: src/control/jsdialog/Definitions.Menu.ts:1896
 msgid "Inline"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:189
-#: src/control/jsdialog/Definitions.Menu.ts:1882
+#: src/control/jsdialog/Definitions.Menu.ts:1903
 msgid "Side by Side"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:190
-#: src/control/jsdialog/Definitions.Menu.ts:1889
+#: src/control/jsdialog/Definitions.Menu.ts:1910
 msgid "Changes and Original"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:191 src/control/Control.Menubar.ts:557
-#: src/control/Control.NotebookbarImpress.js:843
-#: src/control/jsdialog/Definitions.Menu.ts:1895
+#: src/control/Control.NotebookbarImpress.js:837
+#: src/control/jsdialog/Definitions.Menu.ts:1916
 msgid "Hidden"
 msgstr ""
 
@@ -5487,7 +5485,7 @@ msgid "Toggle UI Mode"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:220
-#: src/control/Control.NotebookbarWriter.js:1869
+#: src/control/Control.NotebookbarWriter.js:1863
 #: src/control/Control.StatusBar.js:308 src/control/Control.StatusBar.js:309
 msgid "Multi Page View"
 msgstr ""
@@ -5506,10 +5504,10 @@ msgstr ""
 #: src/control/Control.Menubar.ts:770 src/control/Control.Menubar.ts:963
 #: src/control/Control.Menubar.ts:1261 src/control/Control.Menubar.ts:1306
 #: src/control/Control.Menubar.ts:1363 src/control/Control.Menubar.ts:1417
-#: src/control/Control.NotebookbarCalc.js:1748
-#: src/control/Control.NotebookbarDraw.js:609
-#: src/control/Control.NotebookbarImpress.js:910
-#: src/control/Control.NotebookbarWriter.js:1941
+#: src/control/Control.NotebookbarCalc.js:1742
+#: src/control/Control.NotebookbarDraw.js:603
+#: src/control/Control.NotebookbarImpress.js:904
+#: src/control/Control.NotebookbarWriter.js:1935
 msgid "Invert Background"
 msgstr ""
 
@@ -5527,9 +5525,9 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:273 src/control/Control.Menubar.ts:589
 #: src/control/Control.Menubar.ts:785 src/control/Control.Menubar.ts:993
-#: src/control/Control.NotebookbarCalc.js:1996
-#: src/control/Control.NotebookbarDraw.js:1727
-#: src/control/Control.NotebookbarImpress.js:1861
+#: src/control/Control.NotebookbarCalc.js:1990
+#: src/control/Control.NotebookbarDraw.js:1721
+#: src/control/Control.NotebookbarImpress.js:1863
 #: src/control/Control.NotebookbarWriter.js:1457
 msgid "Smart Picker"
 msgstr ""
@@ -5666,33 +5664,33 @@ msgid "Save Comments"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:517
-#: src/control/Control.NotebookbarBuilder.js:443
+#: src/control/Control.NotebookbarBuilder.js:438
 msgid "Full Page Slides"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:518
-#: src/control/Control.NotebookbarBuilder.js:447
+#: src/control/Control.NotebookbarBuilder.js:442
 msgid "Notes Pages"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:554
-#: src/control/Control.NotebookbarImpress.js:839
+#: src/control/Control.NotebookbarImpress.js:833
 msgid "View Notes"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:555
-#: src/control/Control.NotebookbarImpress.js:841
+#: src/control/Control.NotebookbarImpress.js:835
 msgid "Bottom Panel"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:556
-#: src/control/Control.NotebookbarImpress.js:842
+#: src/control/Control.NotebookbarImpress.js:836
 msgid "Handout Page"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:562
-#: src/control/Control.NavigatorPanel.ts:246
-#: src/control/Control.NotebookbarImpress.js:850
+#: src/control/Control.NavigatorPanel.ts:249
+#: src/control/Control.NotebookbarImpress.js:844
 msgid "Master View"
 msgstr ""
 
@@ -5717,10 +5715,10 @@ msgid "Background Video..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:622 src/control/Control.Menubar.ts:817
-#: src/control/Control.NotebookbarDraw.js:1425
-#: src/control/Control.NotebookbarImpress.js:2461
-#: src/control/Control.NotebookbarImpress.js:2867
-#: src/control/Control.NotebookbarImpress.js:3270
+#: src/control/Control.NotebookbarDraw.js:1419
+#: src/control/Control.NotebookbarImpress.js:2463
+#: src/control/Control.NotebookbarImpress.js:2869
+#: src/control/Control.NotebookbarImpress.js:3272
 msgid "Distribute"
 msgstr ""
 
@@ -5766,38 +5764,38 @@ msgid "Highlight cells with..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1069
-#: src/control/jsdialog/Definitions.Menu.ts:1968
+#: src/control/jsdialog/Definitions.Menu.ts:1989
 msgid "Values greater than..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1070
-#: src/control/jsdialog/Definitions.Menu.ts:1972
+#: src/control/jsdialog/Definitions.Menu.ts:1993
 msgid "Values less than..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1071
-#: src/control/jsdialog/Definitions.Menu.ts:1976
+#: src/control/jsdialog/Definitions.Menu.ts:1997
 msgid "Values equal to..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1072
-#: src/control/jsdialog/Definitions.Menu.ts:1980
+#: src/control/jsdialog/Definitions.Menu.ts:2001
 msgid "Values between..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1073
-#: src/control/jsdialog/Definitions.Menu.ts:1984
+#: src/control/jsdialog/Definitions.Menu.ts:2005
 msgid "Values duplicate..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1074
-#: src/control/jsdialog/Definitions.Menu.ts:1988
+#: src/control/jsdialog/Definitions.Menu.ts:2009
 msgid "Containing text..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1076 src/control/Control.Menubar.ts:1086
-#: src/control/jsdialog/Definitions.Menu.ts:1992
-#: src/control/jsdialog/Definitions.Menu.ts:2023
+#: src/control/jsdialog/Definitions.Menu.ts:2013
+#: src/control/jsdialog/Definitions.Menu.ts:2044
 msgid "More highlights..."
 msgstr ""
 
@@ -5806,44 +5804,44 @@ msgid "Top/Bottom Rules..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1079
-#: src/control/jsdialog/Definitions.Menu.ts:1999
+#: src/control/jsdialog/Definitions.Menu.ts:2020
 msgid "Top N elements..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1080
-#: src/control/jsdialog/Definitions.Menu.ts:2003
+#: src/control/jsdialog/Definitions.Menu.ts:2024
 msgid "Top N percent..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1081
-#: src/control/jsdialog/Definitions.Menu.ts:2007
+#: src/control/jsdialog/Definitions.Menu.ts:2028
 msgid "Bottom N elements..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1082
-#: src/control/jsdialog/Definitions.Menu.ts:2011
+#: src/control/jsdialog/Definitions.Menu.ts:2032
 msgid "Bottom N percent..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1083
-#: src/control/jsdialog/Definitions.Menu.ts:2015
+#: src/control/jsdialog/Definitions.Menu.ts:2036
 msgid "Above Average..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1084
-#: src/control/jsdialog/Definitions.Menu.ts:2019
+#: src/control/jsdialog/Definitions.Menu.ts:2040
 msgid "Below Average..."
 msgstr ""
 
 #: src/control/Control.Menubar.ts:1225 src/control/Control.Menubar.ts:1281
 #: src/control/Control.Menubar.ts:1339 src/control/Control.Menubar.ts:1390
 #: src/control/Control.MobileSearchBar.ts:30
-#: src/control/Control.NavigatorPanel.ts:705
+#: src/control/Control.NavigatorPanel.ts:791
 #: src/control/Control.NotebookbarCalc.js:1117
-#: src/control/Control.NotebookbarDraw.js:1231
-#: src/control/Control.NotebookbarDraw.js:1244
-#: src/control/Control.NotebookbarImpress.js:1505
-#: src/control/Control.NotebookbarImpress.js:1518
+#: src/control/Control.NotebookbarDraw.js:1225
+#: src/control/Control.NotebookbarDraw.js:1238
+#: src/control/Control.NotebookbarImpress.js:1507
+#: src/control/Control.NotebookbarImpress.js:1520
 #: src/control/Control.NotebookbarWriter.js:1128
 #: src/control/Control.NotebookbarWriter.js:1141
 #: src/control/Control.Zotero.js:220 src/control/Toolbar.js:657
@@ -5853,7 +5851,7 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:1267 src/control/Control.Menubar.ts:1450
 #: src/control/Control.NotebookbarCalc.js:1182
-#: src/control/Control.NotebookbarWriter.js:1954
+#: src/control/Control.NotebookbarWriter.js:1948
 msgid "Page Setup"
 msgstr ""
 
@@ -5867,7 +5865,7 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:1457
 #: src/control/Control.NotebookbarCalc.js:1192
-#: src/control/Control.NotebookbarWriter.js:1964
+#: src/control/Control.NotebookbarWriter.js:1958
 msgid "Margin"
 msgstr ""
 
@@ -5877,7 +5875,7 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:1811 src/control/Control.Menubar.ts:1812
 #: src/control/Control.Menubar.ts:1813 src/control/Control.Toolbar.js:257
-#: src/control/jsdialog/Definitions.Menu.ts:2252
+#: src/control/jsdialog/Definitions.Menu.ts:2273
 msgid "More..."
 msgstr ""
 
@@ -5939,25 +5937,25 @@ msgstr ""
 msgid "Gradient End"
 msgstr ""
 
-#: src/control/Control.NavigatorPanel.ts:125
+#: src/control/Control.NavigatorPanel.ts:128
 msgid "Navigation"
 msgstr ""
 
-#: src/control/Control.NavigatorPanel.ts:153
+#: src/control/Control.NavigatorPanel.ts:156
 msgid "Close Navigation"
 msgstr ""
 
-#: src/control/Control.NavigatorPanel.ts:263
+#: src/control/Control.NavigatorPanel.ts:266
 msgid "Results"
 msgstr ""
 
-#: src/control/Control.NavigatorPanel.ts:682
+#: src/control/Control.NavigatorPanel.ts:768
 msgid "Find and Replace"
 msgstr ""
 
-#: src/control/Control.NavigatorPanel.ts:691
+#: src/control/Control.NavigatorPanel.ts:777
 #: src/control/jsdialog/Widget.Combobox.js:532
-#: src/control/jsdialog/Widget.TreeView.ts:2856
+#: src/control/jsdialog/Widget.TreeView.ts:2862
 msgid "Search..."
 msgstr ""
 
@@ -6229,35 +6227,35 @@ msgid "Footnote/Endnote"
 msgstr ""
 
 #: src/control/Notebookbar.WriterReferencesTab.ts:313
-#: src/control/Control.NotebookbarDraw.js:1720
-#: src/control/Control.NotebookbarImpress.js:1897
+#: src/control/Control.NotebookbarDraw.js:1714
+#: src/control/Control.NotebookbarImpress.js:1899
 msgid "Field"
 msgstr ""
 
 #: src/control/Notebookbar.WriterTableTab.ts:24
-#: src/control/Control.NotebookbarCalc.js:1874
+#: src/control/Control.NotebookbarCalc.js:1868
 #: src/control/Control.NotebookbarDraw.js:101
-#: src/control/Control.NotebookbarDraw.js:1631
+#: src/control/Control.NotebookbarDraw.js:1625
 #: src/control/Control.NotebookbarImpress.js:154
-#: src/control/Control.NotebookbarImpress.js:1761
+#: src/control/Control.NotebookbarImpress.js:1763
 #: src/control/Control.NotebookbarWriter.js:1357
 msgid "Table"
 msgstr ""
 
 #: src/control/Notebookbar.WriterTableTab.ts:39
-#: src/control/Control.NotebookbarImpress.js:2334
+#: src/control/Control.NotebookbarImpress.js:2336
 msgid "Select"
 msgstr ""
 
 #: src/control/Notebookbar.WriterTableTab.ts:307
-#: src/control/Control.NotebookbarImpress.js:2500
+#: src/control/Control.NotebookbarImpress.js:2502
 msgid "Merge & Split"
 msgstr ""
 
 #: src/control/Notebookbar.WriterTableTab.ts:365
 #: src/control/Control.NotebookbarCalc.js:689
-#: src/control/Control.NotebookbarDraw.js:871
-#: src/control/Control.NotebookbarImpress.js:2539
+#: src/control/Control.NotebookbarDraw.js:865
+#: src/control/Control.NotebookbarImpress.js:2541
 msgid "Alignment"
 msgstr ""
 
@@ -6270,7 +6268,7 @@ msgid "Format"
 msgstr ""
 
 #: src/control/Notebookbar.WriterTableTab.ts:530
-#: src/control/Control.NotebookbarCalc.js:2453
+#: src/control/Control.NotebookbarCalc.js:2447
 msgid "Sort"
 msgstr ""
 
@@ -6279,8 +6277,8 @@ msgid "Protect"
 msgstr ""
 
 #: src/control/Notebookbar.WriterTableTab.ts:602
-#: src/control/Control.NotebookbarWriter.js:3074
-#: src/control/Control.NotebookbarWriter.js:3453
+#: src/control/Control.NotebookbarWriter.js:3068
+#: src/control/Control.NotebookbarWriter.js:3447
 msgid "Caption"
 msgstr ""
 
@@ -6288,33 +6286,37 @@ msgstr ""
 msgid "Animations"
 msgstr ""
 
-#: src/control/Control.Notebookbar.js:668
-#: src/control/Control.NotebookbarWriter.js:3148
+#: src/control/Control.Notebookbar.js:672
+#: src/control/Control.NotebookbarWriter.js:3142
 msgid "Fill Color (Transparent Pictures Only)"
 msgstr ""
 
-#: src/control/Control.Notebookbar.js:678
+#: src/control/Control.Notebookbar.js:682
 msgid "Area"
 msgstr ""
 
-#: src/control/Control.Notebookbar.js:693
+#: src/control/Control.Notebookbar.js:697
 msgid "Line"
 msgstr ""
 
-#: src/control/Control.Notebookbar.js:736
+#: src/control/Control.Notebookbar.js:740
 msgid "Line Width"
 msgstr ""
 
-#: src/control/Control.Notebookbar.js:769
+#: src/control/Control.Notebookbar.js:773
 msgid "Transparency:"
 msgstr ""
 
-#: src/control/Control.Notebookbar.js:788
+#: src/control/Control.Notebookbar.js:792
 msgid "Thickness:"
 msgstr ""
 
+#: src/control/Control.Notebookbar.js:1444
+msgid "Toolbar Layout"
+msgstr ""
+
 #: src/control/Control.NotebookbarBuilder.js:198
-#: src/control/Control.NotebookbarBuilder.js:575
+#: src/control/Control.NotebookbarBuilder.js:570
 msgid "Unsaved changes. Save"
 msgstr ""
 
@@ -6335,11 +6337,11 @@ msgstr ""
 msgid "Tap to collapse"
 msgstr ""
 
-#: src/control/Control.NotebookbarBuilder.js:396
+#: src/control/Control.NotebookbarBuilder.js:391
 msgid "PDF Document (.pdf) with options"
 msgstr ""
 
-#: src/control/Control.NotebookbarBuilder.js:572
+#: src/control/Control.NotebookbarBuilder.js:567
 msgid "Unsaved changes."
 msgstr ""
 
@@ -6351,7 +6353,7 @@ msgid "File"
 msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:48
-#: src/control/Control.NotebookbarDraw.js:1342
+#: src/control/Control.NotebookbarDraw.js:1336
 msgid "Page Layout"
 msgstr "Compachinación"
 
@@ -6405,8 +6407,8 @@ msgid "View"
 msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:107
-#: src/control/Control.NotebookbarCalc.js:1909
-#: src/control/Control.NotebookbarCalc.js:3075
+#: src/control/Control.NotebookbarCalc.js:1903
+#: src/control/Control.NotebookbarCalc.js:3069
 msgid "Sparkline"
 msgstr "Minidiagrama"
 
@@ -6450,15 +6452,15 @@ msgid "Signature"
 msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:479
-#: src/control/Control.NotebookbarDraw.js:666
-#: src/control/Control.NotebookbarImpress.js:963
+#: src/control/Control.NotebookbarDraw.js:660
+#: src/control/Control.NotebookbarImpress.js:957
 #: src/control/Control.NotebookbarWriter.js:717
 msgid "Clipboard"
 msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:507
-#: src/control/Control.NotebookbarDraw.js:693
-#: src/control/Control.NotebookbarImpress.js:990
+#: src/control/Control.NotebookbarDraw.js:687
+#: src/control/Control.NotebookbarImpress.js:984
 #: src/control/Control.NotebookbarWriter.js:744
 #: src/control/Control.TopToolbar.js:202
 msgid "Clone Formatting (double click to keep active)"
@@ -6471,7 +6473,7 @@ msgid ""
 msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:544
-#: src/control/Control.NotebookbarDraw.js:730
+#: src/control/Control.NotebookbarDraw.js:724
 #: src/control/Control.NotebookbarWriter.js:782
 msgid "Font"
 msgstr ""
@@ -6534,7 +6536,7 @@ msgid "Bad"
 msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:1104
-#: src/control/PermissionMode.ts:513
+#: src/control/PermissionMode.ts:521
 msgid "Editing"
 msgstr ""
 
@@ -6571,28 +6573,28 @@ msgid "Delete Columns"
 msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:1362
-#: src/control/Control.NotebookbarCalc.js:3227
-#: src/control/Control.NotebookbarCalc.js:3564
-#: src/control/Control.NotebookbarDraw.js:1358
-#: src/control/Control.NotebookbarImpress.js:2626
-#: src/control/Control.NotebookbarImpress.js:2800
-#: src/control/Control.NotebookbarImpress.js:3203
-#: src/control/Control.NotebookbarWriter.js:2195
-#: src/control/Control.NotebookbarWriter.js:2891
-#: src/control/Control.NotebookbarWriter.js:3261
+#: src/control/Control.NotebookbarCalc.js:3221
+#: src/control/Control.NotebookbarCalc.js:3558
+#: src/control/Control.NotebookbarDraw.js:1352
+#: src/control/Control.NotebookbarImpress.js:2628
+#: src/control/Control.NotebookbarImpress.js:2802
+#: src/control/Control.NotebookbarImpress.js:3205
+#: src/control/Control.NotebookbarWriter.js:2189
+#: src/control/Control.NotebookbarWriter.js:2885
+#: src/control/Control.NotebookbarWriter.js:3255
 msgid "Align"
 msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:1432
-#: src/control/Control.NotebookbarCalc.js:3294
-#: src/control/Control.NotebookbarCalc.js:3631
-#: src/control/Control.NotebookbarDraw.js:1506
-#: src/control/Control.NotebookbarImpress.js:2693
-#: src/control/Control.NotebookbarImpress.js:2948
-#: src/control/Control.NotebookbarImpress.js:3351
-#: src/control/Control.NotebookbarWriter.js:2266
-#: src/control/Control.NotebookbarWriter.js:2962
-#: src/control/Control.NotebookbarWriter.js:3332
+#: src/control/Control.NotebookbarCalc.js:3288
+#: src/control/Control.NotebookbarCalc.js:3625
+#: src/control/Control.NotebookbarDraw.js:1500
+#: src/control/Control.NotebookbarImpress.js:2695
+#: src/control/Control.NotebookbarImpress.js:2950
+#: src/control/Control.NotebookbarImpress.js:3353
+#: src/control/Control.NotebookbarWriter.js:2260
+#: src/control/Control.NotebookbarWriter.js:2956
+#: src/control/Control.NotebookbarWriter.js:3326
 msgid "Arrange"
 msgstr ""
 
@@ -6639,174 +6641,174 @@ msgstr ""
 msgid "Read Mode"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:1712
-#: src/control/Control.NotebookbarDraw.js:553
-#: src/control/Control.NotebookbarImpress.js:825
-#: src/control/Control.NotebookbarWriter.js:1876
+#: src/control/Control.NotebookbarCalc.js:1706
+#: src/control/Control.NotebookbarDraw.js:547
+#: src/control/Control.NotebookbarImpress.js:819
+#: src/control/Control.NotebookbarWriter.js:1870
 msgid "Collapse Tabs"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:1725
-#: src/control/Control.NotebookbarDraw.js:541
-#: src/control/Control.NotebookbarImpress.js:813
-#: src/control/Control.NotebookbarWriter.js:1911
+#: src/control/Control.NotebookbarCalc.js:1719
+#: src/control/Control.NotebookbarDraw.js:535
+#: src/control/Control.NotebookbarImpress.js:807
+#: src/control/Control.NotebookbarWriter.js:1905
 msgid "Status Bar"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:1789
-#: src/control/Control.NotebookbarCalc.js:2580
-#: src/control/Control.NotebookbarCalc.js:3347
-#: src/control/Control.NotebookbarCalc.js:3684
-#: src/control/Control.NotebookbarImpress.js:3001
-#: src/control/Control.NotebookbarImpress.js:3404
-#: src/control/Control.NotebookbarWriter.js:3019
-#: src/control/Control.NotebookbarWriter.js:3389
+#: src/control/Control.NotebookbarCalc.js:1783
+#: src/control/Control.NotebookbarCalc.js:2574
+#: src/control/Control.NotebookbarCalc.js:3341
+#: src/control/Control.NotebookbarCalc.js:3678
+#: src/control/Control.NotebookbarImpress.js:3003
+#: src/control/Control.NotebookbarImpress.js:3406
+#: src/control/Control.NotebookbarWriter.js:3013
+#: src/control/Control.NotebookbarWriter.js:3383
 msgid "Group"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:1796
+#: src/control/Control.NotebookbarCalc.js:1790
 msgid "Ungroup"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:1818
+#: src/control/Control.NotebookbarCalc.js:1812
 msgid "Pivot Table"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:1883
-#: src/control/Control.NotebookbarCalc.js:1886
+#: src/control/Control.NotebookbarCalc.js:1877
+#: src/control/Control.NotebookbarCalc.js:1880
 msgid "Table styles are only available in .xlsx files"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:1884
+#: src/control/Control.NotebookbarCalc.js:1878
 msgid "Insert a styled table"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:1887
+#: src/control/Control.NotebookbarCalc.js:1881
 msgid "Select an editable cell range to insert a styled table"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:1896
-#: src/control/Control.NotebookbarDraw.js:1072
-#: src/control/Control.NotebookbarDraw.js:1611
-#: src/control/Control.NotebookbarImpress.js:1416
-#: src/control/Control.NotebookbarImpress.js:1714
+#: src/control/Control.NotebookbarCalc.js:1890
+#: src/control/Control.NotebookbarDraw.js:1066
+#: src/control/Control.NotebookbarDraw.js:1605
+#: src/control/Control.NotebookbarImpress.js:1418
+#: src/control/Control.NotebookbarImpress.js:1716
 #: src/control/Control.NotebookbarWriter.js:1365
 msgid "Illustrations"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:1959
-#: src/control/Control.NotebookbarDraw.js:1086
-#: src/control/Control.NotebookbarDraw.js:1662
-#: src/control/Control.NotebookbarImpress.js:1430
-#: src/control/Control.NotebookbarImpress.js:1792
+#: src/control/Control.NotebookbarCalc.js:1953
+#: src/control/Control.NotebookbarDraw.js:1080
+#: src/control/Control.NotebookbarDraw.js:1656
+#: src/control/Control.NotebookbarImpress.js:1432
+#: src/control/Control.NotebookbarImpress.js:1794
 #: src/control/Control.NotebookbarWriter.js:1410
 msgid "Shapes"
 msgstr "Formas"
 
-#: src/control/Control.NotebookbarCalc.js:2004
-#: src/control/Control.NotebookbarDraw.js:1735
-#: src/control/Control.NotebookbarImpress.js:1882
+#: src/control/Control.NotebookbarCalc.js:1998
+#: src/control/Control.NotebookbarDraw.js:1729
+#: src/control/Control.NotebookbarImpress.js:1884
 #: src/control/Control.NotebookbarWriter.js:1478
 msgid "Assistant"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2185
+#: src/control/Control.NotebookbarCalc.js:2179
 msgid "Insert Function"
 msgstr "Ficar función"
 
-#: src/control/Control.NotebookbarCalc.js:2193
+#: src/control/Control.NotebookbarCalc.js:2187
 msgid "Function Library"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2207
+#: src/control/Control.NotebookbarCalc.js:2201
 msgid "AutoSum"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2220
+#: src/control/Control.NotebookbarCalc.js:2214
 msgid "Financial"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2238
+#: src/control/Control.NotebookbarCalc.js:2232
 msgid "Logical"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2268
+#: src/control/Control.NotebookbarCalc.js:2262
 msgid "Date & Time"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2280
+#: src/control/Control.NotebookbarCalc.js:2274
 msgid "Lookup & Reference"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2298
+#: src/control/Control.NotebookbarCalc.js:2292
 msgid "Math & Trig"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2310
+#: src/control/Control.NotebookbarCalc.js:2304
 msgid "More Functions"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2324
+#: src/control/Control.NotebookbarCalc.js:2318
 msgid "Define Names"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2363
+#: src/control/Control.NotebookbarCalc.js:2357
 msgid "Define Range"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2504
+#: src/control/Control.NotebookbarCalc.js:2498
 msgid "Filter"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2741
+#: src/control/Control.NotebookbarCalc.js:2735
 msgid "Proofing"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2769
-#: src/control/Control.NotebookbarImpress.js:2257
-#: src/control/Control.NotebookbarWriter.js:2402
+#: src/control/Control.NotebookbarCalc.js:2763
+#: src/control/Control.NotebookbarImpress.js:2259
+#: src/control/Control.NotebookbarWriter.js:2396
 msgid "Auto Spell Check"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2804
-#: src/control/Control.NotebookbarImpress.js:2290
+#: src/control/Control.NotebookbarCalc.js:2798
+#: src/control/Control.NotebookbarImpress.js:2292
 #: src/control/jsdialog/Widget.HTMLContent.ts:52
 msgid "Comments"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2854
-#: src/control/Control.NotebookbarWriter.js:2550
+#: src/control/Control.NotebookbarCalc.js:2848
+#: src/control/Control.NotebookbarWriter.js:2544
 msgid "Tracking"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2943
+#: src/control/Control.NotebookbarCalc.js:2937
 msgid "Comment on Change"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2954
+#: src/control/Control.NotebookbarCalc.js:2948
 msgid "Protection"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:3024
+#: src/control/Control.NotebookbarCalc.js:3018
 msgid "Format Cells"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:3084
-#: src/control/Control.NotebookbarImpress.js:2099
+#: src/control/Control.NotebookbarCalc.js:3078
+#: src/control/Control.NotebookbarImpress.js:2101
 msgid "Themes"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:3160
-#: src/control/Control.NotebookbarCalc.js:3497
-#: src/control/Control.NotebookbarWriter.js:2097
-#: src/control/Control.NotebookbarWriter.js:2824
-#: src/control/Control.NotebookbarWriter.js:3194
+#: src/control/Control.NotebookbarCalc.js:3154
+#: src/control/Control.NotebookbarCalc.js:3491
+#: src/control/Control.NotebookbarWriter.js:2091
+#: src/control/Control.NotebookbarWriter.js:2818
+#: src/control/Control.NotebookbarWriter.js:3188
 msgid "Wrap"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:3408
-#: src/control/Control.NotebookbarImpress.js:3106
-#: src/control/Control.NotebookbarWriter.js:3096
+#: src/control/Control.NotebookbarCalc.js:3402
+#: src/control/Control.NotebookbarImpress.js:3108
+#: src/control/Control.NotebookbarWriter.js:3090
 msgid "Image Controls"
 msgstr ""
 
@@ -6820,39 +6822,39 @@ msgstr "Disposición"
 msgid "PDF Document (.pdf) - Expert"
 msgstr ""
 
-#: src/control/Control.NotebookbarDraw.js:528
-#: src/control/Control.NotebookbarImpress.js:800
-#: src/control/Control.NotebookbarWriter.js:1898
+#: src/control/Control.NotebookbarDraw.js:522
+#: src/control/Control.NotebookbarImpress.js:794
+#: src/control/Control.NotebookbarWriter.js:1892
 msgid "Ruler"
 msgstr ""
 
-#: src/control/Control.NotebookbarDraw.js:694
-#: src/control/Control.NotebookbarImpress.js:991
+#: src/control/Control.NotebookbarDraw.js:688
+#: src/control/Control.NotebookbarImpress.js:985
 #: src/control/Control.NotebookbarWriter.js:745
 #: src/control/Control.TopToolbar.js:202
 msgid "Clone Formatting is active (click again or press Esc to exit)"
 msgstr ""
 
-#: src/control/Control.NotebookbarDraw.js:958
-#: src/control/Control.NotebookbarImpress.js:1222
+#: src/control/Control.NotebookbarDraw.js:952
+#: src/control/Control.NotebookbarImpress.js:1216
 #: src/control/Control.NotebookbarWriter.js:927
 msgid "Paragraph"
 msgstr ""
 
-#: src/control/Control.NotebookbarDraw.js:1675
-#: src/control/Control.NotebookbarImpress.js:1805
-#: src/control/Control.TopToolbar.js:286
+#: src/control/Control.NotebookbarDraw.js:1669
+#: src/control/Control.NotebookbarImpress.js:1807
+#: src/control/Control.TopToolbar.js:287
 msgid "Lines"
 msgstr ""
 
-#: src/control/Control.NotebookbarDraw.js:1695
-#: src/control/Control.NotebookbarImpress.js:1825
-#: src/control/Control.TopToolbar.js:287
+#: src/control/Control.NotebookbarDraw.js:1689
+#: src/control/Control.NotebookbarImpress.js:1827
+#: src/control/Control.TopToolbar.js:288
 msgid "Curves"
 msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:132
-#: src/slideshow/SlideShowPresenter.ts:1393
+#: src/slideshow/SlideShowPresenter.ts:1383
 msgid "Slide Show"
 msgstr "Diaporama"
 
@@ -6890,7 +6892,7 @@ msgid "Starts the slideshow with the presenting options"
 msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:639
-#: src/slideshow/SlideShowPresenter.ts:341
+#: src/slideshow/SlideShowPresenter.ts:337
 #, fuzzy
 msgid "Follow Presentation"
 msgstr "Presentación"
@@ -6923,83 +6925,83 @@ msgstr ""
 msgid "Show your slideshow on every viewer's screen when you start it"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:832
+#: src/control/Control.NotebookbarImpress.js:826
 msgid "Slide Views"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:884
+#: src/control/Control.NotebookbarImpress.js:878
 msgid "Snap to Grid"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:927
+#: src/control/Control.NotebookbarImpress.js:921
 msgid "Shapes Sidebar"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:1028
-#: src/control/Control.NotebookbarImpress.js:2126
+#: src/control/Control.NotebookbarImpress.js:1022
+#: src/control/Control.NotebookbarImpress.js:2128
 msgid "Slide Layout"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:1050
-#: src/control/Control.NotebookbarImpress.js:2136
-#: src/control/Control.TopToolbar.js:321
+#: src/control/Control.NotebookbarImpress.js:1044
+#: src/control/Control.NotebookbarImpress.js:2138
+#: src/control/Control.TopToolbar.js:322
 #, fuzzy
 msgid "Change Layout"
 msgstr "Compachinación"
 
-#: src/control/Control.NotebookbarImpress.js:1058
-#: src/control/Control.NotebookbarImpress.js:2143
+#: src/control/Control.NotebookbarImpress.js:1052
+#: src/control/Control.NotebookbarImpress.js:2145
 msgid "Reset Layout"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:1072
+#: src/control/Control.NotebookbarImpress.js:1066
 msgid "Character"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:1346
+#: src/control/Control.NotebookbarImpress.js:1348
 msgid "Spacing & Color"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:1694
+#: src/control/Control.NotebookbarImpress.js:1696
 #, fuzzy
 msgid "Import Slides"
 msgstr "Ficar tabla"
 
-#: src/control/Control.NotebookbarImpress.js:1702
+#: src/control/Control.NotebookbarImpress.js:1704
 msgid "Update Links"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:2065
+#: src/control/Control.NotebookbarImpress.js:2067
 msgid "Master Slide Templates"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:2076
+#: src/control/Control.NotebookbarImpress.js:2078
 #, fuzzy
 msgid "This Presentation"
 msgstr "Presentación"
 
-#: src/control/Control.NotebookbarImpress.js:2085
+#: src/control/Control.NotebookbarImpress.js:2087
 msgid "Presentation Templates"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:2155
+#: src/control/Control.NotebookbarImpress.js:2157
 msgid "Slide Size"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:2178
+#: src/control/Control.NotebookbarImpress.js:2180
 msgid "Background Image"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:3080
+#: src/control/Control.NotebookbarImpress.js:3082
 #: src/control/jsdialog/Control.ContextMenu.ts:594
 msgid "Edit Points"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:3090
+#: src/control/Control.NotebookbarImpress.js:3092
 msgid "Connector Entry Points"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:3140
+#: src/control/Control.NotebookbarImpress.js:3142
 msgid "Effects"
 msgstr ""
 
@@ -7058,15 +7060,15 @@ msgstr ""
 msgid "Page Width"
 msgstr ""
 
-#: src/control/Control.NotebookbarWriter.js:2377
+#: src/control/Control.NotebookbarWriter.js:2371
 msgid "Spellcheck"
 msgstr ""
 
-#: src/control/Control.NotebookbarWriter.js:2390
+#: src/control/Control.NotebookbarWriter.js:2384
 msgid "Spelling Options"
 msgstr ""
 
-#: src/control/Control.NotebookbarWriter.js:2727
+#: src/control/Control.NotebookbarWriter.js:2721
 msgid "Element Categories"
 msgstr ""
 
@@ -7084,8 +7086,8 @@ msgstr ""
 
 #: src/control/Control.PartsPreview.js:703
 #: src/control/Control.PartsPreview.js:782
-#: src/control/Control.PartsPreview.js:1182
-#: src/control/jsdialog/Widget.FormulabarEdit.js:509 src/map/Clipboard.js:1768
+#: src/control/Control.PartsPreview.js:1187
+#: src/control/jsdialog/Widget.FormulabarEdit.js:571 src/map/Clipboard.js:1806
 msgid "Paste"
 msgstr ""
 
@@ -7117,227 +7119,227 @@ msgid_plural "with %1 and %n others"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/control/Control.PartsPreview.js:1091
+#: src/control/Control.PartsPreview.js:1096
 msgid "preview of page %1"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1110
+#: src/control/Control.PartsPreview.js:1115
 msgid "preview of page %1, %3 is missing"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1111
+#: src/control/Control.PartsPreview.js:1116
 msgid "%1, %3 is missing"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1115
+#: src/control/Control.PartsPreview.js:1120
 msgid "preview of page %1, not found in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1116
+#: src/control/Control.PartsPreview.js:1121
 msgid "%1, not found in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1120
+#: src/control/Control.PartsPreview.js:1125
 msgid "preview of page %1, no access to %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1121
+#: src/control/Control.PartsPreview.js:1126
 msgid "%1, no access to %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1125
+#: src/control/Control.PartsPreview.js:1130
 msgid "preview of page %1, could not open %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1126
+#: src/control/Control.PartsPreview.js:1131
 msgid "%1, could not open %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1131
+#: src/control/Control.PartsPreview.js:1136
 msgid "preview of page %1, %2 changed in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1132
+#: src/control/Control.PartsPreview.js:1137
 msgid "%1, %2 changed in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1135
+#: src/control/Control.PartsPreview.js:1140
 msgid "preview of page %1, changed in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1136
+#: src/control/Control.PartsPreview.js:1141
 msgid "%1, changed in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1140
+#: src/control/Control.PartsPreview.js:1145
 msgid "preview of page %1, %3 is disconnected"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1141
+#: src/control/Control.PartsPreview.js:1146
 msgid "%1, %3 is disconnected"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1145
+#: src/control/Control.PartsPreview.js:1150
 msgid "preview of page %1, linked to %2 in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1146
+#: src/control/Control.PartsPreview.js:1151
 msgid "%1, linked to %2 in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1149
+#: src/control/Control.PartsPreview.js:1154
 msgid "preview of page %1, linked to %2"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1150
+#: src/control/Control.PartsPreview.js:1155
 msgid "%1, linked to %2"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1191
+#: src/control/Control.PartsPreview.js:1196
 msgid "New Master"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1416
+#: src/control/Control.PartsPreview.js:1421
 msgid "Added section %1, starting at slide %2"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1549
+#: src/control/Control.PartsPreview.js:1554
 msgid "Linked to the presentation %1 that is missing"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1551
+#: src/control/Control.PartsPreview.js:1556
 msgid "Linked to the presentation %1 that has changed"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1553
+#: src/control/Control.PartsPreview.js:1558
 msgid "Linked to the presentation %1, disconnected"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1554
+#: src/control/Control.PartsPreview.js:1559
 msgid "Linked to the presentation %1"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1559
+#: src/control/Control.PartsPreview.js:1564
 msgid "Linked to the slides outside the sections of %1, which is missing"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1562
+#: src/control/Control.PartsPreview.js:1567
 msgid "Linked to the slides outside the sections of %1, which has changed"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1565
+#: src/control/Control.PartsPreview.js:1570
 msgid "Linked to the slides outside the sections of %1, disconnected"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1566
+#: src/control/Control.PartsPreview.js:1571
 msgid "Linked to the slides outside the sections of %1"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1569
+#: src/control/Control.PartsPreview.js:1574
 msgid "Linked to a section of %1 that is missing"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1571
+#: src/control/Control.PartsPreview.js:1576
 msgid "Linked to a section of %1 that has changed"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1573
+#: src/control/Control.PartsPreview.js:1578
 msgid "Linked to a section of %1, disconnected"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1574
+#: src/control/Control.PartsPreview.js:1579
 msgid "Linked to a section of %1"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1814
+#: src/control/Control.PartsPreview.js:1819
 msgid "%n slide"
 msgid_plural "%n slides"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/control/Control.PartsPreview.js:1815
+#: src/control/Control.PartsPreview.js:1820
 msgid "Toggle presentation %1"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2264
-#: src/control/Control.PartsPreview.js:2531
+#: src/control/Control.PartsPreview.js:2269
+#: src/control/Control.PartsPreview.js:2536
 msgid "Rename Section"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2271
+#: src/control/Control.PartsPreview.js:2276
 msgid "Remove Section"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2279
+#: src/control/Control.PartsPreview.js:2284
 msgid "Remove Section & Slides"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2288
+#: src/control/Control.PartsPreview.js:2293
 msgid "Move Section Up"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2297
+#: src/control/Control.PartsPreview.js:2302
 msgid "Move Section Down"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2308
+#: src/control/Control.PartsPreview.js:2313
 msgid "Update Section"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2316
+#: src/control/Control.PartsPreview.js:2321
 msgid "Unlink Section"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2323
+#: src/control/Control.PartsPreview.js:2328
 msgid "Unlink Section & Slides"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2332
+#: src/control/Control.PartsPreview.js:2337
 msgid "Collapse All Sections"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2340
+#: src/control/Control.PartsPreview.js:2345
 msgid "Expand All Sections"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2371 src/docdispatcher.ts:1144
+#: src/control/Control.PartsPreview.js:2376 src/docdispatcher.ts:1207
 msgid "Delete section \"%1\" and its %n slide?"
 msgid_plural "Delete section \"%1\" and its %n slides?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/control/Control.PartsPreview.js:2438
+#: src/control/Control.PartsPreview.js:2443
 msgid "Close Panel"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2447
+#: src/control/Control.PartsPreview.js:2452
 #, fuzzy
 msgid "Collapse Presentation"
 msgstr "Presentación"
 
-#: src/control/Control.PartsPreview.js:2447
+#: src/control/Control.PartsPreview.js:2452
 #, fuzzy
 msgid "Expand Presentation"
 msgstr "Presentación"
 
-#: src/control/Control.PartsPreview.js:2454
+#: src/control/Control.PartsPreview.js:2459
 msgid "Open in Panel"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2462
+#: src/control/Control.PartsPreview.js:2467
 msgid "Update Presentation"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2470
+#: src/control/Control.PartsPreview.js:2475
 #, fuzzy
 msgid "Unlink Presentation"
 msgstr "Presentación"
 
-#: src/control/Control.PartsPreview.js:2477
+#: src/control/Control.PartsPreview.js:2482
 msgid "Unlink Presentation & Contents"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2532
+#: src/control/Control.PartsPreview.js:2537
 msgid "Enter new section name:"
 msgstr ""
 
@@ -7364,7 +7366,7 @@ msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:936
 #: src/control/Control.SlideLinkToolbar.tsx:144
-#: src/control/LinkedChapters.tsx:61
+#: src/control/LinkedChapters.tsx:99
 msgid "Linked"
 msgstr ""
 
@@ -7685,12 +7687,12 @@ msgid "Unlink"
 msgstr ""
 
 #: src/control/Control.SlideLinkToolbar.tsx:186
-#: src/slideimport/SlideLinks.ts:606
+#: src/slideimport/SlideLinks.ts:1713
 msgid "Update section"
 msgstr ""
 
 #: src/control/Control.SlideLinkToolbar.tsx:196
-#: src/slideimport/SlideLinks.ts:604
+#: src/slideimport/SlideLinks.ts:1711
 msgid "Update presentation"
 msgstr ""
 
@@ -7699,57 +7701,233 @@ msgid "Not available"
 msgstr ""
 
 #: src/control/Control.SlideLinkToolbar.tsx:212
-#: src/slideimport/LinkStatus.ts:106
+#: src/slideimport/LinkStatus.ts:108
 msgid "No access"
 msgstr ""
 
 #: src/control/Control.SlideLinkToolbar.tsx:214
-#: src/slideimport/LinkStatus.ts:105
+#: src/slideimport/LinkStatus.ts:107
 msgid "Missing"
 msgstr ""
 
-#: src/control/LinkedChapters.tsx:54
-msgid "Moved"
+#: src/control/Control.SlideLinkCompare.tsx:240
+msgid "1 change is no longer there to compare."
 msgstr ""
 
-#: src/control/LinkedChapters.tsx:58
-msgid "Changed"
+#: src/control/Control.SlideLinkCompare.tsx:242
+msgid "{0} changes are no longer there to compare."
 msgstr ""
 
-#: src/control/LinkedChapters.tsx:62
-msgid "Up to date"
+#: src/control/Control.SlideLinkCompare.tsx:303
+msgid "Leave without applying?"
 msgstr ""
 
-#: src/control/LinkedChapters.tsx:91 src/control/LinkedChapters.tsx:94
-msgid "Linked files"
+#: src/control/Control.SlideLinkCompare.tsx:305
+msgid "The decision for 1 slide will be dropped, and no slide is updated."
 msgstr ""
 
-#: src/control/LinkedChapters.tsx:100
-msgid "Look again"
+#: src/control/Control.SlideLinkCompare.tsx:307
+msgid "The decisions for {0} slides will be dropped, and no slide is updated."
 msgstr ""
 
-#: src/control/LinkedChapters.tsx:107
+#: src/control/Control.SlideLinkCompare.tsx:311
+msgid "Stay"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:312
+msgid "Leave"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:382
+msgid "1 change has no decision yet. Decide it before you apply."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:384
+msgid "{0} changes have no decision yet. Decide them before you apply."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:435
+msgid "Every slide has a decision already."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:436
+msgid "1 more slide will be updated."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:437
+msgid "{0} more slides will be updated."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:455
+msgid "Slide {0} will be kept as it is here."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:456
+msgid "Slide {0} will be removed."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:457
+msgid "Slide {0} will be updated from the source."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:464
+msgid "Slide {0}, will be kept"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:467
+msgid "Slide {0}, will be removed"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:468
+msgid "Slide {0}, will be updated"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:470
+msgid "Slide {0}, no longer in the source, not decided"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:471
+msgid "Slide {0}, changed here, not decided"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:479
+msgid "Slide {0} of {1}."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:482
+msgid "{0} decided, {1} left."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:538
+msgid "Slide {0} was changed again. Decide again."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:557
+msgid ""
+"{0} no longer holds this slide. An update removes it from this presentation."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:577
+#: src/control/Control.SlideLinkCompare.tsx:589
+msgid "Loading the source slide..."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:578
+#: src/control/Control.SlideLinkCompare.tsx:629
+#: src/control/Control.SlideLinkCompare.tsx:686
+msgid "The picture of the source slide is not available."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:839
+msgid "Apply is available once every change has a decision."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:855
+msgid "Slides with changes"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:861
+msgid "Compare presentations"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:878
+#: src/slideshow/PresenterConsole.js:43
+#, fuzzy
+msgid "Exit"
+msgstr "Editar"
+
+#: src/control/Control.SlideLinkCompare.tsx:886
+#, fuzzy
+msgid "This presentation"
+msgstr "Presentación"
+
+#: src/control/Control.SlideLinkCompare.tsx:892
+msgid "Decision for this slide"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:904
+msgid "Keep mine"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:913
+#: src/control/Control.Zotero.js:257 src/control/Control.Zotero.js:454
+#: src/slideshow/engine/SlideShowHandler.ts:116
+#: src/slideshow/PresenterConsole.js:33
+#: src/slideshow/SlideShowPresenter.ts:1002
+#: src/slideshow/SlideShowPresenter.ts:1050
+msgid "Previous"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:928
 msgid "Update all"
 msgstr ""
 
-#: src/control/LinkedChapters.tsx:129
-msgid "Now: {0}"
+#: src/control/Control.SlideLinkCompare.tsx:934
+msgid "Comparing"
 msgstr ""
 
-#: src/control/LinkedChapters.tsx:138
+#: src/control/Control.SlideLinkCompare.tsx:995
+msgid "Change {0} of {1}"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:1002
+msgid "Source: {0}"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:1010
+msgid "Slide {0} as the source holds it now"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:1018
+msgid "Loading the slide..."
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:1019
+msgid "Slide {0} of this presentation"
+msgstr ""
+
+#: src/control/Control.SlideLinkCompare.tsx:1108
+msgid "changed {0}"
+msgstr ""
+
+#: src/control/LinkedChapters.tsx:90
+msgid "Moved to {0}"
+msgstr ""
+
+#: src/control/LinkedChapters.tsx:91
+msgid "Moved"
+msgstr ""
+
+#: src/control/LinkedChapters.tsx:96
+msgid "Changed"
+msgstr ""
+
+#: src/control/LinkedChapters.tsx:100
+msgid "Up to date"
+msgstr ""
+
+#: src/control/LinkedChapters.tsx:118
+msgid "The file moved to {0}. Read it there."
+msgstr ""
+
+#: src/control/LinkedChapters.tsx:122
+msgid "The file moved. Update the chapter."
+msgstr ""
+
+#: src/control/LinkedChapters.tsx:124
+msgid "The file changed. Update the chapter."
+msgstr ""
+
+#: src/control/LinkedChapters.tsx:236
 msgid "Update {0}"
 msgstr ""
 
-#: src/control/LinkedChapters.tsx:141
-msgid "Read the file at {0}"
-msgstr ""
-
-#: src/control/LinkedChapters.tsx:155
+#: src/control/LinkedChapters.tsx:245
 msgid "Link {0} to {1}"
 msgstr ""
 
-#: src/control/LinkedChapters.tsx:168
-msgid "Link to new place"
+#: src/control/LinkedChapters.tsx:248
+msgid "Link to {0}"
 msgstr ""
 
 #: src/control/MediaCapture.tsx:100
@@ -7916,137 +8094,244 @@ msgstr ""
 msgid "Importing slides failed."
 msgstr ""
 
-#: src/slideimport/LinkStatus.ts:108
+#: src/slideimport/LinkStatus.ts:110
 msgid "Could not open"
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:465
+#: src/slideimport/SlideLinks.ts:648
 msgid "No slide of this presentation is linked to another file."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:487
+#: src/slideimport/SlideLinks.ts:670
 msgid "This slide is not linked to another file."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:494
+#: src/slideimport/SlideLinks.ts:677
 msgid "Cannot update the section: {0} no longer holds its source section."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:496
+#: src/slideimport/SlideLinks.ts:679
 msgid "Cannot update the slide: {0} no longer holds its source slide."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:601
+#: src/slideimport/SlideLinks.ts:908
+msgid ""
+"Slides without a link of their own are replaced as well, and the changes "
+"made to them in this presentation will be lost."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:968
+msgid "Compare"
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1182
+msgid "Updating the slides of {0}..."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1267
+msgid "Checking the slides again..."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1352
+msgid ""
+"The slides changed while you compared. Check the decisions and apply again."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1368 src/slideimport/SlideLinks.ts:1440
+#: src/slideimport/SlideLinks.ts:2679
+msgid "Updating the slides of {0} failed."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1374
+msgid "The other links were updated."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1409
+msgid "Nothing is left to compare."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1446
+msgid "Links updated"
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1479
+msgid "1 slide was removed."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1482
+msgid "{0} slides were removed."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1492
+msgid "Slide {0} was kept as it is here."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1493
+msgid "1 slide was kept as it is here."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1498
+msgid "Slides {0} were kept as they are here."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1499
+msgid "{0} slides were kept as they are here."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1508
+msgid "Slide {0} was not updated, because the source holds no slide for it."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1511
+msgid ""
+"Slides {0} were not updated, because the source holds no slides for them."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1557
+msgid ""
+"Slide {0} was changed in this presentation and differs from {1}. The update "
+"replaces it, and the change made here will be lost."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1560
+msgid ""
+"Slides {0} were changed in this presentation and differ from {1}. The "
+"update replaces them, and the changes made here will be lost."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1570
+msgid ""
+"Slide {0} was changed in this presentation and {1} no longer holds it. The "
+"update removes it."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1573
+msgid ""
+"Slides {0} were changed in this presentation and {1} no longer holds them. "
+"The update removes them."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1588
+msgid ""
+"Other slides that were changed in this presentation differ from {0} as "
+"well, and the update replaces them too."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1591
+msgid ""
+"Slides that were changed in this presentation differ from {0}. The update "
+"replaces them, and the changes made here will be lost."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1705
+msgid "Update slides"
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:1708
 msgid "Update links"
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:605
+#: src/slideimport/SlideLinks.ts:1712
 msgid "Update presentations"
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:606
+#: src/slideimport/SlideLinks.ts:1713
 msgid "Update sections"
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:616
+#: src/slideimport/SlideLinks.ts:1723
 msgid ""
 "The linked presentation will hold the slides and sections that {0} holds "
-"now. Changes made to these slides in this presentation will be lost."
+"now."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:620
+#: src/slideimport/SlideLinks.ts:1727
 msgid ""
-"The section will hold the slides that {0} keeps outside its sections now. "
-"Changes made to these slides in this presentation will be lost."
+"The section will hold the slides that {0} keeps outside its sections now."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:623
-msgid ""
-"The section will hold the slides that its section in {0} holds now. Changes "
-"made to these slides in this presentation will be lost."
+#: src/slideimport/SlideLinks.ts:1730
+msgid "The section will hold the slides that its section in {0} holds now."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:638
+#: src/slideimport/SlideLinks.ts:1745
 msgid ""
 "{0} linked sections will hold the slides that their sections in the source "
-"files hold now. Changes made to these slides in this presentation will be "
-"lost."
+"files hold now."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:642
+#: src/slideimport/SlideLinks.ts:1749
 msgid ""
 "{0} linked presentations will hold the slides and sections that their "
-"source files hold now. Changes made to these slides in this presentation "
-"will be lost."
+"source files hold now."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:645
+#: src/slideimport/SlideLinks.ts:1752
 msgid ""
 "{0} linked sections and presentations will hold the slides that their "
-"source files hold now. Changes made to these slides in this presentation "
-"will be lost."
+"source files hold now."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:886
+#: src/slideimport/SlideLinks.ts:1850
+msgid "Checking {0} for changes made in this presentation."
+msgstr ""
+
+#: src/slideimport/SlideLinks.ts:2044
 msgid ""
 "{0} is not one of the documents this one is related to, so the server "
 "cannot read it."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:895
+#: src/slideimport/SlideLinks.ts:2053
 msgid "{0} could not be read."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:898
+#: src/slideimport/SlideLinks.ts:2056
 msgid ""
 "{0} was closed after a time without use. Run the update again to load it."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:902
+#: src/slideimport/SlideLinks.ts:2060
 msgid "You do not have access to {0}, so its slides cannot be updated."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:975
+#: src/slideimport/SlideLinks.ts:2153
 msgid "The slides of {0} are up to date."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:1149
+#: src/slideimport/SlideLinks.ts:2402
 msgid "Cannot update the slides of {0}: source lacks the matching slides"
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:1152
+#: src/slideimport/SlideLinks.ts:2405
 msgid "The slides of {0} could not be read into this presentation."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:1332
+#: src/slideimport/SlideLinks.ts:2627
 msgid "Cannot update slide {0}: the source lacks matching slide"
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:1350
+#: src/slideimport/SlideLinks.ts:2646
 msgid "Unlinking the slide failed."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:1351
+#: src/slideimport/SlideLinks.ts:2647
 msgid "Unlinking the section failed."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:1352
+#: src/slideimport/SlideLinks.ts:2648
 msgid "Unlinking the presentation failed."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:1366
-msgid "Updating the slides of {0} failed."
-msgstr ""
-
-#: src/slideimport/SlideLinks.ts:1378
+#: src/slideimport/SlideLinks.ts:2690
 msgid "No slide of {0} was updated."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:1380
+#: src/slideimport/SlideLinks.ts:2692
 msgid "1 slide updated from {0}."
 msgstr ""
 
-#: src/slideimport/SlideLinks.ts:1383
+#: src/slideimport/SlideLinks.ts:2693
 msgid "{0} slides updated from {1}."
 msgstr ""
 
@@ -8335,17 +8620,17 @@ msgstr ""
 msgid "Enter the password to unprotect the sheet"
 msgstr ""
 
-#: src/control/Control.Toolbar.js:1151
+#: src/control/Control.Toolbar.js:1150
 msgid ""
 "Conflict Undo/Redo with multiple users. Please use document repair to "
 "resolve"
 msgstr ""
 
-#: src/control/Control.Toolbar.js:1186
+#: src/control/Control.Toolbar.js:1185
 msgid "Sheet recalculated in %1 ms"
 msgstr ""
 
-#: src/control/Control.Toolbar.js:1187
+#: src/control/Control.Toolbar.js:1186
 msgid "Document recalculated in %1 ms"
 msgstr ""
 
@@ -8358,78 +8643,78 @@ msgstr ""
 msgid "Default Style"
 msgstr ""
 
-#: src/control/Control.TopToolbar.js:281
+#: src/control/Control.TopToolbar.js:282
 msgid "Insert table"
 msgstr "Ficar tabla"
 
-#: src/control/Control.TopToolbar.js:284
+#: src/control/Control.TopToolbar.js:285
 #, fuzzy
 msgid "Insert shapes"
 msgstr "Ficar tabla"
 
-#: src/control/Control.TopToolbar.js:288
+#: src/control/Control.TopToolbar.js:289
 msgid "Insert connectors"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:152
+#: src/control/Control.UIManager.ts:155
 msgid "Main"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:285
+#: src/control/Control.UIManager.ts:289
 msgid "You are currently in View mode, press {0} to edit"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:695
+#: src/control/Control.UIManager.ts:699
 msgid "Enter new name"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:1570
+#: src/control/Control.UIManager.ts:1574
 msgid "The AI Assistant is turned off."
 msgstr ""
 
-#: src/control/Control.UIManager.ts:1572
+#: src/control/Control.UIManager.ts:1576
 msgid "You can turn it on again in the AI Assistant tab."
 msgstr ""
 
-#: src/control/Control.UIManager.ts:2297
+#: src/control/Control.UIManager.ts:2350
 msgid "Hide Menu"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:2330
+#: src/control/Control.UIManager.ts:2383
 msgid "Show Menu"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:2975
+#: src/control/Control.UIManager.ts:3028
 msgid ""
 "An embedded script uses the legacy com.sun.star UNO API, which may be "
 "removed in future releases."
 msgstr ""
 
-#: src/control/Control.UIManager.ts:3505
+#: src/control/Control.UIManager.ts:3558
 msgid "Confirm password"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:3551
+#: src/control/Control.UIManager.ts:3604
 msgid "The confirmation does not match the password"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:3773
+#: src/control/Control.UIManager.ts:3826
 msgid "Copy error details"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:3820
+#: src/control/Control.UIManager.ts:3873
 msgid "Show technical details"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:3834
+#: src/control/Control.UIManager.ts:3887
 msgid "Technical Details:"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:3838
+#: src/control/Control.UIManager.ts:3891
 msgid "Error details copied to clipboard"
 msgstr ""
 
-#: src/control/Control.UIManager.ts:3848
+#: src/control/Control.UIManager.ts:3901
 msgid "Failed to copy error details"
 msgstr ""
 
@@ -8489,14 +8774,6 @@ msgstr ""
 
 #: src/control/Control.Zotero.js:246 src/app/Socket.ts:3496
 msgid "Loading..."
-msgstr ""
-
-#: src/control/Control.Zotero.js:257 src/control/Control.Zotero.js:454
-#: src/slideshow/engine/SlideShowHandler.ts:116
-#: src/slideshow/PresenterConsole.js:33
-#: src/slideshow/SlideShowPresenter.ts:1019
-#: src/slideshow/SlideShowPresenter.ts:1067
-msgid "Previous"
 msgstr ""
 
 #: src/control/Control.Zotero.js:292
@@ -8650,7 +8927,7 @@ msgstr ""
 msgid "%1 - linked presentation"
 msgstr ""
 
-#: src/control/Parts.js:686 src/control/Parts.js:690
+#: src/control/Parts.js:690 src/control/Parts.js:694
 msgid "Show sheets"
 msgstr ""
 
@@ -8890,67 +9167,67 @@ msgid ""
 "document is only partially signed."
 msgstr ""
 
-#: src/control/Styles.js:19 src/control/jsdialog/Definitions.Menu.ts:2324
+#: src/control/Styles.js:19 src/control/jsdialog/Definitions.Menu.ts:2345
 msgid "Title Slide"
 msgstr ""
 
-#: src/control/Styles.js:20 src/control/jsdialog/Definitions.Menu.ts:2325
+#: src/control/Styles.js:20 src/control/jsdialog/Definitions.Menu.ts:2346
 msgid "Title, Content"
 msgstr ""
 
-#: src/control/Styles.js:21 src/control/jsdialog/Definitions.Menu.ts:2326
+#: src/control/Styles.js:21 src/control/jsdialog/Definitions.Menu.ts:2347
 msgid "Title and 2 Content"
 msgstr ""
 
-#: src/control/Styles.js:22 src/control/jsdialog/Definitions.Menu.ts:2327
+#: src/control/Styles.js:22 src/control/jsdialog/Definitions.Menu.ts:2348
 msgid "Title Only"
 msgstr ""
 
-#: src/control/Styles.js:23 src/control/jsdialog/Definitions.Menu.ts:2323
+#: src/control/Styles.js:23 src/control/jsdialog/Definitions.Menu.ts:2344
 msgid "Blank Slide"
 msgstr ""
 
-#: src/control/Styles.js:24 src/control/jsdialog/Definitions.Menu.ts:2328
+#: src/control/Styles.js:24 src/control/jsdialog/Definitions.Menu.ts:2349
 msgid "Centered Text"
 msgstr ""
 
-#: src/control/Styles.js:25 src/control/jsdialog/Definitions.Menu.ts:2330
+#: src/control/Styles.js:25 src/control/jsdialog/Definitions.Menu.ts:2351
 msgid "Title, Content and 2 Content"
 msgstr ""
 
-#: src/control/Styles.js:26 src/control/jsdialog/Definitions.Menu.ts:2329
+#: src/control/Styles.js:26 src/control/jsdialog/Definitions.Menu.ts:2350
 msgid "Title, 2 Content and Content"
 msgstr ""
 
-#: src/control/Styles.js:27 src/control/jsdialog/Definitions.Menu.ts:2331
+#: src/control/Styles.js:27 src/control/jsdialog/Definitions.Menu.ts:2352
 msgid "Title, 2 Content over Content"
 msgstr ""
 
-#: src/control/Styles.js:28 src/control/jsdialog/Definitions.Menu.ts:2332
+#: src/control/Styles.js:28 src/control/jsdialog/Definitions.Menu.ts:2353
 msgid "Title, Content over Content"
 msgstr ""
 
-#: src/control/Styles.js:29 src/control/jsdialog/Definitions.Menu.ts:2333
+#: src/control/Styles.js:29 src/control/jsdialog/Definitions.Menu.ts:2354
 msgid "Title, 4 Content"
 msgstr ""
 
-#: src/control/Styles.js:30 src/control/jsdialog/Definitions.Menu.ts:2334
+#: src/control/Styles.js:30 src/control/jsdialog/Definitions.Menu.ts:2355
 msgid "Title, 6 Content"
 msgstr ""
 
-#: src/control/Styles.js:31 src/control/jsdialog/Definitions.Menu.ts:2335
+#: src/control/Styles.js:31 src/control/jsdialog/Definitions.Menu.ts:2356
 msgid "Vertical Title, Text, Chart"
 msgstr ""
 
-#: src/control/Styles.js:32 src/control/jsdialog/Definitions.Menu.ts:2336
+#: src/control/Styles.js:32 src/control/jsdialog/Definitions.Menu.ts:2357
 msgid "Vertical Title, Vertical Text"
 msgstr ""
 
-#: src/control/Styles.js:33 src/control/jsdialog/Definitions.Menu.ts:2337
+#: src/control/Styles.js:33 src/control/jsdialog/Definitions.Menu.ts:2358
 msgid "Title, Vertical Text"
 msgstr ""
 
-#: src/control/Styles.js:34 src/control/jsdialog/Definitions.Menu.ts:2338
+#: src/control/Styles.js:34 src/control/jsdialog/Definitions.Menu.ts:2359
 msgid "Title, Vertical Text, Clipart"
 msgstr ""
 
@@ -9003,34 +9280,34 @@ msgstr ""
 msgid "Bottom Margin"
 msgstr ""
 
-#: src/control/PermissionMode.ts:243
+#: src/control/PermissionMode.ts:244
 #: src/control/jsdialog/Widget.HTMLContent.ts:92
 msgid "Permission Mode"
 msgstr ""
 
-#: src/control/PermissionMode.ts:250
+#: src/control/PermissionMode.ts:251
 #: src/control/jsdialog/Widget.HTMLContent.ts:121
 msgid "Read-only"
 msgstr ""
 
-#: src/control/PermissionMode.ts:293
+#: src/control/PermissionMode.ts:294
 msgid "Viewing Mode"
 msgstr ""
 
-#: src/control/PermissionMode.ts:294
+#: src/control/PermissionMode.ts:295
 msgid "Editing Mode"
 msgstr ""
 
-#: src/control/PermissionMode.ts:296
+#: src/control/PermissionMode.ts:297
 msgid "Review Mode"
 msgstr ""
 
-#: src/control/PermissionMode.ts:311 src/control/PermissionMode.ts:516
-#: src/control/PermissionMode.ts:522 src/control/PermissionMode.ts:528
+#: src/control/PermissionMode.ts:312 src/control/PermissionMode.ts:524
+#: src/control/PermissionMode.ts:530 src/control/PermissionMode.ts:536
 msgid "Viewing"
 msgstr ""
 
-#: src/control/PermissionMode.ts:513
+#: src/control/PermissionMode.ts:521
 msgid "Reviewing"
 msgstr ""
 
@@ -9056,7 +9333,7 @@ msgstr ""
 msgid "Copy Cells"
 msgstr ""
 
-#: src/control/jsdialog/Control.ContextMenu.ts:743
+#: src/control/jsdialog/Control.ContextMenu.ts:740
 msgid "Fill Series"
 msgstr ""
 
@@ -9265,190 +9542,203 @@ msgstr ""
 msgid "Merge Formatting"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:1909
+#: src/control/jsdialog/Definitions.Menu.ts:1874 src/docstate.ts:184
+#: src/layer/tile/CanvasTileLayer.js:686
+msgid "Standard"
+msgstr "Estándard"
+
+#: src/control/jsdialog/Definitions.Menu.ts:1880
+msgid "One Row"
+msgstr ""
+
+#: src/control/jsdialog/Definitions.Menu.ts:1886
+msgid "Compact"
+msgstr ""
+
+#: src/control/jsdialog/Definitions.Menu.ts:1930
 msgid "This user"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:1917
+#: src/control/jsdialog/Definitions.Menu.ts:1938
 msgid "All users"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:1965
+#: src/control/jsdialog/Definitions.Menu.ts:1986
 msgid "Highlight cells with"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:1996
+#: src/control/jsdialog/Definitions.Menu.ts:2017
 msgid "Top/Bottom Rules"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2032
+#: src/control/jsdialog/Definitions.Menu.ts:2053
 msgid "Color Scale"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2037
+#: src/control/jsdialog/Definitions.Menu.ts:2058
 msgid "Data Bar"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2042
+#: src/control/jsdialog/Definitions.Menu.ts:2063
 msgid "Icon Set"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2059
+#: src/control/jsdialog/Definitions.Menu.ts:2080
 msgid "No Borders"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2065
+#: src/control/jsdialog/Definitions.Menu.ts:2086
 msgid "Left Border"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2071
+#: src/control/jsdialog/Definitions.Menu.ts:2092
 msgid "Right Border"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2077
+#: src/control/jsdialog/Definitions.Menu.ts:2098
 msgid "Left And Right Borders"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2083
+#: src/control/jsdialog/Definitions.Menu.ts:2104
 msgid "Top Border"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2089
+#: src/control/jsdialog/Definitions.Menu.ts:2110
 msgid "Bottom Border"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2095
+#: src/control/jsdialog/Definitions.Menu.ts:2116
 msgid "Top And Bottom Border"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2101
+#: src/control/jsdialog/Definitions.Menu.ts:2122
 msgid "Outer Border"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2107
+#: src/control/jsdialog/Definitions.Menu.ts:2128
 msgid "All Horizontal Lines"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2113
+#: src/control/jsdialog/Definitions.Menu.ts:2134
 msgid "Outer Border And Horizontal Lines"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2119
+#: src/control/jsdialog/Definitions.Menu.ts:2140
 msgid "Outer Border and Vertical Lines"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2125
+#: src/control/jsdialog/Definitions.Menu.ts:2146
 msgid "Outer Borders And All Inner lines"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2131
+#: src/control/jsdialog/Definitions.Menu.ts:2152
 msgid "Line color"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2144
+#: src/control/jsdialog/Definitions.Menu.ts:2165
 msgid "Line style"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2148
+#: src/control/jsdialog/Definitions.Menu.ts:2169
 msgid "Hairline (0.05 pt)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2157
+#: src/control/jsdialog/Definitions.Menu.ts:2178
 msgid "Very thin (0.50 pt)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2166
+#: src/control/jsdialog/Definitions.Menu.ts:2187
 msgid "Thin (0.75 pt)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2175
+#: src/control/jsdialog/Definitions.Menu.ts:2196
 msgid "Medium (1.50 pt)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2184
+#: src/control/jsdialog/Definitions.Menu.ts:2205
 msgid "Thick (2.25 pt)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2193
+#: src/control/jsdialog/Definitions.Menu.ts:2214
 msgid "Extra thick (4.50 pt)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2202
+#: src/control/jsdialog/Definitions.Menu.ts:2223
 msgid "Double Hairline (1.10 pt)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2211
+#: src/control/jsdialog/Definitions.Menu.ts:2232
 msgid "Double Hairline (2.35 pt)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2220
+#: src/control/jsdialog/Definitions.Menu.ts:2241
 msgid "Thin/Medium (3.00 pt)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2229
+#: src/control/jsdialog/Definitions.Menu.ts:2250
 msgid "Medium/Hairline (3.05 pt)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2238
+#: src/control/jsdialog/Definitions.Menu.ts:2259
 msgid "Medium/Medium (4.50 pt)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2308
+#: src/control/jsdialog/Definitions.Menu.ts:2329
 msgid "Standard (4:3)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2313
+#: src/control/jsdialog/Definitions.Menu.ts:2334
 msgid "Widescreen (16:9)"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2480
+#: src/control/jsdialog/Definitions.Menu.ts:2501
 msgid "Grayscale"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2485
+#: src/control/jsdialog/Definitions.Menu.ts:2506
 msgid "Black/White"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2490
+#: src/control/jsdialog/Definitions.Menu.ts:2511
 msgid "Watermark"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2504
+#: src/control/jsdialog/Definitions.Menu.ts:2525
 msgid "To Only Curves"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2510
+#: src/control/jsdialog/Definitions.Menu.ts:2531
 msgid "To Areas"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2516
+#: src/control/jsdialog/Definitions.Menu.ts:2537
 msgid "To Only Lines"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2528
+#: src/control/jsdialog/Definitions.Menu.ts:2549
 msgid "To Lines and Curves"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2545
+#: src/control/jsdialog/Definitions.Menu.ts:2566
 msgid "Eliminate Points"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2576
+#: src/control/jsdialog/Definitions.Menu.ts:2597
 msgid "Insert comment"
 msgstr "Ficar comentario"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2580
-#: src/control/jsdialog/Definitions.Menu.ts:2595
+#: src/control/jsdialog/Definitions.Menu.ts:2601
+#: src/control/jsdialog/Definitions.Menu.ts:2616
 msgid "Comments list"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2587
+#: src/control/jsdialog/Definitions.Menu.ts:2608
 #: src/control/jsdialog/Widget.Comment.ts:58
-#: src/layer/tile/CanvasTileLayer.js:4323
+#: src/layer/tile/CanvasTileLayer.js:4342
 msgid "Insert Comment"
 msgstr "Ficar comentario"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2591
+#: src/control/jsdialog/Definitions.Menu.ts:2612
 #, fuzzy
 msgid "Insert Note"
 msgstr "Ficar tabla"
@@ -9572,11 +9862,11 @@ msgstr ""
 msgid "Another user is editing"
 msgstr ""
 
-#: src/control/jsdialog/Widget.FormulabarEdit.js:507 src/map/Clipboard.js:1768
+#: src/control/jsdialog/Widget.FormulabarEdit.js:569 src/map/Clipboard.js:1806
 msgid "Cut"
 msgstr ""
 
-#: src/control/jsdialog/Widget.FormulabarEdit.js:566
+#: src/control/jsdialog/Widget.FormulabarEdit.js:628
 msgid "Formula bar"
 msgstr ""
 
@@ -9779,23 +10069,23 @@ msgstr ""
 msgid "Decrement value"
 msgstr ""
 
-#: src/control/jsdialog/Widget.TreeView.ts:1951
+#: src/control/jsdialog/Widget.TreeView.ts:1957
 msgid "Cell value"
 msgstr ""
 
-#: src/control/jsdialog/Widget.TreeView.ts:1955
+#: src/control/jsdialog/Widget.TreeView.ts:1961
 msgid "row %1"
 msgstr ""
 
-#: src/control/jsdialog/Widget.TreeView.ts:1964
+#: src/control/jsdialog/Widget.TreeView.ts:1970
 msgid "%1, %2"
 msgstr ""
 
-#: src/control/jsdialog/Widget.TreeView.ts:2795
+#: src/control/jsdialog/Widget.TreeView.ts:2801
 msgid "Headings and objects that you add to the document will appear here"
 msgstr ""
 
-#: src/control/jsdialog/Widget.TreeView.ts:2854
+#: src/control/jsdialog/Widget.TreeView.ts:2860
 msgid "Search items"
 msgstr ""
 
@@ -9944,37 +10234,33 @@ msgstr ""
 msgid "Server is shutting down"
 msgstr ""
 
-#: src/docdispatcher.ts:752
+#: src/docdispatcher.ts:815
 msgid "AI is not configured, contact your administrator"
 msgstr ""
 
-#: src/docdispatcher.ts:1142
+#: src/docdispatcher.ts:1205
 msgid "Delete section"
 msgstr ""
 
-#: src/docdispatcher.ts:1149
+#: src/docdispatcher.ts:1212
 msgid "Delete slides"
 msgstr ""
 
-#: src/docdispatcher.ts:1150
+#: src/docdispatcher.ts:1213
 msgid "Delete %n slide?"
 msgid_plural "Delete %n slides?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/docdispatcher.ts:1154
+#: src/docdispatcher.ts:1217
 msgid "Delete pages"
 msgstr ""
 
-#: src/docdispatcher.ts:1155
+#: src/docdispatcher.ts:1218
 msgid "Delete %n page?"
 msgid_plural "Delete %n pages?"
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:686
-msgid "Standard"
-msgstr "Estándard"
 
 #: src/docstate.ts:185 src/layer/tile/CanvasTileLayer.js:704
 msgid "Theme colors"
@@ -10211,66 +10497,66 @@ msgstr ""
 msgid "Document cannot be exported. Please try again."
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:135
+#: src/layer/marker/A11yTextInput.js:139
 msgid "Slide"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:159
-#: src/layer/marker/A11yTextInput.js:2278
+#: src/layer/marker/A11yTextInput.js:163
+#: src/layer/marker/A11yTextInput.js:2386
 msgid "{0} selected"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:511
-#: src/layer/marker/A11yTextInput.js:1233
+#: src/layer/marker/A11yTextInput.js:569
+#: src/layer/marker/A11yTextInput.js:1335
 msgid "Comment by {0}: {1}"
 msgstr ""
 
 #. TRANSLATORS: {0} is the type, the author and the time of a tracked change,
 #. {1} its text
-#: src/layer/marker/A11yTextInput.js:540
+#: src/layer/marker/A11yTextInput.js:598
 msgid "{0}: {1}"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:822
+#: src/layer/marker/A11yTextInput.js:908
 msgid "Heading level {0}"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:854
+#: src/layer/marker/A11yTextInput.js:939
 #, fuzzy
 msgid "Footnote"
 msgstr "Notas a piet"
 
-#: src/layer/marker/A11yTextInput.js:856
+#: src/layer/marker/A11yTextInput.js:941
 msgid "Endnote"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:864
+#: src/layer/marker/A11yTextInput.js:949
 msgid "Out of header"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:866
+#: src/layer/marker/A11yTextInput.js:951
 msgid "Out of footer"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:868
+#: src/layer/marker/A11yTextInput.js:953
 msgid "Out of footnote"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:870
+#: src/layer/marker/A11yTextInput.js:955
 msgid "Out of endnote"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:2168
+#: src/layer/marker/A11yTextInput.js:2276
 msgid "Out of table"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:2175
+#: src/layer/marker/A11yTextInput.js:2283
 msgid "%n row"
 msgid_plural "%n rows"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/layer/marker/A11yTextInput.js:2176
+#: src/layer/marker/A11yTextInput.js:2284
 msgid "%n column"
 msgid_plural "%n columns"
 msgstr[0] ""
@@ -10278,39 +10564,39 @@ msgstr[1] ""
 
 #. TRANSLATORS: {0} is a row count, {1} a column count, both already
 #. TRANSLATORS: in their plural form, e.g. "3 rows" and "1 column"
-#: src/layer/marker/A11yTextInput.js:2179
+#: src/layer/marker/A11yTextInput.js:2287
 msgid "Table with {0} and {1}"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:2184
+#: src/layer/marker/A11yTextInput.js:2292
 msgid "Row {0} through {1}"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:2187
+#: src/layer/marker/A11yTextInput.js:2295
 msgid "Row {0}"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:2195
+#: src/layer/marker/A11yTextInput.js:2303
 msgid "Column {0} through {1}"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:2198
+#: src/layer/marker/A11yTextInput.js:2306
 msgid "Column {0}"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:2246
+#: src/layer/marker/A11yTextInput.js:2354
 msgid "Editing activated. "
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:2280
+#: src/layer/marker/A11yTextInput.js:2388
 msgid "Has text: "
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:2286
+#: src/layer/marker/A11yTextInput.js:2394
 msgid "{0} unselected"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:2291
+#: src/layer/marker/A11yTextInput.js:2399
 msgid "{0} deleted"
 msgstr ""
 
@@ -10378,35 +10664,35 @@ msgstr ""
 msgid "Online Editor"
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1551
+#: src/layer/tile/CanvasTileLayer.js:1565
 msgid "This document links to files in a folder the app may not read."
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1552
+#: src/layer/tile/CanvasTileLayer.js:1566
 msgid "Allow access"
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1578
+#: src/layer/tile/CanvasTileLayer.js:1592
 msgid "%1 started recording changes for all users."
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1579
+#: src/layer/tile/CanvasTileLayer.js:1593
 msgid "Recording changes was started for all users."
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1581
+#: src/layer/tile/CanvasTileLayer.js:1595
 msgid "Your changes are tracked now."
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1667
+#: src/layer/tile/CanvasTileLayer.js:1682
 msgid "Functions"
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:2065
+#: src/layer/tile/CanvasTileLayer.js:2079
 msgid "Named Range"
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:4348
+#: src/layer/tile/CanvasTileLayer.js:4367
 msgid "No Comments"
 msgstr ""
 
@@ -10422,90 +10708,90 @@ msgstr ""
 msgid "Warning! The browser you are using is not supported."
 msgstr ""
 
-#: src/map/Clipboard.js:216
+#: src/map/Clipboard.js:42
+msgid "Copying to clipboard"
+msgstr ""
+
+#: src/map/Clipboard.js:218
 msgid ""
 "To paste outside {productname}, please first click the 'download' button"
 msgstr ""
 
-#: src/map/Clipboard.js:224
+#: src/map/Clipboard.js:226
 msgid "Copying from the document has been disabled by your administrator"
 msgstr ""
 
-#: src/map/Clipboard.js:232
+#: src/map/Clipboard.js:234
 msgid "Copying from {productname}, please paste again in a moment"
 msgstr ""
 
-#: src/map/Clipboard.js:345
+#: src/map/Clipboard.js:347
 msgid "warning: copy/paste request timed out"
 msgstr ""
 
-#: src/map/Clipboard.js:379
+#: src/map/Clipboard.js:381
 msgid "Failed to download clipboard, please re-copy"
 msgstr ""
 
-#: src/map/Clipboard.js:444
+#: src/map/Clipboard.js:446
 msgid "Failed to upload the clipboard"
 msgstr ""
 
-#: src/map/Clipboard.js:1167
-msgid "Copying to clipboard"
-msgstr ""
-
-#: src/map/Clipboard.js:1736
+#: src/map/Clipboard.js:1774
 msgid ""
 "Your browser has very limited access to the clipboard, so please use the "
 "paste buttons on your on-screen keyboard instead."
 msgstr ""
 
-#: src/map/Clipboard.js:1743
+#: src/map/Clipboard.js:1781
 msgid "In a cloud document, paste with these keyboard shortcuts:"
 msgstr ""
 
-#: src/map/Clipboard.js:1744
+#: src/map/Clipboard.js:1782
 msgid ""
 "Your browser has very limited access to the clipboard, so use these "
 "keyboard shortcuts:"
 msgstr ""
 
-#: src/map/Clipboard.js:1783
+#: src/map/Clipboard.js:1821
 msgid ""
 "A download due to a large copy/paste operation has already started. Please, "
 "wait for the current download or cancel it before starting a new one"
 msgstr ""
 
-#: src/map/Clipboard.js:1811
+#: src/map/Clipboard.js:1849
 msgid "Paste from this document"
 msgstr ""
 
-#: src/map/Clipboard.js:1811
+#: src/map/Clipboard.js:1849
 msgid "Cancel paste special"
 msgstr ""
 
-#: src/map/Clipboard.js:1834
+#: src/map/Clipboard.js:1872
 msgid "In a cloud document, paste with the keyboard"
 msgstr ""
 
-#: src/map/Clipboard.js:1835
+#: src/map/Clipboard.js:1873
 msgid "Your browser has very limited access to the clipboard"
 msgstr ""
 
-#: src/map/Clipboard.js:1840
+#: src/map/Clipboard.js:1878
 msgid "Please use following combination to see more options:"
 msgstr ""
 
-#: src/map/Clipboard.js:1849
+#: src/map/Clipboard.js:1887
 msgid "Close popup to ignore paste special"
 msgstr ""
 
-#: src/map/Map.js:228
+#: src/map/Map.js:232
 msgid "Initializing..."
 msgstr ""
 
-#: src/map/Map.js:645 src/map/Map.js:648 src/map/Map.js:651 src/map/Map.js:654
+#: src/map/Map.js:651 src/map/Map.js:654 src/map/Map.js:657 src/map/Map.js:660
 msgid "Last saved:"
 msgstr ""
 
-#: src/map/Map.js:1200
+#: src/map/Map.js:1205
 msgid "Please wait..."
 msgstr ""
 
@@ -10550,22 +10836,22 @@ msgid "Print dialog"
 msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:59
-#: src/slideshow/SlideShowPresenter.ts:1647
+#: src/slideshow/SlideShowPresenter.ts:1641
 msgid "Empty Slide Show"
 msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:60
-#: src/slideshow/SlideShowPresenter.ts:1648
+#: src/slideshow/SlideShowPresenter.ts:1642
 msgid "All slides are hidden."
 msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:175
-#: src/slideshow/SlideShowPresenter.ts:1675
+#: src/slideshow/SlideShowPresenter.ts:1669
 msgid "Windowed Presentation Blocked"
 msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:176
-#: src/slideshow/SlideShowPresenter.ts:1677
+#: src/slideshow/SlideShowPresenter.ts:1671
 msgid ""
 "Presentation was blocked. Please allow pop-ups in your browser. This lets "
 "slide shows to be displayed in separated windows, allowing for easy screen "
@@ -10577,12 +10863,12 @@ msgid "Windowed Presentation: "
 msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:210
-#: src/slideshow/SlideShowPresenter.ts:1296
+#: src/slideshow/SlideShowPresenter.ts:1279
 msgid "Presenting in another window"
 msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:211
-#: src/slideshow/SlideShowPresenter.ts:1479
+#: src/slideshow/SlideShowPresenter.ts:1466
 #, fuzzy
 msgid "Close Presentation"
 msgstr "Presentación"
@@ -10597,22 +10883,22 @@ msgid "End Presentation"
 msgstr "Presentación"
 
 #: src/map/handler/Map.SlideShow.js:303
-#: src/slideshow/SlideShowPresenter.ts:1662
+#: src/slideshow/SlideShowPresenter.ts:1656
 msgid "Already presenting"
 msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:304
-#: src/slideshow/SlideShowPresenter.ts:1663
+#: src/slideshow/SlideShowPresenter.ts:1657
 msgid "You are already presenting this document"
 msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:314
-#: src/slideshow/SlideShowPresenter.ts:1703
+#: src/slideshow/SlideShowPresenter.ts:1697
 msgid "Presentation disabled"
 msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:315
-#: src/slideshow/SlideShowPresenter.ts:1704
+#: src/slideshow/SlideShowPresenter.ts:1698
 msgid "Presentation mode has been disabled for this document"
 msgstr ""
 
@@ -10648,11 +10934,11 @@ msgstr ""
 msgid "Welcome Dialog"
 msgstr ""
 
-#: src/map/handler/Map.Settings.ts:423 src/map/handler/Map.Settings.ts:442
+#: src/map/handler/Map.Settings.ts:434 src/map/handler/Map.Settings.ts:453
 msgid "Settings saved. Add an API key to use the AI assistant."
 msgstr ""
 
-#: src/map/handler/Map.Settings.ts:428 src/map/handler/Map.Settings.ts:447
+#: src/map/handler/Map.Settings.ts:439 src/map/handler/Map.Settings.ts:458
 msgid "Settings saved"
 msgstr ""
 
@@ -10682,7 +10968,7 @@ msgid "Last Slide"
 msgstr ""
 
 #: src/slideshow/engine/SlideShowHandler.ts:125
-#: src/slideshow/SlideShowPresenter.ts:1057
+#: src/slideshow/SlideShowPresenter.ts:1040
 msgid "End Show"
 msgstr ""
 
@@ -10707,13 +10993,13 @@ msgid "Pause... ( %SECONDS% )"
 msgstr ""
 
 #: src/slideshow/PresenterConsole.js:35 src/slideshow/PresenterConsole.js:1230
-#: src/slideshow/SlideShowPresenter.ts:1093
-#: src/slideshow/SlideShowPresenter.ts:1107
+#: src/slideshow/SlideShowPresenter.ts:1076
+#: src/slideshow/SlideShowPresenter.ts:1090
 msgid "Disable Animations"
 msgstr ""
 
 #: src/slideshow/PresenterConsole.js:38
-#: src/slideshow/SlideShowPresenter.ts:1123
+#: src/slideshow/SlideShowPresenter.ts:1106
 msgid "Exchange"
 msgstr ""
 
@@ -10724,11 +11010,6 @@ msgstr ""
 #: src/slideshow/PresenterConsole.js:42
 msgid "Present to all"
 msgstr ""
-
-#: src/slideshow/PresenterConsole.js:43
-#, fuzzy
-msgid "Exit"
-msgstr "Editar"
 
 #: src/slideshow/PresenterConsole.js:44
 msgid "Go Back"
@@ -10763,7 +11044,7 @@ msgid "The link is not valid."
 msgstr ""
 
 #: src/slideshow/PresenterConsole.js:1229
-#: src/slideshow/SlideShowPresenter.ts:1106
+#: src/slideshow/SlideShowPresenter.ts:1089
 msgid "Enable Animations"
 msgstr ""
 
@@ -10782,27 +11063,27 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/slideshow/PresenterConsole.js:1831
-#: src/slideshow/SlideShowPresenter.ts:847
+#: src/slideshow/SlideShowPresenter.ts:830
 msgid "Click to exit presentation..."
 msgstr ""
 
-#: src/slideshow/SlideShowPresenter.ts:322
+#: src/slideshow/SlideShowPresenter.ts:318
 msgid "%1 is presenting"
 msgstr ""
 
-#: src/slideshow/SlideShowPresenter.ts:1019
+#: src/slideshow/SlideShowPresenter.ts:1002
 msgid "You are on the first slide"
 msgstr ""
 
-#: src/slideshow/SlideShowPresenter.ts:1027
+#: src/slideshow/SlideShowPresenter.ts:1010
 msgid "Waiting for presenter to advance"
 msgstr ""
 
-#: src/slideshow/SlideShowPresenter.ts:1904
+#: src/slideshow/SlideShowPresenter.ts:1898
 msgid "Stop Following"
 msgstr ""
 
-#: src/slideshow/SlideShowPresenter.ts:1909
+#: src/slideshow/SlideShowPresenter.ts:1903
 msgid "Follow Presenter"
 msgstr ""
 

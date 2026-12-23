@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 19:34+0200\n"
+"POT-Creation-Date: 2026-12-23 16:26+0200\n"
 "PO-Revision-Date: 2026-12-15 12:51+0000\n"
 "Last-Translator: timseiband <timseiband@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/collabora-online/"
@@ -123,11 +123,19 @@ msgstr "Suchen und ersetzen"
 msgid "Display the Keyboard shortcuts help"
 msgstr "Zeigt die Hilfe für Tastenkombinationen an"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:27-38
+#: html/cool-help.html%2Bdiv.div.table.tr.td:27-64
+msgid "Show or hide the Navigation panel"
+msgstr ""
+
+#: html/cool-help.html%2Bdiv.div.table.tr.td:28-62
+msgid "Show or hide the sidebar"
+msgstr ""
+
+#: html/cool-help.html%2Bdiv.div.table.tr.td:29-38
 msgid "Focus to notebookbar menu"
 msgstr "Fokus auf das Notebookbar-Menü"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:27-90
+#: html/cool-help.html%2Bdiv.div.table.tr.td:29-90
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -137,19 +145,19 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "F1</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:28-38
+#: html/cool-help.html%2Bdiv.div.table.tr.td:30-38
 msgid "Focus to document from menu"
 msgstr "Fokus auf das Dokument vom Menü"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:28-92
+#: html/cool-help.html%2Bdiv.div.table.tr.td:30-92
 msgid "ESC"
 msgstr "Esc"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:29-38
+#: html/cool-help.html%2Bdiv.div.table.tr.td:31-38
 msgid "Focus to selected comment's menu"
 msgstr "Fokus auf das Menü des ausgewählten Kommentars"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:29-97
+#: html/cool-help.html%2Bdiv.div.table.tr.td:31-97
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>C</kbd>"
@@ -157,13 +165,13 @@ msgstr ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>C</"
 "kbd>"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:30-38
+#: html/cool-help.html%2Bdiv.div.table.tr.td:32-38
 msgid "Open the context menu at the cursor or the selected cell"
 msgstr ""
 "Öffnen Sie das Kontextmenü an der Cursorposition oder in der ausgewählten "
 "Zelle"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:30-121
+#: html/cool-help.html%2Bdiv.div.table.tr.td:32-121
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F10</kbd>"
@@ -171,7 +179,7 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>F10</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:31-38
+#: html/cool-help.html%2Bdiv.div.table.tr.td:33-38
 msgid ""
 "Move focus to the next area of the application (menu bar, formula bar, "
 "document, sidebar, sheet tabs, status bar)"
@@ -180,15 +188,15 @@ msgstr ""
 "Formelleiste, Dokument, Seitenleiste, Arbeitsblatt-Registerkarten, "
 "Statusleiste)"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:31-178
+#: html/cool-help.html%2Bdiv.div.table.tr.td:33-178
 msgid "F6"
 msgstr "F6"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:32-38
+#: html/cool-help.html%2Bdiv.div.table.tr.td:34-38
 msgid "Move focus to the previous area of the application"
 msgstr "Den Fokus auf den vorherigen Bereich der Anwendung verschieben"
 
-#: html/cool-help.html%2Bdiv.div.table.tr.td:32-115
+#: html/cool-help.html%2Bdiv.div.table.tr.td:34-115
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F6</kbd>"
@@ -196,67 +204,67 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>F6</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.h2:37-9
+#: html/cool-help.html%2Bdiv.div.div.h2:39-9
 msgid "Text formatting"
 msgstr "Textformatierung"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:39-59
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:41-59
 msgid "Bold"
 msgstr "Fett"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:40-61
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:42-61
 msgid "Italic"
 msgstr "Kursiv"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:41-64
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:43-64
 msgid "Underline"
 msgstr "Unterstrichen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:42-70
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:44-70
 msgid "Double Underline"
 msgstr "Doppelt unterstreichen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:43-64
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:45-64
 msgid "Strikethrough"
 msgstr "Durchgestrichen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:44-66
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:46-66
 msgid "Superscript"
 msgstr "Hochgestellt"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:45-64
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:47-64
 msgid "Subscript"
 msgstr "Tiefgestellt"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:46-70
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:48-70
 msgid "Remove direct formatting"
 msgstr "Direkte Formatierung entfernen"
 
-#: html/cool-help.html%2Bdiv.div.div.h2:50-9
+#: html/cool-help.html%2Bdiv.div.div.h2:52-9
 msgid "Paragraph formatting"
 msgstr "Absatzformatierung"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:52-76
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:54-76
 msgid "Align Center"
 msgstr "Zentriert ausrichten"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:53-64
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:55-64
 msgid "Align Left"
 msgstr "Linksbündig"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:54-65
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:56-65
 msgid "Align Right"
 msgstr "Rechtsbündig"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:55-65
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:57-65
 msgid "Justify"
 msgstr "Blocksatz"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:56-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:58-38
 msgid "Apply Default paragraph style"
 msgstr "Absatzvorlage Standard zuweisen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:56-94
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:58-94
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>0</kbd>"
@@ -264,11 +272,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "0</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:57-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:59-38
 msgid "Apply Heading 1 paragraph style"
 msgstr "Absatzvorlage Überschrift 1 zuweisen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:57-96
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:59-96
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>1</kbd>"
@@ -276,11 +284,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "1</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:58-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:60-38
 msgid "Apply Heading 2 paragraph style"
 msgstr "Absatzvorlage Überschrift 2 zuweisen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:58-96
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:60-96
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>2</kbd>"
@@ -288,11 +296,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "2</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:59-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:61-38
 msgid "Apply Heading 3 paragraph style"
 msgstr "Absatzvorlage Überschrift 3 zuweisen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:59-96
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:61-96
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>3</kbd>"
@@ -300,11 +308,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "3</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:60-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:62-38
 msgid "Apply Heading 4 paragraph style"
 msgstr "Absatzvorlage Überschrift 4 zuweisen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:60-96
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:62-96
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>4</kbd>"
@@ -312,11 +320,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "4</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:61-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:63-38
 msgid "Apply Heading 5 paragraph style"
 msgstr "Absatzvorlage Überschrift 5 zuweisen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:61-96
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:63-96
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>5</kbd>"
@@ -324,27 +332,27 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "5</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.h2:65-9
+#: html/cool-help.html%2Bdiv.div.div.h2:67-9
 msgid "Text selection and navigation in document"
 msgstr "Textauswahl und Navigation im Dokument"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:67-64
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:69-64
 msgid "Select All"
 msgstr "Alle auswählen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:68-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:70-38
 msgid "Move cursor to the left"
 msgstr "Cursor nach links bewegen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:68-88
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:70-88
 msgid "Arrow Left"
 msgstr "Pfeil nach links"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:69-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:71-38
 msgid "Move cursor with selection to the left"
 msgstr "Cursor mit Auswahl nach links bewegen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:69-103
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:71-103
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Left</kbd>"
@@ -352,11 +360,11 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Pfeil nach links</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:70-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:72-38
 msgid "Go to beginning of a word"
 msgstr "Zum Anfang eines Wortes gehen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:70-90
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:72-90
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Left</kbd>"
@@ -364,11 +372,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach links</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:71-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:73-38
 msgid "Select to the left word by word"
 msgstr "Wortweise nach links auswählen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:71-96
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:73-96
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -378,19 +386,19 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach links</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:72-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:74-38
 msgid "Move cursor to the right"
 msgstr "Cursor nach rechts bewegen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:72-89
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:74-89
 msgid "Arrow Right"
 msgstr "Pfeil nach rechts"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:73-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:75-38
 msgid "Move cursor with selection to the right"
 msgstr "Cursor mit Auswahl nach rechts bewegen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:73-104
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:75-104
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Right</kbd>"
@@ -398,11 +406,11 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Pfeil nach rechts</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:74-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:76-38
 msgid "Go to start of the next word"
 msgstr "Zum Anfang des nächsten Wortes gehen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:74-93
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:76-93
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Right</kbd>"
@@ -410,11 +418,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach rechts</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:75-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:77-38
 msgid "Select to the right word by word"
 msgstr "Die Auswahl wortweise nach rechts verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:75-97
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:77-97
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -424,19 +432,19 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach rechts</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:76-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:78-38
 msgid "Move cursor up one line"
 msgstr "Cursor eine Zeile nach oben bewegen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:76-88
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:78-88
 msgid "Arrow Up"
 msgstr "Pfeil nach oben"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:77-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:79-38
 msgid "Select lines in upwards direction"
 msgstr "Die Auswahl um eine Zeile nach oben verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:77-98
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:79-98
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Up</kbd>"
@@ -444,11 +452,11 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Pfeil nach oben</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:78-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:80-38
 msgid "Move cursor to beginning of the previous paragraph"
 msgstr "Cursor an den Anfang des vorherigen Absatzes bewegen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:78-115
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:80-115
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Up</kbd>"
@@ -456,11 +464,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach oben</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:79-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:81-38
 msgid "Select to beginning of paragraph"
 msgstr "Die Auswahl zum vorherigen Anfang eines Absatzes verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:79-97
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:81-97
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -470,19 +478,19 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach oben</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:80-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:82-38
 msgid "Move cursor down one line"
 msgstr "Cursor eine Zeile nach unten bewegen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:80-90
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:82-90
 msgid "Arrow Down"
 msgstr "Pfeil nach unten"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:81-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:83-38
 msgid "Select lines in downwards direction"
 msgstr "Die Auswahl um eine Zeile nach unten verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:81-100
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:83-100
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Down</kbd>"
@@ -490,11 +498,11 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Pfeil nach unten</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:82-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:84-38
 msgid "Move cursor to beginning of the next paragraph"
 msgstr "Cursor an den Anfang des nächsten Absatzes bewegen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:82-111
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:84-111
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Down</kbd>"
@@ -502,11 +510,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach unten</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:83-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:85-38
 msgid "Select to end of paragraph"
 msgstr "Die Auswahl zum nächsten Anfang eines Absatzes verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:83-91
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:85-91
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -516,19 +524,19 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach unten</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:84-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:86-38
 msgid "Go to beginning of line"
 msgstr "Zum Zeilenanfang gehen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:84-88
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:86-88
 msgid "Home"
 msgstr "Start"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:85-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:87-38
 msgid "Go and select to the beginning of a line"
 msgstr "Die Auswahl zum Zeilenanfang verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:85-105
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:87-105
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Home</kbd>"
@@ -536,11 +544,11 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Pos 1</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:86-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:88-38
 msgid "Go to start of document"
 msgstr "Zum Anfang des Dokuments springen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:86-88
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:88-88
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Home</kbd>"
@@ -548,11 +556,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pos 1</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:87-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:89-38
 msgid "Go and select text to start of document"
 msgstr "Die Auswahl bis zum Dokumentanfang verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:87-104
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:89-104
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -562,19 +570,19 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pos 1</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:88-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:90-38
 msgid "Go to end of line"
 msgstr "Zum Zeilenende gehen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:88-82
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:90-82
 msgid "End"
 msgstr "Ende"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:89-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:91-38
 msgid "Go and select to the end of a line"
 msgstr "Die Auswahl zum Zeilenende verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:89-99
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:91-99
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>End</kbd>"
@@ -582,11 +590,11 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Ende</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:90-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:92-38
 msgid "Go to end of document"
 msgstr "Zum Ende des Dokuments springen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:90-86
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:92-86
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>End</kbd>"
@@ -594,11 +602,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Ende</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:91-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:93-38
 msgid "Go and select text to end of document"
 msgstr "Die Auswahl bis zum Dokumentende verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:91-102
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:93-102
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -608,19 +616,19 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Ende</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:92-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:94-38
 msgid "Move the view up one page"
 msgstr "Ansicht um eine Seite nach oben verschieben"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:92-90
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:94-90
 msgid "PageUp"
 msgstr "Bild auf"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:93-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:95-38
 msgid "Switch cursor between text and header"
 msgstr "Cursor zwischen Text und Kopfzeile wechseln"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:93-102
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:95-102
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageUp</kbd>"
@@ -628,11 +636,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Bild auf</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:94-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:96-38
 msgid "Extend the selection up one page"
 msgstr "Die Auswahl um eine Bildschirmseite nach oben verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:94-97
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:96-97
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageUp</kbd>"
@@ -640,19 +648,19 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Bild auf</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:95-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:97-38
 msgid "Move the view down one page"
 msgstr "Ansicht um eine Seite nach unten verschieben"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:95-92
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:97-92
 msgid "PageDown"
 msgstr "Bild ab"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:96-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:98-38
 msgid "Switch cursor between text and footer"
 msgstr "Cursor zwischen Text und Fußzeile wechseln"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:96-102
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:98-102
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageDown</kbd>"
@@ -660,11 +668,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Bild ab</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:97-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:99-38
 msgid "Extend the selection down one page"
 msgstr "Die Auswahl um eine Bildschirmseite nach unten verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:97-99
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:99-99
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageDown</kbd>"
@@ -672,49 +680,49 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Bild ab</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:98-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:100-38
 msgid "Delete to beginning of word"
 msgstr "Bis zum Wortanfang löschen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:98-92
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:100-92
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Backspace</kbd>"
 msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
-"Rücktaste</kbd>"
-
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:99-38
-msgid "Delete to end of word"
-msgstr "Bis zum Wortende löschen"
-
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:99-86
-msgid ""
-"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
-"span><kbd>Del</kbd>"
-msgstr ""
-"<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
-"Entf</kbd>"
-
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:100-38
-msgid "Delete to beginning of sentence"
-msgstr "Bis zum Satzanfang löschen"
-
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:100-96
-msgid ""
-"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
-"span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
-"span><kbd>Backspace</kbd>"
-msgstr ""
-"<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
-"Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Rücktaste</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:101-38
+msgid "Delete to end of word"
+msgstr "Bis zum Wortende löschen"
+
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:101-86
+msgid ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
+"span><kbd>Del</kbd>"
+msgstr ""
+"<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Entf</kbd>"
+
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:102-38
+msgid "Delete to beginning of sentence"
+msgstr "Bis zum Satzanfang löschen"
+
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:102-96
+msgid ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
+"span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
+"span><kbd>Backspace</kbd>"
+msgstr ""
+"<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Rücktaste</kbd>"
+
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:103-38
 msgid "Delete to end of sentence"
 msgstr "Bis zum Satzende löschen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:101-90
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:103-90
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -724,11 +732,11 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Entf</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.h2:105-9
+#: html/cool-help.html%2Bdiv.div.div.h2:107-9
 msgid "Shortcut Keys for Tables"
 msgstr "Tastenkombinationen für Tabellen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:107-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:109-38
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>A</kbd>"
@@ -736,7 +744,7 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "A</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:107-144
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:109-144
 msgid ""
 "If the active cell is empty: selects the whole table. Otherwise: selects "
 "the contents of the active cell. Pressing again selects the entire table."
@@ -745,7 +753,7 @@ msgstr ""
 "Markiert den Inhalt der aktuellen Zelle. Eine erneute Betätigung markiert "
 "die ganze Tabelle."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:108-147
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:110-147
 msgid ""
 "If the active cell is empty: goes to the beginning of the table. Otherwise: "
 "first press goes to beginning of the active cell, second press goes to "
@@ -756,7 +764,7 @@ msgstr ""
 "Druck an den Anfang der aktuellen Tabelle, beim dritten Druck an den "
 "Dokumentanfang."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:109-146
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:111-146
 msgid ""
 "If the active cell is empty: goes to the end of the table. Otherwise: first "
 "press goes to the end of the active cell, second press goes to the end of "
@@ -767,7 +775,7 @@ msgstr ""
 "Druck an das Ende der aktuellen Tabelle, beim dritten Druck an das "
 "Dokumentende."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:110-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:112-38
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Tab</kbd>"
@@ -775,7 +783,7 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Tabulator</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:110-146
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:112-146
 msgid ""
 "Inserts a tab stop (only in tables). Depending on the Window Manager in "
 "use, <kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -786,7 +794,7 @@ msgstr ""
 "class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Tabulator</kbd> "
 "funktionieren."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:111-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:113-38
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Keys</kbd>"
@@ -794,12 +802,12 @@ msgstr ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeiltasten</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:111-152
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:113-152
 msgid ""
 "Increases/decreases the size of the column/row on the right/bottom cell edge"
 msgstr "Vergrößert/verkleinert die Spalte/Zeile am rechten/unteren Zellenrand"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:112-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:114-38
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -809,12 +817,12 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeiltasten</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:112-219
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:114-219
 msgid "Increase/decrease the size of the column/row on the left/top cell edge"
 msgstr ""
 "Vergrößert/verkleinert die Spalte/Zeile an der linken/oberen Zellenkante"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:113-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:115-38
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -824,11 +832,11 @@ msgstr ""
 "Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeiltasten</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:113-218
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:115-218
 msgid "Like Alt, but only the active cell is modified"
 msgstr "Wie Alt, aber nur die aktuelle Zelle wird verändert"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:114-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:116-38
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -840,7 +848,7 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeiltasten</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:115-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:117-38
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Insert</kbd>"
@@ -848,7 +856,7 @@ msgstr ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Einfg</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:115-148
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:117-148
 msgid ""
 "3 seconds in Insert mode, Arrow Key inserts row/column, <kbd>Ctrl</"
 "kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Arrow Key</"
@@ -858,7 +866,7 @@ msgstr ""
 "<span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Pfeiltaste</kbd> "
 "fügt Zelle ein"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:116-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:118-38
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Del</kbd>"
@@ -866,7 +874,7 @@ msgstr ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Entf</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:116-145
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:118-145
 msgid ""
 "3 seconds in Delete mode, Arrow key deletes row/column, <kbd>Ctrl</"
 "kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Arrow key</"
@@ -876,7 +884,7 @@ msgstr ""
 "<span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Pfeiltaste</kbd> "
 "verbindet Zelle mit Nachbarzelle"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:117-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:119-38
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -886,7 +894,7 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Entf</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td.p:117-235
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td.p:119-235
 msgid ""
 "If no whole cell is selected, the text from the cursor to the end of the "
 "current sentence is deleted. If the cursor is at the end of a cell, and no "
@@ -897,7 +905,7 @@ msgstr ""
 "Cursor am Ende einer Zelle und es ist keine vollständige Zelle markiert, "
 "wird der Inhalt der nächsten Zelle gelöscht."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td.p:118-1
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td.p:120-1
 msgid ""
 "If no whole cell is selected and the cursor is at the end of the table, the "
 "paragraph following the table will be deleted, unless it is the last "
@@ -907,7 +915,7 @@ msgstr ""
 "Tabelle platziert ist, wird der Absatz gelöscht, welcher der Tabelle folgt, "
 "außer es handelt sich um den letzten Absatz des Dokuments."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td.p:119-1
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td.p:121-1
 msgid ""
 "If one or more cells are selected, the whole rows containing the selection "
 "will be deleted. If all rows are selected completely or partially, the "
@@ -917,39 +925,39 @@ msgstr ""
 "welche die Auswahl enthält. Wenn alle Zeilen teilweise oder ganz ausgewählt "
 "sind, wird die gesamte Tabelle gelöscht."
 
-#: html/cool-help.html%2Bdiv.div.div.h2:124-9
+#: html/cool-help.html%2Bdiv.div.div.h2:126-9
 msgid "Word processor functions"
 msgstr "Textverarbeitungsfunktionen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:126-69
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:128-69
 msgid "Insert footnote"
 msgstr "Fußnote einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:127-68
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:129-68
 msgid "Insert endnote"
 msgstr "Endnote einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:128-71
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:130-71
 msgid "Insert comment"
 msgstr "Kommentar einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:130-71
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:132-71
 msgid "Insert soft hyphen"
 msgstr "Weiches Trennzeichen einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:131-71
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:133-71
 msgid "Insert non-breaking hyphen"
 msgstr "Geschützten Bindestrich einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:133-77
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:135-77
 msgid "Insert non-breaking space"
 msgstr "Geschütztes Leerzeichen einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:134-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:136-38
 msgid "Insert line break"
 msgstr "Zeilenumbruch einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:134-82
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:136-82
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Enter</kbd>"
@@ -957,22 +965,39 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Enter</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:135-70
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:137-70
 msgid "Manual page break"
 msgstr "Manueller Seitenumbruch"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:136-72
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:138-72
 msgid "Column break (in multicolumnar text)"
 msgstr "Spaltenumbruch (in mehrspaltigem Text)"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:137-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:139-67
+msgid "Show or hide formatting marks"
+msgstr ""
+
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:140-38
+msgid "Show or hide field names"
+msgstr ""
+
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:140-89
+#, fuzzy
+msgid ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
+"span><kbd>F9</kbd>"
+msgstr ""
+"<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"F1</kbd>"
+
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:141-38
 msgid ""
 "Insert new paragraph directly before or after a section, or before a table"
 msgstr ""
 "Einen neuen Absatz direkt vor oder nach einem Bereich oder vor einer Tabelle "
 "einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:137-139
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:141-139
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Enter</kbd>"
@@ -980,7 +1005,7 @@ msgstr ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Enter</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:138-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:142-38
 msgid ""
 "Insert new paragraph without numbering inside a list. Does not work when "
 "the cursor is at the end of the list."
@@ -988,41 +1013,41 @@ msgstr ""
 "Einen neuen Absatz ohne Nummerierung innerhalb einer Liste einfügen. Dies "
 "funktioniert aber nicht, wenn sich der Cursor am Ende der Liste befindet."
 
-#: html/cool-help.html%2Bdiv.div.div.h2:144-9
+#: html/cool-help.html%2Bdiv.div.div.h2:148-9
 msgid "Navigating in Spreadsheets"
 msgstr "In Tabelle navigieren"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:146-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:150-38
 msgid "Moves the cursor to the first cell in the sheet (A1)."
 msgstr "Bewegt den Cursor zur ersten Zelle des Blatts (A1)."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:147-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:151-38
 msgid "Moves the cursor to the last cell on the sheet that contains data."
 msgstr "Bewegt den Cursor zu der letzten Zelle des Blatts, die Daten enthält."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:148-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:152-38
 msgid "Moves the cursor to the first cell of the current row."
 msgstr "Bewegt den Cursor zu der ersten Zelle der aktuellen Zeile."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:149-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:153-38
 msgid "Moves the cursor to the last cell of the current row."
 msgstr "Bewegt den Cursor zu der letzten Zelle der aktuelle Zeile."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:150-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:154-38
 msgid ""
 "Selects cells from the current cell to the first cell of the current row."
 msgstr ""
 "Wählt die Zellen von der aktuellen Zelle bis zur ersten Zelle der aktuellen "
 "Zeile aus."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:151-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:155-38
 msgid ""
 "Selects cells from the current cell to the last cell of the current row."
 msgstr ""
 "Wählt die Zellen von der aktuellen Zelle bis zur letzten Zelle der aktuellen "
 "Zeile aus."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:152-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:156-38
 msgid ""
 "Selects cells from the current cell up to one page in the current column or "
 "extends the existing selection one page up."
@@ -1030,7 +1055,7 @@ msgstr ""
 "Wählt Zellen ab der aktuellen Zelle bis zu einer Seite in der aktuellen "
 "Spalte aus oder erweitert die bestehende Auswahl um eine Seite nach oben."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:152-184
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:156-184
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Up</kbd>"
@@ -1038,7 +1063,7 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Bild auf</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:153-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:157-38
 msgid ""
 "Selects cells from the current cell down to one page in the current column "
 "or extends the existing selection one page down."
@@ -1046,7 +1071,7 @@ msgstr ""
 "Wählt Zellen ab der aktuellen Zelle bis zu einer Seite in der aktuellen "
 "Spalte aus oder erweitert die bestehende Auswahl um eine Seite nach unten."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:153-188
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:157-188
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Down</kbd>"
@@ -1054,7 +1079,7 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Bild ab</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:154-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:158-38
 msgid ""
 "Moves the cursor to the left edge of the current data range. If the column "
 "to the left of the cell that contains the cursor is empty, the cursor moves "
@@ -1064,7 +1089,7 @@ msgstr ""
 "Spalte rechts von der Zelle, die den Cursor enthält, leer ist, springt der "
 "Cursor nach rechts in die nächste Spalte, die Daten enthält"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:154-265
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:158-265
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Left Arrow</kbd>"
@@ -1072,7 +1097,7 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach links</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:155-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:159-38
 msgid ""
 "Moves the cursor to the right edge of the current data range. If the column "
 "to the right of the cell that contains the cursor is empty, the cursor "
@@ -1082,7 +1107,7 @@ msgstr ""
 "Spalte rechts von der Zelle, die den Cursor enthält, leer ist, springt der "
 "Cursor nach rechts in die nächste Spalte, die Daten enthält."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:155-269
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:159-269
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Right Arrow</kbd>"
@@ -1090,7 +1115,7 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach rechts</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:156-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:160-38
 msgid ""
 "Moves the cursor to the top edge of the current data range. If the row "
 "above the cell that contains the cursor is empty, the cursor moves up to "
@@ -1100,7 +1125,7 @@ msgstr ""
 "Zeile über der Zelle, die den Cursor enthält, leer ist, springt der Cursor "
 "nach oben in die nächste Zeile, die Daten enthält."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:156-241
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:160-241
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Up Arrow</kbd>"
@@ -1108,7 +1133,7 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach oben</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:157-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:161-38
 msgid ""
 "Moves the cursor to the bottom edge of the current data range. If the row "
 "below the cell that contains the cursor is empty, the cursor moves down to "
@@ -1118,7 +1143,7 @@ msgstr ""
 "Zeile über der Zelle, die den Cursor enthält, leer ist, springt der Cursor "
 "nach oben in die nächste Zeile, die Daten enthält."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:157-246
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:161-246
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Down Arrow</kbd>"
@@ -1126,11 +1151,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil nach unten</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:158-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:162-38
 msgid "Go to next sheet."
 msgstr "Zur nächsten Tabelle gehen."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:158-82
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:162-82
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -1140,11 +1165,11 @@ msgstr ""
 "Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Bild "
 "ab</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:159-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:163-38
 msgid "Go to previous sheet."
 msgstr "Zur vorherigen Tabelle gehen."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:159-86
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:163-86
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -1154,7 +1179,7 @@ msgstr ""
 "Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Bild "
 "auf</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:160-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:164-38
 msgid ""
 "Selects all cells containing data from the current cell to the end of the "
 "continuous range of data cells, in the direction of the arrow pressed. If "
@@ -1166,7 +1191,7 @@ msgstr ""
 "Pfeils enthalten. Wenn Sie Zeilen und Spalten gemeinsam auswählen, wird ein "
 "rechteckiger Zellbereich ausgewählt."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:160-292
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:164-292
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -1176,11 +1201,11 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Pfeil</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:161-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:165-38
 msgid "Moves one sheet to the left."
 msgstr "Verschiebt ein Tabellenblatt nach links."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:161-93
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:165-93
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Up</kbd>"
@@ -1188,11 +1213,11 @@ msgstr ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Bild auf</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:162-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:166-38
 msgid "Moves one screen page to the right."
 msgstr "Verschiebt ein Tabellenblatt nach rechts."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:162-100
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:166-100
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Down</kbd>"
@@ -1200,7 +1225,7 @@ msgstr ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Bild ab</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:163-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:167-38
 msgid ""
 "Adds the previous sheet to the current selection of sheets. If all the "
 "sheets in a spreadsheet are selected, this shortcut key combination only "
@@ -1211,7 +1236,7 @@ msgstr ""
 "Tastenkombination nur das vorherige Blatt ausgewählt. Macht das vorherige "
 "Tabellenblatt zum aktuellen Blatt."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:163-280
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:167-280
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -1221,7 +1246,7 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Bild ab</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:164-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:168-38
 msgid ""
 "Adds the next sheet to the current selection of sheets. If all the sheets "
 "in a spreadsheet are selected, this shortcut key combination only selects "
@@ -1232,7 +1257,7 @@ msgstr ""
 "Tastenkombination nur das nächste Blatt ausgewählt. Macht das nächste Blatt "
 "zum aktuellen Blatt."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:164-268
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:168-268
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
@@ -1242,11 +1267,11 @@ msgstr ""
 "Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Bild ab</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:165-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:169-38
 msgid "Selects the entire column of the current cell."
 msgstr "Wählt die gesamte Spalte der aktuellen Zelle aus."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:165-111
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:169-111
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Space</kbd>"
@@ -1254,11 +1279,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Leertaste</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:166-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:170-38
 msgid "Selects the entire row of the current cell."
 msgstr "Wählt die gesamte Zeile der aktuellen Zelle aus."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:166-108
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:170-108
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Space</kbd>"
@@ -1266,7 +1291,7 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Leertaste</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:167-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:171-38
 msgid ""
 "Opens the context menu of the focused sheet tab (insert, rename, delete, "
 "hide, move, and more)."
@@ -1274,17 +1299,17 @@ msgstr ""
 "Öffnet das Kontextmenü der aktivierten Arbeitsblatt-Registerkarte (Einfügen, "
 "Umbenennen, Löschen, Ausblenden, Verschieben und mehr)."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:168-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:172-38
 msgid "Renames the focused sheet tab, the same as double-clicking it."
 msgstr ""
 "Benennt die aktivierte Arbeitsblatt-Registerkarte um, wie ein Doppelklick "
 "darauf."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:168-127
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:172-127
 msgid "F2"
 msgstr "F2"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:169-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:173-38
 msgid ""
 "With a whole column or row selected, opens the matching column or row "
 "header context menu (insert, delete, width or height, hide, and more)."
@@ -1293,7 +1318,7 @@ msgstr ""
 "entsprechenden Spalten- oder Zeilenüberschrift geöffnet (Einfügen, Löschen, "
 "Breite oder Höhe, Ausblenden und mehr)."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:170-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:174-38
 msgid ""
 "where (*) is the multiplication sign on the numeric key pad. Selects the "
 "data range that contains the cursor. A range is a contiguous cell range "
@@ -1304,7 +1329,7 @@ msgstr ""
 "zusammenhängender Zellbereich, der Daten enthält und durch leere Zeilen und "
 "Spalten begrenzt ist."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:170-269
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:174-269
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>*</kbd>"
@@ -1312,7 +1337,7 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "*</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:171-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:175-38
 msgid ""
 "where (/) is the division sign on the numeric key pad. Selects the matrix "
 "formula range that contains the cursor."
@@ -1320,7 +1345,7 @@ msgstr ""
 "wobei (/) das Divisionszeichen auf dem numerischen Tastenfeld ist. Wählt den "
 "Bereich der Matrixformel aus, der den Cursor enthält."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:171-178
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:175-178
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>/"
 "</kbd>"
@@ -1328,11 +1353,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>/"
 "</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:172-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:176-38
 msgid "Insert cells (as in menu Insert - Cells)"
 msgstr "Zellen einfügen (wie im Menü Einfügen - Zellen)"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:172-105
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:176-105
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Plus key</kbd>"
@@ -1340,11 +1365,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "+</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:173-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:177-38
 msgid "Delete cells (as in menu Edit - Delete Cells)"
 msgstr "Zellen löschen (wie im Menü Bearbeiten - Zellen löschen)"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:173-110
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:177-110
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Minus key</kbd>"
@@ -1352,15 +1377,15 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>-"
 "</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.h2:177-9
+#: html/cool-help.html%2Bdiv.div.div.h2:181-9
 msgid "Cell formatting"
 msgstr "Zellenformatierung"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:185-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:189-38
 msgid "Display comment"
 msgstr "Kommentar anzeigen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:185-80
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:189-80
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F1</kbd>"
@@ -1368,11 +1393,11 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "F1</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:186-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:190-38
 msgid "Fill Down"
 msgstr "Nach unten ausfüllen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:186-74
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:190-74
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>D</kbd>"
@@ -1380,43 +1405,43 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "D</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:192-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:196-38
 msgid "Set Optimal Column Width"
 msgstr "Optimale Spaltenbreite festlegen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:193-74
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:197-74
 msgid "Two decimal places, thousands separator"
 msgstr "Zwei Nachkommastellen, Tausendertrenner"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:194-77
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:198-77
 msgid "Standard exponential format"
 msgstr "Standard-Exponentialformat"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:195-71
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:199-71
 msgid "Standard date format"
 msgstr "Standard-Datumsformat"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:196-75
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:200-75
 msgid "Standard currency format"
 msgstr "Standard-Währungsformat"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:197-74
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:201-74
 msgid "Standard percentage format (two decimal places)"
 msgstr "Standard-Prozentformat (mit 2 Nachkommastellen)"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:198-75
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:202-75
 msgid "Standard format"
 msgstr "Standardformat"
 
-#: html/cool-help.html%2Bdiv.div.div.h2:202-9
+#: html/cool-help.html%2Bdiv.div.div.h2:206-9
 msgid "Insert"
 msgstr "Einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:204-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:208-38
 msgid "Insert date"
 msgstr "Datum einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:204-76
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:208-76
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>;"
 "</kbd> or <kbd>,</kbd>"
@@ -1424,19 +1449,19 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 ";</kbd> oder <kbd>,</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:228-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:232-38
 msgid "Demote list item (list item has to be selected)"
 msgstr "Listenebene verringern (Eintrag muss ausgewählt sein)"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:228-112
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:232-112
 msgid "Tab"
 msgstr "Tabulator"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:229-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:233-38
 msgid "Promote list item (list item has to be selected)"
 msgstr "Listenebene erhöhen (Eintrag muss ausgewählt sein)"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:229-113
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:233-113
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Tab</kbd>"
@@ -1444,23 +1469,23 @@ msgstr ""
 "<kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
 "<kbd>Tabulator</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.h2:233-9
+#: html/cool-help.html%2Bdiv.div.div.h2:237-9
 msgid "Text selection and navigation in a textbox"
 msgstr "Textauswahl und Navigation in einem Textfeld"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:255-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:259-38
 msgid "Go and select text to start of textbox"
 msgstr "Die Auswahl bis zum Anfang der Textbox verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:259-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:263-38
 msgid "Go and select text to end of textbox"
 msgstr "Die Auswahl bis zum Ende der Textbox verändern"
 
-#: html/cool-help.html%2Bdiv.div.div.h2:263-9
+#: html/cool-help.html%2Bdiv.div.div.h2:267-9
 msgid "Slide keyboard shortcuts"
 msgstr "Tastenkombinationen für Folien"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:265-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:269-38
 msgid ""
 "Escape current mode, i.e. from edit mode switch to object selection mode, "
 "from object selection mode switch to view mode."
@@ -1468,24 +1493,24 @@ msgstr ""
 "Aktuellen Modus verlassen, beispielsweise vom Bearbeitungsmodus in den "
 "Auswahlmodus oder vom Auswahlmodus in die Normalansicht."
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:265-186
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:269-186
 msgid "Esc"
 msgstr "Esc"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:266-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:270-38
 msgid "Select objects in the order in which they were created"
 msgstr "Auswahl von Objekten in der Reihenfolge der Erstellung wechseln"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:267-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:271-38
 msgid "Select objects in the reverse order in which they were created"
 msgstr ""
 "Auswahl von Objekten in der umgekehrten Reihenfolge der Erstellung wechseln"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:268-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:272-38
 msgid "Move to next text object on slide"
 msgstr "Zum nächsten Textobjekt auf der Folie wechseln"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:268-98
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:272-98
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Enter</kbd>"
@@ -1493,115 +1518,115 @@ msgstr ""
 "<kbd>Strg</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
 "Enter</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:269-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:273-38
 msgid "Select all in slide"
 msgstr "Alles auf der Folie auswählen"
 
-#: html/cool-help.html%2Bdiv.div.div.h2:328-9
+#: html/cool-help.html%2Bdiv.div.div.h2:332-9
 msgid "Draw page keyboard shortcuts"
 msgstr "Tastenkombinationen für Zeichenflächen"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:333-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:337-38
 msgid "Move to next text object on drawing page"
 msgstr "Zum nächsten Textobjekt auf der Zeichenfläche wechseln"
 
-#: html/cool-help.html%2Bdiv.div.div.table.tr.td:334-38
+#: html/cool-help.html%2Bdiv.div.div.table.tr.td:338-38
 msgid "Select all in drawing page"
 msgstr "Alles auf der Zeichenfläche auswählen"
 
-#: html/cool-help.html%2Bdiv.h2:340-5
+#: html/cool-help.html%2Bdiv.h2:344-5
 msgid "<span class=\"productname\">{productname}</span> Help"
 msgstr "<span class=\"productname\">{productname}</span>-Hilfe"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:343-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:347-13
 msgid "Collaborative editing"
 msgstr "Gemeinsame Bearbeitung"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:344-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:348-13
 msgid "<span class=\"productname\">{productname}</span> user interface"
 msgstr "<span class=\"productname\">{productname}</span>-Benutzeroberfläche"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:345-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:349-13
 msgid "Opening, closing, saving, printing and downloading documents"
 msgstr "Öffnen, Schließen, Speichern, Drucken und Herunterladen von Dokumenten"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:346-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:350-13
 msgid "Opening, closing, saving and printing documents"
 msgstr "Dokumente öffnen, schließen, speichern und drucken"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:347-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:351-13
 msgid "Editing documents"
 msgstr "Dokumente bearbeiten"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:348-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:352-13
 msgid "Advanced features"
 msgstr "Zusätzliche Funktionen"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:350-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:354-13
 msgid "<span class=\"productname\">{productname}</span> spreadsheets"
 msgstr "<span class=\"productname\">{productname}</span>-Tabellendokumente"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:351-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:355-13
 msgid "Editing spreadsheets"
 msgstr "Tabellendokumente bearbeiten"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:352-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:356-13
 msgid "Formulas"
 msgstr "Formeln"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:353-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:357-13
 msgid "Formatting spreadsheets"
 msgstr "Tabellendokumente formatieren"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:355-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:359-13
 msgid "Spreadsheets"
 msgstr "Tabellendokumente"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:357-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:361-13
 msgid "<span class=\"productname\">{productname}</span> text documents"
 msgstr "<span class=\"productname\">{productname}</span>-Textdokumente"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:358-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:362-13
 msgid "Editing text documents"
 msgstr "Textdokumente bearbeiten"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:359-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:363-13
 msgid "Context menus"
 msgstr "Kontextmenüs"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:360-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:364-13
 msgid "Advanced text document editor features"
 msgstr "Zusätzliche Funktionen des Textdokument-Editors"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:361-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:365-13
 msgid "Text documents"
 msgstr "Textdokumente"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:363-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:367-13
 msgid "<span class=\"productname\">{productname}</span> presentations"
 msgstr "<span class=\"productname\">{productname}</span>-Präsentationen"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:364-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:368-13
 msgid "Editing presentations"
 msgstr "Präsentationen bearbeiten"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:365-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:369-13
 msgid "Slide show"
 msgstr "Diashow"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:366-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:370-13
 msgid "Slide pane"
 msgstr "Folienbereich"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:368-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:372-13
 msgid "Presentations"
 msgstr "Präsentationen"
 
-#: html/cool-help.html%2Bdiv.nav.ul.li:370-13
+#: html/cool-help.html%2Bdiv.nav.ul.li:374-13
 msgid "Frequently Asked Questions"
 msgstr "Häufig gestellte Fragen"
 
-#: html/cool-help.html%2Bdiv.div.p:375-7
+#: html/cool-help.html%2Bdiv.div.p:379-7
 msgid ""
 "<span class=\"productname\">{productname}</span> allows you to create and "
 "edit typical office documents, that is text documents, spreadsheets and "
@@ -1617,7 +1642,7 @@ msgstr ""
 "class=\"webBasedCOOLOnly\">Sie können alleine oder gemeinschaftlich als Teil "
 "eines Teams an einem Dokument arbeiten.</span>"
 
-#: html/cool-help.html%2Bdiv.div.div.ul.li:388-7
+#: html/cool-help.html%2Bdiv.div.div.ul.li:392-7
 msgid ""
 "Each user gets assigned a color. The cursor of each user will be shown in "
 "the assigned color. Note: you will see your cursor as black, blinking "
@@ -1628,7 +1653,7 @@ msgstr ""
 "schwarzen, blinkenden Cursor, während andere Sie mit einer anderen Farbe "
 "sehen."
 
-#: html/cool-help.html%2Bdiv.div.div.ul.li:389-7
+#: html/cool-help.html%2Bdiv.div.div.ul.li:393-7
 msgid ""
 "You can jump to the cursor of a user by clicking on the name (or avatar) of "
 "the user. It is possible to follow the editor."
@@ -1637,7 +1662,7 @@ msgstr ""
 "(oder Avatar) des Benutzers klicken. Es ist möglich, dem Bearbeiter zu "
 "folgen."
 
-#: html/cool-help.html%2Bdiv.div.div.ul.li:390-7
+#: html/cool-help.html%2Bdiv.div.div.ul.li:394-7
 msgid ""
 "<span class=\"productname\">{productname}</span> notifies you with a small "
 "notification in the footer when a new user enters or when a user leaves."
@@ -1646,7 +1671,7 @@ msgstr ""
 "kleinen Benachrichtigung in der Fußzeile, wenn ein neuer Benutzer hinzukommt "
 "oder einer das Dokument verlässt."
 
-#: html/cool-help.html%2Bdiv.div.div.p:397-7
+#: html/cool-help.html%2Bdiv.div.div.p:401-7
 msgid ""
 "<span class=\"webBasedCOOLOnly\"> <span class=\"productname\">{productname}"
 "</span> uses modern browser resources to adapt the user interface to the "
@@ -1658,7 +1683,7 @@ msgstr ""
 "Größe des Anzeigebereichs anzupassen, einschließlich kleiner Bildschirme auf "
 "Mobilgeräten.</span> Die Schnittstelle besteht aus:"
 
-#: html/cool-help.html%2Bdiv.div.div.p:404-5
+#: html/cool-help.html%2Bdiv.div.div.p:408-5
 msgid ""
 "<span class=\"def\">The document area:</span> The application area shows "
 "the document contents, either spreadsheets, presentations or text documents."
@@ -1667,7 +1692,7 @@ msgstr ""
 "Dokumentinhalt, entweder Textdokumente, Tabellendokumente oder "
 "Präsentationen."
 
-#: html/cool-help.html%2Bdiv.div.div.p:407-5
+#: html/cool-help.html%2Bdiv.div.div.p:411-5
 msgid ""
 "<span class=\"def\">The tabs:</span> The commands are grouped on tabs at "
 "the top: <span class=\"ui\">File</span>, <span class=\"ui\">Home</span>, "
@@ -1685,7 +1710,7 @@ msgstr ""
 "gewinnen. Klicken Sie auf eine beliebige Registerkarte, um sie wieder "
 "auszuklappen."
 
-#: html/cool-help.html%2Bdiv.div.div.p:410-5
+#: html/cool-help.html%2Bdiv.div.div.p:414-5
 msgid ""
 "<span class=\"def\">Context menus:</span> On clicking with the right mouse "
 "button, a menu appears with commands associated with the underlying object."
@@ -1694,7 +1719,7 @@ msgstr ""
 "klicken, wird ein Menü mit Befehlen angezeigt, die dem zugrunde liegenden "
 "Objekt zugeordnet sind."
 
-#: html/cool-help.html%2Bdiv.div.div.p:413-5
+#: html/cool-help.html%2Bdiv.div.div.p:417-5
 msgid ""
 "<span class=\"def\">The status bar:</span> The status bar is shown in the "
 "bottom, and contains several useful options and features."
@@ -1702,7 +1727,7 @@ msgstr ""
 "<span class=\"def\">Statusleiste:</span> Die Statusleiste wird unten "
 "angezeigt und enthält mehrere nützliche Optionen und Funktionen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:414-49
+#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:418-49
 msgid ""
 "Status bar showing the page number, the word count, the language, the view "
 "buttons and the zoom"
@@ -1710,7 +1735,7 @@ msgstr ""
 "Statusleiste mit der Seitenzahl, der Wortanzahl, der Sprache, den "
 "Ansichtsschaltflächen und dem Zoom"
 
-#: html/cool-help.html%2Bdiv.div.div.p:417-5
+#: html/cool-help.html%2Bdiv.div.div.p:421-5
 msgid ""
 "<span class=\"def\">Searching:</span> Choose <span class=\"ui\">Search</"
 "span> on the <span class=\"ui\">Home</span> tab, or press <kbd>Ctrl</"
@@ -1731,24 +1756,24 @@ msgstr ""
 "Treffer, um dorthin zu springen. In Tabellen, Präsentationen und Zeichnungen "
 "wird der Dialog <span class=\"ui\">Suchen und ersetzen</span> geöffnet."
 
-#: html/cool-help.html%2Bdiv.div.div.p:418-5
+#: html/cool-help.html%2Bdiv.div.div.p:422-5
 msgid "On a phone, the search bar has buttons next to the search box:"
 msgstr ""
 "Auf einem Smartphone hat die Suchleiste Schaltflächen neben dem Suchfeld:"
 
-#: html/cool-help.html%2Bdiv.div.div.ul.li:420-7
+#: html/cool-help.html%2Bdiv.div.div.ul.li:424-7
 msgid "Search backwards"
 msgstr "Rückwärts suchen"
 
-#: html/cool-help.html%2Bdiv.div.div.ul.li:421-7
+#: html/cool-help.html%2Bdiv.div.div.ul.li:425-7
 msgid "Search forward"
 msgstr "Vorwärts suchen"
 
-#: html/cool-help.html%2Bdiv.div.div.ul.li:422-7
+#: html/cool-help.html%2Bdiv.div.div.ul.li:426-7
 msgid "Cancel the search (appears only when a text has been searched)"
 msgstr "Suche abbrechen (erscheint nur, wenn Text eingegeben wurde)"
 
-#: html/cool-help.html%2Bdiv.div.div.p:426-5
+#: html/cool-help.html%2Bdiv.div.div.p:430-5
 msgid ""
 "<span class=\"def\">The zoom bar:</span> The zoom bar includes buttons to "
 "reset zoom to 100%, zoom out and zoom in. The zoom applies to the document "
@@ -1760,7 +1785,7 @@ msgstr ""
 "Der Zoom gilt für den Dokumentbereich, die Benutzeroberfläche bleibt davon "
 "unberührt. Der aktuelle Zoomfaktor wird in diesem Bereich angezeigt."
 
-#: html/cool-help.html%2Bdiv.div.div.p:427-5
+#: html/cool-help.html%2Bdiv.div.div.p:431-5
 msgid ""
 "Text, charts, shapes and svg images will stay sharp, when zooming in, you "
 "will only see pixels appear at inserted images, such as jpg’s or png’s."
@@ -1768,13 +1793,13 @@ msgstr ""
 "Text, Diagramme, Formen und SVG-Bilder bleiben scharf. Beim Vergrößern "
 "werden nur bei eingefügten Bildern wie JPG oder PNG Pixel sichtbar."
 
-#: html/cool-help.html%2Bdiv.div.div.p:428-5
+#: html/cool-help.html%2Bdiv.div.div.p:432-5
 msgid "Using the browser zoom affects the document and user interface areas."
 msgstr ""
 "Die Verwendung des Browser-Zooms wirkt sich auf das Dokument und die "
 "Benutzeroberfläche aus."
 
-#: html/cool-help.html%2Bdiv.div.p:433-5
+#: html/cool-help.html%2Bdiv.div.p:437-5
 msgid ""
 "Your documents are stored and managed in the cloud storage that is "
 "integrated with <span class=\"productname\">{productname}</span>."
@@ -1782,7 +1807,7 @@ msgstr ""
 "Ihre Dokumente werden im Cloud-Speicher gespeichert und verwaltet, der in "
 "<span class=\"productname\">{productname}</span> integriert ist."
 
-#: html/cool-help.html%2Bdiv.div.div.p:434-30
+#: html/cool-help.html%2Bdiv.div.div.p:438-30
 msgid ""
 "To download a document download it from the <span "
 "class=\"productname\">{productname}</span> application’s <span "
@@ -1795,7 +1820,7 @@ msgstr ""
 "Anwendung ab. Alle Anwendungen können Dokumente in das PDF-Format "
 "exportieren."
 
-#: html/cool-help.html%2Bdiv.div.div.p:435-30
+#: html/cool-help.html%2Bdiv.div.div.p:439-30
 msgid ""
 "To open document, click on the file to open the <span "
 "class=\"productname\">{productname}</span> module associated to the "
@@ -1805,7 +1830,7 @@ msgstr ""
 "class=\"productname\">{productname}</span>-Modul, welches dem Dokumentformat "
 "zugeordnet ist, zu öffnen."
 
-#: html/cool-help.html%2Bdiv.div.div.p:436-30
+#: html/cool-help.html%2Bdiv.div.div.p:440-30
 msgid ""
 "Documents in <span class=\"productname\">{productname}</span> save "
 "automatically, but if you are concerned that a document is synchronized as "
@@ -1818,7 +1843,7 @@ msgstr ""
 "indem Sie <span class=\"ui\">Datei</span> → <span class=\"ui\">Speichern</"
 "span> wählen."
 
-#: html/cool-help.html%2Bdiv.div.div.p:437-30
+#: html/cool-help.html%2Bdiv.div.div.p:441-30
 msgid ""
 "Depending on the capabilities of your browser, the print window may appear "
 "or a “Download PDF export?” popup appears. You can print this PDF in your "
@@ -1828,14 +1853,14 @@ msgstr ""
 "Druckfenster oder eine Meldung „PDF-Export herunterladen?“ angezeigt. Sie "
 "können dieses PDF in Ihrem bevorzugten PDF-Reader drucken."
 
-#: html/cool-help.html%2Bdiv.div.div.p:438-30
+#: html/cool-help.html%2Bdiv.div.div.p:442-30
 msgid ""
 "When closing a document, it is automatically saved if it has been changed."
 msgstr ""
 "Beim Schließen eines Dokuments wird es automatisch gespeichert, wenn es "
 "geändert wurde."
 
-#: html/cool-help.html%2Bdiv.div.div.p:444-7
+#: html/cool-help.html%2Bdiv.div.div.p:448-7
 msgid ""
 "To open a document, either open it in <span "
 "class=\"productname\">{productname}</span> from your platform's file "
@@ -1847,7 +1872,7 @@ msgstr ""
 "Sie <span class=\"ui\">Öffnen</span> auf der Registerkarte <span "
 "class=\"ui\">Datei</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.p:450-7
+#: html/cool-help.html%2Bdiv.div.div.p:454-7
 msgid ""
 "An existing document opens in view mode, so that you can read it without "
 "changing it by accident. To start editing, click <span "
@@ -1864,14 +1889,14 @@ msgstr ""
 "Bearbeiten (den Stift). Neue Dokumente und Dokumente, die aus einer Vorlage "
 "erstellt wurden, werden direkt zum Bearbeiten geöffnet."
 
-#: html/cool-help.html%2Bdiv.div.div.p:456-7
+#: html/cool-help.html%2Bdiv.div.div.p:460-7
 msgid ""
 "If the document is locked by another application, it stays in view mode."
 msgstr ""
 "Wenn das Dokument von einer anderen Anwendung gesperrt ist, bleibt es im "
 "Anzeigemodus."
 
-#: html/cool-help.html%2Bdiv.div.div.p:460-7
+#: html/cool-help.html%2Bdiv.div.div.p:464-7
 msgid ""
 "To save the document in a different format use <span class=\"ui\">Save As</"
 "span> on the <span class=\"ui\">File</span> tab."
@@ -1880,7 +1905,7 @@ msgstr ""
 "class=\"ui\">Speichern unter</span> in der Registerkarte <span class=\"ui\">"
 "Datei</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.p:465-7
+#: html/cool-help.html%2Bdiv.div.div.p:469-7
 msgid ""
 "Documents are automatically saved periodically, but if you want a document "
 "to be saved right away you can use <span class=\"ui\">Save</span> on the "
@@ -1891,7 +1916,7 @@ msgstr ""
 "<span class=\"ui\">Speichern</span> in der Registerkarte <span class=\"ui\">"
 "Datei</span> verwenden."
 
-#: html/cool-help.html%2Bdiv.div.div.p:471-7
+#: html/cool-help.html%2Bdiv.div.div.p:475-7
 msgid ""
 "To print the document, use <span class=\"ui\">Print</span> on the <span "
 "class=\"ui\">File</span> tab."
@@ -1899,7 +1924,7 @@ msgstr ""
 "Um das Dokument zu drucken, verwenden Sie <span class=\"ui\">Drucken</span> "
 "in der Registerkarte <span class=\"ui\">Datei</span>."
 
-#: html/cool-help.html%2Bdiv.div.p:483-5
+#: html/cool-help.html%2Bdiv.div.p:487-5
 msgid ""
 "Document editing should be familiar to everyone that has used an office "
 "application before, but here are some distinctive features:"
@@ -1907,11 +1932,11 @@ msgstr ""
 "Die Bearbeitung von Dokumenten sollte jedem bekannt sein, der zuvor eine "
 "Office-Anwendung verwendet hat. Hier sind jedoch einige Besonderheiten:"
 
-#: html/cool-help.html%2Bdiv.div.div.h4:485-5
+#: html/cool-help.html%2Bdiv.div.div.h4:489-5
 msgid "Copy and Paste"
 msgstr "Kopieren und Einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.p:486-5
+#: html/cool-help.html%2Bdiv.div.div.p:490-5
 msgid ""
 "Rich content copy/cut and paste is supported, including images and mixed "
 "content, using the keyboard shortcuts (<kbd>Ctrl</kbd><span class=\"kbd--"
@@ -1931,7 +1956,7 @@ msgstr ""
 "Kopieren, Ausschneiden und Einfügen durch langes Tippen über das Kontextmenü "
 "auf."
 
-#: html/cool-help.html%2Bdiv.div.div.p:487-5
+#: html/cool-help.html%2Bdiv.div.div.p:491-5
 msgid ""
 "For security reasons it is necessary to use <kbd>Ctrl</kbd><span "
 "class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</kbd> to paste "
@@ -1943,7 +1968,7 @@ msgstr ""
 "class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</kbd> verwenden, "
 "aber zum Ausschneiden und Kopieren können Sie die Kontextmenüs verwenden."
 
-#: html/cool-help.html%2Bdiv.div.div.p:488-5
+#: html/cool-help.html%2Bdiv.div.div.p:492-5
 msgid ""
 "When you copy a selection that contains images or other objects, a <span "
 "class=\"ui\">Download Selection</span> widget pops up in the bottom-right "
@@ -1959,11 +1984,11 @@ msgstr ""
 "class=\"productname\">{productname}</span> verfügbar zu machen. Dabei werden "
 "komplexe Objekttypen außerdem in statische Bilder umgewandelt."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:491-5
+#: html/cool-help.html%2Bdiv.div.div.h4:495-5
 msgid "Document repair"
 msgstr "Dokument reparieren"
 
-#: html/cool-help.html%2Bdiv.div.div.p:492-5
+#: html/cool-help.html%2Bdiv.div.div.p:496-5
 msgid ""
 "When multiple people edit the same document concurrently, it is possible "
 "for their changes to conflict and this can cause some confusion. The "
@@ -1975,7 +2000,7 @@ msgstr ""
 "der Funktion zur Dokumentreparatur können Benutzer die Änderungen anderer "
 "Bearbeiter am Dokument auf einen vorherigen Status zurücksetzen."
 
-#: html/cool-help.html%2Bdiv.div.div.p:493-5
+#: html/cool-help.html%2Bdiv.div.div.p:497-5
 msgid ""
 "<span class=\"ui\">Repair</span> on the <span class=\"ui\">File</span> tab "
 "lists the recent changes to the document and lets you take the document "
@@ -1985,7 +2010,7 @@ msgstr ""
 "class=\"ui\">Datei</span> listet die letzten Änderungen am Dokument auf und "
 "ermöglicht es Ihnen, das Dokument auf einen früheren Stand zurückzusetzen."
 
-#: html/cool-help.html%2Bdiv.div.div.p:494-5
+#: html/cool-help.html%2Bdiv.div.div.p:498-5
 msgid ""
 "To jump back to the selected state, select it with the mouse and hit <span "
 "class=\"ui\">OK</span>."
@@ -1993,7 +2018,7 @@ msgstr ""
 "Um zum ausgewählten Status zurückzukehren, wählen Sie ihn mit der Maus aus "
 "und klicken Sie auf <span class=\"ui\">OK</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:495-55
+#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:499-55
 msgid ""
 "Repair Document dialog listing past document states with columns for action "
 "type, author, and timestamp"
@@ -2001,7 +2026,7 @@ msgstr ""
 "Dialogfeld „Dokument reparieren“ mit einer Auflistung früherer "
 "Dokumentzustände und Spalten für Aktionstyp, Autor und Zeitstempel"
 
-#: html/cool-help.html%2Bdiv.div.div.p:496-5
+#: html/cool-help.html%2Bdiv.div.div.p:500-5
 msgid ""
 "This is particularly useful – say when a colleague inadvertently selected "
 "all text in the document with <kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-"
@@ -2013,11 +2038,11 @@ msgstr ""
 "aria-hidden=\"true\">+</span><kbd>A</kbd> ausgewählt hat, darüber tippte und "
 "es damit zerstörte – während Sie es gleichzeitig bearbeiteten."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:499-5
+#: html/cool-help.html%2Bdiv.div.div.h4:503-5
 msgid "Idle document"
 msgstr "Inaktives Dokument"
 
-#: html/cool-help.html%2Bdiv.div.div.p:500-5
+#: html/cool-help.html%2Bdiv.div.div.p:504-5
 msgid ""
 "When <span class=\"productname\">{productname}</span> detects that there "
 "has not been any activity in the browser for a while, it puts the document "
@@ -2031,7 +2056,7 @@ msgstr ""
 "grauen Überlagerung mit der Meldung „Inaktives Dokument - bitte klicken, um "
 "neu zu laden und die Bearbeitung fortzusetzen“ angezeigt."
 
-#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:501-57
+#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:505-57
 msgid ""
 "Idle document overlay with the message: Idle document - please click to "
 "reload and resume editing"
@@ -2039,7 +2064,7 @@ msgstr ""
 "Ein Überlagerungsfenster mit der Meldung: „Dokument inaktiv – bitte klicken, "
 "um neu zu laden und die Bearbeitung fortzusetzen“"
 
-#: html/cool-help.html%2Bdiv.div.div.p:502-5
+#: html/cool-help.html%2Bdiv.div.div.p:506-5
 msgid ""
 "To continue editing, click on the document and the layover and message "
 "disappear. Any changes that may have been made by other users – while "
@@ -2050,11 +2075,11 @@ msgstr ""
 "möglicherweise von anderen Benutzern vorgenommen wurden, während das "
 "Dokument gemeinsam bearbeitet wurde, werden erneut geladen."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:505-5
+#: html/cool-help.html%2Bdiv.div.div.h4:509-5
 msgid "Pasting"
 msgstr "Einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.p:506-5
+#: html/cool-help.html%2Bdiv.div.div.p:510-5
 msgid ""
 "When you paste content copied from within the same document, the format and "
 "elements are maintained. If you copy from another document, in another tab "
@@ -2066,7 +2091,7 @@ msgstr ""
 "aus einer anderen Registerkarte oder einem Browserfenster oder von außerhalb "
 "des Browsers kopieren, wird der eingefügte Inhalt als Rich Text eingefügt."
 
-#: html/cool-help.html%2Bdiv.div.div.p:507-5
+#: html/cool-help.html%2Bdiv.div.div.p:511-5
 msgid ""
 "You can paste as unformatted text with the keyboard shortcut: <kbd>Ctrl</"
 "kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Shift</"
@@ -2077,7 +2102,7 @@ msgstr ""
 "span><kbd>Umschalt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>V</kbd>"
 
-#: html/cool-help.html%2Bdiv.div.div.p:508-5
+#: html/cool-help.html%2Bdiv.div.div.p:512-5
 msgid ""
 "When you paste text from within the document, formatting will be respected. "
 "You can also paste objects, such as images, if they are copied from the "
@@ -2087,7 +2112,7 @@ msgstr ""
 "Sie können auch Objekte wie Bilder einfügen, wenn diese aus dem Dokument "
 "kopiert werden, in dem Sie arbeiten."
 
-#: html/cool-help.html%2Bdiv.div.div.p:509-5
+#: html/cool-help.html%2Bdiv.div.div.p:513-5
 msgid ""
 "When you paste text from outside of the document (another browser window or "
 "a desktop application), it will be pasted as rich text."
@@ -2095,7 +2120,7 @@ msgstr ""
 "Wenn Sie Text von außerhalb des Dokuments (eines anderen Browserfensters "
 "oder einer Desktopanwendung) einfügen, wird er als Rich-Text eingefügt."
 
-#: html/cool-help.html%2Bdiv.div.div.p:510-5
+#: html/cool-help.html%2Bdiv.div.div.p:514-5
 msgid ""
 "When you have internal cut or copied content, you can paste this content "
 "using the context menu."
@@ -2103,11 +2128,11 @@ msgstr ""
 "Wenn Sie internen ausgeschnittenen oder kopierten Inhalt haben, können Sie "
 "diesen Inhalt über das Kontextmenü einfügen."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:516-5
+#: html/cool-help.html%2Bdiv.div.div.h4:520-5
 msgid "Adding charts"
 msgstr "Diagramme einfügen"
 
-#: html/cool-help.html%2Bdiv.div.div.p:517-5
+#: html/cool-help.html%2Bdiv.div.div.p:521-5
 msgid ""
 "<span class=\"productname\">{productname}</span> supports inserting and "
 "visualization of charts in documents. To add a chart:"
@@ -2115,7 +2140,7 @@ msgstr ""
 "<span class=\"productname\">{productname}</span> unterstützt das Einfügen "
 "und Anzeigen von Diagrammen in Dokumente. So fügen Sie ein Diagramm hinzu:"
 
-#: html/cool-help.html%2Bdiv.div.div.ol.li:519-7
+#: html/cool-help.html%2Bdiv.div.div.ol.li:523-7
 msgid ""
 "Select a table in text document, a range in a spreadsheet or a table in a "
 "presentation."
@@ -2123,7 +2148,7 @@ msgstr ""
 "Wählen Sie eine Tabelle im Textdokument, einen Bereich in einem "
 "Tabellendokument oder eine Tabelle in einer Präsentation aus."
 
-#: html/cool-help.html%2Bdiv.div.div.ol.li:520-7
+#: html/cool-help.html%2Bdiv.div.div.ol.li:524-7
 msgid ""
 "Choose <span class=\"ui\">Insert</span> → <span class=\"ui\">Chart</span>. "
 "Customize your chart on the sidebar:"
@@ -2131,7 +2156,7 @@ msgstr ""
 "Wählen Sie <span class=\"ui\">Einfügen</span> → <span class=\"ui\">Diagramm</"
 "span>. Passen Sie Ihr Diagramm in der Seitenleiste an:"
 
-#: html/cool-help.html%2Bdiv.div.div.ol.div.img[alt]:523-53
+#: html/cool-help.html%2Bdiv.div.div.ol.div.img[alt]:527-53
 msgid ""
 "Chart Wizard dialog with chart type list on the left, chart style previews, "
 "3D and shape options"
@@ -2139,13 +2164,13 @@ msgstr ""
 "Dialogfeld „Diagrammassistent“ mit einer Liste der Diagrammtypen auf der "
 "linken Seite, Vorschauen der Diagrammstile sowie 3D- und Formoptionen"
 
-#: html/cool-help.html%2Bdiv.div.div.ol.li:524-7
+#: html/cool-help.html%2Bdiv.div.div.ol.li:528-7
 msgid "If no table or range was selected, a prototype chart is displayed."
 msgstr ""
 "Wenn keine Tabelle oder kein Bereich ausgewählt wurde, wird ein "
 "Prototypdiagramm angezeigt."
 
-#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:526-51
+#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:530-51
 msgid ""
 "Column chart with grouped bars showing data for four rows across three "
 "columns"
@@ -2153,7 +2178,7 @@ msgstr ""
 "Säulendiagramm mit gruppierten Säulen, das Daten für vier Zeilen über drei "
 "Spalten darstellt"
 
-#: html/cool-help.html%2Bdiv.div.div.p:528-28
+#: html/cool-help.html%2Bdiv.div.div.p:532-28
 msgid ""
 "<span class=\"def\">Chart editing:</span> Double click the chart to select. "
 "Use context menus to add chart elements such as title, axis, and other. "
@@ -2166,7 +2191,7 @@ msgstr ""
 "Datenbereich</span> und <span class=\"ui\">Diagrammtyp</span> um "
 "Diagrammdaten zu bearbeiten und den Diagrammtyp auszuwählen."
 
-#: html/cool-help.html%2Bdiv.div.div.p:529-28
+#: html/cool-help.html%2Bdiv.div.div.p:533-28
 msgid ""
 "<span class=\"def\">Chart formatting:</span> The same context menu brings "
 "you to chart data table and chart type selection."
@@ -2174,7 +2199,7 @@ msgstr ""
 "<span class=\"def\">Diagramm formatieren:</span> Über dasselbe Kontextmenü "
 "gelangen Sie zur Auswahl der Diagrammdatentabelle und des Diagrammtyps."
 
-#: html/cool-help.html%2Bdiv.div.div.p:530-28
+#: html/cool-help.html%2Bdiv.div.div.p:534-28
 msgid ""
 "<span class=\"def\">Data series formatting:</span> Open the context menu "
 "and choose <span class=\"ui\">Format data series</span>."
@@ -2182,11 +2207,11 @@ msgstr ""
 "<span class=\"def\">Datenreihen formatieren:</span> Öffnen Sie das "
 "Kontextmenü und wählen Sie <span class=\"ui\">Datenreihen formatieren</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:532-5
+#: html/cool-help.html%2Bdiv.div.div.h4:536-5
 msgid "Handling images"
 msgstr "Umgang mit Bildern"
 
-#: html/cool-help.html%2Bdiv.div.div.p:533-5
+#: html/cool-help.html%2Bdiv.div.div.p:537-5
 msgid ""
 "<span class=\"productname\">{productname}</span> inserts images in the text "
 "document from your local computer or from your cloud storage. Inserted "
@@ -2196,7 +2221,7 @@ msgstr ""
 "lokalen Computer oder von Ihrem Cloud-Speicher in das Textdokument ein. "
 "Eingefügte Bilder werden immer in das Dokument eingebettet."
 
-#: html/cool-help.html%2Bdiv.div.div.p:534-5
+#: html/cool-help.html%2Bdiv.div.div.p:538-5
 msgid ""
 "<span class=\"def\">Insert image:</span> Clicking on the <span "
 "class=\"ui\">Insert image</span> icon allows you to choose an image from "
@@ -2206,7 +2231,7 @@ msgstr ""
 "class=\"ui\">Bild einfügen</span> erlaubt es Ihnen, ein Bild aus den Ordnern "
 "und Freigaben des Cloud-Speichers auswählen."
 
-#: html/cool-help.html%2Bdiv.div.div.p:535-5
+#: html/cool-help.html%2Bdiv.div.div.p:539-5
 msgid ""
 "<span class=\"def\">Insert local image:</span> Choose <span "
 "class=\"ui\">Insert</span> → <span class=\"ui\">Image</span> to pick an "
@@ -2216,7 +2241,7 @@ msgstr ""
 "class=\"ui\">Einfügen</span> → <span class=\"ui\">Bild</span>, um ein Bild "
 "von Ihrem Computer auszuwählen und in das Dokument einzufügen."
 
-#: html/cool-help.html%2Bdiv.div.div.p:536-5
+#: html/cool-help.html%2Bdiv.div.div.p:540-5
 msgid ""
 "Images can be resized, rotated and anchored. Text can be wrapped around the "
 "image. Select the image and open the context menu. Use the images handles "
@@ -2226,11 +2251,11 @@ msgstr ""
 "um das Bild fließen. Wählen Sie das Bild aus und öffnen Sie das Kontextmenü. "
 "Verwenden Sie die Bildgriffe, um die Bildgröße mit der Maus zu ändern."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:539-5
+#: html/cool-help.html%2Bdiv.div.div.h4:543-5
 msgid "Comments in documents"
 msgstr "Kommentare in Dokumenten"
 
-#: html/cool-help.html%2Bdiv.div.div.p:540-5
+#: html/cool-help.html%2Bdiv.div.div.p:544-5
 msgid ""
 "Insert comments in <span class=\"productname\">{productname}</span> in "
 "places that need special reader attention. Comments are displayed on the "
@@ -2240,7 +2265,7 @@ msgstr ""
 "Stellen ein, die besondere Aufmerksamkeit des Lesers erfordern. Kommentare "
 "werden rechts angezeigt und tragen den Namen und das Datum des Erstellers."
 
-#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:541-51
+#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:545-51
 msgid ""
 "Comment box showing author name, date, and the comment text, displayed "
 "beside the document"
@@ -2248,7 +2273,7 @@ msgstr ""
 "Kommentarfeld mit dem Namen des Verfassers, dem Datum und dem Kommentartext, "
 "das neben dem Dokument angezeigt wird"
 
-#: html/cool-help.html%2Bdiv.div.div.p:542-5
+#: html/cool-help.html%2Bdiv.div.div.p:546-5
 msgid ""
 "Click on the submenu (<span class=\"cool-annotation-menu icon-size\"></"
 "span>) icon to reply, move and delete comments."
@@ -2257,11 +2282,11 @@ msgstr ""
 "menu icon-size\"></span>), um Kommentare zu beantworten, zu verschieben und "
 "zu löschen."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:545-5
+#: html/cool-help.html%2Bdiv.div.div.h4:549-5
 msgid "Spellchecking"
 msgstr "Rechtschreibprüfung"
 
-#: html/cool-help.html%2Bdiv.div.div.p:546-5
+#: html/cool-help.html%2Bdiv.div.div.p:550-5
 msgid ""
 "<span class=\"productname\">{productname}</span> can check spelling in text "
 "documents, spreadsheets and presentations. A red wavy underline indicates "
@@ -2274,13 +2299,13 @@ msgstr ""
 "Sie mit der rechten Maustaste, um ein Kontextmenü mit vorgeschlagenen "
 "Rechtschreibkorrekturen zu öffnen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:547-54
+#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:551-54
 msgid "Text with a red wavy underline beneath a misspelled word"
 msgstr ""
 "Text mit einer roten, wellenförmigen Unterstreichung unter einem falsch "
 "geschriebenen Wort"
 
-#: html/cool-help.html%2Bdiv.div.div.p:548-5
+#: html/cool-help.html%2Bdiv.div.div.p:552-5
 msgid ""
 "To systematically spell-check the whole document use <span "
 "class=\"ui\">Spelling</span> on the <span class=\"ui\">Review</span> tab."
@@ -2289,7 +2314,7 @@ msgstr ""
 "verwenden Sie die Funktion <span class=\"ui\">Rechtschreibung</span> auf der "
 "Registerkarte <span class=\"ui\">Überprüfen</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:556-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:560-5
 msgid ""
 "You edit an online spreadsheet in the same way you edit a desktop "
 "spreadsheet. Operations like entering data, selecting ranges, columns, rows "
@@ -2310,7 +2335,7 @@ msgstr ""
 "bewegt sich der Cursor zur nächsten Zelle nach rechts und mit der <kbd>"
 "Enter</kbd> in die Zelle darunter zur einfachen weiteren Dateneingabe."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:557-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:561-5
 msgid ""
 "Entering data and selecting ranges, columns, rows or sheets work as in "
 "other spreadsheet applications. Use the keyboard, the tabs or the context "
@@ -2330,19 +2355,19 @@ msgstr ""
 "rechts, mit <kbd>Enter</kbd> zur Zelle darunter, sodass Sie bequem weitere "
 "Daten eingeben können."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:563-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:567-5
 msgid ""
 "Formulas are entered in the formula bar. Enter '=' and insert the formula."
 msgstr ""
 "Formeln werden in die Formelleiste eingegeben. Geben Sie '=' gefolgt von der "
 "Formel ein."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:564-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:568-5
 msgid "All spreadsheets functions and mathematical rules applies."
 msgstr ""
 "Es können alle Tabellenfunktionen und mathematischen Regeln verwendet werden."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:565-50
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:569-50
 msgid ""
 "Formula bar showing cell reference B1, function wizard icon, and the "
 "formula =SIN(PI()*A1/10)"
@@ -2350,7 +2375,7 @@ msgstr ""
 "Formelleiste mit der Zellreferenz B1, dem Symbol für den "
 "Funktionsassistenten und der Formel =SIN(PI()*A1/10)"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:566-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:570-5
 msgid ""
 "The formula language should be extremely familiar to any spreadsheet user, "
 "and is specified in great detail in the <a href=\"https://www.oasis-"
@@ -2364,7 +2389,7 @@ msgstr ""
 "noreferrer\">OASIS OpenFormula-Spezifikation (englisch)</a> ausführlich "
 "beschrieben."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:572-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:576-5
 msgid ""
 "<span class=\"def\">Direct formatting:</span> You can format spreadsheet "
 "cells, columns, rows and sheets by formatting directly from the menus, "
@@ -2384,7 +2409,7 @@ msgstr ""
 "Schriftarten, komplexe Rahmen, Hintergrund, Zellschutz und andere Optionen "
 "festzulegen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:573-51
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:577-51
 msgid ""
 "Format Cells dialog on the Numbers tab with category list, format options, "
 "decimal places, and format code"
@@ -2392,7 +2417,7 @@ msgstr ""
 "Dialogfeld „Zellen formatieren“ auf der Registerkarte „Zahlen“ mit "
 "Kategorieliste, Formatierungsoptionen, Dezimalstellen und Formatcode"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:578-30
+#: html/cool-help.html%2Bdiv.div.div.div.p:582-30
 msgid ""
 "<span class=\"def\">Sorting data:</span> You can sort a list of numbers or "
 "text ascending or descending. <span class=\"productname\">{productname}</"
@@ -2404,7 +2429,7 @@ msgstr ""
 "{productname}</span> erkennt automatisch Zellen, die Überschriften und "
 "angrenzende Spalten sind, um die Auswahl zu erweitern."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:579-30
+#: html/cool-help.html%2Bdiv.div.div.div.p:583-30
 msgid ""
 "<span class=\"def\">Filtering data:</span> Filters and advanced filters "
 "allow you to work on certain filtered rows (records) of a data range. In "
@@ -2416,7 +2441,7 @@ msgstr ""
 "Datenbereichs bearbeiten. In den Tabellen in <span class=\"productname\">"
 "{productname}</span> gibt es verschiedene Möglichkeiten, Filter anzuwenden."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:581-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:585-7
 msgid ""
 "One use for the <span class=\"ui\">AutoFilter</span> function is to quickly "
 "restrict the display to records with identical entries in a data field."
@@ -2425,7 +2450,7 @@ msgstr ""
 "die Anzeige schnell auf Datensätze mit identischen Einträgen in einem "
 "Datenfeld zu beschränken."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li.div.img[alt]:583-55
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li.div.img[alt]:587-55
 msgid ""
 "AutoFilter dropdown menu on a spreadsheet column with sort, filter by "
 "color, filter by condition, and checkboxes for individual values"
@@ -2434,7 +2459,7 @@ msgstr ""
 "Sortierfunktion, Filter nach Farbe, Filter nach Bedingung und "
 "Kontrollkästchen für einzelne Werte"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:585-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:589-7
 msgid ""
 "In the <span class=\"ui\">Standard Filter</span> dialog, you can also "
 "define ranges which contain the values in particular data fields. You can "
@@ -2446,7 +2471,7 @@ msgstr ""
 "können den Standardfilter verwenden, um die Bedingungen entweder mit einem "
 "logischen UND- oder einem logischen ODER-Operator zu verbinden."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:586-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:590-7
 msgid ""
 "The <span class=\"ui\">Advanced Filter</span> allows up to a total of eight "
 "filter conditions. With advanced filters you enter the conditions directly "
@@ -2456,7 +2481,7 @@ msgstr ""
 "Filterbedingungen. Mit erweiterten Filtern geben Sie die Bedingungen direkt "
 "in die Tabelle ein."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:590-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:594-5
 msgid ""
 "<span class=\"def\">Outlining:</span> You can create an outline of your "
 "data and group rows and columns together so that you can collapse and "
@@ -2468,7 +2493,7 @@ msgstr ""
 "Gruppen mit einem einzigen Klick ein- und ausklappen können, was die "
 "Darstellung hierarchischer Daten vereinfacht."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:591-49
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:595-49
 msgid ""
 "Spreadsheet with row and column grouping controls showing outline level "
 "buttons and collapse/expand toggles"
@@ -2477,7 +2502,7 @@ msgstr ""
 "Schaltflächen für die Gliederungsebene sowie Schaltflächen zum Ein- und "
 "Ausblenden anzeigen"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:594-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:598-5
 msgid ""
 "<span class=\"def\">Data validation:</span> For each cell, you can define "
 "entries to be valid. Invalid entries to a cell will be rejected. To enable "
@@ -2487,7 +2512,7 @@ msgstr ""
 "gültige Einträge definieren. Ungültige Einträge in eine Zelle werden "
 "abgelehnt. So aktivieren Sie die Datengültigkeit:"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:596-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:600-7
 msgid ""
 "Choose <span class=\"ui\">Validity</span> on the <span class=\"ui\">Data</"
 "span> tab. The <span class=\"ui\">Validity</span> dialog opens."
@@ -2496,7 +2521,7 @@ msgstr ""
 "class=\"ui\">Daten</span>. Der Dialog <span class=\"ui\">Gültigkeit</span> "
 "wird geöffnet."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:599-57
+#: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:603-57
 msgid ""
 "Validity dialog on the Criteria tab with Allow set to List, showing options "
 "for empty cells, selection list, and entry values"
@@ -2505,7 +2530,7 @@ msgstr ""
 "auf „Liste“ gesetzt ist und Optionen für leere Zellen, Auswahllisten und "
 "Eingabewerte angezeigt werden"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:600-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:604-7
 msgid ""
 "Select the validity criterion in the <span class=\"ui\">Allow</span> drop-"
 "box list. Depending on the criterion, more options show. Fill the required "
@@ -2515,7 +2540,7 @@ msgstr ""
 "Zulassen</span> aus. Je nach Kriterium werden weitere Optionen angezeigt. "
 "Füllen Sie die erforderlichen Daten aus."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:601-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:605-7
 msgid ""
 "Use the <span class=\"ui\">Input Help</span> and <span class=\"ui\">Error "
 "Alert</span> tabs to enhance the user interactions. Click <span "
@@ -2526,7 +2551,7 @@ msgstr ""
 "verbessern. Klicken Sie auf <span class=\"ui\">OK</span>, um den Dialog zu "
 "schließen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:604-56
+#: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:608-56
 msgid ""
 "Cell dropdown list showing validated entries such as Apple, Pear, Banana, "
 "Kiwi, and Lemon"
@@ -2534,7 +2559,7 @@ msgstr ""
 "Zellen-Dropdown-Liste mit validierten Einträgen wie Apfel, Birne, Banane, "
 "Kiwi und Zitrone"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:605-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:609-7
 msgid ""
 "To remove the validity of the cell, open the dialog and set the <span "
 "class=\"ui\">Allow</span> list to “All values”."
@@ -2542,7 +2567,7 @@ msgstr ""
 "Um die Gültigkeitsprüfung der Zelle zu entfernen, öffnen Sie den Dialog und "
 "setzen Sie die Liste <span class=\"ui\">Zulassen</span> auf „Alle Werte“."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:609-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:613-5
 msgid ""
 "<span class=\"def\">Comments:</span> In a spreadsheet you can insert one "
 "comment per cell. When you select <span class=\"ui\">Insert comment</span>, "
@@ -2557,7 +2582,7 @@ msgstr ""
 "rechten Ecke der Zelle angezeigt, wenn sie einen Kommentar enthält. Bewegen "
 "Sie die Maus über die Zelle, um Kommentare anzuzeigen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:610-52
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:614-52
 msgid ""
 "Spreadsheet cell with a comment popup showing the author, date, comment "
 "text, and Save/Cancel buttons"
@@ -2565,7 +2590,7 @@ msgstr ""
 "Tabellenzelle mit einem Kommentar-Pop-up, das den Verfasser, das Datum, den "
 "Kommentartext sowie die Schaltflächen „Speichern“ und „Abbrechen“ anzeigt"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:613-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:617-5
 msgid ""
 "<span class=\"def\">Conditional formatting:</span> <span "
 "class=\"productname\">{productname}</span> adds symbols to each cell of a "
@@ -2580,7 +2605,7 @@ msgstr ""
 "class=\"ui\">Bedingte Formatierung</span>. Wählen Sie den Symbolsatz aus, "
 "der auf den Bereich angewendet werden soll."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:614-62
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:618-62
 msgid ""
 "Conditional formatting icon set picker showing arrows, circles, traffic "
 "lights, stars, smiley faces, and bar chart symbol sets"
@@ -2588,7 +2613,7 @@ msgstr ""
 "Auswahlfeld für Symbolsätze zur bedingten Formatierung mit Pfeilen, Kreisen, "
 "Ampeln, Sternen, Smileys und Balkendiagramm-Symbolen"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:623-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:627-5
 msgid ""
 "<span class=\"productname\">{productname}</span> edits text documents in "
 "the same way you edit a desktop document. It provides a What You See Is "
@@ -2608,7 +2633,7 @@ msgstr ""
 "Verwenden Sie die Tastatur, Menüs und Symbolleisten, um mit Ihrem Dokument "
 "zu interagieren."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:624-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:628-5
 msgid ""
 "<span class=\"productname\">{productname}</span> provides a What You See Is "
 "What You Get (WYSIWYG) layout that shows the document as it will be "
@@ -2625,7 +2650,7 @@ msgstr ""
 "Textverarbeitungen. Verwenden Sie die Tastatur, die Registerkarten und die "
 "Kontextmenüs, um mit Ihrem Dokument zu arbeiten."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:629-30
+#: html/cool-help.html%2Bdiv.div.div.div.p:633-30
 msgid ""
 "Context menus are available on clicking the right mouse button. The "
 "commands available in the context menu are related - not extensively - to "
@@ -2635,11 +2660,11 @@ msgstr ""
 "im Kontextmenü verfügbaren Befehle beziehen sich – nicht umfassend – auf das "
 "zugrunde liegende Objekt im Dokument."
 
-#: html/cool-help.html%2Bdiv.div.div.h3:632-5
+#: html/cool-help.html%2Bdiv.div.div.h3:636-5
 msgid "Formatting text"
 msgstr "Text formatieren"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:634-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:638-5
 msgid ""
 "<span class=\"productname\">{productname}</span> supports modern techniques "
 "for paragraph formatting through styles. A style is a set of text "
@@ -2660,7 +2685,7 @@ msgstr ""
 "alle Absätze mit derselben Vorlage die Formatierung, wodurch der Aufwand für "
 "die individuelle Formatierung vieler Absätze vereinfacht wird."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:635-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:639-5
 msgid ""
 "In contrast, direct formatting applies formatting to selected excerpts of "
 "the document contents. On a long document, direct formatting must be "
@@ -2673,7 +2698,7 @@ msgstr ""
 "Textformatierung zu einer langen Aufgabe wird, die zu Fehlern und "
 "Verzögerungen führen kann."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:637-30
+#: html/cool-help.html%2Bdiv.div.div.div.p:641-30
 msgid ""
 "<span class=\"def\">Direct formatting:</span> You can format text document "
 "objects by formatting directly from the menus, toolbar or context menus. "
@@ -2684,7 +2709,7 @@ msgstr ""
 "Symbolleiste oder die Kontextmenüs formatieren. Die direkte Formatierung "
 "gilt nur für das aktuell ausgewählte Objekt."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:639-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:643-5
 msgid ""
 "<span class=\"def\">Style formatting:</span> <span "
 "class=\"productname\">{productname}</span> supports paragraph styles. You "
@@ -2697,7 +2722,7 @@ msgstr ""
 "das Format in der Formatliste auf der Registerkarte <span class=\"ui\">"
 "Startseite</span> aus."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:640-56
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:644-56
 msgid ""
 "Paragraph dialog on the Indents and Spacing tab with settings for indent, "
 "spacing, and line spacing, and a preview on the right"
@@ -2706,11 +2731,11 @@ msgstr ""
 "Einstellungen für Einzüge, Abstände und Zeilenabstände sowie einer Vorschau "
 "auf der rechten Seite"
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:646-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:650-5
 msgid "Handling Tables"
 msgstr "Umgang mit Tabellen"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:647-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:651-5
 msgid ""
 "Insert tables with <span class=\"ui\">Insert</span> → <span "
 "class=\"ui\">Table</span>. Select the initial number of rows and columns. "
@@ -2725,7 +2750,7 @@ msgstr ""
 "class=\"ui\">Tabellen</span> wählen. Die Standard-Absatzvorlage in Zellen "
 "lautet „Tabelleninhalt“."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:648-52
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:652-52
 msgid ""
 "Insert Table picker showing a grid to select the number of rows and "
 "columns, currently showing 5 by 3"
@@ -2733,7 +2758,7 @@ msgstr ""
 "Tabellenauswahlfeld mit einem Raster zur Auswahl der Anzahl der Zeilen und "
 "Spalten, derzeit wird 5 × 3 angezeigt"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:651-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:655-5
 msgid ""
 "<span class=\"def\">Formatting cells:</span> Click in the cell or range of "
 "cells, open the context menu and choose <span class=\"ui\">Table "
@@ -2744,11 +2769,11 @@ msgstr ""
 "class=\"ui\">Tabelleneigenschaften</span>. Passen Sie die Tabelle im "
 "Eigenschaften-Dialogfeld an."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:654-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:658-5
 msgid "Track changes"
 msgstr "Änderungen verfolgen"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:655-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:659-5
 msgid ""
 "When you turn on Track Changes, <span class=\"productname\">{productname}</"
 "span> marks up new changes made to the document. Select this option again "
@@ -2759,7 +2784,7 @@ msgstr ""
 "vorgenommen wurden. Wählen Sie diese Option erneut aus, um sie zu "
 "deaktivieren."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:656-61
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:660-61
 msgid ""
 "Tooltip over an inserted text showing the kind of change, the author and "
 "the date"
@@ -2767,7 +2792,7 @@ msgstr ""
 "Tooltip über einem eingefügten Text, zeigt die Art der Änderung, den Autor "
 "und das Datum"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:657-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:661-5
 msgid ""
 "Changes made by different people are shown in different colors. Point at a "
 "change to see who made it and when. To accept or reject a change, right-"
@@ -2780,7 +2805,7 @@ msgstr ""
 "Sie mit der rechten Maustaste darauf und wählen Sie <span class=\"ui\">"
 "Änderung annehmen</span> oder <span class=\"ui\">Änderung verwerfen</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:658-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:662-5
 msgid ""
 "If the administrator turned it on, the changes are also shown in boxes on "
 "the right of the document, like comments, with icons to accept or reject "
@@ -2790,7 +2815,7 @@ msgstr ""
 "wie Kommentare in Feldern rechts neben dem Dokument angezeigt, mit Symbolen "
 "zum Annehmen oder Verwerfen. Dort können Sie auch einen Kommentar hinzufügen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:659-78
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:663-78
 msgid ""
 "Tracked change shown as a comment box beside the document with author name, "
 "date, and change description"
@@ -2798,11 +2823,11 @@ msgstr ""
 "Änderungen werden als Kommentarfeld neben dem Dokument angezeigt, zusammen "
 "mit dem Namen des Autors, dem Datum und einer Beschreibung der Änderung"
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:662-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:666-5
 msgid "Other advanced features"
 msgstr "Andere erweiterte Funktionen"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:663-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:667-5
 msgid ""
 "<span class=\"def\">Comments:</span> Comments are inserted in the text and "
 "displayed on the right side of the screen."
@@ -2810,7 +2835,7 @@ msgstr ""
 "<span class=\"def\">Kommentare:</span> Kommentare werden in den Text "
 "eingefügt und auf der rechten Seite des Bildschirms angezeigt."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:664-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:668-5
 msgid ""
 "<span class=\"def\">Formatting marks:</span> Paragraph, page and "
 "unbreakable spaces are shown as marks to assist text alignment, editing and "
@@ -2820,7 +2845,7 @@ msgstr ""
 "Leerzeichen werden als Markierungen angezeigt, um die Textausrichtung, -"
 "bearbeitung und -formatierung zu unterstützen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:665-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:669-5
 msgid ""
 "<span class=\"def\">Fields:</span> A basic set of fields is available to "
 "insert in the document."
@@ -2828,7 +2853,7 @@ msgstr ""
 "<span class=\"def\">Felder:</span> Es stehen grundlegende Felder zum "
 "Einfügen in das Dokument zur Verfügung."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:666-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:670-5
 msgid ""
 "<span class=\"def\">Alphabetical index:</span> Existing alphabetical index "
 "can be updated with new entries."
@@ -2836,7 +2861,7 @@ msgstr ""
 "<span class=\"def\">Alphabetischer Index:</span> Der vorhandene "
 "alphabetische Index kann mit neuen Einträgen erweitert werden."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:667-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:671-5
 msgid ""
 "<span class=\"def\">Page header and footer:</span> Headers and footers are "
 "available for the existing page style applied in the document at the cursor "
@@ -2846,7 +2871,7 @@ msgstr ""
 "sind für die vorhandene Seitenvorlage verfügbar, die im Dokument an der "
 "Cursorposition angewendet wird."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:668-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:672-5
 msgid ""
 "<span class=\"def\">Footnotes and endnotes:</span> Footnotes and endnotes "
 "are supported."
@@ -2854,7 +2879,7 @@ msgstr ""
 "<span class=\"def\">Fußnoten und Endnoten:</span> Fußnoten und Endnoten "
 "werden unterstützt."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:677-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:681-5
 msgid ""
 "<span class=\"productname\">{productname}</span> Impress edits "
 "presentations in a way that should be familiar to people. Operations like "
@@ -2871,7 +2896,7 @@ msgstr ""
 "Präsentationsanwendung. Verwenden Sie die Tastatur, Menüs und Symbolleisten, "
 "um Aktionen in Ihrem Dokument auszuführen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:678-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:682-5
 msgid ""
 "Typing text, cut, copy and paste, selecting text, inserting, resizing and "
 "anchoring images, and adding and handling tables work as in other "
@@ -2884,7 +2909,7 @@ msgstr ""
 "Sie die Tastatur, die Registerkarten und die Kontextmenüs, um Aktionen in "
 "Ihrer Präsentation auszuführen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:684-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:688-5
 msgid ""
 "<span class=\"productname\">{productname}</span> displays presentation "
 "slide shows, including a subset of slide transitions and object animations. "
@@ -2897,7 +2922,7 @@ msgstr ""
 "aus oder klicken Sie auf das Symbol in der Symbolleiste unten links im "
 "Folienbereich."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:685-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:689-5
 msgid ""
 "To exit a <span class=\"productname\">{productname}</span> slide show, "
 "press the <kbd>Esc</kbd> key to return to the presentation edit mode."
@@ -2906,7 +2931,7 @@ msgstr ""
 "beenden, drücken Sie die Taste <kbd>Esc</kbd>, um zum Bearbeitungsmodus der "
 "Präsentation zurückzukehren."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:691-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:695-5
 msgid ""
 "Click on any slide thumbnail in the pane to switch to this slide to view or "
 "edit it."
@@ -2914,7 +2939,7 @@ msgstr ""
 "Klicken Sie im Folienbereich auf eine Folienminiatur, um zu dieser Folie zu "
 "wechseln und sie anzuzeigen oder zu bearbeiten."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:692-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:696-5
 msgid ""
 "Use the slide pane toolbar in the bottom to start the slideshow, add slide, "
 "duplicate or delete the current slide."
@@ -2923,7 +2948,7 @@ msgstr ""
 "Bildschirmpräsentation zu starten, eine Folie hinzuzufügen, die aktuelle "
 "Folie zu duplizieren oder zu löschen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:698-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:702-5
 msgid ""
 "<span class=\"def\">Slide layouts:</span> <span "
 "class=\"productname\">{productname}</span> Impress lets you change the "
@@ -2933,7 +2958,7 @@ msgstr ""
 "{productname}</span> Impress können Sie das Folienlayout ändern. Wählen Sie "
 "das gewünschte Folienlayout in der Dropdown-Liste Layout aus."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:699-53
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:703-53
 msgid ""
 "Slide properties panel showing format, orientation, background, and master "
 "slide settings, with a layout gallery of thumbnail options below"
@@ -2942,7 +2967,7 @@ msgstr ""
 "Ausrichtung, Hintergrund und Masterfolie an, darunter befindet sich eine "
 "Layout-Galerie mit Miniaturansichten der verfügbaren Optionen"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:701-30
+#: html/cool-help.html%2Bdiv.div.div.div.p:705-30
 msgid ""
 "<span class=\"def\">Master slide:</span> Select the master slide associated "
 "to the current slide. Format and arrange slide elements in the master slide."
@@ -2951,7 +2976,7 @@ msgstr ""
 "der aktuellen Folie zugeordnet ist. Formatieren und ordnen Sie "
 "Folienelemente in der Masterfolie an."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:702-30
+#: html/cool-help.html%2Bdiv.div.div.div.p:706-30
 msgid ""
 "<span class=\"def\">Slide transitions:</span> <span "
 "class=\"productname\">{productname}</span> Impress provides visual effects "
@@ -2965,7 +2990,7 @@ msgstr ""
 "Verwenden Sie im Bearbeitungsmodus die Seitenleiste, um den Folienübergang "
 "festzulegen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:703-30
+#: html/cool-help.html%2Bdiv.div.div.div.p:707-30
 msgid ""
 "<span class=\"def\">Object animation:</span> Individual objects in the "
 "slide can have animations. Use the side bar to configure the slide "
@@ -2975,7 +3000,7 @@ msgstr ""
 "können animiert sein. Verwenden Sie die Seitenleiste, um den Folienübergang "
 "für ein ausgewähltes Objekt oder eine Gruppe von Objekten zu konfigurieren."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:704-30
+#: html/cool-help.html%2Bdiv.div.div.div.p:708-30
 msgid ""
 "<span class=\"def\">Tables:</span> Insert tables in the presentation. Use "
 "the sidebar to select the table theme."
@@ -2983,7 +3008,7 @@ msgstr ""
 "<span class=\"def\">Tabellen:</span> Fügen Sie Tabellen in die Präsentation "
 "ein. Verwenden Sie die Seitenleiste, um die Tabellenvorlage auszuwählen."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:710-5
+#: html/cool-help.html%2Bdiv.div.div.h4:714-5
 msgid ""
 "What are the document file formats supported by <span "
 "class=\"productname\">{productname}</span>?"
@@ -2991,7 +3016,7 @@ msgstr ""
 "Welche Dateiformate für Dokumente werden von <span class=\"productname\">"
 "{productname}</span> unterstützt?"
 
-#: html/cool-help.html%2Bdiv.div.div.p:711-5
+#: html/cool-help.html%2Bdiv.div.div.p:715-5
 msgid ""
 "<span class=\"productname\">{productname}</span> supports both reading and "
 "writing for the following file formats:"
@@ -2999,7 +3024,7 @@ msgstr ""
 "<span class=\"productname\">{productname}</span> unterstützt sowohl das "
 "Lesen als auch das Schreiben für die folgenden Dateiformate:"
 
-#: html/cool-help.html%2Bdiv.div.div.ul.li:713-7
+#: html/cool-help.html%2Bdiv.div.div.ul.li:717-7
 msgid ""
 "Text documents: Microsoft formats DOC, DOCX, RTF. OpenDocument Format ODT. "
 "Plain text TXT and Markdown MD"
@@ -3007,7 +3032,7 @@ msgstr ""
 "Textdokumente: Microsoft-Formate DOC, DOCX, RTF. OpenDocument-Format ODT. "
 "Reiner Text TXT und Markdown MD"
 
-#: html/cool-help.html%2Bdiv.div.div.ul.li:714-7
+#: html/cool-help.html%2Bdiv.div.div.ul.li:718-7
 msgid ""
 "Spreadsheets: Microsoft formats XLS, XLSX, OpenDocument Format ODS. Comma "
 "separated values CSV"
@@ -3015,31 +3040,31 @@ msgstr ""
 "Tabellenkalkulationen: Microsoft-Formate XLS, XLSX, OpenDocument-Format ODS. "
 "Kommagetrennte Werte CSV"
 
-#: html/cool-help.html%2Bdiv.div.div.ul.li:715-7
+#: html/cool-help.html%2Bdiv.div.div.ul.li:719-7
 msgid "Presentations: Microsoft formats PPT, PPTX, OpenDocument Format ODP"
 msgstr "Präsentationen: Microsoft-Formate PPT und PPTX. OpenDocument-Format ODP"
 
-#: html/cool-help.html%2Bdiv.div.div.h4:719-5
+#: html/cool-help.html%2Bdiv.div.div.h4:723-5
 msgid "How do I save a document with another name?"
 msgstr "Wie speichere ich ein Dokument unter einem anderen Namen?"
 
-#: html/cool-help.html%2Bdiv.div.div.ol.li:721-7
+#: html/cool-help.html%2Bdiv.div.div.ol.li:725-7
 msgid "Hover the mouse on the document name in the menu bar."
 msgstr "Bewegen Sie die Maus über den Dokumentnamen in der Menüleiste."
 
-#: html/cool-help.html%2Bdiv.div.div.ol.li:722-7
+#: html/cool-help.html%2Bdiv.div.div.ol.li:726-7
 msgid "Type the new file name in the text box and press <kbd>Enter</kbd>."
 msgstr ""
 "Geben Sie den neuen Dateinamen in das Textfeld ein und drücken Sie <kbd>"
 "Enter</kbd>."
 
-#: html/cool-help.html%2Bdiv.div.div.p:724-5
+#: html/cool-help.html%2Bdiv.div.div.p:728-5
 msgid "A copy of the document is saved with the new name in the same folder."
 msgstr ""
 "Eine Kopie des Dokuments wird mit dem neuen Namen im selben Ordner "
 "gespeichert."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:727-5
+#: html/cool-help.html%2Bdiv.div.div.h4:731-5
 msgid ""
 "How can I quit <span class=\"productname\">{productname}</span> without "
 "saving my edits?"
@@ -3047,7 +3072,7 @@ msgstr ""
 "Wie kann ich <span class=\"productname\">{productname}</span> beenden, ohne "
 "meine Änderungen zu speichern?"
 
-#: html/cool-help.html%2Bdiv.div.div.p:728-5
+#: html/cool-help.html%2Bdiv.div.div.p:732-5
 msgid ""
 "<span class=\"productname\">{productname}</span> saves the document in the "
 "background regularly, you can't just close without saving it. To abandon "
@@ -3061,7 +3086,7 @@ msgstr ""
 "rückgängig machen oder den <span class=\"ui\">Versionsverlauf</span> im Menü "
 "<span class=\"ui\">Datei</span> verwenden."
 
-#: html/cool-help.html%2Bdiv.div.div.p:729-5
+#: html/cool-help.html%2Bdiv.div.div.p:733-5
 msgid ""
 "<span class=\"productname\">{productname}</span> saves the document in the "
 "background regularly, you can't just close without saving it. To abandon "
@@ -3071,7 +3096,7 @@ msgstr ""
 "regelmäßig im Hintergrund. Sie können es nicht einfach schließen, ohne es zu "
 "speichern. Um Ihre Änderungen zu verwerfen, machen Sie sie rückgängig."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:732-5
+#: html/cool-help.html%2Bdiv.div.div.h4:736-5
 msgid ""
 "Can <span class=\"productname\">{productname}</span> open a password-"
 "protected document?"
@@ -3079,7 +3104,7 @@ msgstr ""
 "Kann <span class=\"productname\">{productname}</span> ein "
 "kennwortgeschütztes Dokument öffnen?"
 
-#: html/cool-help.html%2Bdiv.div.div.p:733-5
+#: html/cool-help.html%2Bdiv.div.div.p:737-5
 msgid ""
 "Yes. <span class=\"productname\">{productname}</span> opens password-"
 "protected documents, but it is necessary to supply the password in the "
@@ -3089,11 +3114,11 @@ msgstr ""
 "kennwortgeschützte Dokumente, das Kennwort muss jedoch beim Laden in das "
 "Feld „Kennwort eingeben“ eingegeben werden."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:736-5
+#: html/cool-help.html%2Bdiv.div.div.h4:740-5
 msgid "How can I check spelling in my language?"
 msgstr "Wie kann ich die Rechtschreibung in meiner Sprache prüfen?"
 
-#: html/cool-help.html%2Bdiv.div.div.p:737-5
+#: html/cool-help.html%2Bdiv.div.div.p:741-5
 msgid ""
 "Choose <span class=\"ui\">Review</span> → <span class=\"ui\">Language</"
 "span> and select the language for the whole document. Optionally you can "
@@ -3104,11 +3129,11 @@ msgstr ""
 "Optional können Sie Sprachen für den ausgewählten Text und für den aktuellen "
 "Absatz festlegen."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:740-5
+#: html/cool-help.html%2Bdiv.div.div.h4:744-5
 msgid "How can I remove the red wavy lines in my document?"
 msgstr "Wie kann ich die roten Wellenlinien in meinem Dokument entfernen?"
 
-#: html/cool-help.html%2Bdiv.div.div.p:741-5
+#: html/cool-help.html%2Bdiv.div.div.p:745-5
 msgid ""
 "On the <span class=\"ui\">Review</span> tab, open <span "
 "class=\"ui\">Spelling</span> and uncheck <span class=\"ui\">Auto Spell "
@@ -3118,11 +3143,11 @@ msgstr ""
 "class=\"ui\">Rechtschreibung</span> und deaktivieren Sie <span class=\"ui\">"
 "Automatische Rechtschreibprüfung</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:744-5
+#: html/cool-help.html%2Bdiv.div.div.h4:748-5
 msgid "What is the blue wavy underline in some words in the text?"
 msgstr "Was ist die blau gewellte Unterstreichung in einigen Wörtern im Text?"
 
-#: html/cool-help.html%2Bdiv.div.div.p:745-5
+#: html/cool-help.html%2Bdiv.div.div.p:749-5
 msgid ""
 "Grammar errors in the text are marked with the blue wavy underline. Click "
 "on the underlined text with the right mouse button to open a menu with "
@@ -3135,11 +3160,11 @@ msgstr ""
 "Grammatikfehlers und der zugehörigen Grammatikregeln zu öffnen. Wählen Sie "
 "den richtigen Vorschlag, um den Text zu ändern."
 
-#: html/cool-help.html%2Bdiv.div.div.h4:748-5
+#: html/cool-help.html%2Bdiv.div.div.h4:752-5
 msgid "Is there a thesaurus?"
 msgstr "Gibt es einen Thesaurus?"
 
-#: html/cool-help.html%2Bdiv.div.div.p:749-5
+#: html/cool-help.html%2Bdiv.div.div.p:753-5
 msgid ""
 "Yes. Click in the word you want and choose <span class=\"ui\">Review</span> "
 "→ <span class=\"ui\">Thesaurus</span>. A dialog opens with many suggestions "
@@ -3149,7 +3174,7 @@ msgstr ""
 "Überprüfen</span> → <span class=\"ui\">Thesaurus</span>. Ein Dialog mit "
 "vielen Vorschlägen für Ersetzungen wird geöffnet."
 
-#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:750-49
+#: html/cool-help.html%2Bdiv.div.div.div.img[alt]:754-49
 msgid ""
 "Thesaurus dialog for the word company, listing alternatives such as "
 "institution, establishment, and troupe, with a Replace with field"
@@ -3158,7 +3183,7 @@ msgstr ""
 "Institution“, „Einrichtung“ und „Truppe“ aufgeführt sind, mit einem Feld „"
 "Ersetzen durch“"
 
-#: html/cool-help.html%2Bdiv.div.div.h4:753-5
+#: html/cool-help.html%2Bdiv.div.div.h4:757-5
 msgid ""
 "What are the blue <span class=\"blue\">¶</span> symbols and how can I "
 "remove them from my text document?"
@@ -3166,7 +3191,7 @@ msgstr ""
 "Was ist das blaue Symbol <span class=\"blue\">¶</span> und wie kann ich es "
 "aus meinem Textdokument entfernen?"
 
-#: html/cool-help.html%2Bdiv.div.div.p:754-5
+#: html/cool-help.html%2Bdiv.div.div.p:758-5
 msgid ""
 "The <span class=\"blue\">¶</span> symbol is a formatting mark. It is used "
 "to help text alignment and editing and is not printed. To toggle it in the "
@@ -3178,11 +3203,11 @@ msgstr ""
 "es in der Dokumentanzeige umzuschalten, wählen Sie <span class=\"ui\">"
 "Ansicht</span> → <span class=\"ui\">Formatierungszeichen</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:761-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:765-5
 msgid "How do I get a word count of my document?"
 msgstr "Wie kann ich Anzahl der Wörter für mein Dokument herausfinden?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:762-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:766-5
 msgid ""
 "Word count is available in <span class=\"ui\">Review</span> → <span "
 "class=\"ui\">Word Count</span>. A dialog shows word counts for selection "
@@ -3192,7 +3217,7 @@ msgstr ""
 "Überprüfen</span> → <span class=\"ui\">Wortanzahl</span>. Ein Dialog zeigt "
 "die Anzahl der Wörter der Auswahl und des gesamten Dokuments an."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:763-50
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:767-50
 msgid ""
 "Word Count dialog showing word and character counts for the current "
 "selection and for the whole document"
@@ -3200,7 +3225,7 @@ msgstr ""
 "Dialogfeld „Wortanzahl“, das die Wort- und Zeichenanzahl für die aktuelle "
 "Auswahl und für das gesamte Dokument anzeigt"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:764-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:768-5
 msgid ""
 "Word count is also displayed in the status bar. If no text is selected the "
 "word count is for the whole document. Otherwise the word count is for the "
@@ -3210,14 +3235,14 @@ msgstr ""
 "Text ausgewählt ist, gilt die Wortanzahl für das gesamte Dokument. "
 "Anderenfalls gilt die Wortanzahl für den ausgewählten Text."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:767-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:771-5
 msgid ""
 "How can I insert a currency, copyright or trademark symbol in the document?"
 msgstr ""
 "Wie kann ich ein Währungs-, Urheber- oder Markensymbol in das Dokument "
 "einfügen?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:768-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:772-5
 msgid ""
 "You can insert these special characters in the document using the <span "
 "class=\"ui\">Special Character</span> dialog."
@@ -3225,13 +3250,13 @@ msgstr ""
 "Sie können diese Sonderzeichen über den Dialog <span class=\"ui\">"
 "Sonderzeichen</span> in das Dokument einfügen."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:770-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:774-7
 msgid "Place the cursor in the position to insert the character."
 msgstr ""
 "Platzieren Sie den Cursor an der Position, an der das Zeichen eingefügt "
 "werden soll."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:771-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:775-7
 msgid ""
 "Choose <span class=\"ui\">Insert</span> → <span class=\"ui\">Special "
 "Character</span>. A dialog opens."
@@ -3239,7 +3264,7 @@ msgstr ""
 "Wählen Sie <span class=\"ui\">Einfügen</span> → <span class=\"ui\">"
 "Sonderzeichen</span>. Ein Dialog wird geöffnet."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:774-59
+#: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:778-59
 msgid ""
 "Special Characters dialog with a character grid, search and font fields, "
 "hexadecimal and decimal code inputs, and recent and favorite characters at "
@@ -3249,7 +3274,7 @@ msgstr ""
 "Schriftartfeldern, Eingabefeldern für Hexadezimal- und Dezimalcodes sowie "
 "zuletzt verwendeten und bevorzugten Zeichen am unteren Rand"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:775-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:779-7
 msgid ""
 "You can either browse the characters displayed with the drop lists or type "
 "a search key in the <span class=\"ui\">Search</span> box. If you know the "
@@ -3261,7 +3286,7 @@ msgstr ""
 "span> eingeben. Wenn Sie den numerischen Unicode-Code des Sonderzeichens "
 "kennen, geben Sie ihn in die Felder rechts ein."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:776-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:780-7
 msgid ""
 "Press <span class=\"ui\">Insert</span> button. To close the dialog, press "
 "<span class=\"ui\">Cancel</span>."
@@ -3269,11 +3294,11 @@ msgstr ""
 "Klicken Sie auf die Schaltfläche <span class=\"ui\">Einfügen</span>. Um den "
 "Dialog zu schließen, klicken Sie auf <span class=\"ui\">Abbrechen</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:780-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:784-5
 msgid "Why can't I delete text? It just gets a strike-through?"
 msgstr "Warum kann ich keinen Text löschen? Er wird nur durchgestrichen?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:781-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:785-5
 msgid ""
 "You have the Track Changes feature enabled for the document. Track Changes "
 "records all changes in the text and shows the edits for later revision. "
@@ -3288,28 +3313,28 @@ msgstr ""
 "wählen Sie <span class=\"ui\">Überprüfen</span> → <span class=\"ui\">"
 "Aufzeichnen</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:782-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:786-5
 msgid ""
 "With track changes enabled your document is shown in the following manner:"
 msgstr ""
 "Wenn die Nachverfolgung aktiviert ist, wird Ihr Dokument folgendermaßen "
 "angezeigt:"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ul.li:784-7
+#: html/cool-help.html%2Bdiv.div.div.div.ul.li:788-7
 msgid "Deletions are marked with colored strike-through characters."
 msgstr "Löschungen sind mit farbigen durchgestrichenen Zeichen gekennzeichnet."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ul.li:785-7
+#: html/cool-help.html%2Bdiv.div.div.div.ul.li:789-7
 msgid "Additions are marked with colored underlined characters."
 msgstr "Ergänzungen sind mit farbigen unterstrichenen Zeichen gekennzeichnet."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ul.li:786-7
+#: html/cool-help.html%2Bdiv.div.div.div.ul.li:790-7
 msgid "All changed lines are marked with a vertical bar in the left margin."
 msgstr ""
 "Alle geänderten Zeilen sind mit einem senkrechten Balken am linken Rand "
 "gekennzeichnet."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ul.li:787-7
+#: html/cool-help.html%2Bdiv.div.div.div.ul.li:791-7
 msgid ""
 "If the administrator turned it on, changes are also shown as boxes on the "
 "right of the document area."
@@ -3317,7 +3342,7 @@ msgstr ""
 "Wenn der Administrator dies aktiviert hat, werden Änderungen außerdem in "
 "Feldern rechts neben dem Dokumentbereich angezeigt."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:790-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:794-5
 msgid ""
 "The color assigned to the changes depends on the user that changes the "
 "document."
@@ -3325,7 +3350,7 @@ msgstr ""
 "Die den Änderungen zugewiesene Farbe hängt vom Benutzer ab, der das Dokument "
 "ändert."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:791-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:795-5
 msgid ""
 "To hide the changes choose <span class=\"ui\">Review</span> → <span "
 "class=\"ui\">View Changes</span> → <span class=\"ui\">Hidden</span>, and "
@@ -3340,7 +3365,7 @@ msgstr ""
 "Änderungsverfolgung Änderungen weiterhin aufgezeichnet werden und "
 "möglicherweise unbeabsichtigt unerwünschter Text im Dokument verbleibt."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:792-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:796-5
 msgid ""
 "Changes can be accepted or rejected. To accept or reject a change, right-"
 "click it and choose <span class=\"ui\">Accept Change</span> or <span "
@@ -3363,7 +3388,7 @@ msgstr ""
 "Ein Dialog zeigt eine Liste aller aufgezeichneten Änderungen. Verwenden Sie "
 "die Schaltflächen des Dialogs entsprechend."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:793-54
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:797-54
 msgid ""
 "Manage Changes dialog with a list of tracked changes showing action, "
 "author, date, and comment columns, and Accept, Reject, Accept All, Reject "
@@ -3374,11 +3399,11 @@ msgstr ""
 "sowie die Schaltflächen „Akzeptieren“, „Ablehnen“, „Alle akzeptieren“ und „"
 "Alle ablehnen“"
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:796-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:800-5
 msgid "How do I set the margins of the document?"
 msgstr "Wie lege ich die Ränder des Dokuments fest?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:797-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:801-5
 msgid ""
 "Using the ruler drag the leftmost edge of the ruler to adjust the left "
 "margin, or the rightmost for the right margin."
@@ -3386,11 +3411,11 @@ msgstr ""
 "Ziehen Sie am Griff am linken Rand des Lineals, um den linken Rand "
 "anzupassen, oder am rechten Rand um den rechten Rand anzupassen ."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:798-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:802-5
 msgid "Using the page style"
 msgstr "Verwenden von Seitenvorlagen"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:800-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:804-7
 msgid ""
 "Choose <span class=\"ui\">Format</span> → <span class=\"ui\">Page Style</"
 "span> and select the <span class=\"ui\">Page</span> tab"
@@ -3399,11 +3424,11 @@ msgstr ""
 "Seitenlayout</span> und wählen Sie die Registerkarte <span class=\"ui\">"
 "Seite</span> aus"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:801-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:805-7
 msgid "Set the page margins in the dialog."
 msgstr "Legen Sie die Seitenränder im Dialog fest."
 
-#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:803-50
+#: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:807-50
 msgid ""
 "Page Style dialog on the Page tab with the paper format, orientation, "
 "margins and layout settings"
@@ -3411,11 +3436,11 @@ msgstr ""
 "Dialogfeld „Seitenvorlage“ auf der Registerkarte „Seite“ mit Papierformat, "
 "Ausrichtung, Seitenrändern und Layouteinstellungen"
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:806-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:810-5
 msgid "How do I change the page orientation to landscape inside my document?"
 msgstr "Wie ändere ich die Seitenausrichtung in meinem Dokument auf Querformat?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:808-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:812-7
 msgid ""
 "Place the cursor at the place where the page orientation is to change. Add "
 "an empty paragraph."
@@ -3423,7 +3448,7 @@ msgstr ""
 "Platzieren Sie den Cursor an der Stelle, an der sich die Seitenausrichtung "
 "ändern soll. Fügen Sie einen leeren Absatz hinzu."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:809-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:813-7
 msgid ""
 "Choose <span class=\"ui\">Format</span> → <span class=\"ui\">Paragraph</"
 "span>, <span class=\"ui\">Text Flow </span> tab"
@@ -3431,7 +3456,7 @@ msgstr ""
 "Wählen Sie <span class=\"ui\">Format</span> → <span class=\"ui\">Absatz</"
 "span>, Registerkarte <span class=\"ui\">Textfluss</span>"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:810-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:814-7
 msgid ""
 "In the <span class=\"ui\">Breaks</span> area, mark Insert, Type: Page "
 "Break, Position: Before."
@@ -3439,15 +3464,15 @@ msgstr ""
 "Markieren Sie im Bereich <span class=\"ui\">Umbrüche…</span> Einfügen, Typ: "
 "Seite, Position: Vor."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:811-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:815-7
 msgid "Select Landscape in “With Page Style”"
 msgstr "Wählen Sie unter „Mit Seitenvorlage“ die Option „Querformat“"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:812-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:816-7
 msgid "Select if you want to change page numbering."
 msgstr "Wählen Sie aus, wenn Sie die Seitennummerierung ändern möchten."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:814-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:818-5
 msgid ""
 "To return to portrait orientation, repeat the procedure, choosing Portrait "
 "in “With page style”."
@@ -3455,21 +3480,21 @@ msgstr ""
 "Um zum Hochformat zurückzukehren, wiederholen Sie den Vorgang und wählen Sie "
 "Standard bei „Mit Seitenvorlage“."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:817-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:821-5
 msgid "How can I make the new text look like other existing text?"
 msgstr ""
 "Wie kann ich den neuen Text so gestalten, dass er wie der bereits vorhandene "
 "Text aussieht?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:818-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:822-5
 msgid "Directly:"
 msgstr "Direkt:"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:820-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:824-7
 msgid "Select the text with the existing format"
 msgstr "Wählen Sie den Text mit dem vorhandenen Format aus"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:821-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:825-7
 msgid ""
 "Click on the <span class=\"ui\">Clone Formatting</span> icon <img "
 "alt=\"format paintbrush\" class=\"icon-size\" src=\"images/"
@@ -3481,19 +3506,19 @@ msgstr ""
 "zum Übertragen der Formatierung\" class=\"icon-size\" src=\"images/"
 "lc_formatpaintbrush.svg\" />. Der Mauszeiger wird zu einem Farbeimer."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:822-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:826-7
 msgid "Select the text you want to apply the new format."
 msgstr "Wählen Sie den Text aus, auf den Sie das neue Format anwenden möchten."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:826-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:830-5
 msgid "Applying a paragraph style:"
 msgstr "Anwenden einer Absatzvorlage:"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:828-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:832-7
 msgid "Place the cursor at the paragraph to be formatted"
 msgstr "Platzieren Sie den Cursor in dem zu formatierenden Absatz"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:829-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:833-7
 msgid ""
 "Select the style to apply in the style dropdown list. The paragraph "
 "displays the styles attributes."
@@ -3501,14 +3526,14 @@ msgstr ""
 "Wählen Sie die anzuwendende Vorlage in der Dropdown-Liste aus. Der Absatz "
 "zeigt die Vorlagenattribute an."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:833-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:837-5
 msgid ""
 "Why did the text I just typed change automatically? How can I revert it?"
 msgstr ""
 "Warum hat sich der gerade eingegebene Text automatisch geändert? Wie kann "
 "ich das rückgängig machen?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:834-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:838-5
 msgid ""
 "You have the AutoCorrection enabled. AutoCorrection compares the text just "
 "typed to an internal table of text. In most cases, AutoCorrection corrects "
@@ -3522,11 +3547,11 @@ msgstr ""
 "Korrektur rückgängig zu machen, drücken Sie direkt danach <kbd>Strg</kbd>"
 "<span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Z</kbd>."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:842-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:846-5
 msgid "How can I select data to print?"
 msgstr "Wie kann ich zu druckende Daten auswählen?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:843-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:847-5
 msgid ""
 "Insert column and row breaks in the spreadsheet to narrow the print range. "
 "When printing, select the pages of interest."
@@ -3535,11 +3560,11 @@ msgstr ""
 "Druckbereich einzugrenzen. Wählen Sie beim Drucken die gewünschten Seiten "
 "aus."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:846-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:850-5
 msgid "How can I import CSV data?"
 msgstr "Wie kann ich CSV-Daten importieren?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:848-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:852-7
 msgid ""
 "Load your CSV data in some native tool to your platform, select and copy it "
 "to the clipboard"
@@ -3547,7 +3572,7 @@ msgstr ""
 "Laden Sie Ihre CSV-Daten in einem vorhandenem Programm auf Ihrem "
 "Arbeitsgerät, wählen Sie alles aus und kopieren es in die Zwischenablage"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:849-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:853-7
 msgid ""
 "Activate the <span class=\"productname\">{productname}</span> spreadsheet "
 "window."
@@ -3555,7 +3580,7 @@ msgstr ""
 "Aktivieren Sie das Tabellenkalkulationsfenster <span class=\"productname\">"
 "{productname}</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:850-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:854-7
 msgid ""
 "Press <kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>V</kbd>. The <span class=\"ui\">Text Import</span> dialog opens "
@@ -3565,7 +3590,7 @@ msgstr ""
 "span><kbd>V</kbd>. Der Dialog <span class=\"ui\">Textimport</span> wird "
 "geöffnet, in dem Sie das genaue Format der CSV-Daten angeben können."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:853-53
+#: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:857-53
 msgid ""
 "Text Import dialog with character set, locale, separator options, and a "
 "preview of the imported CSV data"
@@ -3573,14 +3598,14 @@ msgstr ""
 "Dialogfeld „Textimport“ mit Optionen für Zeichensatz, Ländereinstellung und "
 "Trennzeichen sowie einer Vorschau der importierten CSV-Daten"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:854-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:858-7
 msgid ""
 "Select the character set, language and separator options for the CSV file."
 msgstr ""
 "Wählen Sie den Zeichensatz, die Sprache und die Trennzeichenoptionen für die "
 "CSV-Datei aus."
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:856-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:860-5
 msgid ""
 "The CSV data is loaded into the selected cell where you pasted, according "
 "to these settings."
@@ -3588,11 +3613,11 @@ msgstr ""
 "Die CSV-Daten werden gemäß diesen Einstellungen in die ausgewählte Zelle "
 "geladen, in die Sie sie eingefügt haben."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:859-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:863-5
 msgid "How can I copy the formatting of existing cells to new ones?"
 msgstr "Wie kann ich die Formatierung vorhandener Zellen in neue kopieren?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:860-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:864-5
 msgid ""
 "This is easy to do using <span class=\"ui\">Clone Formatting</span> on the "
 "<span class=\"ui\">Home</span> tab."
@@ -3600,23 +3625,23 @@ msgstr ""
 "Das geht ganz einfach mit <span class=\"ui\">Formatierung übertragen</span> "
 "auf der Registerkarte <span class=\"ui\">Start</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:862-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:866-7
 msgid "Format the source cell with the font, color background and more."
 msgstr ""
 "Formatieren Sie die Quellzelle mit der Schriftart, dem Farbhintergrund und "
 "mehr."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:864-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:868-7
 msgid "Select the cells you want to format. Release the mouse button."
 msgstr ""
 "Wählen Sie die Zellen aus, die Sie formatieren möchten. Lassen Sie die "
 "Maustaste los."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:868-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:872-5
 msgid "What is “Clear Direct Formatting” icon?"
 msgstr "Was ist das Symbol „Direkte Formatierung löschen“?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:869-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:873-5
 msgid ""
 "Direct formatting is formatting applied directly to the selected contents "
 "of a paragraph or a spreadsheet cell, and overlaps its assigned style "
@@ -3631,11 +3656,11 @@ msgstr ""
 "Tabellenzelle und wählen Sie <span class=\"ui\">Start</span> → <span "
 "class=\"ui\">Direkte Formatierung löschen</span>."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:872-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:876-5
 msgid "How do I rename a sheet?"
 msgstr "Wie kann ich eine Tabelle umbenennen?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.p:873-5
+#: html/cool-help.html%2Bdiv.div.div.div.p:877-5
 msgid ""
 "Rename a sheet in the spreadsheet document using the context menu (using "
 "the right mouse button) over the sheet tab in the bottom. Enter the new "
@@ -3645,18 +3670,18 @@ msgstr ""
 "des Tabellenregisters unten um. Geben Sie den neuen Namen in dem sich "
 "öffnenden Dialog ein."
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:881-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:885-5
 msgid "How can I run my slide show?"
 msgstr "Wie kann ich meine Diashow abspielen?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:883-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:887-7
 msgid ""
 "Open the presentation in <span class=\"productname\">{productname}</span>"
 msgstr ""
 "Öffnen Sie die Präsentation in <span class=\"productname\">{productname}</"
 "span>"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:884-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:888-7
 msgid ""
 "Either choose <span class=\"ui\">Slide Show</span> → <span "
 "class=\"ui\">From Beginning</span> or click on the left-most icon in the "
@@ -3666,23 +3691,23 @@ msgstr ""
 "Anfang an</span> oder klicken Sie auf das Symbol ganz links am unteren Rand "
 "des Folienbereichs:"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li.img[alt]:884-187
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li.img[alt]:888-187
 msgid "slide show"
 msgstr "Diashow"
 
-#: html/cool-help.html%2Bdiv.div.div.div.h4:888-5
+#: html/cool-help.html%2Bdiv.div.div.div.h4:892-5
 msgid "How can I change the line, area and position of a shape in my slides?"
 msgstr ""
 "Wie kann ich die Linie, die Fläche und die Position einer Form in meinen "
 "Folien ändern?"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:890-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:894-7
 msgid "Select the shape in your slide. A set of handles shows."
 msgstr ""
 "Wählen Sie die Form in Ihrer Folie aus. Eine Reihe von Griffen wird "
 "angezeigt."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:891-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:895-7
 msgid ""
 "Choose <span class=\"ui\">Format</span> → <span class=\"ui\">Line</span> "
 "(or <span class=\"ui\">Area</span>, or <span class=\"ui\">Position and "
@@ -3692,7 +3717,7 @@ msgstr ""
 "span> (oder <span class=\"ui\">Bereich…</span> oder <span class=\"ui\">"
 "Position und Größe…</span>). Es öffnet sich ein Dialog."
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:894-53
+#: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:898-53
 msgid ""
 "Area dialog on the Color tab with a color palette, active and new color "
 "previews, RGB value fields, and a custom palette section"
@@ -3701,6 +3726,6 @@ msgstr ""
 "Vorschauen für aktive und neue Farben, Feldern für RGB-Werte und einem "
 "Bereich für benutzerdefinierte Paletten"
 
-#: html/cool-help.html%2Bdiv.div.div.div.ol.li:895-7
+#: html/cool-help.html%2Bdiv.div.div.div.ol.li:899-7
 msgid "Set the properties of the element of the object."
 msgstr "Legen Sie die Eigenschaften des Elements des Objekts fest."
