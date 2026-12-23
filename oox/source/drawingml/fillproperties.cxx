@@ -86,14 +86,13 @@ Reference< XGraphic > lclCheckAndApplyDuotoneTransform(const BlipFillProperties&
 Reference< XGraphic > lclRotateGraphic(uno::Reference<graphic::XGraphic> const & xGraphic, Degree10 nRotation)
 {
     ::Graphic aGraphic(xGraphic);
-    ::Graphic aReturnGraphic;
 
     assert (aGraphic.GetType() == GraphicType::Bitmap);
 
     Bitmap aBitmap(aGraphic.GetBitmap());
     const ::Color aColor(0x00);
     aBitmap.Rotate(nRotation, aColor);
-    aReturnGraphic = ::Graphic(aBitmap);
+    ::Graphic aReturnGraphic(aBitmap);
     aReturnGraphic.setOriginURL(aGraphic.getOriginURL());
 
     return aReturnGraphic.GetXGraphic();
