@@ -22,6 +22,7 @@
 #include <com/sun/star/frame/Desktop.hpp>
 
 #include <scitems.hxx>
+#include <sfx2/bindings.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <drawview.hxx>
 #include <editeng/flstitem.hxx>
@@ -58,6 +59,7 @@
 #include <svl/documentlockfile.hxx>
 #include <svl/sharecontrolfile.hxx>
 #include <tools/json_writer.hxx>
+#include <tools/urlobj.hxx>
 #include <unotools/securityoptions.hxx>
 #include <COKit/COKit.hxx>
 #include <sal/log.hxx>
@@ -73,6 +75,8 @@
 #include <docsh.hxx>
 #include "docshimp.hxx"
 #include <docfunc.hxx>
+#include <externalrefmgr.hxx>
+#include <progress.hxx>
 #include <scres.hrc>
 #include <strings.hrc>
 #include <stlsheet.hxx>
@@ -204,13 +208,108 @@ void ScDocShell::OfferLinkUpdate()
     SfxObjectShell::OfferLinkUpdate();
 }
 
+void ScDocShell::UpdateExternalRefLinks(weld::Window* pWin)
+{
+    if (!m_pDocument->HasExternalRefManager())
+        return;
+
+    ScExternalRefManager* pRefMgr = m_pDocument->GetExternalRefManager();
+
+    sfx2::LinkManager* pMgr = m_pDocument->GetDocLinkManager().getLinkManager(m_pDocument->GetAutoCalc());
+    if (!pMgr)
+        return;
+
+    const ::sfx2::SvBaseLinks& rLinks = pMgr->GetLinks();
+    sal_uInt16 nCount = rLinks.size();
+
+    bool bAny = false;
+
+    // Collect all the external ref links first.
+    std::vector<ScExternalRefLink*> aRefLinks;
+    for (sal_uInt16 i = 0; i < nCount; ++i)
+    {
+        ::sfx2::SvBaseLink* pBase = rLinks[i].get();
+        ScExternalRefLink* pRefLink = dynamic_cast<ScExternalRefLink*>(pBase);
+        if (pRefLink)
+            aRefLinks.push_back(pRefLink);
+    }
+
+    weld::WaitObject aWaitSwitch(pWin);
+
+    pRefMgr->enableDocTimer(false);
+    OUStringBuffer aFailedFiles;
+    ScProgress aProgress(this, ScResId(SCSTR_UPDATE_EXTDOCS), aRefLinks.size(), true);
+    for (size_t i = 0, n = aRefLinks.size(); i < n; ++i)
+    {
+        aProgress.SetState(i+1);
+
+        ScExternalRefLink* pRefLink = aRefLinks[i];
+        if (pRefLink->Update())
+        {
+            bAny = true;
+            continue;
+        }
+
+        // Update failed.  Collect the name, the user is notified once the
+        // whole update is through.
+
+        OUString aFile;
+        sfx2::LinkManager::GetDisplayNames(pRefLink, nullptr, &aFile);
+        // Decode encoded URL for display friendliness.
+        INetURLObject aUrl(aFile,INetURLObject::EncodeMechanism::WasEncoded);
+        aFile = aUrl.GetMainURL(INetURLObject::DecodeMechanism::Unambiguous);
+
+        if (!aFailedFiles.isEmpty())
+            aFailedFiles.append("\n");
+        aFailedFiles.append(aFile);
+    }
+
+    pRefMgr->enableDocTimer(true);
+
+    if (!aFailedFiles.isEmpty())
+    {
+        OUString sMessage = ScResId(SCSTR_EXTDOC_NOT_LOADED) +
+            "\n\n" +
+            std::u16string_view(aFailedFiles);
+        std::shared_ptr<weld::MessageDialog> xBox(Application::CreateMessageDialog(pWin,
+                                                  VclMessageType::Warning, VclButtonsType::Ok,
+                                                  sMessage));
+        xBox->runAsync(xBox, [](sal_Int32) {});
+    }
+
+    if (!bAny)
+        return;
+
+    m_pDocument->TrackFormulas();
+    Broadcast( SfxHint(SfxHintId::ScDataChanged) );
+
+    // #i101960# set document modified, as in TrackTimeHdl for DDE links
+    if (IsModified())
+        return;
+
+    SetModified();
+
+    // Use the current view if it shows this document, else the first one that
+    // does. It may be a print preview, which GetViewBindings() doesn't cover.
+    SfxViewFrame* pViewFrame = SfxViewFrame::Current();
+    if (!pViewFrame || pViewFrame->GetObjectShell() != this)
+        pViewFrame = SfxViewFrame::GetFirst(this);
+
+    if (pViewFrame)
+    {
+        SfxBindings& rBindings = pViewFrame->GetBindings();
+        rBindings.Invalidate(SID_SAVEDOC);
+        rBindings.Invalidate(SID_DOC_MODIFIED);
+    }
+}
+
 void ScDocShell::ReloadAllLinks()
 {
     AllowLinkUpdate();
 
     ReloadTabLinks();
     weld::Window *pDialogParent = GetActiveDialogParent();
-    m_pDocument->UpdateExternalRefLinks(pDialogParent);
+    UpdateExternalRefLinks(pDialogParent);
 
     bool bAnyDde = m_pDocument->GetDocLinkManager().updateDdeOrOleOrWebServiceLinks(pDialogParent);
 

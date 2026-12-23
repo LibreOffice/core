@@ -261,12 +261,6 @@ namespace com::sun::star {
     }
 }
 
-namespace weld {
-
-class Window;
-
-}
-
 #define SC_DOC_NEW          0xFFFF
 
 #define SC_ASIANKERNING_INVALID         0xff
@@ -1178,7 +1172,6 @@ public:
         on first call. */
     ScFormulaParserPool& GetFormulaParserPool() const;
 
-    void            UpdateExternalRefLinks(weld::Window* pWin);
     void            UpdateAreaLinks();
 
                     // originating DDE links

@@ -22,7 +22,6 @@
 #include <comphelper/fileformat.h>
 #include <comphelper/processfactory.hxx>
 #include <officecfg/Office/Common.hxx>
-#include <tools/urlobj.hxx>
 #include <editeng/frmdiritem.hxx>
 #include <editeng/langitem.hxx>
 #include <sfx2/linkmgr.hxx>
@@ -42,7 +41,6 @@
 
 #include <vcl/svapp.hxx>
 #include <vcl/virdev.hxx>
-#include <vcl/weld.hxx>
 #include <vcl/TaskStopwatch.hxx>
 
 #include <inputopt.hxx>
@@ -70,7 +68,6 @@
 #include <refupdat.hxx>
 #include <markdata.hxx>
 #include <scmod.hxx>
-#include <externalrefmgr.hxx>
 #include <globstr.hrc>
 #include <strings.hrc>
 #include <sc.hrc>
@@ -797,92 +794,6 @@ void ScDocument::SetInLinkUpdate(bool bSet)
 bool ScDocument::IsInLinkUpdate() const
 {
     return bInLinkUpdate || IsInDdeLinkUpdate();
-}
-
-void ScDocument::UpdateExternalRefLinks(weld::Window* pWin)
-{
-    if (!pExternalRefMgr)
-        return;
-
-    sfx2::LinkManager* pMgr = GetDocLinkManager().getLinkManager(bAutoCalc);
-    if (!pMgr)
-        return;
-
-    const ::sfx2::SvBaseLinks& rLinks = pMgr->GetLinks();
-    sal_uInt16 nCount = rLinks.size();
-
-    bool bAny = false;
-
-    // Collect all the external ref links first.
-    std::vector<ScExternalRefLink*> aRefLinks;
-    for (sal_uInt16 i = 0; i < nCount; ++i)
-    {
-        ::sfx2::SvBaseLink* pBase = rLinks[i].get();
-        ScExternalRefLink* pRefLink = dynamic_cast<ScExternalRefLink*>(pBase);
-        if (pRefLink)
-            aRefLinks.push_back(pRefLink);
-    }
-
-    weld::WaitObject aWaitSwitch(pWin);
-
-    pExternalRefMgr->enableDocTimer(false);
-    OUStringBuffer aFailedFiles;
-    ScProgress aProgress(GetDocumentShell(), ScResId(SCSTR_UPDATE_EXTDOCS), aRefLinks.size(), true);
-    for (size_t i = 0, n = aRefLinks.size(); i < n; ++i)
-    {
-        aProgress.SetState(i+1);
-
-        ScExternalRefLink* pRefLink = aRefLinks[i];
-        if (pRefLink->Update())
-        {
-            bAny = true;
-            continue;
-        }
-
-        // Update failed.  Collect the name, the user is notified once the
-        // whole update is through.
-
-        OUString aFile;
-        sfx2::LinkManager::GetDisplayNames(pRefLink, nullptr, &aFile);
-        // Decode encoded URL for display friendliness.
-        INetURLObject aUrl(aFile,INetURLObject::EncodeMechanism::WasEncoded);
-        aFile = aUrl.GetMainURL(INetURLObject::DecodeMechanism::Unambiguous);
-
-        if (!aFailedFiles.isEmpty())
-            aFailedFiles.append("\n");
-        aFailedFiles.append(aFile);
-    }
-
-    pExternalRefMgr->enableDocTimer(true);
-
-    if (!aFailedFiles.isEmpty())
-    {
-        OUString sMessage = ScResId(SCSTR_EXTDOC_NOT_LOADED) +
-            "\n\n" +
-            std::u16string_view(aFailedFiles);
-        std::shared_ptr<weld::MessageDialog> xBox(Application::CreateMessageDialog(pWin,
-                                                  VclMessageType::Warning, VclButtonsType::Ok,
-                                                  sMessage));
-        xBox->runAsync(xBox, [](sal_Int32) {});
-    }
-
-    if (!bAny)
-        return;
-
-    TrackFormulas();
-    mpShell->Broadcast( SfxHint(SfxHintId::ScDataChanged) );
-
-    // #i101960# set document modified, as in TrackTimeHdl for DDE links
-    if (!mpShell->IsModified())
-    {
-        mpShell->SetModified();
-        SfxBindings* pBindings = GetViewBindings();
-        if (pBindings)
-        {
-            pBindings->Invalidate( SID_SAVEDOC );
-            pBindings->Invalidate( SID_DOC_MODIFIED );
-        }
-    }
 }
 
 void ScDocument::CopyDdeLinks( ScDocument& rDestDoc ) const

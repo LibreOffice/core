@@ -168,6 +168,9 @@ class SAL_DLLPUBLIC_RTTI ScDocShell final: public SfxObjectShell, public SfxList
     /// Refreshes the charts, broadcasts the change and repaints.
     void UpdateAfterRecalc(ScTabViewShell* pViewShell);
 
+    /// Update the links to external documents, and warn about those that fail to load.
+    void UpdateExternalRefLinks(weld::Window* pWin);
+
     /// Repaint the ranges that array formulas filled or left since the last call.
     void paintResizedMatrixFormulas();
 
