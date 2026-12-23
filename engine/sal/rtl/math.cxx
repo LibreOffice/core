@@ -577,10 +577,7 @@ double rtl_math_approxValue(double fValue) noexcept
     }
 
     double fOrigValue = fValue;
-
-    bool bSign = std::signbit(fValue);
-    if (bSign)
-        fValue = -fValue;
+    fValue = std::abs(fValue);
 
     // If the value is either integer representable as double,
     // or only has small number of bits in fraction part, then we need not do any approximation
@@ -613,7 +610,7 @@ double rtl_math_approxValue(double fValue) noexcept
     if (!std::isfinite(fValue))
         return fOrigValue;
 
-    return bSign ? -fValue : fValue;
+    return std::copysign(fValue, fOrigValue);
 }
 
 bool rtl_math_approxEqual(double a, double b) noexcept
