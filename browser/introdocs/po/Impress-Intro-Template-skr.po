@@ -3,18 +3,21 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Impress-Intro-Template.odp\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-21 15:46+0000\n"
+"Last-Translator: Tauqeer Ahmad "
+"<tauqeerkhansurani65@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Saraiki <https://hosted.weblate.org/projects/collabora-online/"
+"desktop-apps/impress-intro-template/skr/>\n"
 "Language: skr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. content.xml (slide 'page1')
 msgid "👋 Introduction"
-msgstr ""
+msgstr "👋 تعارف"
 
 #. content.xml (slide 'page1')
 msgid ""
@@ -24,49 +27,53 @@ msgid ""
 "introduction template will help you get started and explore some of the main"
 " features of the product.</5>"
 msgstr ""
+"<1>Collabora Office </1><2>پیشکش</2><3> ہک </3><4>آلہ</4><5> اے جیہڑا تساں "
+"کوں پیشکشاں بݨاوݨ، ترمیم کرݨ تے پیش کرݨ ݙیندے۔</5>"
 
 #. content.xml (slide 'page1'); styles.xml (master page
 #. 'Introduction_20_slide')
 msgid "Next Chapter: 🖼 Slides & Layouts"
-msgstr ""
+msgstr "اڳلا باب: 🖼 سلائیڈاں تے ترتیباں"
 
 #. content.xml (slide 'page1')
 msgid "Here's what you'll discover"
-msgstr ""
+msgstr "ایہ ہے جو تساں ڳولسو"
 
 #. content.xml (slide 'page1'); content.xml (slide 'page2')
 msgid "🖼 Slides & Layouts"
-msgstr ""
+msgstr "🖼 سلائیڈاں تے ترتیباں"
 
 #. content.xml (slide 'page1'); content.xml (slide 'page3')
 msgid "🎨 Design & Master Slides"
-msgstr ""
+msgstr "🎨 ڈیزائن تے ماسٹر سلائیڈاں"
 
 #. content.xml (slide 'page1'); content.xml (slide 'page4')
 msgid "✏️ Style & Visual"
-msgstr ""
+msgstr "✏️ اسٹائل تے بصری"
 
 #. content.xml (slide 'page1'); content.xml (slide 'page5')
 msgid "🎬 Slide Transitions"
-msgstr ""
+msgstr "🎬 سلائیڈ منتقلیاں"
 
 #. content.xml (slide 'page1'); content.xml (slide 'page6')
 msgid "🎤 Presenting"
-msgstr ""
+msgstr "🎤 پیش کرݨ"
 
 #. content.xml (slide 'page1'); content.xml (slide 'page7')
 msgid "🤝 Productivity & Collaboration"
-msgstr ""
+msgstr "🤝 پیداواریت تے تعاون"
 
 #. content.xml (slide 'page2')
 msgid "Every presentation is a sequence of slides."
-msgstr ""
+msgstr "ہر پیشکش سلائیڈاں دا ہک سلسلہ ہوندی اے۔"
 
 #. content.xml (slide 'page2')
 msgid ""
 "<1>Use the </1><2>Slide navigation</2><3> on the left to reorder them by "
 "dragging, or remove ones you don’t need.</3>"
 msgstr ""
+"<1>کھٻے پاسے </1><2>Slide navigation</2><3> ورتو تاکہ انہاں کوں گھسیٹ تے "
+"ترتیب ݙیو، یا لوڑ نہ ہووݨ والیاں ہٹاؤ۔</3>"
 
 #. content.xml (slide 'page2')
 msgid ""
@@ -74,41 +81,45 @@ msgid ""
 "arrangement of placeholders for titles, text, and images. Pick the layout "
 "that fits the slide’s purpose.</3>"
 msgstr ""
+"<1>ہر سلائیڈ </1><2>وکھری ترتیب </2><3>– عنوان، متن تے ٻئے مواد کیتے جاہ رکھݨ "
+"والیاں دی پہلے توں مقرر ترتیب – ورت سڳدی اے۔</3>"
 
 #. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
 #. (slide 'page4'); content.xml (slide 'page5'); content.xml (slide 'page6');
 #. styles.xml (master page 'Content_20_slide'); styles.xml (master page
 #. 'Default')
 msgid "<1>➜</1><2>Try it:</2>"
-msgstr ""
+msgstr "<1>➜</1><2>آزماؤ:</2>"
 
 #. content.xml (slide 'page2')
 msgid "Add a new slide clicking “New” in Notebook bar."
-msgstr ""
+msgstr "Notebook bar وچ “New” تے کلک کر تے نویں سلائیڈ شامل کرو۔"
 
 #. content.xml (slide 'page2')
 msgid "Choose a layout for it from the layout chooser."
-msgstr ""
+msgstr "ترتیب چݨݨ والے توں ایندے کیتے ترتیب چݨو۔"
 
 #. content.xml (slide 'page2')
 msgid "Start editing your slide."
-msgstr ""
+msgstr "اپݨی سلائیڈ ترمیم کرݨ شروع کرو۔"
 
 #. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
 #. (slide 'page4'); content.xml (slide 'page5'); styles.xml (master page
 #. 'Content_20_slide'); styles.xml (master page 'Default')
 msgid "Useful tip"
-msgstr ""
+msgstr "کارآمد مشورہ"
 
 #. content.xml (slide 'page2')
 msgid ""
 "When you’re unsure which layout to pick, start with “Title, Content” – it "
 "works for almost any slide."
 msgstr ""
+"جداں تساں غیر یقینی ہووو کیہڑی ترتیب چݨݨی اے، “Title, Content” نال شروع کرو "
+"– ایہ تقریباً ہر سلائیڈ کیتے کم کریندی اے۔"
 
 #. content.xml (slide 'page2')
 msgid "Next Chapter: 🎨 Design & Master Slides"
-msgstr ""
+msgstr "اڳلا باب: 🎨 ڈیزائن تے ماسٹر سلائیڈاں"
 
 #. content.xml (slide 'page3')
 msgid ""
@@ -120,22 +131,24 @@ msgid ""
 "it up automatically. When you need to rebrand or tweak the design later, you"
 " change the master, not 30 slides.</7>"
 msgstr ""
+"<1>ہک </1><2>ماسٹر سلائیڈ</2><3> ہر سلائیڈ دے پچھوں سانچہ ہوندی اے۔ ایہ رنگ، "
+"فونٹ، پس منظر تے ٻیاں شےواں متعین کریندی اے۔</3>"
 
 #. content.xml (slide 'page3')
 msgid "Open the View tab in the Notebook bar."
-msgstr ""
+msgstr "Notebook bar وچ View ٹیب کھولو۔"
 
 #. content.xml (slide 'page3')
 msgid "Click “Master View” and edit your master design."
-msgstr ""
+msgstr "“Master View” تے کلک کرو تے اپݨا ماسٹر ڈیزائن ترمیم کرو۔"
 
 #. content.xml (slide 'page3')
 msgid "Once your master design is ready, click \"Close Master View\"."
-msgstr ""
+msgstr "جداں تساݙا ماسٹر ڈیزائن تیار ہووے، \"Close Master View\" تے کلک کرو۔"
 
 #. content.xml (slide 'page3')
 msgid "Now your master is set and ready to use across all slides."
-msgstr ""
+msgstr "ہݨ تساݙا ماسٹر مقرر تے ساریاں سلائیڈاں وچ ورتݨ کیتے تیار اے۔"
 
 #. content.xml (slide 'page3')
 msgid ""
@@ -143,10 +156,12 @@ msgid ""
 "apply it just to that slide. The rest of your deck stays on the original "
 "master."
 msgstr ""
+"جے ہک سلائیڈ کوں وکھری شکل لوڑیندی اے تاں ݙوجھی ماسٹر سلائیڈ بݨاؤ تے صرف اوں "
+"سلائیڈ تے لاگو کرو۔"
 
 #. content.xml (slide 'page3')
 msgid "Next Chapter: ✏️ Style & Visual"
-msgstr ""
+msgstr "اڳلا باب: ✏️ اسٹائل تے بصری"
 
 #. content.xml (slide 'page4')
 msgid ""
@@ -155,33 +170,43 @@ msgid ""
 "colours guide the reader through your message. Second, </3><4>add visual "
 "elements</4><5> – images, shapes, icons, charts – to support your story.</5>"
 msgstr ""
+"<1>سلائیڈ کوں نمایاں کرݨ دے ݙو طریقے ہن۔ پہلا، </1><2>اپݨا متن فارمیٹ کرو</2>"
+"<3> تاکہ ایہنوں انداز ملے۔</3>"
 
 #. content.xml (slide 'page4')
 msgid ""
 "In the Notebook bar, open the Insert tab and add an object, image, table, or"
 " any other element that supports your content."
 msgstr ""
+"Notebook bar وچ Insert ٹیب کھولو تے ہک شے، تصویر، جدول یا کوئی ٻیا عنصر شامل "
+"کرو جیہڑا تساݙی سلائیڈ کوں بہتر بݨاوے۔"
 
 #. content.xml (slide 'page4')
 msgid ""
 "Click on it to select it, then resize and reposition it to fit your layout."
 msgstr ""
+"ایہنوں چݨݨ کیتے ایندے تے کلک کرو، ول سائز بدل تے اپݨی ترتیب دے مطابق مقام "
+"بدل ݙیو۔"
 
 #. content.xml (slide 'page4')
 msgid ""
 "For editable objects like shapes or images, a contextual tab appears in the "
 "Notebook bar with all the available actions."
 msgstr ""
+"ترمیم تھیوݨ والیاں شےواں جیویں شکلاں یا تصویراں کیتے Notebook bar وچ سیاقی "
+"ٹیب ݙسدے جیندے وچ سارے اختیار ہوندن۔"
 
 #. content.xml (slide 'page4')
 msgid ""
 "Less is more. One strong visual, a clear headline, and a few well-formatted "
 "lines will always beat a slide packed with text and decorations."
 msgstr ""
+"گھٹ ای زیادہ اے۔ ہک مضبوط بصری، صاف سرخی تے کجھ چنگی طرح فارمیٹ کیتیاں "
+"لکیراں ہمیشہ بھرے ہوئے متن توں بہتر ہوسن۔"
 
 #. content.xml (slide 'page4')
 msgid "Next Chapter: 🎬 Slide Transitions"
-msgstr ""
+msgstr "اڳلا باب: 🎬 سلائیڈ منتقلیاں"
 
 #. content.xml (slide 'page5')
 msgid ""
@@ -189,34 +214,39 @@ msgid ""
 "during your slide show. The right transition makes your deck feel polished "
 "and professional, while the wrong one distracts from your message.</3>"
 msgstr ""
+"<1>ہک </1><2>منتقلی</2><3> قابو کریندی اے جو سلائیڈ شو دے دوران ہک سلائیڈ اڳلی "
+"تے کیویں ویندی اے۔ باقی اختیار سائیڈ بار وچ ہن۔</3>"
 
 #. content.xml (slide 'page5')
 msgid "Click Transition tab in Notebook bar."
-msgstr ""
+msgstr "Notebook bar وچ Transition ٹیب تے کلک کرو۔"
 
 #. content.xml (slide 'page5')
 msgid "Pick a transition style you would like to use."
-msgstr ""
+msgstr "او منتقلی انداز چݨو جیہڑا تساں ورتݨا چاہندے او۔"
 
 #. content.xml (slide 'page5')
 msgid ""
 "Adjust other properties – set the duration, pick a variant, or choose "
 "timing."
-msgstr ""
+msgstr "ٻیاں خاصیتاں ٹھیک کرو – دورانیہ مقرر کرو، قسم چݨو یا وقت چݨو۔"
 
 #. content.xml (slide 'page5')
 msgid "Click \"Apply to All Slides\" to use the same transition across your deck."
 msgstr ""
+"اپݨے سارے ڈیک وچ ہکو منتقلی ورتݨ کیتے \"Apply to All Slides\" تے کلک کرو۔"
 
 #. content.xml (slide 'page5')
 msgid ""
 "Use one transition across your whole deck to keep things consistent. Save a "
 "different transition for the slides you really want to stand out."
 msgstr ""
+"یکسانیت رکھݨ کیتے سارے ڈیک وچ ہک منتقلی ورتو۔ خاص سلائیڈاں کیتے وکھری منتقلی "
+"بچاؤ۔"
 
 #. content.xml (slide 'page5')
 msgid "Next Chapter: 🎤 Presenting"
-msgstr ""
+msgstr "اڳلا باب: 🎤 پیش کرݨ"
 
 #. content.xml (slide 'page6')
 msgid ""
@@ -225,26 +255,28 @@ msgid ""
 "next one coming up, a timer, and your speaker notes, while your audience "
 "sees only the slide.</3>"
 msgstr ""
+"<1>جداں تساں پیش کرݨ کیتے تیار ہووو، اپݨا سلائیڈ شو شروع کرو تے </1><2>"
+"Presenter Console</2><3> کھل ویندے۔</3>"
 
 #. content.xml (slide 'page6')
 msgid "Switch to the View tab in the Notebook bar and open “Notes view”."
-msgstr ""
+msgstr "Notebook bar وچ View ٹیب تے ونڄو تے “Notes view” کھولو۔"
 
 #. content.xml (slide 'page6')
 msgid "Add a speaker note to your slides."
-msgstr ""
+msgstr "اپݨیاں سلائیڈاں تے مقرر نوٹ شامل کرو۔"
 
 #. content.xml (slide 'page6')
 msgid "When you're ready to present, open the Slide Show tab."
-msgstr ""
+msgstr "جداں تساں پیش کرݨ کیتے تیار ہووو، Slide Show ٹیب کھولو۔"
 
 #. content.xml (slide 'page6')
 msgid "Pick a slide show option to start presenting."
-msgstr ""
+msgstr "پیش کرنا شروع کرݨ کیتے سلائیڈ شو اختیار چݨو۔"
 
 #. content.xml (slide 'page6')
 msgid "Next Chapter: 🤝 Productivity & Collaboration"
-msgstr ""
+msgstr "اڳلا باب: 🤝 پیداواریت تے تعاون"
 
 #. content.xml (slide 'page7')
 msgid ""
@@ -252,10 +284,12 @@ msgid ""
 "</3><4>collaborate with others</4><5>, making it easier to work together and"
 " share your decks.</5>"
 msgstr ""
+"<1>خاصیتاں دا ہک سلسلہ تساں کوں </1><2>پیداواری رہݨ</2><3> تے </3><4>ٻئے نال "
+"تعاون کرݨ</4><5> وچ مدد کریندے۔</5>"
 
 #. content.xml (slide 'page7')
 msgid "📤 Document sharing"
-msgstr ""
+msgstr "📤 دستاویز سانجھی کرݨ"
 
 #. content.xml (slide 'page7')
 msgid ""
@@ -263,50 +297,56 @@ msgid ""
 "presentation at once. Click the </1><2>Share button</2><3> in the top right "
 "to share your document with your colleagues.</3>"
 msgstr ""
+"<1>اصل وقت وچ اکٹھے کم کرو۔ کئی لوک ہکو پیشکش ہکو واری ترمیم کر سڳدن۔ </1><2>"
+"سانجھا کرݨ</2><3> بٹن تے کلک کرو۔</3>"
 
 #. content.xml (slide 'page7')
 msgid "⌨️ Shortcuts"
-msgstr ""
+msgstr "⌨️ شارٹ کٹ"
 
 #. content.xml (slide 'page7')
 msgid ""
 "<1>Keyboard shortcuts speed up your workflow. Find the full list under Help "
 "tab in </1><2>Keyboard shortcuts</2>"
 msgstr ""
+"<1>کی بورڈ شارٹ کٹ تساݙا کم تیز کریندن۔ ساری فہرست Help ٹیب وچ </1><2>"
+"Keyboard shortcuts</2><3> ہیٹھ ڳولو۔</3>"
 
 #. content.xml (slide 'page7')
 msgid "▶️ Video tutorials"
-msgstr ""
+msgstr "▶️ ویڈیو سبق"
 
 #. content.xml (slide 'page7')
 msgid ""
 "Want to keep learning? Short video introductions cover additional features "
 "and help you build on what you’ve learned."
 msgstr ""
+"سکݨ جاری رکھݨا چاہندے او؟ مختصر ویڈیو تعارف ٻیاں خاصیتاں بیان کریندن تے تساں "
+"کوں سکھیے تے اڳے ودھݨ وچ مدد کریندن۔"
 
 #. content.xml (slide 'page7')
 msgid "Check out video tutorials."
-msgstr ""
+msgstr "ویڈیو سبق ݙیکھو۔"
 
 #. styles.xml (master page 'Content_20_slide'); styles.xml (master page
 #. 'Default')
 msgid "Title"
-msgstr ""
+msgstr "سرناواں"
 
 #. styles.xml (master page 'Content_20_slide'); styles.xml (master page
 #. 'Default'); styles.xml (master page 'Introduction_20_slide')
 msgid "Text"
-msgstr ""
+msgstr "متن"
 
 #. styles.xml (master page 'Content_20_slide'); styles.xml (master page
 #. 'Default'); styles.xml (master page 'Introduction_20_slide')
 msgid "Next Chapter: name of next chapter"
-msgstr ""
+msgstr "اڳلا باب: اڳلے باب دا ناں"
 
 #. styles.xml (master page 'Introduction_20_slide')
 msgid "👋Introduction"
-msgstr ""
+msgstr "👋تعارف"
 
 #. styles.xml (master page 'Introduction_20_slide')
 msgid "Text title"
-msgstr ""
+msgstr "متن سرناواں"

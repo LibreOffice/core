@@ -4,74 +4,76 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.demo-wordcloud\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 18:34+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-21 15:46+0000\n"
+"Last-Translator: Tauqeer Ahmad "
+"<tauqeerkhansurani65@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Saraiki <https://hosted.weblate.org/projects/collabora-online/"
+"extensions/demo-wordcloud/skr/>\n"
 "Language: skr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: index.html:36
 msgid "Generate & insert"
-msgstr ""
+msgstr "بݨاؤ تے شامل کرو"
 
 #: index.html:33
 msgid "Insert width (cm):"
-msgstr ""
+msgstr "چوڑائی شامل کرو (cm):"
 
 #: index.html:30
 msgid "Maximum words:"
-msgstr ""
+msgstr "ودھ توں ودھ لفظ:"
 
 #: index.html:27
 msgid "Selection"
-msgstr ""
+msgstr "چݨاؤ"
 
 #: index.html:24
 msgid "Source:"
-msgstr ""
+msgstr "ماخذ:"
 
 #: index.html:26
 msgid "Whole document"
-msgstr ""
+msgstr "ساری دستاویز"
 
 #: manifest.json:name
 msgid "Word cloud"
-msgstr ""
+msgstr "لفظ بادل"
 
 #: index.html:167
 msgid "document is empty"
-msgstr ""
+msgstr "دستاویز خالی اے"
 
 #: index.html:161
 msgid "gathering text..."
-msgstr ""
+msgstr "متن اکٹھا کریندا پے..."
 
 #: index.html:197
 msgid "inserted %1 word"
 msgid_plural "inserted %1 words"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1 لفظ شامل تھی ڳیا"
+msgstr[1] "%1 لفظ شامل تھی ڳئے"
 
 #: index.html:187
 msgid "inserting %1 / %2 words..."
-msgstr ""
+msgstr "%1 / %2 لفظ شامل کریندا پے..."
 
 #: index.html:38
 msgid "no cloud yet"
-msgstr ""
+msgstr "ہݨ تئیں کوئی بادل کائنی"
 
 #: index.html:166
 msgid "no text selected"
-msgstr ""
+msgstr "کوئی متن کائنی چݨیا"
 
 #: index.html:174
 msgid "no words left after filtering"
-msgstr ""
+msgstr "فلٹر دے بعد کوئی لفظ کائنی بچیا"
 
 #: index.html:181
 msgid "nothing fit on the canvas"
-msgstr ""
+msgstr "کینوس تے کجھ کائنی سمائے"

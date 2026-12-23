@@ -4,19 +4,21 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.demo-events\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 18:34+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-21 22:14+0000\n"
+"Last-Translator: Tauqeer Ahmad "
+"<tauqeerkhansurani65@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Saraiki <https://hosted.weblate.org/projects/collabora-online/"
+"extensions/demo-events/skr/>\n"
 "Language: skr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: index.html:30
 msgid "Active comments:"
-msgstr ""
+msgstr "چالو تبصرے:"
 
 #: index.html:21
 msgid ""
@@ -24,39 +26,41 @@ msgid ""
 "click around to change the selection, or add, edit or remove a comment in "
 "the sidebar."
 msgstr ""
+"cool.document.on* واقعیاں توں گݨݨ آلے برقرار رکھیندے ہن۔ دستاویز بدلو، چݨت "
+"بدلݨ کیتے اِدھر اُدھر کلک کرو، یا سائڈ بار وچ تبصرہ شامل کرو، بدلو یا مٹاؤ۔"
 
 #: manifest.json:name
 msgid "Events demo"
-msgstr ""
+msgstr "واقعات نمونہ"
 
 #: index.html:32
 msgid "Last comment activity:"
-msgstr ""
+msgstr "چھیکڑی تبصرہ سرگرمی:"
 
 #: index.html:20
 msgid "Live document state:"
-msgstr ""
+msgstr "زندہ دستاویز حالت:"
 
 #: index.html:26
 msgid "Modifications:"
-msgstr ""
+msgstr "تبدیلیاں:"
 
 #: index.html:35
 msgid "Reset counters"
-msgstr ""
+msgstr "گݨݨ آلے ٻیا مقرر کرو"
 
 #: index.html:28
 msgid "Selection changes:"
-msgstr ""
+msgstr "چݨاؤ تبدیلیاں:"
 
 #: index.html:56 index.html:75
 msgid "added by %1"
-msgstr ""
+msgstr "%1 ولوں شامل تھیا"
 
 #: index.html:80
 msgid "changed by %1"
-msgstr ""
+msgstr "%1 ولوں بدل ڳیا"
 
 #: index.html:85
 msgid "removed by %1"
-msgstr ""
+msgstr "%1 ولوں ہٹایا ڳیا"

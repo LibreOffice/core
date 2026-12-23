@@ -1,3 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="temp_file_saving_disabled">ماخذ ایپ ولوں صرف پڑھݨ کیتے سانجھا تھیا۔ تبدیلیاں کرݨ کیتے \"نقل ترمیم کرو\" ورتو۔</string>
+    <string name="storage_permission_required">سانبھ اجازت لوڑ ہے</string>
+    <string name="failed_to_load_file">لوڈ کرݨ والی فائل مقرر کرݨ ناکام تھی ڳیا</string>
+    <string name="loading">لوڈ تھیندا پیا ہے...</string>
+    <string name="file_chromeos_read_only">ایہ فائل ایں جاہ تے کائنی محفوظ تھی سڳدی، اونکوں صرف پڑھݨ کیتے کھولیندے پئے ہیں۔ پوری پڑھݨ/لکھݨ رسائی کیتے اونکوں Play فائلاں وچ چلاؤ۔</string>
+    <string name="all_files_access_title">صرف پڑھݨ صورت وچ کھلیا</string>
+    <string name="all_files_access_message">جیہڑی ایپ ایہ فائل سانجھی کیتی اوہ تبدیلیاں واپس محفوظ کرݨ دی اجازت کائنی ݙتی۔\n\n\"ساریاں فائلاں تئیں رسائی\" دی اجازت ݙیو تاں جو ایہ ایپ فائل اوتھائیں لکھ سڳے جتھاں اوہ سانبھی ہے، تاں جو تساں اوندی ترمیم کر سڳو۔</string>
+    <string name="all_files_access_grant">رسائی دی اجازت ݙیو</string>
+    <string name="do_not_ask_again">ٻیا کائنی پچھو</string>
+    <string name="failed_to_save_file">فائل وچ تبدیلیاں کائنی محفوظ تھی سڳیاں</string>
+    <string name="failed_to_insert_image">تصویر شامل کرݨ ناکام تھی ڳیا</string>
+    <string name="cannot_open_file_chooser">فائل چݨݨ آلا کائنی کھل سڳدا</string>
+    <string name="preparing_for_the_first_start_after_an_update">تازہ کاری بعد پہلے شروع کیتے تیاری تھیندی پئی ہے۔</string>
+    <string name="rate_now">ہݨ درجہ ݙیو</string>
+    <string name="later">بعد وچ</string>
+    <string name="rate_our_app_title">%1$s ورتݨ دا شکریہ!</string>
+    <string name="rate_our_app_text">جے تہاکوں پسند ہے تاں مہربانی کرکے سانوں Google Play وچ 5 ستارے ݙیو۔ تیݙے چنگے جائزے ساݙی بہترین حوصلہ افزائی ہن۔</string>
+    <string name="exiting">نکلیندا پیا ہے...</string>
+    <string name="restarting">ٻیا شروع تھیندا پیا ہے...</string>
+    <string name="cant_open_the_document">دستاویز کائنی کھل سڳی</string>
+    <string name="webview_too_old_title">WebView تازہ کاری لوڑ ہے</string>
+    <string name="webview_too_old_message">%1$s ایں آلے دا WebView حصہ ورت کے دستاویزاں ݙکھیندا ہے، پر اوندا نسخہ ٻہوں پراݨا ہے۔\n\nنصب: %2$s، نسخہ %3$d\nلوڑ: نسخہ %4$d یا نواں\n\nجانچو جو اوندے کیتے تازہ کاری دستیاب ہے یا کائنی۔ جے کائنی تاں، ایہ آلہ %1$s نال دستاویزاں کائنی کھول سڳدا۔</string>
+    <string name="webview_update">تازہ کاری جانچو</string>
+    <string name="webview_too_old_close">بند کرو</string>
+    <string name="view_only">صرف ݙیکھو</string>
+    <string name="edit_copy">نقل ترمیم کرو</string>
+    <string name="ask_for_copy">ایہ دستاویز صرف پڑھݨ والی ہے۔ کیا تسیں ترمیم کیتے نقل بݨاوݨا چاہندے او؟</string>
+    <string name="use_text">متن فارمیٹ ورتو</string>
+    <string name="use_odf">ODF فارمیٹ ورتو</string>
+    <string name="ask_for_convert_odf">فائل فارمیٹ پکا کرو</string>
+    <string name="convert_odf_message">ایں دستاویز وچ فارمیٹنگ یا مواد ہو سڳدے جیہڑا ہݨ چݨی فائل فارمیٹ وچ کائنی محفوظ تھی سڳدا۔</string>
 </resources>

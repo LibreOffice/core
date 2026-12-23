@@ -4,8 +4,9 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.librelogo\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 18:34+0000\n"
-"PO-Revision-Date: 2026-11-19 08:00+0000\n"
-"Last-Translator: پرویز قادر <saraiki@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-21 15:46+0000\n"
+"Last-Translator: Tauqeer Ahmad "
+"<tauqeerkhansurani65@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Saraiki <https://hosted.weblate.org/projects/collabora-online/"
 "extensions/librelogo/skr/>\n"
 "Language: skr\n"
@@ -13,143 +14,143 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: panel.js:449
 msgid "%1 has no embedded LibreLogo program."
-msgstr ""
+msgstr "%1 وچ کوئی شامل LibreLogo پروگرام کائنی۔"
 
 #: panel.js:444
 msgid "%1 is not a valid SVG file."
-msgstr ""
+msgstr "%1 درست SVG فائل کائنی۔"
 
 #: panel.js:419
 msgid "Animation"
-msgstr ""
+msgstr "حرکت"
 
 #: ui.json:commands.back
 msgid "Back"
-msgstr ""
+msgstr "واپس"
 
 #: panel.js:420
 msgid "Beaver"
-msgstr ""
+msgstr "بیور"
 
 #: index.html:66
 msgid "Cancel"
-msgstr "منسوخ"
+msgstr "منسوخ کرو"
 
 #: ui.json:notebookbar.group.logoCanvas
 msgid "Canvas"
-msgstr ""
+msgstr "کینوس"
 
 #: ui.json:commands.clearscreen
 msgid "Clear Screen"
-msgstr ""
+msgstr "سکرین صاف کرو"
 
 #: index.html:38
 msgid "Command line"
-msgstr ""
+msgstr "کمانڈ لکیر"
 
 #: index.html:46
 msgid "Copy the document text (or the selection) into the editor"
-msgstr ""
+msgstr "دستاویز متن (یا چوݨ) ترمیم کنندہ وچ نقل کرو"
 
 #: panel.js:381
 msgid "Could not insert the drawing: %1"
-msgstr ""
+msgstr "ڈرائنگ شامل کائنی تھی سڳی: %1"
 
 #: panel.js:456
 msgid "Could not read %1: %2"
-msgstr ""
+msgstr "%1 پڑھیا کائنی ونڄ سڳیا: %2"
 
 #: panel.js:395
 msgid "Could not save %1: %2"
-msgstr ""
+msgstr "%1 محفوظ کائنی تھی سڳیا: %2"
 
 #: panel.js:486
 msgid "Could not start LibreLogo: %1"
-msgstr ""
+msgstr "LibreLogo شروع کائنی تھی سڳیا: %1"
 
 #: panel.js:392
 msgid "Downloaded %1"
-msgstr ""
+msgstr "%1 ڈاؤن لوڈ تھی ڳیا"
 
 #: panel.js:194
 msgid "Drawing removed from the document."
-msgstr ""
+msgstr "ڈرائنگ دستاویز توں ہٹا ݙتی ڳئی۔"
 
 #: index.html:58
 msgid "Empty: the Writer document (or the selected text) is the program."
-msgstr ""
+msgstr "خالی: Writer دستاویز (یا چݨا ہویا متن) پروگرام اے۔"
 
 #: index.html:53
 msgid "Examples"
-msgstr ""
+msgstr "مثالاں"
 
 #: index.html:40
 msgid "Execute the command line (Enter)"
-msgstr ""
+msgstr "کمانڈ لکیر چلاؤ (Enter)"
 
 #: ui.json:commands.forward
 msgid "Forward"
-msgstr ""
+msgstr "اڳوں"
 
 #: index.html:48
 msgid "From SVG"
-msgstr ""
+msgstr "SVG توں"
 
 #: index.html:46
 msgid "From document"
-msgstr ""
+msgstr "دستاویز توں"
 
 #: ui.json:commands.home
 msgid "Home"
-msgstr ""
+msgstr "گھر"
 
 #: index.html:72
 msgid "Insert the drawing into the document after each run"
-msgstr ""
+msgstr "ہر واری چلاوݨ دے بعد ڈرائنگ دستاویز وچ شامل کرو"
 
 #: panel.js:123
 msgid "Internal error: %1"
-msgstr ""
+msgstr "اندرونی غلطی: %1"
 
 #: ui.json:commands.left
 msgid "Left"
-msgstr ""
+msgstr "کھبا"
 
 #: manifest.json:name
 msgid "LibreLogo"
-msgstr ""
+msgstr "LibreLogo"
 
 #: index.html:55
 msgid "Load an example…"
-msgstr ""
+msgstr "ہک مثال لوڈ کرو…"
 
 #: panel.js:464
 msgid "Loaded the document text."
-msgstr ""
+msgstr "دستاویز متن لوڈ تھی ڳیا۔"
 
 #: panel.js:454
 msgid "Loaded the program from %1."
-msgstr ""
+msgstr "پروگرام %1 توں لوڈ تھی ڳیا۔"
 
 #: panel.js:464
 msgid "Loaded the selected text."
-msgstr ""
+msgstr "چݨا ہویا متن لوڈ تھی ڳیا۔"
 
 #: ui.json:notebookbar.tab
 msgid "Logo"
-msgstr ""
+msgstr "لوگو"
 
 #: index.html:34
 msgid "Logo language: commands are read in this language and in English"
-msgstr ""
+msgstr "Logo زبان: کمانڈاں ایں زبان وچ تے انگریزی وچ پڑھیاں ویندیاں ہن"
 
 #: panel.js:194
 msgid "No LibreLogo drawing in the document."
-msgstr ""
+msgstr "دستاویز وچ کوئی LibreLogo ڈرائنگ کائنی۔"
 
 #: index.html:65
 msgid "OK"
@@ -157,119 +158,119 @@ msgstr "ٹھیک ہے"
 
 #: index.html:71
 msgid "Options"
-msgstr ""
+msgstr "اختیار"
 
 #: index.html:73
 msgid "Place it"
-msgstr ""
+msgstr "ایہنوں رکھو"
 
 #: ui.json:notebookbar.group.logoProgram index.html:44
 msgid "Program"
-msgstr ""
+msgstr "پروگرام"
 
 #: panel.js:478
 msgid "Program written to the document."
-msgstr ""
+msgstr "پروگرام دستاویز وچ لکھیا ڳیا۔"
 
 #: index.html:48
 msgid "Recover the program embedded in an exported .svg file"
-msgstr ""
+msgstr "برآمد کیتی .svg فائل وچ شامل پروگرام بحال کرو"
 
 #: index.html:80
 msgid "Remove the drawing from the document"
-msgstr ""
+msgstr "ڈرائنگ دستاویز توں ہٹاؤ"
 
 #: ui.json:commands.right
 msgid "Right"
-msgstr ""
+msgstr "سڄا"
 
 #: panel.js:417
 msgid "Rosette"
-msgstr ""
+msgstr "روزیٹ"
 
 #: index.html:20
 msgid "Run"
-msgstr ""
+msgstr "چلاؤ"
 
 #: ui.json:commands.run
 msgid "Run Logo Program"
-msgstr ""
+msgstr "Logo پروگرام چلاؤ"
 
 #: index.html:20
 msgid "Run the Logo program (Ctrl+Enter)"
-msgstr ""
+msgstr "Logo پروگرام چلاؤ (Ctrl+Enter)"
 
 #: panel.js:261
 msgid "Running the document text."
-msgstr ""
+msgstr "دستاویز متن چلدا پے۔"
 
 #: panel.js:261
 msgid "Running the selected text."
-msgstr ""
+msgstr "چݨا ہویا متن چلدا پے۔"
 
 #: panel.js:393
 msgid "Saved %1"
-msgstr ""
+msgstr "%1 بچایا"
 
 #: index.html:79
 msgid "Show the turtle in the inserted drawing"
-msgstr ""
+msgstr "شامل کیتی ڈرائنگ وچ کچھوا ݙکھاؤ"
 
 #: panel.js:416
 msgid "Square spiral"
-msgstr ""
+msgstr "مربع سرپل"
 
 #: panel.js:415
 msgid "Star"
-msgstr ""
+msgstr "تارا"
 
 #: ui.json:commands.stop index.html:21
 msgid "Stop"
-msgstr ""
+msgstr "روکو"
 
 #: index.html:21
 msgid "Stop the program"
-msgstr ""
+msgstr "پروگرام روکو"
 
 #: panel.js:258
 msgid ""
 "The document is empty. Type a program in the editor or in the document."
-msgstr ""
+msgstr "دستاویز خالی اے۔ ترمیم کنندہ یا دستاویز وچ پروگرام لکھو۔"
 
 #: panel.js:473
 msgid "The editor is empty, so there is no program to write to the document."
-msgstr ""
+msgstr "ترمیم کنندہ خالی اے، ایں کیتے دستاویز وچ لکھݨ کیتے کوئی پروگرام کائنی۔"
 
 #: index.html:47
 msgid "To document"
-msgstr ""
+msgstr "دستاویز تئیں"
 
 #: panel.js:418
 msgid "Tree"
-msgstr ""
+msgstr "درخت"
 
 #: ui.json:notebookbar.group.logoTurtle
 msgid "Turtle"
-msgstr ""
+msgstr "کچھوا"
 
 #: index.html:33
 msgid "Turtle canvas"
-msgstr ""
+msgstr "کچھوا کینوس"
 
 #: panel.js:96
 msgid "Using A4 page size: %1"
-msgstr ""
+msgstr "A4 صفحہ سائز ورتیندا پے: %1"
 
 #: index.html:47
 msgid ""
 "Write the editor's program into the document, over the selection or at the "
 "cursor"
-msgstr ""
+msgstr "ترمیم کنندہ دا پروگرام دستاویز وچ لکھو، چوݨ تے یا کرسر تے"
 
 #: index.html:76
 msgid "at the cursor, as an inline image"
-msgstr ""
+msgstr "کرسر تے، ان لائن تصویر وانگوں"
 
 #: index.html:75
 msgid "on the page where the turtle drew"
-msgstr ""
+msgstr "اوں صفحے تے جتھاں کچھوے ڈرائنگ کیتی"

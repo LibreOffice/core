@@ -3,44 +3,47 @@ msgid ""
 msgstr ""
 "Project-Id-Version: welcome-slideshow.odp\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-21 15:46+0000\n"
+"Last-Translator: Tauqeer Ahmad "
+"<tauqeerkhansurani65@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Saraiki <https://hosted.weblate.org/projects/collabora-online/"
+"desktop-apps/welcome-presentation/skr/>\n"
 "Language: skr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. content.xml (slide 'Writer')
 msgid "Write"
-msgstr ""
+msgstr "لکھو"
 
 #. content.xml (slide 'Writer')
 msgid ""
 "Documents, letters and reports with styles, comments and tracked changes."
-msgstr ""
+msgstr "اسٹائل، تبصرے تے نگرانی کیتیاں تبدیلیاں نال دستاویزاں، خط تے رپورٹاں۔"
 
 #. content.xml (slide 'Calc')
 msgid "Calculate"
-msgstr ""
+msgstr "حساب کرو"
 
 #. content.xml (slide 'Calc')
 msgid "Spreadsheets with formulas, charts and pivot tables."
-msgstr ""
+msgstr "فارمولے، چارٹ تے محور جدولاں نال اسپریڈشیٹاں۔"
 
 #. content.xml (slide 'Impress')
 msgid "Present"
-msgstr ""
+msgstr "پیش کرو"
 
 #. content.xml (slide 'Impress')
 msgid "Slides with transitions, animations and a presenter console."
-msgstr ""
+msgstr "منتقلیاں، متحرک کاری تے پیش کنندہ کنسول نال سلائیڈاں۔"
 
 #. content.xml (slide 'Draw')
 msgid "Draw"
-msgstr ""
+msgstr "ڈرائنگ کرو"
 
 #. content.xml (slide 'Draw')
 msgid "Diagrams and sketches with shapes, lines and text."
-msgstr ""
+msgstr "شکلاں، لکیراں تے متن نال خاکے تے نمونے۔"
