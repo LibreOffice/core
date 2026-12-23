@@ -18,7 +18,6 @@
  */
 
 #include <sal/config.h>
-#include <config_options.h>
 
 #include <o3tl/safeint.hxx>
 #include <algorithm>
@@ -183,38 +182,11 @@ namespace
 {
     void dlFT_Done_MM_Var(FT_Library library, FT_MM_Var *amaster)
     {
-#if !HAVE_DLAPI
+#if !HAVE_DLAPI || defined _WIN32 // freetype.dll exports it
         FT_Done_MM_Var(library, amaster);
-#else
-#ifdef _WIN32
-        // Unlike on Unixes, we can't pass a NULL module parameter to
-        // osl_getAsciiFunctionSymbol(), i.e. GetProcAddress(), and
-        // have it look through all modules loaded, like dlsym() does.
-        // Instead, we "know" that FT_Done_MM_Var will wither be in
-        // mergedlo.dll or unitedlo.dll or vcllo.dll.
-        void(*func)(FT_Library, FT_MM_Var*) = nullptr;
-        OUString sModuleName;
-#if ENABLE_MERGELIBS
-        sModuleName = u"mergedlo.dll"_ustr;
-#elif ENABLE_UNITEDLIBS
-        if (osl_isUnitedLibActive())
-            sModuleName = u"unitedlo.dll"_ustr;
-        else
-            sModuleName = u"vcllo.dll"_ustr;
-#else
-        sModuleName = u"vcllo.dll"_ustr;
-#endif
-        oslModule module;
-        if (osl_getModuleHandle(sModuleName.pData, &module))
-            func = reinterpret_cast<void(*)(FT_Library, FT_MM_Var*)>(
-                osl_getAsciiFunctionSymbol(module, "FT_Done_MM_Var"));
-        // If FT_Done_MM_Var is not found, we will crash or something,
-        // at least in a build with the debugging C runtime, as
-        // calling free() below is very wrong, I think.
 #else
         static auto func = reinterpret_cast<void(*)(FT_Library, FT_MM_Var*)>(
             osl_getAsciiFunctionSymbol(nullptr, "FT_Done_MM_Var"));
-#endif
         if (func)
             func(library, amaster);
         else

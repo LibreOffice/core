@@ -15,7 +15,6 @@ $(eval $(call gb_UnpackedTarball_add_patches,freetype,\
 	external/freetype/freetype-2.6.5.patch.1 \
 	external/freetype/ubsan.patch \
 	external/freetype/freetype-fd-hack.patch.0 \
-	external/freetype/windows.patch \
 	external/freetype/ofz588244686.patch.1 \
 ))
 
