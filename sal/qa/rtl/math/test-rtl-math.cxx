@@ -662,6 +662,19 @@ public:
         CPPUNIT_ASSERT(std::isnan(res));
     }
 
+    void test_pow10Exp()
+    {
+        CPPUNIT_ASSERT_EQUAL(1e-323, rtl::math::pow10Exp(1.0, -323));
+        CPPUNIT_ASSERT_EQUAL(1e308, rtl::math::pow10Exp(1.0, 308));
+
+        // out of the range of double
+        constexpr double fInf = std::numeric_limits<double>::infinity();
+        CPPUNIT_ASSERT_EQUAL(0.0, rtl::math::pow10Exp(1.0, -324));
+        CPPUNIT_ASSERT_EQUAL(0.0, rtl::math::pow10Exp(1.0, std::numeric_limits<int>::min()));
+        CPPUNIT_ASSERT_EQUAL(fInf, rtl::math::pow10Exp(1.0, 309));
+        CPPUNIT_ASSERT_EQUAL(fInf, rtl::math::pow10Exp(1.0, std::numeric_limits<int>::max()));
+    }
+
     void test_acosh() {
         double res;
 
@@ -746,6 +759,7 @@ public:
     CPPUNIT_TEST(test_expm1);
     CPPUNIT_TEST(test_log1p);
     CPPUNIT_TEST(test_approx);
+    CPPUNIT_TEST(test_pow10Exp);
     CPPUNIT_TEST(test_acosh);
     CPPUNIT_TEST(test_asinh);
     CPPUNIT_TEST(test_atanh);
