@@ -31,7 +31,6 @@
 
 #include <config_features.h>
 #include <com/sun/star/accessibility/AccessibleRole.hpp>
-#include <comphelper/base64.hxx>
 #include <comphelper/kit.hxx>
 #include <o3tl/enumarray.hxx>
 #include <o3tl/enumrange.hxx>
@@ -40,8 +39,8 @@
 #include <utility>
 #include <vcl/builder.hxx>
 #include <vcl/toolkit/button.hxx>
-#include <vcl/cvtgrf.hxx>
 #include <vcl/decoview.hxx>
+#include <vcl/filter/PngImageWriter.hxx>
 #include <vcl/help.hxx>
 #include <vcl/toolkit/dialog.hxx>
 #include <vcl/layout.hxx>
@@ -3155,14 +3154,9 @@ void VclDrawingArea::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
     rJsonWriter.put("imagewidth", aOutputSize.Width());
     rJsonWriter.put("imageheight", aOutputSize.Height());
 
-    SvMemoryStream aOStm(65535, 65535);
-    if(GraphicConverter::Export(aOStm, aImage, ConvertDataFormat::PNG) == ERRCODE_NONE)
-    {
-        cpo::uno::Sequence<sal_Int8> aSeq( static_cast<sal_Int8 const *>(aOStm.GetData()), aOStm.Tell());
-        OStringBuffer aBuffer("data:image/png;base64,");
-        ::comphelper::Base64::encode(aBuffer, aSeq);
-        rJsonWriter.put("image", aBuffer);
-    }
+    const OString aImageDataUri = vcl::encodeBitmapAsPngDataUri(aImage);
+    if (!aImageDataUri.isEmpty())
+        rJsonWriter.put("image", aImageDataUri);
     rJsonWriter.put("text", GetQuickHelpText());
 }
 
