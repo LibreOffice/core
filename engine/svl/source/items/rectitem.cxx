@@ -85,10 +85,18 @@ bool SfxRectangleItem::QueryValue( cpo::uno::Any& rVal,
                                              maVal.getOpenHeight() );
             break;
         }
-        case MID_RECT_LEFT:  rVal <<= maVal.Left(); break;
-        case MID_RECT_RIGHT: rVal <<= maVal.Top(); break;
-        case MID_WIDTH: rVal <<= maVal.getOpenWidth(); break;
-        case MID_HEIGHT: rVal <<= maVal.getOpenHeight(); break;
+        case MID_RECT_LEFT:
+            rVal <<= static_cast<sal_Int32>(maVal.Left());
+            break;
+        case MID_RECT_RIGHT:
+            rVal <<= static_cast<sal_Int32>(maVal.Top());
+            break;
+        case MID_WIDTH:
+            rVal <<= static_cast<sal_Int32>(maVal.getOpenWidth());
+            break;
+        case MID_HEIGHT:
+            rVal <<= static_cast<sal_Int32>(maVal.getOpenHeight());
+            break;
         default: OSL_FAIL("Wrong MemberID!"); return false;
     }
 
