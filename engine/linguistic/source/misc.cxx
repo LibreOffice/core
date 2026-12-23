@@ -133,15 +133,14 @@ IntArray2D::IntArray2D( int nDim1, int nDim2 )
 {
     n1 = nDim1;
     n2 = nDim2;
-    pData.reset( new sal_Int32[n1 * n2] );
+    pData.reset( new sal_Int32[static_cast<size_t>(n1) * n2] );
 }
 
 sal_Int32 & IntArray2D::Value( int i, int k  )
 {
     assert( (0 <= i && i < n1) && "first index out of range" );
     assert( (0 <= k && k < n2) && "second index out of range" );
-    assert( (i * n2 + k < n1 * n2) && "index out of range" );
-    return pData[ i * n2 + k ];
+    return pData[ static_cast<size_t>(i) * n2 + k ];
 }
 
 sal_Int32 LevDistance( std::u16string_view rTxt1, std::u16string_view rTxt2 )
