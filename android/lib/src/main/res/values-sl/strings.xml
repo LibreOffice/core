@@ -28,4 +28,8 @@
     <string name="do_not_ask_again">Ne sprašuj več</string>
     <string name="failed_to_save_file">Sprememb ni možno shraniti v datoteko</string>
     <string name="all_files_access_message">Aplikacija, ki deli to datoteko, ne dovoli shranjevanja sprememb vanjo.\n\nOmogočite \"Dostop do vseh datotek\", da bo ta aplikacija lahko zapisala datoteko na mestu, kjer je shranjena, tako da jo tu lahko uredite.</string>
+    <string name="webview_too_old_title">Zahtevana je posodobitev WebView</string>
+    <string name="webview_update">Preveri obstoj posodobitev</string>
+    <string name="webview_too_old_close">Zapri</string>
+    <string name="webview_too_old_message">%1$s prikazuje v tej napravi dokumente s pomočjo komponente WebView, vendar je njena različica prestara. \n \nNameščeno: %2$s, različica %3$d \nZahtevano: različica %4$d ali novejša \n \nPreverite, ali je na voljo posodobitev. Če je ni, ta naprava ne more odpirati dokumentov s programom %1$s.</string>
 </resources>

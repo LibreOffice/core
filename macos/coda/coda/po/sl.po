@@ -3,17 +3,18 @@ msgstr ""
 "Project-Id-Version: coolwsd 25.04.7.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 15:27+0200\n"
-"PO-Revision-Date: 2025-12-13 11:10+0000\n"
-"Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
+"PO-Revision-Date: 2026-12-20 04:01+0000\n"
+"Last-Translator: Martin Srebotnjak <filmsi@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/collabora-"
-"online/collabora-office-macos-app/sl/>\n"
+"online/desktop-apps/collabora-office-macos-app/sl/>\n"
 "Language: sl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || "
 "n%100==4 ? 2 : 3;\n"
-"X-Generator: Weblate 5.15-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 msgctxt "1UK-8n-QPP.title"
 msgid "Customize Toolbar…"
@@ -237,36 +238,33 @@ msgstr ""
 #. Text of the dialog that asks for a login; %@ is the server's host name
 #, objc-format
 msgid "%@ asks for a user name and password."
-msgstr ""
+msgstr "%@ zahteva uporabniško ime in geslo."
 
 #. Title of the alert when a cloud account's address redirects elsewhere
 msgid "Account not opened"
-msgstr ""
+msgstr "Račun ni odprt"
 
 #. Title of the alert when a cloud account window does not open an address in the browser
 msgid "Address not opened"
-msgstr ""
+msgstr "Naslov ni odprt"
 
 #. Folder access panel button
 msgid "Allow Access"
-msgstr ""
+msgstr "Dovoli dostop"
 
 #. Button of the dialog that asks for a login
 msgid "Cancel"
-msgstr ""
+msgstr "Prekliči"
 
 #. Title of the page shown instead of a document that could not be opened from a server
 msgid "Cannot open remote document"
-msgstr ""
+msgstr "Oddaljenega dokumenta ni možno odpreti"
 
 #. Title of the alert when the editor closed before its changes reached the server
 msgid "Changes not saved"
-msgstr ""
+msgstr "Spremembe niso shranjene"
 
 #. The button that hides the notice that says why the server's own editor is shown
-#, fuzzy
-#| msgctxt "DVo-aG-piG.title"
-#| msgid "Close"
 msgid "Close"
 msgstr "Zapri"
 
@@ -274,24 +272,26 @@ msgstr "Zapri"
 #, objc-format
 msgid "Content from another site, shown on %@, asked to open a window."
 msgstr ""
+"Vsebina z drugega spletnega mesta, prikazana na %@, je zahtevala odprtje "
+"okna."
 
 #. %@ is the server's address
 #, objc-format
 msgid "Could not open the document from %@."
-msgstr ""
+msgstr "Dokumenta z %@ ni bilo mogoče odpreti."
 
 #. %@ is an error message
 #, objc-format
 msgid "Details: %@"
-msgstr ""
+msgstr "Podrobnosti: %@"
 
 #. Title of the alert when a cloud account window does not open a document in its editor frame
 msgid "Document not opened"
-msgstr ""
+msgstr "Dokument ni odprt"
 
 #. Button under the notice that says why the server's own editor is shown
 msgid "Don't show again"
-msgstr ""
+msgstr "Ne prikaži več"
 
 #. Title of the alert when a download from a cloud account window fails
 msgid "Download failed"

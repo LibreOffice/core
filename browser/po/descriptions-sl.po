@@ -1,12 +1,14 @@
 # Martin Srebotnjak <miles@filmsi.net>, 2020, 2021, 2024, 2026.
 # Andras Timar <andras.timar@collabora.com>, 2021.
+# Martin Srebotnjak <filmsi@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0200\n"
-"PO-Revision-Date: 2026-03-05 08:09+0000\n"
-"Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
+"PO-Revision-Date: 2026-12-20 04:01+0000\n"
+"Last-Translator: Martin Srebotnjak <filmsi@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/collabora-"
 "online/app-store-descriptions/sl/>\n"
 "Language: sl\n"
@@ -15,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || "
 "n%100==4 ? 2 : 3;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
@@ -101,6 +103,9 @@ msgid ""
 "interface as Collabora Office for Web and Collabora Office for Desktop, so "
 "it reads and saves documents the same way."
 msgstr ""
+"Collabora Office za Android temelji na istem pogonu in uporabniškem vmesniku "
+"kot Collabora Office za splet in Collabora Office za namizne računalnike, "
+"zato dokumente bere in shranjuje na enak način."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1

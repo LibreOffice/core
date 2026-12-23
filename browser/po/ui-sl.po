@@ -5,19 +5,19 @@ msgstr ""
 "Project-Id-Version: Collabora Online UI\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0100\n"
-"PO-Revision-Date: 2026-11-30 06:34+0000\n"
+"PO-Revision-Date: 2026-12-20 04:01+0000\n"
 "Last-Translator: Martin Srebotnjak <filmsi@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/sl/>\n"
-"Language: \n"
+"Language: sl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || "
 "n%100==4 ? 2 : 3;\n"
 "X-Accelerator-Marker: ~\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 
 #: admin/admin.strings.js:15
@@ -473,6 +473,8 @@ msgid ""
 "No WOPI host is allowed: alias_groups mode is \"groups\" but no group is "
 "defined"
 msgstr ""
+"Noben gostitelj WOPI ni dovoljen: način »alias_groups« je nastavljen na »"
+"groups«, vendar ni določena nobena skupina"
 
 #: admin/src/AdminSocketServerAudit.js:56
 #: src/control/Control.ServerAuditDialog.ts:120
@@ -480,6 +482,8 @@ msgid ""
 "The alias_groups groups are ignored because the mode is \"first\", not "
 "\"groups\""
 msgstr ""
+"Skupine alias_groups so prezrte, ker je način nastavljen na prvega (»first«)"
+", ne pa na skupine (»groups«)"
 
 #: admin/src/AdminSocketServerAudit.js:59
 #: src/control/Control.ServerAuditDialog.ts:127
@@ -487,6 +491,8 @@ msgid ""
 "coolwsd.xml has no alias_groups element, so a document opened through two "
 "names of one WOPI host is opened twice"
 msgstr ""
+"Datoteka coolwsd.xml ne vsebuje elementa alias_groups, zato se dokument, "
+"odprt prek dveh imen istega gostitelja WOPI, odpre dvakrat"
 
 #: admin/src/AdminSocketServerAudit.js:64
 #: src/control/Control.ServerAuditDialog.ts:143
@@ -532,7 +538,7 @@ msgstr "Ali ste prepričani, da želite zaustaviti strežnik?"
 
 #: admin/src/AdminSocketSettings.js:112
 msgid "Warning: the installed packages don't match"
-msgstr ""
+msgstr "Opozorilo: nameščeni paketi se ne ujemajo"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:497
 msgid "Shared Config URL is missing in initial variables."
@@ -932,15 +938,15 @@ msgstr "Napaka pri branju datoteke"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1710
 msgid "The file is not a JSON file. Please choose a .json file."
-msgstr ""
+msgstr "Datoteka ni datoteka JSON. Izberite datoteko .json."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1714
 msgid "The file is larger than 512 KB."
-msgstr ""
+msgstr "Datoteka je večja od 512 KB."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1726
 msgid "The file is not a cloud provider list."
-msgstr ""
+msgstr "Datoteka ni seznam ponudnikov storitev v oblaku."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1736
 msgid "Autotext"
@@ -1030,17 +1036,19 @@ msgstr "Naloži varnostna pravila"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1807
 msgid "Cloud providers"
-msgstr ""
+msgstr "Ponudniki storitev v oblaku"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1809
 msgid ""
 "Upload a file (.json) with the labels and logos of more cloud providers. "
 "The desktop app adds these providers to the ones that it already offers."
 msgstr ""
+"Naložite datoteko (.json) z oznakami in logotipi več ponudnikov storitev v "
+"oblaku. Namizni program bo te ponudnike dodal k tistim, ki so že na voljo."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1815
 msgid "Upload Cloud Providers"
-msgstr ""
+msgstr "Naloži ponudnike storitev v oblaku"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1912
 msgid "Settings are only available to signed-in users."
@@ -1209,21 +1217,23 @@ msgstr ""
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
-msgstr ""
+msgstr "Zgodovina različic"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3510
 msgid ""
 "Copies of your documents are kept on this computer as you save, so you can "
 "go back to an earlier version."
 msgstr ""
+"Kopije vaših dokumentov se med shranjevanjem shranjujejo na tem računalniku, "
+"zato se lahko vrnete k starejši različici."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3520
 msgid "Keep versions of my documents"
-msgstr ""
+msgstr "Hranite različice mojih dokumentov"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3548
 msgid "Maximum versions per document"
-msgstr ""
+msgstr "Največ različic na dokument"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3551
 msgid "Minutes between kept versions"
