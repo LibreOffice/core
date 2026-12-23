@@ -229,6 +229,7 @@ void SwASCWriter::WriteTable(SwTableNode* pTableNd, SwTextNode* pNd)
 
     const SwTableLine* pEndTabLine = pTableNd->GetTable().GetTabLines().back();
     const SwTableBox* pEndTabBox = pEndTabLine->GetTabBoxes().back();
+    bool bMoveForwardFailed = false;
 
     for( const SwTableLine* pLine : pTableNd->GetTable().GetTabLines() )
     {
@@ -240,7 +241,12 @@ void SwASCWriter::WriteTable(SwTableNode* pTableNd, SwTextNode* pNd)
             const SwTableBox* pTableBox = pNd->GetTableBox();
             if (pTableBox)
                 aPrevBoxPoint = pTableBox->GetCoordinates();
-            m_pCurrentPam->Move(fnMoveForward, GoInNode);
+            // The last table cell can also be the final document node.
+            if (!m_pCurrentPam->Move(fnMoveForward, GoInNode))
+            {
+                bMoveForwardFailed = true;
+                break;
+            }
             pNd = m_pCurrentPam->GetPoint()->GetNode().GetTextNode();
             pTableBox = pNd->GetTableBox();
 
@@ -252,7 +258,11 @@ void SwASCWriter::WriteTable(SwTableNode* pTableNd, SwTextNode* pNd)
                 Strm().WriteUnicodeOrByteText(sPreLineEnd);
                 Out(aASCNodeFnTab, *pNd, *this);
 
-                m_pCurrentPam->Move(fnMoveForward, GoInNode);
+                if (!m_pCurrentPam->Move(fnMoveForward, GoInNode))
+                {
+                    bMoveForwardFailed = true;
+                    break;
+                }
                 pNd = m_pCurrentPam->GetPoint()->GetNode().GetTextNode();
                 pTableBox = pNd->GetTableBox();
             }
@@ -261,17 +271,25 @@ void SwASCWriter::WriteTable(SwTableNode* pTableNd, SwTextNode* pNd)
 
             if (pBox == pEndTabBox)
                 this->m_sLineEnd = sPreLineEnd;
+            if (bMoveForwardFailed)
+                break;
 
         }// end for each Box
 
         if (pLine == pEndTabLine)
         {
-            m_pCurrentPam->Move(fnMoveBackward, GoInNode);
-            pNd = m_pCurrentPam->GetPoint()->GetNode().GetTextNode();
+            // Keep the final position so WriteStream can detect document end.
+            if (!bMoveForwardFailed)
+            {
+                m_pCurrentPam->Move(fnMoveBackward, GoInNode);
+                pNd = m_pCurrentPam->GetPoint()->GetNode().GetTextNode();
+            }
             Strm().WriteUnicodeOrByteText( sPreLineEnd );
         }
         if (pLine != pEndTabLine)
             Strm().WriteUnicodeOrByteText( sPreLineEnd );
+        if (bMoveForwardFailed)
+            break;
 
     }// end For each row
     this->m_sLineEnd = sPreLineEnd;

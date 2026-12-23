@@ -88,6 +88,43 @@ CPPUNIT_TEST_FIXTURE(TxtExportTest, testBullets)
     CPPUNIT_ASSERT_EQUAL(aExpected, aData);
 }
 
+CPPUNIT_TEST_FIXTURE(TxtExportTest, testTdf174464_tableAtEnd)
+{
+    // Bugzilla attachment 209703 ends after a 3x2 table.
+    createSwDoc("table_at_end.docx");
+    save(TestFilter::TEXT);
+
+    CPPUNIT_ASSERT_EQUAL("H0\tH1" SAL_NEWLINE_STRING "L1\tR1" SAL_NEWLINE_STRING
+                         "L2\tR2" SAL_NEWLINE_STRING ""_ostr,
+                         readExportedFile());
+}
+
+CPPUNIT_TEST_FIXTURE(TxtExportTest, testTdf174464_tableThenParagraph)
+{
+    // Attachment 209704 has a paragraph after the table and is the control case.
+    createSwDoc("table_then_paragraph.docx");
+    save(TestFilter::TEXT);
+
+    CPPUNIT_ASSERT_EQUAL("H0\tH1" SAL_NEWLINE_STRING "L1\tR1" SAL_NEWLINE_STRING
+                         "L2\tR2" SAL_NEWLINE_STRING "end" SAL_NEWLINE_STRING ""_ostr,
+                         readExportedFile());
+}
+
+CPPUNIT_TEST_FIXTURE(TxtExportTest, testTdf174464_multilineLastCellAtEnd)
+{
+    // The terminal table cell contains two distinct paragraphs.
+    createSwDoc("table_at_end_multiline.docx");
+    save(TestFilter::TEXT);
+
+    const OString aActual = readExportedFile();
+    const OString aExpected
+        = "H0\tH1" SAL_NEWLINE_STRING "L1\tR1" SAL_NEWLINE_STRING "L2\tR2 first" SAL_NEWLINE_STRING
+          "R2 last" SAL_NEWLINE_STRING ""_ostr;
+    // Exact bytes require one final newline and one occurrence of the last paragraph.
+    CPPUNIT_ASSERT_EQUAL(aExpected, aActual);
+    CPPUNIT_ASSERT_EQUAL(aActual.indexOf("R2 last"), aActual.lastIndexOf("R2 last"));
+}
+
 CPPUNIT_TEST_FIXTURE(TxtExportTest, testTdf120574_utf8bom)
 {
     createSwDoc("UTF8BOMCRLF.txt");
