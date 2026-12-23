@@ -4382,13 +4382,52 @@
      <table:table-cell table:number-columns-repeated="16"/>
     </table:table-row>
     <table:table-row table:style-name="ro2">
-     <table:table-cell table:number-columns-repeated="2"/>
-     <table:table-cell table:style-name="ce10"/>
-     <table:table-cell/>
-     <table:table-cell table:style-name="ce33"/>
-     <table:table-cell table:number-columns-repeated="15"/>
+     <table:table-cell table:formula="of:=COM.MICROSOFT.XMATCH(2;[.N44:.Q44];0;-2)" office:value-type="float" office:value="3" calcext:value-type="float">
+      <text:p>3</text:p>
+     </table:table-cell>
+     <table:table-cell office:value-type="float" office:value="3" calcext:value-type="float">
+      <text:p>3</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ce10" table:formula="of:=[.A44]=[.B44]" office:value-type="boolean" office:boolean-value="true" calcext:value-type="boolean">
+      <text:p>IGAZ</text:p>
+     </table:table-cell>
+     <table:table-cell table:formula="of:=FORMULA([.A44])" office:value-type="string" office:string-value="=XMATCH(2;N44:Q44;0;-2)" calcext:value-type="string">
+      <text:p>=XMATCH(2;N44:Q44;0;-2)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ce33" office:value-type="string" calcext:value-type="string">
+      <text:p>Horizontal descending numeric binary search</text:p>
+     </table:table-cell>
+     <table:table-cell table:number-columns-repeated="8"/>
+     <table:table-cell office:value-type="float" office:value="4" calcext:value-type="float"><text:p>4</text:p></table:table-cell>
+     <table:table-cell office:value-type="float" office:value="3" calcext:value-type="float"><text:p>3</text:p></table:table-cell>
+     <table:table-cell office:value-type="float" office:value="2" calcext:value-type="float"><text:p>2</text:p></table:table-cell>
+     <table:table-cell office:value-type="float" office:value="1" calcext:value-type="float"><text:p>1</text:p></table:table-cell>
+     <table:table-cell table:number-columns-repeated="3"/>
     </table:table-row>
-    <table:table-row table:style-name="ro2" table:number-rows-repeated="158">
+    <table:table-row table:style-name="ro2">
+     <table:table-cell table:formula="of:=COM.MICROSOFT.XMATCH(&quot;c&quot;;[.N45:.Q45];0;2)" office:value-type="float" office:value="3" calcext:value-type="float">
+      <text:p>3</text:p>
+     </table:table-cell>
+     <table:table-cell office:value-type="float" office:value="3" calcext:value-type="float">
+      <text:p>3</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ce10" table:formula="of:=[.A45]=[.B45]" office:value-type="boolean" office:boolean-value="true" calcext:value-type="boolean">
+      <text:p>IGAZ</text:p>
+     </table:table-cell>
+     <table:table-cell table:formula="of:=FORMULA([.A45])" office:value-type="string" office:string-value="=XMATCH(&quot;c&quot;;N45:Q45;0;2)" calcext:value-type="string">
+      <text:p>=XMATCH(&quot;c&quot;;N45:Q45;0;2)</text:p>
+     </table:table-cell>
+     <table:table-cell table:style-name="ce33" office:value-type="string" calcext:value-type="string">
+      <text:p>Horizontal ascending text binary search</text:p>
+     </table:table-cell>
+     <table:table-cell table:number-columns-repeated="8"/>
+     <table:table-cell office:value-type="string" office:string-value="a" calcext:value-type="string"><text:p>a</text:p></table:table-cell>
+     <table:table-cell office:value-type="string" office:string-value="b" calcext:value-type="string"><text:p>b</text:p></table:table-cell>
+     <table:table-cell office:value-type="string" office:string-value="c" calcext:value-type="string"><text:p>c</text:p></table:table-cell>
+     <table:table-cell office:value-type="string" office:string-value="d" calcext:value-type="string"><text:p>d</text:p></table:table-cell>
+     <table:table-cell table:number-columns-repeated="3"/>
+    </table:table-row>
+    <table:table-row table:style-name="ro2" table:number-rows-repeated="157">
      <table:table-cell table:number-columns-repeated="2"/>
      <table:table-cell table:style-name="ce10"/>
      <table:table-cell table:number-columns-repeated="17"/>
