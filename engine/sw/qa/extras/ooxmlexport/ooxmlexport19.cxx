@@ -181,11 +181,9 @@ DECLARE_OOXMLEXPORT_TEST(testTdf123104, "tdf123104.docx")
                                                     uno::UNO_QUERY);
     uno::Reference<text::XTextTable> xTable(xTables->getByIndex(0), uno::UNO_QUERY);
     uno::Reference<table::XCell> xCell = xTable->getCellByName(u"E1"_ustr);
-    // See SwXCell::getPropertyValue(), we really put 'long' into an Any there.
     // Without the accompanying fix in place, this test would have failed with 'Expected: 3;Actual :
     // 2', i.e. the vertical merge covered one less cell, resulting in a cell with white background.
-    CPPUNIT_ASSERT_EQUAL(static_cast<tools::Long>(3),
-                         getProperty<tools::Long>(xCell, u"RowSpan"_ustr));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), getProperty<sal_Int32>(xCell, u"RowSpan"_ustr));
 }
 
 DECLARE_OOXMLEXPORT_TEST(testFdo85542, "fdo85542.docx")

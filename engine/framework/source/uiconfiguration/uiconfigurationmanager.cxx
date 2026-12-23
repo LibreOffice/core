@@ -1319,7 +1319,7 @@ void UIConfigurationManager::setStorage( const Reference< XStorage >& Storage )
         {
             try
             {
-                tools::Long nOpenMode = 0;
+                sal_Int32 nOpenMode = 0;
                 Any a = xPropSet->getPropertyValue(u"OpenMode"_ustr);
                 if ( a >>= nOpenMode )
                     m_bReadOnly = !( nOpenMode & ElementModes::WRITE );

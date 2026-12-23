@@ -339,7 +339,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf80635_marginLeft)
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(), uno::UNO_QUERY);
         uno::Reference<text::XTextTable> xTable(xTables->getByIndex(0), uno::UNO_QUERY);
-        CPPUNIT_ASSERT_DOUBLES_EQUAL_MESSAGE("Table Indent", tools::Long(0), getProperty<tools::Long>(xTable, u"LeftMargin"_ustr), 100);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL_MESSAGE(
+            "Table Indent", sal_Int32(0), getProperty<sal_Int32>(xTable, u"LeftMargin"_ustr), 100);
         uno::Reference<drawing::XShape> xFly = getShape(1);
         CPPUNIT_ASSERT_EQUAL(sal_Int32(-2958), getProperty<sal_Int32>(xFly, u"HoriOrientPosition"_ustr));
     };
@@ -411,8 +412,10 @@ DECLARE_WW8EXPORT_TEST(testTdf112074_RTLtableJustification, "tdf112074_RTLtableJ
 
     CPPUNIT_ASSERT_EQUAL_MESSAGE("Right To Left writing mode", text::WritingMode2::RL_TB, getProperty<sal_Int16>(xTable, u"WritingMode"_ustr));
     CPPUNIT_ASSERT_EQUAL_MESSAGE("Horizontal Orientation", text::HoriOrientation::LEFT_AND_WIDTH, getProperty<sal_Int16>(xTable, u"HoriOrient"_ustr));
-    CPPUNIT_ASSERT_MESSAGE("Table Indent", getProperty<tools::Long>(xTable, u"LeftMargin"_ustr) > 3000);
-    CPPUNIT_ASSERT_MESSAGE("Table Indent is 3750", getProperty<tools::Long>(xTable, u"LeftMargin"_ustr) < 4000 );
+    CPPUNIT_ASSERT_MESSAGE("Table Indent",
+                           getProperty<sal_Int32>(xTable, u"LeftMargin"_ustr) > 3000);
+    CPPUNIT_ASSERT_MESSAGE("Table Indent is 3750",
+                           getProperty<sal_Int32>(xTable, u"LeftMargin"_ustr) < 4000);
     CPPUNIT_ASSERT_EQUAL( style::ParagraphAdjust_RIGHT, static_cast<style::ParagraphAdjust>(getProperty<sal_Int16>(getParagraphOrTable(2), u"ParaAdjust"_ustr)) );
 }
 

@@ -1143,17 +1143,17 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest, testTdf105517)
     Reference<chart2::XDataSeries> xPropSet1(xDSContainer->getDataSeries()[0]);
     CPPUNIT_ASSERT(xPropSet1.is());
 
-    tools::Long lineColor;
+    sal_Int32 lineColor;
     xPropSet1->getPropertyValue(u"Color"_ustr) >>= lineColor;
     // incorrect line color was 0x4a7ebb due to not handling themeOverride
-    CPPUNIT_ASSERT_EQUAL(tools::Long(0xeaa700), lineColor);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0xeaa700), lineColor);
 
     Reference<chart2::XDataSeries> xPropSet2(xDSContainer->getDataSeries()[1]);
     CPPUNIT_ASSERT(xPropSet2.is());
 
     xPropSet2->getPropertyValue(u"Color"_ustr) >>= lineColor;
     // incorrect line color was 0x98b855
-    CPPUNIT_ASSERT_EQUAL(tools::Long(0x1e69a8), lineColor);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x1e69a8), lineColor);
 }
 
 CPPUNIT_TEST_FIXTURE(Chart2ImportTest, testTdf106217)

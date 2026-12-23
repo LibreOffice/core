@@ -2129,6 +2129,27 @@ CPPUNIT_TEST_FIXTURE(Test, testFloatingFrameURLRelative)
     assertXPath(pXmlDoc, "//draw:floating-frame", "href", u"../pages/page%20one.html");
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testDatabaseSetNumberValue)
+{
+    // Create a "Record number" database field for record 5:
+    createSwDoc();
+    auto xField(mxComponent.queryThrow<lang::XMultiServiceFactory>()
+                    ->createInstance(u"com.sun.star.text.TextField.DatabaseSetNumber"_ustr)
+                    .queryThrow<text::XTextContent>());
+    xField.queryThrow<beans::XPropertySet>()->setPropertyValue(u"SetNumber"_ustr,
+                                                               uno::Any(sal_Int32(5)));
+    auto xText(mxComponent.queryThrow<text::XTextDocument>()->getText());
+    xText->insertTextContent(xText->getEnd(), xField, false);
+
+    // When it is saved:
+    save(TestFilter::ODT);
+
+    // Then the file has the record number:
+    // Without the fix, it was 0 in a 64-bit build, where the SetNumber value was a hyper.
+    xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
+    assertXPath(pXmlDoc, "//text:database-row-number", "value", u"5");
+}
+
 } // end of anonymous namespace
 CPPUNIT_PLUGIN_IMPLEMENT();
 

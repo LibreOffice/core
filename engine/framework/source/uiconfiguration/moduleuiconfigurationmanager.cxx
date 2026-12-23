@@ -881,7 +881,7 @@ ModuleUIConfigurationManager::ModuleUIConfigurationManager(
         Reference< XPropertySet > xPropSet( m_xUserConfigStorage, UNO_QUERY );
         if ( xPropSet.is() )
         {
-            tools::Long nOpenMode = 0;
+            sal_Int32 nOpenMode = 0;
             Any a = xPropSet->getPropertyValue(u"OpenMode"_ustr);
             if ( a >>= nOpenMode )
                 m_bReadOnly = !( nOpenMode & ElementModes::WRITE );

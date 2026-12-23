@@ -465,10 +465,10 @@ bool SvxColumnItem::QueryValue( cpo::uno::Any& rVal, sal_uInt8 nMemberId ) const
         case MID_COLUMNARRAY:
             return false;
         case MID_RIGHT:
-            rVal <<= m_nRight;
+            rVal <<= static_cast<sal_Int32>(m_nRight);
             break;
         case MID_LEFT:
-            rVal <<= m_nLeft;
+            rVal <<= static_cast<sal_Int32>(m_nLeft);
             break;
         case MID_ORTHO:
             rVal <<= m_bOrtho;
@@ -498,10 +498,12 @@ bool SvxColumnItem::PutValue( const cpo::uno::Any& rVal, sal_uInt8 nMemberId )
             return false;
         }
         case MID_RIGHT:
-            rVal >>= m_nRight;
+            if (rVal >>= nVal)
+                m_nRight = nVal;
             break;
         case MID_LEFT:
-            rVal >>= m_nLeft;
+            if (rVal >>= nVal)
+                m_nLeft = nVal;
             break;
         case MID_ORTHO:
             rVal >>= nVal;
@@ -662,16 +664,16 @@ bool SvxObjectItem::QueryValue( cpo::uno::Any& rVal, sal_uInt8 nMemberId ) const
     switch (nMemberId)
     {
         case MID_START_X:
-            rVal <<= m_nStartX;
+            rVal <<= static_cast<sal_Int32>(m_nStartX);
             break;
         case MID_START_Y:
-            rVal <<= m_nStartY;
+            rVal <<= static_cast<sal_Int32>(m_nStartY);
             break;
         case MID_END_X:
-            rVal <<= m_nEndX;
+            rVal <<= static_cast<sal_Int32>(m_nEndX);
             break;
         case MID_END_Y:
-            rVal <<= m_nEndY;
+            rVal <<= static_cast<sal_Int32>(m_nEndY);
             break;
         case MID_LIMIT:
             rVal <<= m_bLimits;
@@ -687,20 +689,27 @@ bool SvxObjectItem::QueryValue( cpo::uno::Any& rVal, sal_uInt8 nMemberId ) const
 bool SvxObjectItem::PutValue( const cpo::uno::Any& rVal, sal_uInt8 nMemberId )
 {
     nMemberId &= ~CONVERT_TWIPS;
+    auto extractInt32 = [&rVal](tools::Long& rValue) {
+        sal_Int32 nVal = 0;
+        if (!(rVal >>= nVal))
+            return false;
+        rValue = nVal;
+        return true;
+    };
     bool bRet = false;
     switch (nMemberId)
     {
         case MID_START_X:
-            bRet = (rVal >>= m_nStartX);
+            bRet = extractInt32(m_nStartX);
             break;
         case MID_START_Y:
-            bRet = (rVal >>= m_nStartY);
+            bRet = extractInt32(m_nStartY);
             break;
         case MID_END_X:
-            bRet = (rVal >>= m_nEndX);
+            bRet = extractInt32(m_nEndX);
             break;
         case MID_END_Y:
-            bRet = (rVal >>= m_nEndY);
+            bRet = extractInt32(m_nEndY);
             break;
         case MID_LIMIT:
             bRet = (rVal >>= m_bLimits);

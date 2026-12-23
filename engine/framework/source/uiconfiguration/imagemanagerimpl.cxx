@@ -613,7 +613,7 @@ void ImageManagerImpl::initialize( const Sequence< Any >& aArguments )
         uno::Reference< XPropertySet > xPropSet( m_xUserConfigStorage, UNO_QUERY );
         if ( xPropSet.is() )
         {
-            tools::Long nOpenMode = 0;
+            sal_Int32 nOpenMode = 0;
             if ( xPropSet->getPropertyValue(u"OpenMode"_ustr) >>= nOpenMode ) {
                 m_bReadOnly = !( nOpenMode & ElementModes::WRITE );
                 m_bShouldReloadRWOnStore = !m_bReadOnly;

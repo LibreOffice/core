@@ -85,7 +85,7 @@ ColorNameMap::ColorNameMap()
         try
         {
             cpo::uno::Any aColor = xNA->getByName(rName);
-            tools::Long nColor = 0;
+            sal_Int32 nColor = 0;
             aColor >>= nColor;
             map_[nColor] = rName;
         }

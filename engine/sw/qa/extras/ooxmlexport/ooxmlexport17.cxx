@@ -618,8 +618,9 @@ DECLARE_OOXMLEXPORT_TEST(TestWPGZOrder, "testWPGZOrder.docx")
                 xChildShapeProperties->getPropertyValue(u"TextBoxContent"_ustr), uno::UNO_QUERY_THROW);
 
             // Assert that the textbox ZOrder greater than the groupshape
-            CPPUNIT_ASSERT_GREATER(xGroupProperties->getPropertyValue(u"ZOrder"_ustr).get<long>(),
-                xTextBoxFrameProperties->getPropertyValue(u"ZOrder"_ustr).get<long>());
+            CPPUNIT_ASSERT_GREATER(
+                xGroupProperties->getPropertyValue(u"ZOrder"_ustr).get<sal_Int32>(),
+                xTextBoxFrameProperties->getPropertyValue(u"ZOrder"_ustr).get<sal_Int32>());
             // Before the fix, this failed because that was less, and the textboxes were covered.
         }
 

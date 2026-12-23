@@ -1412,7 +1412,7 @@ bool HasValidPropertyValue(const cpo::uno::Any& rAny)
     {
         return true;
     }
-    else if (tools::Long nValueLong; rAny >>= nValueLong)
+    else if (sal_Int64 nValueLong; rAny >>= nValueLong)
     {
         return true;
     }

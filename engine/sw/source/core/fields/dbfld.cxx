@@ -853,7 +853,7 @@ bool SwDBSetNumberField::QueryValue( cpo::uno::Any& rAny, sal_uInt16 nWhichId ) 
         rAny <<= static_cast<sal_Int16>(GetFormat());
         break;
     case FIELD_PROP_FORMAT:
-        rAny <<= m_nNumber;
+        rAny <<= static_cast<sal_Int32>(m_nNumber);
         break;
     default:
         bRet = SwDBNameInfField::QueryValue( rAny, nWhichId );
@@ -875,7 +875,8 @@ bool SwDBSetNumberField::PutValue( const cpo::uno::Any& rAny, sal_uInt16 nWhichI
         }
         break;
     case FIELD_PROP_FORMAT:
-        rAny >>= m_nNumber;
+        if (sal_Int32 nNumber; rAny >>= nNumber)
+            m_nNumber = nNumber;
         break;
     default:
         bRet = SwDBNameInfField::PutValue( rAny, nWhichId );

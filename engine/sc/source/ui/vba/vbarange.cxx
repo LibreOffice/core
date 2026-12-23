@@ -487,7 +487,7 @@ public:
     }
     uno::Reference< beans::XPropertySet > getNumberProps()
     {
-        tools::Long nIndexKey = 0;
+        sal_Int32 nIndexKey = 0;
         cpo::uno::Any aValue = mxRangeProps->getPropertyValue( u"NumberFormat"_ustr );
         aValue >>= nIndexKey;
 
@@ -2079,7 +2079,7 @@ ScVbaRange::Characters(const cpo::uno::Any& Start, const cpo::uno::Any& Length)
         return xRange->Characters( Start, Length );
     }
 
-    tools::Long nIndex = 0, nCount = 0;
+    sal_Int32 nIndex = 0, nCount = 0;
     OUString rString;
     uno::Reference< text::XTextRange > xTextRange(mxRange, ::uno::UNO_QUERY_THROW );
     rString = xTextRange->getString();
@@ -2660,7 +2660,7 @@ ScVbaRange::getNumberFormat()
 uno::Reference< excel::XRange >
 ScVbaRange::Resize( const cpo::uno::Any &RowSize, const cpo::uno::Any &ColumnSize )
 {
-    tools::Long nRowSize = 0, nColumnSize = 0;
+    sal_Int32 nRowSize = 0, nColumnSize = 0;
     bool bIsRowChanged = ( RowSize >>= nRowSize ), bIsColumnChanged = ( ColumnSize >>= nColumnSize );
     uno::Reference< table::XColumnRowRange > xColumnRowRange(mxRange, ::uno::UNO_QUERY_THROW);
     uno::Reference< sheet::XSheetCellRange > xSheetRange(mxRange, ::uno::UNO_QUERY_THROW);

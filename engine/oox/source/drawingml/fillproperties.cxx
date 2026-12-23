@@ -908,7 +908,7 @@ void GraphicProperties::pushToPropMap( PropertyMap& rPropMap, const GraphicHelpe
             // Only in extruded mode the bitmap is transformed together with the shape
             if(rPropMap.hasProperty(PROP_RotateAngle) && !mbIsExtruded)
             {
-                tools::Long nAngle = rPropMap.getProperty(PROP_RotateAngle).get<tools::Long>();
+                sal_Int32 nAngle = rPropMap.getProperty(PROP_RotateAngle).get<sal_Int32>();
                 xGraphic = lclRotateGraphic(xGraphic, to<Degree10>(Degree100(nAngle)));
             }
 

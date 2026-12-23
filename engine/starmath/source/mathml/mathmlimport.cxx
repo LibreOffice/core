@@ -3074,7 +3074,7 @@ void SmXMLImport::SetViewSettings(const Sequence<PropertyValue>& aViewProps)
 
     tools::Rectangle aRect(pDocShell->GetVisArea());
 
-    tools::Long nTmp = 0;
+    sal_Int64 nTmp = 0;
 
     for (const PropertyValue& rValue : aViewProps)
     {

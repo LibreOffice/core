@@ -195,7 +195,7 @@ bool ContentResultSetWrapper::impl_isForwardOnly(std::unique_lock<std::mutex>& /
         Any aAny = m_xPropertySetOrigin->getPropertyValue( aName );
 
         aGuard.reacquire();
-        long nResultSetType;
+        sal_Int32 nResultSetType;
         if( ( aAny >>= nResultSetType ) &&
             ( nResultSetType == ResultSetType::FORWARD_ONLY ) )
             m_nForwardOnly = 1;

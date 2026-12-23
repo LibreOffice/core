@@ -33,7 +33,7 @@ namespace
 // The adjustment value at the index, or no value when the index is outside rAdjustmentValues
 std::optional<double> GetAdjustmentValueAt(
     const cpo::uno::Sequence<EnhancedCustomShapeAdjustmentValue>& rAdjustmentValues,
-    long nIndex)
+    sal_Int32 nIndex)
 {
     if (nIndex < 0 || nIndex >= rAdjustmentValues.getLength())
         return {};
@@ -154,7 +154,7 @@ DMLPresetShapeExporter::GetAdjustmentPointRadiusValue(sal_Int32 nPoint)
                            .get<EnhancedCustomShapeParameter>()
                            .Value.get<double>();
         aRet.nCurrVal
-            = GetAdjustmentValueAt(GetAdjustmentValues(), aValPos.First.Value.get<long>());
+            = GetAdjustmentValueAt(GetAdjustmentValues(), aValPos.First.Value.get<sal_Int32>());
     }
     catch (...)
     {
@@ -174,7 +174,7 @@ DMLPresetShapeExporter::GetAdjustmentPointAngleValue(sal_Int32 nPoint)
         aRet.nMinVal = 0;
         aRet.nMaxVal = 360;
         aRet.nCurrVal
-            = GetAdjustmentValueAt(GetAdjustmentValues(), aValPos.Second.Value.get<long>());
+            = GetAdjustmentValueAt(GetAdjustmentValues(), aValPos.Second.Value.get<sal_Int32>());
     }
     catch (...)
     {
@@ -198,7 +198,7 @@ DMLPresetShapeExporter::GetAdjustmentPointXValue(sal_Int32 nPoint)
                            .get<EnhancedCustomShapeParameter>()
                            .Value.get<double>();
         aRet.nCurrVal
-            = GetAdjustmentValueAt(GetAdjustmentValues(), aValPos.First.Value.get<long>());
+            = GetAdjustmentValueAt(GetAdjustmentValues(), aValPos.First.Value.get<sal_Int32>());
     }
     catch (...)
     {
@@ -222,7 +222,7 @@ DMLPresetShapeExporter::GetAdjustmentPointYValue(sal_Int32 nPoint)
                            .get<EnhancedCustomShapeParameter>()
                            .Value.get<double>();
         aRet.nCurrVal
-            = GetAdjustmentValueAt(GetAdjustmentValues(), aValPos.Second.Value.get<long>());
+            = GetAdjustmentValueAt(GetAdjustmentValues(), aValPos.Second.Value.get<sal_Int32>());
     }
     catch (...)
     {

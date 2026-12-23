@@ -81,7 +81,7 @@ static bool GetPropertyValues(std::u16string_view rPropName, const cpo::uno::Any
     {
         rString = SvxResId(eValue == awt::FontSlant_ITALIC ? RID_ITALIC : RID_NORMAL);
     }
-    else if (tools::Long nValueLong; rAny >>= nValueLong)
+    else if (sal_Int64 nValueLong; rAny >>= nValueLong)
     {
         if (rPropName.find(u"Color") != std::u16string_view::npos)
             rString = "0x" + OUString::number(nValueLong, 16);

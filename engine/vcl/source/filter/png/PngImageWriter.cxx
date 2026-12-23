@@ -505,7 +505,7 @@ void PngImageWriter::setParameters(cpo::uno::Sequence<css::beans::PropertyValue>
             rValue.Value >>= mbInterlaced;
         else if (rValue.Name == "Translucent")
         {
-            tools::Long nTmp = 0;
+            sal_Int32 nTmp = 0;
             rValue.Value >>= nTmp;
             if (!nTmp)
                 mbTranslucent = false;

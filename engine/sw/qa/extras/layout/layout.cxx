@@ -1486,33 +1486,33 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter, TestTdf137025)
     CPPUNIT_ASSERT(pFrameFormat);
 
     // The shape has these values to copy to the associated text frame after modification::
-    const tools::Long nLPaddng
-        = xShapeProps->getPropertyValue(u"TextLeftDistance"_ustr).get<tools::Long>();
-    const tools::Long nRPaddng
-        = xShapeProps->getPropertyValue(u"TextRightDistance"_ustr).get<tools::Long>();
-    const tools::Long nTPaddng
-        = xShapeProps->getPropertyValue(u"TextUpperDistance"_ustr).get<tools::Long>();
-    const tools::Long nBPaddng
-        = xShapeProps->getPropertyValue(u"TextLowerDistance"_ustr).get<tools::Long>();
+    const sal_Int32 nLPaddng
+        = xShapeProps->getPropertyValue(u"TextLeftDistance"_ustr).get<sal_Int32>();
+    const sal_Int32 nRPaddng
+        = xShapeProps->getPropertyValue(u"TextRightDistance"_ustr).get<sal_Int32>();
+    const sal_Int32 nTPaddng
+        = xShapeProps->getPropertyValue(u"TextUpperDistance"_ustr).get<sal_Int32>();
+    const sal_Int32 nBPaddng
+        = xShapeProps->getPropertyValue(u"TextLowerDistance"_ustr).get<sal_Int32>();
 
-    CPPUNIT_ASSERT_EQUAL(tools::Long(1000), nLPaddng);
-    CPPUNIT_ASSERT_EQUAL(tools::Long(2000), nRPaddng);
-    CPPUNIT_ASSERT_EQUAL(tools::Long(3000), nTPaddng);
-    CPPUNIT_ASSERT_EQUAL(tools::Long(4001), nBPaddng);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1000), nLPaddng);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2000), nRPaddng);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3000), nTPaddng);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(4001), nBPaddng);
 
     // TODO: modify shape distance via UNO with text frame synchronization
     // Check the textbox as well:
     auto xTxFrm = SwXTextFrame::CreateXTextFrame(pFrameFormat->GetDoc(), pFrameFormat);
     CPPUNIT_ASSERT(xTxFrm);
 
-    const tools::Long nFrameLeftPaddng
-        = xTxFrm->getPropertyValue(u"LeftBorderDistance"_ustr).get<tools::Long>();
-    const tools::Long nFrameRightPaddng
-        = xTxFrm->getPropertyValue(u"RightBorderDistance"_ustr).get<tools::Long>();
-    const tools::Long nFrameTopPaddng
-        = xTxFrm->getPropertyValue(u"TopBorderDistance"_ustr).get<tools::Long>();
-    const tools::Long nFrameBottomPaddng
-        = xTxFrm->getPropertyValue(u"BottomBorderDistance"_ustr).get<tools::Long>();
+    const sal_Int32 nFrameLeftPaddng
+        = xTxFrm->getPropertyValue(u"LeftBorderDistance"_ustr).get<sal_Int32>();
+    const sal_Int32 nFrameRightPaddng
+        = xTxFrm->getPropertyValue(u"RightBorderDistance"_ustr).get<sal_Int32>();
+    const sal_Int32 nFrameTopPaddng
+        = xTxFrm->getPropertyValue(u"TopBorderDistance"_ustr).get<sal_Int32>();
+    const sal_Int32 nFrameBottomPaddng
+        = xTxFrm->getPropertyValue(u"BottomBorderDistance"_ustr).get<sal_Int32>();
 
     // Check if the shape and frame have different setting
     CPPUNIT_ASSERT_EQUAL(nLPaddng, nFrameLeftPaddng);

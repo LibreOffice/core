@@ -148,7 +148,7 @@ void DescriptionGenerator::AddColor(const OUString& sPropertyName)
 
     try
     {
-        tools::Long nValue(0);
+        sal_Int32 nValue(0);
         if (mxShape.is())
         {
             cpo::uno::Any aValue = mxShape->getPropertyValue(sPropertyName);
@@ -172,7 +172,7 @@ void DescriptionGenerator::AddInteger(const OUString& sPropertyName)
         if (mxShape.is())
         {
             cpo::uno::Any aValue = mxShape->getPropertyValue(sPropertyName);
-            tools::Long nValue = 0;
+            sal_Int32 nValue = 0;
             aValue >>= nValue;
             msDescription.append(nValue);
         }

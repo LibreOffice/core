@@ -403,7 +403,7 @@ void PresetHandler::connectToResource(      PresetHandler::EConfigType          
                 cpo::uno::Reference< css::beans::XPropertySet > xPropSet( xDocumentRoot, cpo::uno::UNO_QUERY );
                 if ( xPropSet.is() )
                 {
-                    tools::Long nOpenMode = 0;
+                    sal_Int32 nOpenMode = 0;
                     if ( xPropSet->getPropertyValue(u"OpenMode"_ustr) >>= nOpenMode )
                         m_bShouldReopenRWOnStore = nOpenMode & css::embed::ElementModes::WRITE;
                 }
@@ -661,7 +661,7 @@ bool PresetHandler::isReadOnly() {
             cpo::uno::Reference< css::beans::XPropertySet > xPropSet( xDocumentRoot, cpo::uno::UNO_QUERY );
             if ( xPropSet.is() )
             {
-                tools::Long nOpenMode = 0;
+                sal_Int32 nOpenMode = 0;
                 if ( xPropSet->getPropertyValue(u"OpenMode"_ustr) >>= nOpenMode )
                     return !( nOpenMode & css::embed::ElementModes::WRITE );
             }
@@ -674,7 +674,7 @@ bool PresetHandler::isReadOnly() {
             cpo::uno::Reference< css::beans::XPropertySet > xPropSet( m_xWorkingStorageUser, cpo::uno::UNO_QUERY );
             if ( xPropSet.is() )
             {
-                tools::Long nOpenMode = 0;
+                sal_Int32 nOpenMode = 0;
                 if ( xPropSet->getPropertyValue(u"OpenMode"_ustr) >>= nOpenMode )
                     return !( nOpenMode & css::embed::ElementModes::WRITE );
             }

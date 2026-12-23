@@ -3255,7 +3255,7 @@ bool SvxBoxItem::PutValue( const cpo::uno::Any& rVal, sal_uInt8 nMemberId )
         case LINE_WIDTH:
             {
                 // Set the line width on all borders
-                tools::Long nWidth(0);
+                sal_Int32 nWidth(0);
                 rVal >>= nWidth;
                 if( bConvert )
                     nWidth = o3tl::toTwips(nWidth, o3tl::Length::mm100);
