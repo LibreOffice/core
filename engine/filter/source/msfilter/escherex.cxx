@@ -4626,7 +4626,7 @@ sal_Int32 EscherConnectorListEntry::GetConnectorRule( bool bFirst )
             sal_Int32 nAngle = ( EscherPropertyValueHelper::GetPropertyValue( aAny, aPropertySet, u"RotateAngle"_ustr, true ) )
                     ? *o3tl::doAccess<sal_Int32>(aAny) : 0;
             if ( nAngle )
-                aPoly.Rotate( aRect.TopLeft(), Degree10(static_cast<sal_Int16>( ( nAngle + 5 ) / 10 )) );
+                aPoly.Rotate(aRect.TopLeft(), to<Degree10>(Degree100(nAngle)));
             nRule = GetClosestPoint( aPoly, aRefPoint );
 
             if (aType == "drawing.Ellipse")

@@ -909,7 +909,7 @@ void GraphicProperties::pushToPropMap( PropertyMap& rPropMap, const GraphicHelpe
             if(rPropMap.hasProperty(PROP_RotateAngle) && !mbIsExtruded)
             {
                 tools::Long nAngle = rPropMap.getProperty(PROP_RotateAngle).get<tools::Long>();
-                xGraphic = lclRotateGraphic(xGraphic, Degree10(nAngle/10) );
+                xGraphic = lclRotateGraphic(xGraphic, to<Degree10>(Degree100(nAngle)));
             }
 
             // We have not core feature that flips graphic in the shape.
