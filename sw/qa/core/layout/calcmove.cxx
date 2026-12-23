@@ -26,6 +26,15 @@ public:
     }
 };
 
+class Tdf162057Test : public SwModelTestBase
+{
+public:
+    Tdf162057Test()
+        : SwModelTestBase(u"/sw/qa/core/data/ww6/pass/"_ustr)
+    {
+    }
+};
+
 CPPUNIT_TEST_FIXTURE(Test, testIgnoreTopMargin)
 {
     // Given a DOCX (>= Word 2013) file, with 2 pages:
@@ -128,6 +137,18 @@ CPPUNIT_TEST_FIXTURE(Test, testHideWhitespaceGrowingLastPage)
     // - Actual  : 1
     // i.e. the page was growing instead of creating a new page when it already had a max size.
     CPPUNIT_ASSERT_EQUAL(2, getPages());
+}
+
+CPPUNIT_TEST_FIXTURE(Tdf162057Test, testTdf162057OpenLayout)
+{
+    // Given the document from the reported open-only hang:
+    createSwDoc("ofz21168-1.doc");
+
+    // Force layout in the opened Writer view:
+    calcLayout();
+    xmlDocUniquePtr pLayout = parseLayoutDump();
+    CPPUNIT_ASSERT(pLayout);
+    CPPUNIT_ASSERT(getPages() > 0);
 }
 }
 

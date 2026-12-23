@@ -19,6 +19,7 @@
 
 #include <libxml/xmlwriter.h>
 
+#include <comphelper/scopeguard.hxx>
 #include <editeng/ulspitem.hxx>
 #include <osl/diagnose.h>
 #include <fmtclds.hxx>
@@ -178,12 +179,22 @@ static bool lcl_AddColumns( SwLayoutFrame *pCont, sal_uInt16 nCount )
         // tdf#103359, like #i32968# Inserting columns in the section causes MakeFrameFormat to put
         // nCount objects of type SwUndoFrameFormat on the undo stack. We don't want them.
         ::sw::UndoGuard const undoGuard(rDoc.GetIDocumentUndoRedo());
-        for ( sal_uInt16 i = 0; i < nCount; ++i )
+        for (sal_uInt16 i = 0; i < nCount; ++i)
         {
-            SwFrameFormat *pFormat = rDoc.MakeFrameFormat(UIName(), rDoc.GetDfltFrameFormat());
-            SwColumnFrame *pTmp = new SwColumnFrame( pFormat, pCont );
-            pTmp->SetMaxFootnoteHeight( nMax );
-            pTmp->Paste( pCont );
+            SwFrameFormat* pFormat;
+            {
+                auto& rDocState = rDoc.getIDocumentState();
+                const bool bEnableSetModified = rDocState.IsEnableSetModified();
+                rDocState.SetEnableSetModified(false);
+                ::comphelper::ScopeGuard const restoreSetModified(
+                    [&rDocState, bEnableSetModified]()
+                    { rDocState.SetEnableSetModified(bEnableSetModified); });
+                // Adding a layout-owned format must not clear the layouter entries.
+                pFormat = rDoc.MakeFrameFormat(UIName(), rDoc.GetDfltFrameFormat());
+            }
+            SwColumnFrame* pTmp = new SwColumnFrame(pFormat, pCont);
+            pTmp->SetMaxFootnoteHeight(nMax);
+            pTmp->Paste(pCont);
         }
     }
 
