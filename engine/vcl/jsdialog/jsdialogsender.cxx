@@ -143,6 +143,56 @@ bool JSDialogNotifyIdle::isCarriedByDumpOf(const JSDialogMessageInfo& rMessage,
     return rWindow.IsWindowOrChild(rMessage.m_pWindow);
 }
 
+void JSDialogNotifyIdle::takeCarriedByDumpOf(const vcl::Window& rWindow,
+                                             std::deque<JSDialogMessageInfo>& rTaken)
+{
+    std::scoped_lock aGuard(m_aQueueMutex);
+
+    auto it = m_aMessageQueue.begin();
+    while (it != m_aMessageQueue.end())
+    {
+        if (isCarriedByDumpOf(*it, rWindow))
+        {
+            rTaken.push_back(*it);
+            it = m_aMessageQueue.erase(it);
+        }
+        else
+            it++;
+    }
+}
+
+void JSDialogNotifyIdle::dropUpdatesCarriedByFullUpdate()
+{
+    DBG_TESTSOLARMUTEX();
+
+    // The full update of a dialog dumps its content window. Every builder of the dialog has a
+    // notify idle with the same content window.
+    if (m_sTypeOfJSON != "dialog" || !m_aContentWindow || m_aContentWindow->isDisposed())
+        return;
+
+    // As in jsdialog::DiscardQueuedMessages, the idles are listed with the set locked, and the
+    // dropped messages are released once all are taken.
+    std::vector<JSDialogNotifyIdle*> aIdles;
+    {
+        LiveNotifyIdles& rLiveNotifyIdles = GetLiveNotifyIdles();
+        std::scoped_lock aGuard(rLiveNotifyIdles.maMutex);
+        aIdles.assign(rLiveNotifyIdles.maIdles.begin(), rLiveNotifyIdles.maIdles.end());
+    }
+
+    std::deque<JSDialogMessageInfo> aDropped;
+    for (JSDialogNotifyIdle* pIdle : aIdles)
+    {
+        if (pIdle != this && pIdle->m_sTypeOfJSON == m_sTypeOfJSON
+            && pIdle->m_aContentWindow == m_aContentWindow)
+            pIdle->takeCarriedByDumpOf(*m_aContentWindow, aDropped);
+    }
+
+    // The full update now carries the state of the dropped messages, so it is sent even when it
+    // equals the last message sent.
+    if (!aDropped.empty())
+        m_LastNotificationMessage.clear();
+}
+
 OString JSDialogNotifyIdle::generateFullUpdate() const
 {
     if (!m_aContentWindow || m_aContentWindow->isDisposed() || !m_aNotifierWindow)
@@ -481,6 +531,7 @@ void JSDialogSender::sendFullUpdate(bool bForce)
         mpIdleNotify->forceUpdate();
 
     mpIdleNotify->sendMessage(jsdialog::MessageType::FullUpdate, VclPtr<vcl::Window>(nullptr));
+    mpIdleNotify->dropUpdatesCarriedByFullUpdate();
     mpIdleNotify->Start();
 }
 

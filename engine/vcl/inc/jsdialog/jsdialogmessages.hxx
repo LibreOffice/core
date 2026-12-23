@@ -111,6 +111,9 @@ public:
     /// them. The next message is sent only when it differs from the one sent last.
     std::deque<JSDialogMessageInfo> takeQueued();
     void forceUpdate();
+    /// Drops the widget updates and redraws that the full update of this dialog carries from the
+    /// queues of the other notify idles of the same dialog, such as those of its tab pages.
+    void dropUpdatesCarriedByFullUpdate();
     template <class VclType>
     void sendMessage(const jsdialog::MessageType eType, const VclPtr<VclType>& pTarget,
                      std::unique_ptr<jsdialog::ActionDataMap> pData = nullptr);
@@ -118,6 +121,8 @@ public:
 private:
     void send(const OString& sMsg);
     static bool isCarriedByDumpOf(const JSDialogMessageInfo& rMessage, const vcl::Window& rWindow);
+    /// Moves the queued messages that a dump of rWindow carries to the end of rTaken.
+    void takeCarriedByDumpOf(const vcl::Window& rWindow, std::deque<JSDialogMessageInfo>& rTaken);
     OString generateFullUpdate() const;
     OString generateWidgetUpdate(const VclPtr<vcl::Window>& pWindow) const;
     OString generateRedrawMessage(const VclPtr<vcl::Window>& pWindow) const;
