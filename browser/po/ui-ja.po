@@ -8,9 +8,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0100\n"
-"PO-Revision-Date: 2026-12-23 15:04+0000\n"
-"Last-Translator: \"HI MI (coco)\" "
-"<mokacoro0301@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-23 15:05+0000\n"
+"Last-Translator: Shavazo <shavazo@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Japanese <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/ja/>\n"
 "Language: ja\n"
@@ -741,7 +740,7 @@ msgstr "その他"
 #: admin/src/integrator/AdminIntegratorSettings.ts:867
 #: src/control/Control.NotebookbarImpress.js:872
 msgid "Show Grid"
-msgstr ""
+msgstr "グリッドを表示"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:868
 msgid "Snap to grid"
@@ -753,7 +752,7 @@ msgstr "軸を同期する"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:870
 msgid "Empty Pages"
-msgstr ""
+msgstr "空のページ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:871
 msgid "Force Breaks"
@@ -767,11 +766,11 @@ msgstr "すべてのシート"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:873
 msgid "Content"
-msgstr ""
+msgstr "コンテンツ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:874
 msgid "Display"
-msgstr ""
+msgstr "ディスプレイ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:875
 msgid "Show Boundaries"
@@ -781,18 +780,18 @@ msgstr "境界線を表示する"
 #: src/control/Control.BackstageView.ts:1498
 #: src/control/backstage/TemplatesView.tsx:183
 msgid "Drawing"
-msgstr ""
+msgstr "描画"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:877
 #: src/control/Control.NotebookbarDraw.js:1284
 #: src/control/Control.NotebookbarDraw.js:1565
 #: src/control/Control.NotebookbarWriter.js:1334
 msgid "Page"
-msgstr ""
+msgstr "ページ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:878
 msgid "Fit to page"
-msgstr ""
+msgstr "ページに合わせる"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:879
 msgid "Tile pages"
@@ -800,7 +799,7 @@ msgstr "ページをタイル状に並べる"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:880
 msgid "Booklet"
-msgstr ""
+msgstr "ブックレット"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:881
 msgid "Booklet front"
@@ -812,7 +811,7 @@ msgstr "小冊子の裏面"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:883
 msgid "Page name"
-msgstr ""
+msgstr "ページ名"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:884
 #: src/control/Control.NotebookbarCalc.js:862
@@ -829,11 +828,11 @@ msgstr "時間"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:886
 msgid "Hidden pages"
-msgstr ""
+msgstr "非表示のページ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:887
 msgid "From printer setup"
-msgstr ""
+msgstr "プリンタのセットアップ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:888
 #: src/control/Control.BackstageView.ts:1497
@@ -849,13 +848,13 @@ msgstr "ノート:"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:890
 msgid "Handouts"
-msgstr ""
+msgstr "配付資料"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:891
 #: src/control/Control.NavigatorPanel.ts:227
 #: src/control/Control.TopToolbar.js:609
 msgid "Outline"
-msgstr ""
+msgstr "アウトライン"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:892
 msgid "Handout horizontal"
