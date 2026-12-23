@@ -5684,6 +5684,92 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testManageChangesExpandAcceptedChange
     CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
 }
 
+// COKit has no real modality, so a command that opens a dialog can run again for another place in the
+// document while that dialog is open. Then only the dialog for the new place stays open.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSameDialogForAnotherCellReplacesOpenOne)
+{
+    createDoc("empty.ods");
+    ScTestViewCallback aView;
+    lcl_selectRange(mxComponent, u"A2"_ustr);
+    // 30 mm is 1.18"
+    dispatchCommand(mxComponent, u".uno:RowHeight"_ustr,
+                    { comphelper::makePropertyValue(u"RowHeight"_ustr, sal_uInt16(3000)) });
+    Scheduler::ProcessEventsToIdle();
+
+    // Given the Row Height dialog for the first row,
+    lcl_selectRange(mxComponent, u"A1"_ustr);
+    dispatchCommand(mxComponent, u".uno:RowHeight"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    const OUString sFirstId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sFirstId.isEmpty());
+
+    // when the same command runs for the second row, which has another height,
+    lcl_selectRange(mxComponent, u"A2"_ustr);
+    dispatchCommand(mxComponent, u".uno:RowHeight"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+
+    // then only the new dialog is open, and it has the height of the second row. Without the
+    // accompanying fix in place, both dialogs were open.
+    CPPUNIT_ASSERT(!vcl::Window::FindKitWindow(sFirstId.toUInt64()));
+    const OUString sSecondId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sSecondId.isEmpty());
+    CPPUNIT_ASSERT(lcl_getOpenDialogId(sSecondId).isEmpty());
+    VclPtr<vcl::Window> pDialog = vcl::Window::FindKitWindow(sSecondId.toUInt64());
+    CPPUNIT_ASSERT(pDialog);
+    tools::JsonWriter aJsonWriter;
+    pDialog->DumpAsPropertyTree(aJsonWriter);
+    const OString aDialogJson = aJsonWriter.finishAndGetAsOString();
+    CPPUNIT_ASSERT_MESSAGE(aDialogJson.getStr(), aDialogJson.indexOf("1.18") >= 0);
+
+    StringMap aCancel{ { u"type"_ustr, u"responsebutton"_ustr },
+                       { u"cmd"_ustr, u"click"_ustr },
+                       { u"data"_ustr, OUString::number(RET_CANCEL) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sSecondId, u"cancel"_ustr, aCancel));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
+}
+
+// The Sort dialog marks the range that it sorts, and forgets that range when it is cancelled.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSortDialogStartedTwiceSorts)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTestViewCallback aView;
+    ScDocument* pDoc = pModelObj->GetDocument();
+    for (SCCOL nCol : { 0, 3 })
+    {
+        pDoc->SetValue(ScAddress(nCol, 0, 0), 3);
+        pDoc->SetValue(ScAddress(nCol, 1, 0), 1);
+        pDoc->SetValue(ScAddress(nCol, 2, 0), 2);
+    }
+
+    // Given a sheet where column A has been sorted already,
+    lcl_selectRange(mxComponent, u"A1:A3"_ustr);
+    dispatchCommand(mxComponent, u".uno:SortAscending"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(1.0, pDoc->GetValue(ScAddress(0, 0, 0)));
+
+    // when the Sort dialog starts twice for column D, as after a double click on its button,
+    lcl_selectRange(mxComponent, u"D1:D3"_ustr);
+    dispatchCommand(mxComponent, u".uno:DataSort"_ustr, {});
+    dispatchCommand(mxComponent, u".uno:DataSort"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    const OUString sDialogId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+    CPPUNIT_ASSERT(lcl_getOpenDialogId(sDialogId).isEmpty());
+
+    // then OK in the dialog that stays open sorts the column. Without the accompanying fix in
+    // place, the end of the older dialog had removed the range, and nothing was sorted.
+    StringMap aOk{ { u"type"_ustr, u"responsebutton"_ustr },
+                   { u"cmd"_ustr, u"click"_ustr },
+                   { u"data"_ustr, OUString::number(RET_OK) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"ok"_ustr, aOk));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
+    CPPUNIT_ASSERT_EQUAL(1.0, pDoc->GetValue(ScAddress(3, 0, 0)));
+    CPPUNIT_ASSERT_EQUAL(2.0, pDoc->GetValue(ScAddress(3, 1, 0)));
+    CPPUNIT_ASSERT_EQUAL(3.0, pDoc->GetValue(ScAddress(3, 2, 0)));
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

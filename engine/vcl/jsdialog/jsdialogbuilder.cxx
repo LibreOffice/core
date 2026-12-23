@@ -12,6 +12,7 @@
 #include <sal/log.hxx>
 #include <iconview.hxx>
 #include <customwidget.hxx>
+#include <vcl/dialoghelper.hxx>
 #include <vcl/menu.hxx>
 #include <vcl/settings.hxx>
 #include <vcl/svapp.hxx>
@@ -30,6 +31,7 @@
 #include <vcl/jsdialog/executor.hxx>
 #include <cppuhelper/supportsservice.hxx>
 
+#include <svdata.hxx>
 #include <window.h>
 #include <wizdlg.hxx>
 #include <jsdialog/enabled.hxx>
@@ -1039,6 +1041,55 @@ std::unique_ptr<weld::MessageDialog> JSInstanceBuilder::CreateMessageDialog(weld
     return std::make_unique<JSMessageDialog>(xMessageDialog, nullptr, true);
 }
 
+namespace
+{
+/// Whether both dialogs come from the same .ui file and belong to the same window. Each view has a
+/// window of its own, and so has each dialog that opens other dialogs. The help id starts with the
+/// path of the .ui file. A dialog that shows a single tab page has the help id of that page.
+bool isSameDialog(const ::Dialog& rDialog, const ::Dialog& rOther)
+{
+    return !rDialog.GetHelpId().isEmpty() && rDialog.GetHelpId() == rOther.GetHelpId()
+           && rDialog.get_id() == rOther.get_id() && rDialog.GetParent()
+           && rDialog.GetParent() == rOther.GetParent();
+}
+
+/// Cancels a dialog as when the user closes it in the client, and first the dialogs opened from it.
+void cancelDialog(void* pInstance, void*)
+{
+    VclPtr<::Dialog> pDialog = static_cast<::Dialog*>(pInstance);
+    // A dialog that waits for the answer of a message box has to stay until it has that.
+    if (vcl::IsBlockedBySyncDialog(pDialog))
+        return;
+
+    std::vector<VclPtr<::Dialog>> aDialogs;
+    for (const VclPtr<::Dialog>& pOpen : ImplGetSVData()->mpWinData->mpExecuteDialogs)
+        if (pDialog->IsWindowOrChild(pOpen, true))
+            aDialogs.push_back(pOpen);
+
+    const StringMap aClose{ { u"type"_ustr, u"dialog"_ustr }, { u"cmd"_ustr, u"close"_ustr } };
+    for (auto it = aDialogs.rbegin(); it != aDialogs.rend(); ++it)
+    {
+        if (!(*it)->isDisposed())
+            jsdialog::ExecuteAction(OUString::number((*it)->GetKitWindowId()), u"__DIALOG__"_ustr,
+                                    aClose);
+    }
+}
+
+/// Cancels the dialog that is open already and is the same as rNewDialog, with the dialogs opened
+/// from it. COKit has no real modality, so the user can go on in the document while a dialog is
+/// open, and open the dialog again for another place there. The end handler of the older dialog runs
+/// after the caller has returned, as when the user cancels the dialog.
+void cancelSameOpenDialog(const ::Dialog& rNewDialog)
+{
+    for (const VclPtr<::Dialog>& pOpen : ImplGetSVData()->mpWinData->mpExecuteDialogs)
+    {
+        if (pOpen != &rNewDialog && !pOpen->isDisposed() && pOpen->IsInExecute()
+            && isSameDialog(*pOpen, rNewDialog))
+            pOpen->PostUserEvent(LINK_NONMEMBER(pOpen.get(), cancelDialog));
+    }
+}
+}
+
 JSDialog::JSDialog(JSDialogSender* pSender, ::Dialog* pDialog, SalInstanceBuilder* pBuilder,
                    bool bTakeOwnership)
     : JSWidget<SalInstanceDialog, ::Dialog>(pSender, pDialog, pBuilder, bTakeOwnership)
@@ -1092,6 +1143,8 @@ bool JSDialog::runAsync(std::shared_ptr<weld::DialogController> const& rxOwner,
                         const std::function<void(sal_Int32)>& rEndDialogFn)
 {
     bool ret = SalInstanceDialog::runAsync(rxOwner, rEndDialogFn);
+    if (ret)
+        cancelSameOpenDialog(*m_xDialog);
     sendFullUpdate();
     return ret;
 }
@@ -1100,6 +1153,8 @@ bool JSDialog::runAsync(std::shared_ptr<Dialog> const& rxSelf,
                         const std::function<void(sal_Int32)>& func)
 {
     bool ret = SalInstanceDialog::runAsync(rxSelf, func);
+    if (ret)
+        cancelSameOpenDialog(*m_xDialog);
     sendFullUpdate();
     return ret;
 }
@@ -1115,6 +1170,8 @@ bool JSAssistant::runAsync(std::shared_ptr<weld::DialogController> const& rxOwne
                            const std::function<void(sal_Int32)>& rEndDialogFn)
 {
     bool ret = SalInstanceDialog::runAsync(rxOwner, rEndDialogFn);
+    if (ret)
+        cancelSameOpenDialog(*m_xDialog);
     sendFullUpdate();
     return ret;
 }
@@ -1123,6 +1180,8 @@ bool JSAssistant::runAsync(std::shared_ptr<Dialog> const& rxSelf,
                            const std::function<void(sal_Int32)>& func)
 {
     bool ret = SalInstanceDialog::runAsync(rxSelf, func);
+    if (ret)
+        cancelSameOpenDialog(*m_xDialog);
     sendFullUpdate();
     return ret;
 }

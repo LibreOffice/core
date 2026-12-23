@@ -38,6 +38,7 @@ class TransferableDataHelper;
 class TransferableClipboardListener;
 class AbstractScLinkedAreaDlg;
 class ScTransferObj;
+class ScAsyncTabController;
 class ScTabViewShell;
 namespace com::sun::star::datatransfer { class XTransferable2; }
 
@@ -47,6 +48,8 @@ struct CellShell_Impl
                                     m_xClipEvtLstnr;
     VclPtr<AbstractScLinkedAreaDlg> m_pLinkedDlg;
     SfxRequest*                     m_pRequest;
+    /// The Sort dialog that was started last.
+    std::weak_ptr<ScAsyncTabController> m_xSortDialog;
 
     CellShell_Impl();
     ~CellShell_Impl();

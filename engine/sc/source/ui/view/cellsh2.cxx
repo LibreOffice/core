@@ -602,9 +602,10 @@ void ScCellShell::ExecuteDB( SfxRequest& rReq )
                             ScAbstractDialogFactory* pFact = ScAbstractDialogFactory::Create();
                             std::shared_ptr<ScAsyncTabController> pDlg(pFact->CreateScSortDlg(pTabViewShell->GetFrameWeld(),  &aArgSet));
                             pDlg->SetCurPageId(u"criteria"_ustr);  // 1=sort field tab  2=sort options tab
+                            pImpl->m_xSortDialog = pDlg;
 
                             VclAbstractDialog::AsyncContext aContext;
-                            aContext.maEndDialogFn = [pDlg, &rData, pTabViewShell](sal_Int32 nResult)
+                            aContext.maEndDialogFn = [this, pDlg, &rData, pTabViewShell](sal_Int32 nResult)
                                 {
                                     if ( nResult == RET_OK )
                                     {
@@ -660,8 +661,9 @@ void ScCellShell::ExecuteDB( SfxRequest& rReq )
 
                                         aRequest.Done();
                                     }
-                                    else
+                                    else if (pImpl->m_xSortDialog.lock() == pDlg)
                                     {
+                                        // Otherwise a later Sort dialog uses the range by now.
                                         rData.GetDocShell()->CancelAutoDBRange();
                                     }
                                 };

@@ -38,6 +38,7 @@
 
 #include <svl/stritem.hxx>
 #include <sfx2/dispatch.hxx>
+#include <sfx2/frame.hxx>
 
 #include "mgetempl.hxx"
 
@@ -366,9 +367,16 @@ bool SfxManageStyleSheetPage::Execute_Impl(
 
     pItems[ nCount++ ] = nullptr;
 
+    // The dialog that has this page is the parent of the dialog that the command opens.
+    cpo::uno::Any aAny(GetFrameWeld()->GetXWindow());
+    SfxUnoAnyItem aDialogParent(SID_DIALOG_PARENT, aAny);
+    const SfxPoolItem* pInternalItems[ 2 ];
+    pInternalItems[ 0 ] = &aDialogParent;
+    pInternalItems[ 1 ] = nullptr;
+
     const SfxPoolItemHolder aResult(rDispatcher.Execute(
         nId, SfxCallMode::SYNCHRON,
-        pItems ));
+        pItems, 0, pInternalItems ));
 
     return aResult.is();
 }

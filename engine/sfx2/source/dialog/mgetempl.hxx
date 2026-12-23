@@ -79,7 +79,7 @@ class SfxManageStyleSheetPage final : public SfxTabPage
     virtual bool        FillItemSet(SfxItemSet *) override;
     virtual void        Reset(const SfxItemSet *) override;
 
-    static bool    Execute_Impl( sal_uInt16 nId, const OUString& rStr, sal_uInt16 nFamily );
+    bool                Execute_Impl( sal_uInt16 nId, const OUString& rStr, sal_uInt16 nFamily );
     virtual void        ActivatePage(const SfxItemSet &) override;
     virtual DeactivateRC DeactivatePage(SfxItemSet *) override;
 
