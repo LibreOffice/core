@@ -344,9 +344,9 @@ ICU_DATA_TARBALL := icu4c-79.1-data.zip
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-JAVA_WEBSOCKET_SHA256SUM := f3ce29efde338707241d47ab4784b19a1e3658bfa0564b5bc5f80c27e5118728
+JAVA_WEBSOCKET_SHA256SUM := 01d84db581aaf97c0692ab842ddbcc685f93cf8040eb4f38e2a3d74847bf42da
 # please also adjust the version in ridljar/pom.libreoffice.xml
-JAVA_WEBSOCKET_TARBALL := Java-WebSocket-1.6.0.tar.gz
+JAVA_WEBSOCKET_TARBALL := Java-WebSocket-1.6.1.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts

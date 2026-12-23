@@ -107,12 +107,17 @@ diff -ru a/src/main/java/org/java_websocket/drafts/Draft_6455.java b/src/main/ja
  
    /**
     * Attribute for the used extension in this draft
-@@ -263,7 +263,7 @@
+@@ -270,11 +270,11 @@
        throws InvalidHandshakeException {
      int v = readVersion(handshakedata);
      if (v != 13) {
 -      log.trace("acceptHandshakeAsServer - Wrong websocket version.");
 +      log.fine("acceptHandshakeAsServer - Wrong websocket version.");
+       return HandshakeState.NOT_MATCHED;
+     }
+     if (!basicAccept(handshakedata)) {
+-      log.trace("acceptHandshakeAsServer - Missing/wrong upgrade or connection in handshake.");
++      log.fine("acceptHandshakeAsServer - Missing/wrong upgrade or connection in handshake.");
        return HandshakeState.NOT_MATCHED;
      }
      HandshakeState extensionState = HandshakeState.NOT_MATCHED;
@@ -336,7 +341,21 @@ diff -ru a/src/main/java/org/java_websocket/server/WebSocketServer.java b/src/ma
  
    /**
     * Holds the list of active WebSocket connections. "Active" means WebSocket handshake is complete
-@@ -611,7 +610,7 @@
+@@ -633,11 +632,11 @@
+       try {
+         onStart();
+       } catch (Exception e) {
+-        log.error("Exception in onStart", e);
++        log.severe("Exception in onStart" + " : " + e);
+         try {
+           onError(null, e);
+         } catch (Exception ex2) {
+-          log.error("Exception in onError while handling onStart", ex2);
++          log.severe("Exception in onError while handling onStart" + " : " + ex2);
+         }
+       }
+     } catch (IOException ex) {
+@@ -679,7 +678,7 @@
        try {
          selector.close();
        } catch (IOException e) {
@@ -345,7 +364,7 @@ diff -ru a/src/main/java/org/java_websocket/server/WebSocketServer.java b/src/ma
          onError(null, e);
        }
      }
-@@ -619,7 +618,7 @@
+@@ -687,7 +686,7 @@
        try {
          server.close();
        } catch (IOException e) {
@@ -354,7 +373,7 @@ diff -ru a/src/main/java/org/java_websocket/server/WebSocketServer.java b/src/ma
          onError(null, e);
        }
      }
-@@ -677,13 +676,13 @@
+@@ -746,17 +745,17 @@
          } catch (IOException e) {
            // there is nothing that must be done here
          }
@@ -367,19 +386,57 @@ diff -ru a/src/main/java/org/java_websocket/server/WebSocketServer.java b/src/ma
    private void handleFatal(WebSocket conn, Exception e) {
 -    log.error("Shutdown due to fatal error", e);
 +    log.severe("Shutdown due to fatal error" + " : " + e);
-     onError(conn, e);
+     try {
+       onError(conn, e);
+     } catch (Exception ex2) {
+-      log.error("Exception in onError while handling fatal error", ex2);
++      log.severe("Exception in onError while handling fatal error" + " : " + ex2);
+     }
  
      String causeMessage = e.getCause() != null ? " caused by " + e.getCause().getClass().getName() : "";
-@@ -692,7 +691,7 @@
+@@ -765,11 +764,11 @@
        stop(0, errorMessage);
      } catch (InterruptedException e1) {
        Thread.currentThread().interrupt();
 -      log.error("Interrupt during stop", e);
 +      log.severe("Interrupt during stop" + " : " + e);
-       onError(null, e1);
+       try {
+         onError(null, e1);
+       } catch (Exception ex2) {
+-        log.error("Exception in onError while handling interrupt during stop", ex2);
++        log.severe("Exception in onError while handling interrupt during stop" + " : " + ex2);
+       }
      }
  
-@@ -760,8 +759,8 @@
+@@ -801,11 +800,11 @@
+       try {
+         onOpen(conn, (ClientHandshake) handshake);
+       } catch (Exception e) {
+-        log.error("Exception in onOpen", e);
++        log.severe("Exception in onOpen" + " : " + e);
+         try {
+           onError(conn, e);
+         } catch (Exception ex2) {
+-          log.error("Exception in onError while handling onOpen", ex2);
++          log.severe("Exception in onError while handling onOpen" + " : " + ex2);
+         }
+       }
+     }
+@@ -819,11 +818,11 @@
+         try {
+           onClose(conn, code, reason, remote);
+         } catch (Exception e) {
+-          log.error("Exception in onClose", e);
++          log.severe("Exception in onClose" + " : " + e);
+           try {
+             onError(conn, e);
+           } catch (Exception ex2) {
+-            log.error("Exception in onError while handling onClose", ex2);
++            log.severe("Exception in onError while handling onClose" + " : " + ex2);
+           }
+         }
+       }
+@@ -855,8 +854,8 @@
          removed = this.connections.remove(ws);
        } else {
          //Don't throw an assert error if the ws is not in the list. e.g. when the other endpoint did not send any handshake. see #512
@@ -390,7 +447,16 @@ diff -ru a/src/main/java/org/java_websocket/server/WebSocketServer.java b/src/ma
              ws);
        }
      }
-@@ -1065,7 +1064,7 @@
+@@ -888,7 +887,7 @@
+     try {
+       onError(conn, ex);
+     } catch (Exception ex2) {
+-      log.error("Exception in onError", ex2);
++      log.severe("Exception in onError" + " : " + ex2);
+     }
+   }
+ 
+@@ -1164,7 +1163,7 @@
        setUncaughtExceptionHandler(new UncaughtExceptionHandler() {
          @Override
          public void uncaughtException(Thread t, Throwable e) {
@@ -399,7 +465,7 @@ diff -ru a/src/main/java/org/java_websocket/server/WebSocketServer.java b/src/ma
          }
        });
      }
-@@ -1089,11 +1088,11 @@
+@@ -1188,11 +1187,11 @@
        } catch (InterruptedException e) {
          Thread.currentThread().interrupt();
        } catch (VirtualMachineError | ThreadDeath | LinkageError e) {
@@ -413,7 +479,7 @@ diff -ru a/src/main/java/org/java_websocket/server/WebSocketServer.java b/src/ma
          if (ws != null) {
            Exception exception = new Exception(e);
            onWebsocketError(ws, exception);
-@@ -1113,7 +1112,7 @@
+@@ -1212,7 +1211,7 @@
        try {
          ws.decode(buf);
        } catch (Exception e) {
@@ -529,7 +595,7 @@ diff -ru a/src/main/java/org/java_websocket/SSLSocketChannel.java b/src/main/jav
 diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/org/java_websocket/WebSocketImpl.java
 --- a/src/main/java/org/java_websocket/WebSocketImpl.java	2023-07-20 21:24:05.000000000 +0100
 +++ b/src/main/java/org/java_websocket/WebSocketImpl.java	2023-08-30 12:12:26.045577651 +0100
-@@ -61,8 +61,8 @@
+@@ -62,8 +62,8 @@
  import org.java_websocket.protocols.IProtocol;
  import org.java_websocket.server.WebSocketServer.WebSocketWorker;
  import org.java_websocket.util.Charsetfunctions;
@@ -540,7 +606,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
  
  /**
   * Represents one end (client or server) of a single WebSocketImpl connection. Takes care of the
-@@ -95,7 +95,7 @@
+@@ -99,7 +99,7 @@
     *
     * @since 1.4.0
     */
@@ -549,7 +615,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
  
    /**
     * Queue of buffers that need to be sent to the client.
-@@ -224,8 +224,8 @@
+@@ -228,8 +227,8 @@
     */
    public void decode(ByteBuffer socketBuffer) {
      assert (socketBuffer.hasRemaining());
@@ -560,7 +626,16 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
                (socketBuffer.remaining() > 1000 ? "too big to display"
                        : new String(socketBuffer.array(), socketBuffer.position(), socketBuffer.remaining())));
      }
-@@ -280,7 +280,7 @@
+@@ -272,7 +272,7 @@
+       socketBuffer = tmpHandshakeBytes;
+     }
+     if (socketBuffer.remaining() > MAX_HANDSHAKE_SIZE) {
+-      log.trace("Closing due to handshake exceeding {} bytes", MAX_HANDSHAKE_SIZE);
++      log.fine("Closing due to handshake exceeding {} bytes" + " : " + MAX_HANDSHAKE_SIZE);
+       flushAndClose(CloseFrame.TOOBIG, "handshake exceeds maximum size", false);
+       return false;
+     }
+@@ -289,7 +289,7 @@
                  socketBuffer.reset();
                  Handshakedata tmphandshake = d.translateHandshake(socketBuffer);
                  if (!(tmphandshake instanceof ClientHandshake)) {
@@ -569,7 +644,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
                    closeConnectionDueToWrongHandshake(
                        new InvalidDataException(CloseFrame.PROTOCOL_ERROR, "wrong http function"));
                    return false;
-@@ -293,11 +293,11 @@
+@@ -302,11 +302,11 @@
                    try {
                      response = wsl.onWebsocketHandshakeReceivedAsServer(this, d, handshake);
                    } catch (InvalidDataException e) {
@@ -583,7 +658,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
                      wsl.onWebsocketError(this, e);
                      closeConnectionDueToInternalServerError(e);
                      return false;
-@@ -313,7 +313,7 @@
+@@ -322,7 +322,7 @@
                }
              }
              if (draft == null) {
@@ -592,7 +667,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
                closeConnectionDueToWrongHandshake(
                    new InvalidDataException(CloseFrame.PROTOCOL_ERROR, "no draft matches"));
              }
-@@ -322,7 +322,7 @@
+@@ -331,7 +331,7 @@
              // special case for multiple step handshakes
              Handshakedata tmphandshake = draft.translateHandshake(socketBuffer);
              if (!(tmphandshake instanceof ClientHandshake)) {
@@ -601,7 +676,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
                flushAndClose(CloseFrame.PROTOCOL_ERROR, "wrong http function", false);
                return false;
              }
-@@ -333,7 +333,7 @@
+@@ -342,7 +342,7 @@
                open(handshake);
                return true;
              } else {
@@ -610,7 +685,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
                close(CloseFrame.PROTOCOL_ERROR, "the handshake did finally not match");
              }
              return false;
-@@ -342,7 +342,7 @@
+@@ -351,7 +351,7 @@
            draft.setParseMode(role);
            Handshakedata tmphandshake = draft.translateHandshake(socketBuffer);
            if (!(tmphandshake instanceof ServerHandshake)) {
@@ -619,7 +694,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
              flushAndClose(CloseFrame.PROTOCOL_ERROR, "wrong http function", false);
              return false;
            }
-@@ -352,11 +352,11 @@
+@@ -361,11 +361,11 @@
              try {
                wsl.onWebsocketHandshakeReceivedAsClient(this, handshakerequest, handshake);
              } catch (InvalidDataException e) {
@@ -633,7 +708,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
                wsl.onWebsocketError(this, e);
                flushAndClose(CloseFrame.NEVER_CONNECTED, e.getMessage(), false);
                return false;
-@@ -364,12 +364,12 @@
+@@ -373,12 +373,12 @@
              open(handshake);
              return true;
            } else {
@@ -648,7 +723,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
          close(e);
        }
      } catch (IncompleteHandshakeException e) {
-@@ -398,24 +398,24 @@
+@@ -407,24 +407,24 @@
      try {
        frames = draft.translateFrame(socketBuffer);
        for (Framedata f : frames) {
@@ -678,7 +753,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
        Exception exception = new Exception(e);
        wsl.onWebsocketError(this, exception);
        String errorMessage = "Got error " + e.getClass().getName();
-@@ -491,7 +491,7 @@
+@@ -500,7 +500,7 @@
                sendFrame(closeFrame);
              }
            } catch (InvalidDataException e) {
@@ -687,7 +762,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
              wsl.onWebsocketError(this, e);
              flushAndClose(CloseFrame.ABNORMAL_CLOSE, "generated frame is invalid", false);
            }
-@@ -551,9 +551,9 @@
+@@ -560,9 +560,9 @@
          channel.close();
        } catch (IOException e) {
          if (e.getMessage() != null && e.getMessage().equals("Broken pipe")) {
@@ -699,7 +774,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
            wsl.onWebsocketError(this, e);
          }
        }
-@@ -601,7 +601,7 @@
+@@ -610,7 +610,7 @@
      try {
        wsl.onWebsocketClosing(this, code, message, remote);
      } catch (RuntimeException e) {
@@ -708,7 +783,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
        wsl.onWebsocketError(this, e);
      }
      if (draft != null) {
-@@ -678,7 +678,7 @@
+@@ -687,7 +687,7 @@
      }
      ArrayList<ByteBuffer> outgoingFrames = new ArrayList<>();
      for (Framedata f : frames) {
@@ -717,7 +792,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
        outgoingFrames.add(draft.createBinaryFrame(f));
      }
      write(outgoingFrames);
-@@ -729,7 +729,7 @@
+@@ -738,7 +738,7 @@
        // Stop if the client code throws an exception
        throw new InvalidHandshakeException("Handshake data rejected by client.");
      } catch (RuntimeException e) {
@@ -726,7 +801,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
        wsl.onWebsocketError(this, e);
        throw new InvalidHandshakeException("rejected because of " + e);
      }
-@@ -739,8 +739,8 @@
+@@ -748,8 +748,8 @@
    }
  
    private void write(ByteBuffer buf) {
@@ -737,7 +812,7 @@ diff -ru a/src/main/java/org/java_websocket/WebSocketImpl.java b/src/main/java/o
  
      outQueue.add(buf);
      wsl.onWriteDemand(this);
-@@ -760,7 +760,7 @@
+@@ -769,7 +769,7 @@
    }
  
    private void open(Handshakedata d) {
