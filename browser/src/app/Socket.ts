@@ -1393,7 +1393,12 @@ class Socket {
 
 		this._logSocket('INCOMING', textMsg);
 
-		const command = this.parseServerCmd(textMsg);
+		// Only a few kinds of message read the parsed command, so it is parsed when first read.
+		let parsedCommand: ServerCommand | undefined;
+		const getCommand = (): ServerCommand => {
+			if (!parsedCommand) parsedCommand = this.parseServerCmd(textMsg);
+			return parsedCommand;
+		};
 
 		if (textMsg.startsWith('coolserver ')) {
 			if (this._onCoolServerMsg(textMsg)) {
@@ -1503,15 +1508,17 @@ class Socket {
 			SignInPage.hide();
 			return;
 		} else if (textMsg.startsWith('error:')) {
-			if (this._onErrorMsg(textMsg, command)) return;
+			if (this._onErrorMsg(textMsg, getCommand())) return;
 		} else if (textMsg.startsWith('fontsmissing:')) {
-			this._onFontsMissing(textMsg, command);
-		} else if (textMsg.startsWith('info:') && command.errorCmd === 'socket') {
-			this._onInfoMsg(textMsg, command);
+			this._onFontsMissing(textMsg, getCommand());
+		} else if (
+			textMsg.startsWith('info:') &&
+			getCommand().errorCmd === 'socket'
+		) {
+			this._onInfoMsg(textMsg, getCommand());
 		} else if (textMsg.startsWith('pong ') && this._map._debug.pingOn) {
-			this._map._debug.reportPong(
-				command.rendercount ? command.rendercount : 0,
-			);
+			const rendercount = getCommand().rendercount;
+			this._map._debug.reportPong(rendercount ? rendercount : 0);
 		} else if (textMsg.startsWith('serverloadtimings: ')) {
 			this._onServerLoadTimingsMsg(
 				textMsg.substring('serverloadtimings: '.length),
@@ -1521,11 +1528,11 @@ class Socket {
 			textMsg.startsWith('saveas:') ||
 			textMsg.startsWith('renamefile:')
 		) {
-			this._renameOrSaveAsCallback(textMsg, command);
+			this._renameOrSaveAsCallback(textMsg, getCommand());
 		} else if (textMsg.startsWith('exportas:')) {
-			this._exportAsCallback(command);
+			this._exportAsCallback(getCommand());
 		} else if (textMsg.startsWith('warn:')) {
-			this._onWarnMsg(textMsg, command);
+			this._onWarnMsg(textMsg, getCommand());
 		} else if (window.ThisIsAnApp && textMsg.startsWith('mobile:')) {
 			// allow passing some events easily from the mobile app
 			const mobileEvent = textMsg.substring('mobile: '.length);
