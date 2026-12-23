@@ -38,6 +38,8 @@ window.L.Control.DocumentNameInput = window.L.Control.extend({
 
 		map.on('doclayerinit', this.onDocLayerInit, this);
 		map.on('wopiprops', this.onWopiProps, this);
+		map.on('documentready loadgivenup', this._onLoadEnded, this);
+		map.on('error warn', this._onLoadProblem, this);
 	},
 
 	// A document name is a single name. A host is free to take the name it is
@@ -155,9 +157,11 @@ window.L.Control.DocumentNameInput = window.L.Control.extend({
 	},
 
 	// Put the name field back to the state the current permissions allow, after a
-	// progress bar or a loading animation took it over.
+	// progress bar or a loading animation took it over. It stays disabled while the
+	// loading bar shows.
 	restoreDocumentNameInput: function () {
-		if (this._canEditDocumentName()) this.enableDocumentNameInput();
+		if (!this._isLoadingBarShown() && this._canEditDocumentName())
+			this.enableDocumentNameInput();
 		else this.disableDocumentNameInput();
 	},
 
@@ -249,10 +253,6 @@ window.L.Control.DocumentNameInput = window.L.Control.extend({
 			window.L.control.attachTooltipEventListener(input, this.map);
 		}
 
-		// A rename ends with the renamed document loading, and that load brings these
-		// properties along, so the loading bar has nothing left to report.
-		this.loadingBar.style.display = 'none';
-
 		this.restoreDocumentNameInput();
 	},
 
@@ -276,8 +276,28 @@ window.L.Control.DocumentNameInput = window.L.Control.extend({
 	},
 
 	hideLoadingAnimation: function () {
-		this.restoreDocumentNameInput();
 		this.loadingBar.style.display = 'none';
+		this.restoreDocumentNameInput();
+	},
+
+	_isLoadingBarShown: function () {
+		return this.loadingBar.style.display === 'block';
+	},
+
+	// A rename ends with the renamed document loaded again, or with the load given up.
+	_onLoadEnded: function () {
+		if (this._isLoadingBarShown()) this.hideLoadingAnimation();
+	},
+
+	// A problem reported while the renamed document loads can be the end of that load, so the
+	// loading bar stops and leaves the message to tell the user what happened. The warning about
+	// opening an external link says nothing about the load, and a document that is still
+	// unloading is asked for again.
+	_onLoadProblem: function (e) {
+		const loadGoesOn =
+			e.cmd === 'openlink' ||
+			(e.cmd === 'load' && e.kind && e.kind.startsWith('docunloading'));
+		if (!loadGoesOn && this._isLoadingBarShown()) this.hideLoadingAnimation();
 	},
 
 	_getMaxAvailableWidth: function () {

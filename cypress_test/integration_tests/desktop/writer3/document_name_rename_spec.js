@@ -92,4 +92,81 @@ describe(['tagdesktop'], 'Document rename', function() {
 			expect(sent.length, 'rename requests').to.equal(1);
 		});
 	});
+
+	// A host may answer RenameFile with the new name only, so the server sends an empty url.
+	function receiveRenameWithoutUrl() {
+		cy.getFrameWindow().then(function(win) {
+			win.app.socket._onMessage({ textMsg: 'renamefile: filename=renamed.odt url=' });
+		});
+		cy.cGet('#document-name-input-loading-bar').should('be.visible');
+	}
+
+	it('the loading bar shows until the renamed document has loaded again', function() {
+		receiveRenameWithoutUrl();
+
+		cy.getFrameWindow().then(function(win) {
+			var bar = win.document.getElementById('document-name-input-loading-bar');
+			var input = win.document.getElementById('document-name-input');
+			win.__duringLoad = [];
+			// The document properties arrive after the wait before the reload, and before the
+			// document has loaded.
+			win.app.map.once('wopiprops', function() {
+				win.setTimeout(function() {
+					win.__duringLoad.push({ bar: bar.style.display, disabled: input.disabled });
+				}, 0);
+			});
+			win.app.socket._onMessage({ textMsg: 'close: reloadafterrename' });
+		});
+
+		cy.cGet('#document-name-input-loading-bar').should('not.be.visible');
+		cy.cGet('#document-name-input').should('have.class', 'editable');
+		cy.getFrameWindow().then(function(win) {
+			expect(win.__duringLoad).to.deep.equal([{ bar: 'block', disabled: true }]);
+		});
+	});
+
+	it('the loading bar stays when a report does not end the load', function() {
+		receiveRenameWithoutUrl();
+
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.fire('warn', { url: 'https://example.com', map: win.app.map, cmd: 'openlink' });
+			win.app.map.fire('error', { cmd: 'load', kind: 'docunloading' });
+		});
+
+		cy.cGet('#document-name-input-loading-bar').should('be.visible');
+	});
+
+	it('the loading bar stops when the user cancels the password dialog', function() {
+		receiveRenameWithoutUrl();
+
+		cy.getFrameWindow().then(function(win) {
+			win.app.socket._askForDocumentPassword('to-view', 'Document requires password to view.');
+		});
+		cy.cGet('#document-name-input-loading-bar').should('be.visible');
+		cy.cGet('#modal-dialog-password-popup').should('exist');
+		cy.cGet('#modal-dialog-password-popup #response-cancel').click();
+
+		cy.cGet('#document-name-input-loading-bar').should('not.be.visible');
+		cy.cGet('#document-name-input').should('have.class', 'editable');
+	});
+
+	it('the loading bar stops when the server ends the load without a message', function() {
+		receiveRenameWithoutUrl();
+
+		cy.getFrameWindow().then(function(win) {
+			win.app.socket._onMessage({ textMsg: 'error: cmd=internal kind=load' });
+		});
+
+		cy.cGet('#document-name-input-loading-bar').should('not.be.visible');
+	});
+
+	it('the loading bar stops when an error is reported', function() {
+		receiveRenameWithoutUrl();
+
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.fire('error', { msg: 'The document could not be loaded' });
+		});
+
+		cy.cGet('#document-name-input-loading-bar').should('not.be.visible');
+	});
 });

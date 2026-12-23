@@ -403,6 +403,7 @@ window.L.Map.WOPI = window.L.Handler.extend({
 
 		this._appLoaded = true;
 		this.sendDocumentLoaded();
+		this._map.fire('documentready');
 	},
 
 	// Naturally we set a CSP to catch badness, but check here as well.

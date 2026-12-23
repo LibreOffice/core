@@ -2183,6 +2183,7 @@ class Socket {
 			} else {
 				this._map.fire('postMessage', { msgId: 'UI_Cancel_Password' });
 				this._map.hideBusy();
+				this._map.fire('loadgivenup');
 			}
 		};
 
@@ -2204,11 +2205,43 @@ class Socket {
 		);
 	}
 
+	// Tells the user and the host that the document has a new name and is about to reload.
+	private _onFileRenamed(command: ServerCommand): void {
+		// The preview and the desktop apps have no document name field.
+		this._map.uiManager.documentNameInput?.showLoadingAnimation();
+		// A host may answer without a name. The reload then brings the name of the document.
+		if (!command.filename) return;
+		this._map['wopi'].onRenameFile(
+			this._withDocumentExtension(decodeURIComponent(command.filename)),
+		);
+		this._map.fire('postMessage', {
+			msgId: 'File_Rename',
+			args: {
+				NewName: command.filename,
+			},
+		});
+	}
+
+	// A rename keeps the extension of the document, and a host may leave it out of the new name.
+	private _withDocumentExtension(name: string): string {
+		const currentName = this._map['wopi'].BaseFileName || '';
+		const dot = currentName.lastIndexOf('.');
+		const extension = dot > 0 ? currentName.substring(dot) : '';
+		return name.toLowerCase().endsWith(extension.toLowerCase()) ?
+				name
+			:	name + extension;
+	}
+
 	private _renameOrSaveAsCallback(
 		textMsg: string,
 		command: ServerCommand,
 	): void {
 		this._map.hideBusy();
+
+		// The Url in the answer of the host to RenameFile is optional. Without one the document
+		// reloads from the address it already has.
+		if (textMsg.startsWith('renamefile:')) this._onFileRenamed(command);
+
 		if (
 			command !== undefined &&
 			command.url !== undefined &&
@@ -2241,17 +2274,7 @@ class Socket {
 			this._map.options.wopiSrc = docUrl;
 			window.wopiSrc = this._map.options.wopiSrc;
 
-			if (textMsg.startsWith('renamefile:')) {
-				this._map.uiManager.documentNameInput.showLoadingAnimation();
-				if (command.filename)
-					this._map['wopi'].onRenameFile(decodeURIComponent(command.filename));
-				this._map.fire('postMessage', {
-					msgId: 'File_Rename',
-					args: {
-						NewName: command.filename,
-					},
-				});
-			} else if (textMsg.startsWith('saveas:')) {
+			if (textMsg.startsWith('saveas:')) {
 				const accessToken = this._getParameterByName(url, 'access_token');
 				let accessTokenTtl = this._getParameterByName(url, 'access_token_ttl');
 				const noAuthHeader = this._getParameterByName(url, 'no_auth_header');
@@ -2768,7 +2791,6 @@ class Socket {
 				try {
 					// Activate and cancel timer and dialogs.
 					app.idleHandler._activate();
-					this._map.uiManager.documentNameInput.hideLoadingAnimation();
 				} catch (error) {
 					window.app.console.warn('Cannot activate map');
 				}
@@ -2994,6 +3016,7 @@ class Socket {
 			// Nothing to load again: stop asking for the document.
 			clearTimeout(this.timer);
 			this.timer = undefined;
+			this._map.fire('loadgivenup');
 			if (command.errorKind === 'diskfull') {
 				this._map.fire('error', {
 					msg: errorMessages.diskfull,
