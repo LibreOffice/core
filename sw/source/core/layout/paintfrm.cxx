@@ -7942,13 +7942,19 @@ void SwLayoutFrame::RefreshExtraData( const SwRect &rRect ) const
  * Determine the color, that is respectively will be drawn as background
  * for the page frame.
  * Using existing method SwFrame::GetBackgroundBrush to determine the color
- * that is set at the page frame respectively is parent. If none is found
- * return the global retouche color
+ * that is set at the page frame respectively is parent. If none is found,
+ * use white for PDF/printer output and the global retouche color otherwise.
  *
  * @return Color
  */
 Color SwPageFrame::GetDrawBackgroundColor() const
 {
+    const SwViewShell* pSh = getRootFrame()->GetCurrShell();
+    const bool bDocumentOutput
+        = pSh && (pSh->GetViewOptions()->IsPDFExport()
+                  || (pSh->GetOut() && pSh->GetOut()->GetOutDevType() == OUTDEV_PRINTER));
+    const Color aFallback(bDocumentOutput ? COL_WHITE : aGlobalRetoucheColor);
+
     const SvxBrushItem* pBrushItem;
     std::optional<Color> xDummyColor;
     SwRect aDummyRect;
@@ -7959,7 +7965,7 @@ Color SwPageFrame::GetDrawBackgroundColor() const
         if(aFillAttributes && aFillAttributes->isUsed())
         {
             // let SdrAllFillAttributesHelper do the average color calculation
-            return Color(aFillAttributes->getAverageColor(aGlobalRetoucheColor.getBColor()));
+            return Color(aFillAttributes->getAverageColor(aFallback.getBColor()));
         }
         else if(pBrushItem)
         {
@@ -7975,7 +7981,7 @@ Color SwPageFrame::GetDrawBackgroundColor() const
                 // #29105# when a graphic is set, it may be possible to calculate a single
                 // color which looks good in all places of the graphic. Since it is
                 // planned to have text edit on the overlay one day and the fallback
-                // to aGlobalRetoucheColor returns something useful, just use that
+                // to aFallback returns something useful, just use that
                 // for now.
             }
             else
@@ -7986,7 +7992,7 @@ Color SwPageFrame::GetDrawBackgroundColor() const
         }
     }
 
-    return aGlobalRetoucheColor;
+    return aFallback;
 }
 
 /**

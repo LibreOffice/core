@@ -15,6 +15,10 @@
 #include <boost/property_tree/json_parser.hpp>
 
 #include <com/sun/star/frame/XStorable.hpp>
+#include <com/sun/star/drawing/FillStyle.hpp>
+#include <com/sun/star/drawing/XDrawPage.hpp>
+#include <com/sun/star/drawing/XDrawPageSupplier.hpp>
+#include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
 #include <com/sun/star/text/XTextField.hpp>
@@ -46,6 +50,7 @@
 #include <vcl/scheduler.hxx>
 #include <vcl/vclevent.hxx>
 #include <vcl/BitmapReadAccess.hxx>
+#include <vcl/filter/PDFiumLibrary.hxx>
 #include <vcl/ITiledRenderable.hxx>
 #include <vcl/themecolors.hxx>
 #include <tools/json_writer.hxx>
@@ -3878,6 +3883,265 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSwitchingChartToDarkMode)
     CPPUNIT_ASSERT(nBlackPixels > 0);
     CPPUNIT_ASSERT(nWhitePixels > 0);
     CPPUNIT_ASSERT(nBlackPixels > nWhitePixels);
+}
+
+static OUString getPdfTextAndAssertFillColor(const OUString& rURL, const Color& rExpectedColor)
+{
+    std::shared_ptr<vcl::pdf::PDFium> pPDFium = vcl::pdf::PDFiumLibrary::get();
+    CPPUNIT_ASSERT(pPDFium);
+
+    SvFileStream aPDFFile(rURL, StreamMode::READ);
+    SvMemoryStream aMemory;
+    aMemory.WriteStream(aPDFFile);
+    std::unique_ptr<vcl::pdf::PDFiumDocument> pPdfDocument
+        = pPDFium->openDocument(aMemory.GetData(), aMemory.GetSize(), OString());
+    CPPUNIT_ASSERT(pPdfDocument);
+
+    OUString aText;
+    int nTextObjectCount = 0;
+    for (int nPage = 0; nPage < pPdfDocument->getPageCount(); ++nPage)
+    {
+        auto pPage = pPdfDocument->openPage(nPage);
+        CPPUNIT_ASSERT(pPage);
+        auto pTextPage = pPage->getTextPage();
+        CPPUNIT_ASSERT(pTextPage);
+        for (int nObject = 0; nObject < pPage->getObjectCount(); ++nObject)
+        {
+            auto pObject = pPage->getObject(nObject);
+            if (pObject->getType() != vcl::pdf::PDFPageObjectType::Text)
+                continue;
+
+            ++nTextObjectCount;
+            CPPUNIT_ASSERT_EQUAL(rExpectedColor, pObject->getFillColor());
+            aText += pObject->getText(pTextPage);
+        }
+    }
+    CPPUNIT_ASSERT(nTextObjectCount > 0);
+    return aText;
+}
+
+// Regressions for tdf#172906 and tdf#173040: automatic textbox text must
+// remain visible in the exported PDF, and normal paragraph text must remain.
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTdf172906Tdf173040DarkModeTextBoxPDF)
+{
+    if (!vcl::pdf::PDFiumLibrary::get())
+        return;
+
+    const bool bOriginalWhiteBackground = ThemeColors::UseOnlyWhiteDocBackground();
+    comphelper::ScopeGuard aRestore(
+        [bOriginalWhiteBackground]
+        { ThemeColors::SetUseOnlyWhiteDocBackground(bOriginalWhiteBackground); });
+    ThemeColors::SetUseOnlyWhiteDocBackground(false);
+    addDarkLightThemes(COL_BLACK, COL_WHITE);
+
+    SwXTextDocument* pXTextDocument = createDoc("tdf173040-black-background.odt");
+    CPPUNIT_ASSERT(pXTextDocument);
+
+    SwView* pView = getSwDocShell()->GetView();
+    uno::Reference<frame::XFrame> xFrame = pView->GetViewFrame().GetFrame().GetFrameInterface();
+    uno::Sequence<beans::PropertyValue> aPropertyValues = comphelper::InitPropertySequence({
+        { "NewTheme", uno::Any(u"Dark"_ustr) },
+    });
+    comphelper::dispatchCommand(u".uno:ChangeTheme"_ustr, xFrame, aPropertyValues);
+    CPPUNIT_ASSERT_EQUAL("S;Dark"_ostr, pXTextDocument->getViewRenderState());
+
+    uno::Sequence<css::beans::PropertyValue> aExportArgs{
+        comphelper::makePropertyValue(u"SynchronMode"_ustr, true),
+        comphelper::makePropertyValue(u"URL"_ustr, maTempFile.GetURL())
+    };
+    dispatchCommand(mxComponent, u".uno:ExportDirectToPDF"_ustr, aExportArgs);
+
+    OUString aPDFText = getPdfTextAndAssertFillColor(maTempFile.GetURL(), COL_BLACK);
+    CPPUNIT_ASSERT(aPDFText.indexOf(u"This is some usual text") >= 0);
+    CPPUNIT_ASSERT(aPDFText.indexOf(u"This is a text box") >= 0);
+}
+
+// The checked-background setting keeps the document color light for export.
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTdf172906CheckedBackgroundPDF)
+{
+    if (!vcl::pdf::PDFiumLibrary::get())
+        return;
+
+    const bool bOriginalWhiteBackground = ThemeColors::UseOnlyWhiteDocBackground();
+    comphelper::ScopeGuard aRestore(
+        [bOriginalWhiteBackground]
+        { ThemeColors::SetUseOnlyWhiteDocBackground(bOriginalWhiteBackground); });
+    ThemeColors::SetUseOnlyWhiteDocBackground(true);
+    addDarkLightThemes(COL_BLACK, COL_WHITE);
+
+    SwXTextDocument* pXTextDocument = createDoc("tdf173040-black-background.odt");
+    CPPUNIT_ASSERT(pXTextDocument);
+
+    SwView* pView = getSwDocShell()->GetView();
+    uno::Reference<frame::XFrame> xFrame = pView->GetViewFrame().GetFrame().GetFrameInterface();
+    uno::Sequence<beans::PropertyValue> aPropertyValues = comphelper::InitPropertySequence({
+        { "NewTheme", uno::Any(u"Dark"_ustr) },
+    });
+    comphelper::dispatchCommand(u".uno:ChangeTheme"_ustr, xFrame, aPropertyValues);
+    CPPUNIT_ASSERT_EQUAL("S;Dark"_ostr, pXTextDocument->getViewRenderState());
+
+    uno::Sequence<css::beans::PropertyValue> aExportArgs{
+        comphelper::makePropertyValue(u"SynchronMode"_ustr, true),
+        comphelper::makePropertyValue(u"URL"_ustr, maTempFile.GetURL())
+    };
+    dispatchCommand(mxComponent, u".uno:ExportDirectToPDF"_ustr, aExportArgs);
+
+    OUString aPDFText = getPdfTextAndAssertFillColor(maTempFile.GetURL(), COL_BLACK);
+    CPPUNIT_ASSERT(aPDFText.indexOf(u"This is a text box") >= 0);
+}
+
+static OUString getPdfTextAndAssertTargetFillColor(const OUString& rURL,
+                                                   std::u16string_view rTargetText,
+                                                   const Color& rTargetColor,
+                                                   const Color& rOtherColor)
+{
+    std::shared_ptr<vcl::pdf::PDFium> pPDFium = vcl::pdf::PDFiumLibrary::get();
+    CPPUNIT_ASSERT(pPDFium);
+
+    SvFileStream aPDFFile(rURL, StreamMode::READ);
+    SvMemoryStream aMemory;
+    aMemory.WriteStream(aPDFFile);
+    std::unique_ptr<vcl::pdf::PDFiumDocument> pPdfDocument
+        = pPDFium->openDocument(aMemory.GetData(), aMemory.GetSize(), OString());
+    CPPUNIT_ASSERT(pPdfDocument);
+
+    OUString aText;
+    int nTextObjectCount = 0;
+    bool bTargetFound = false;
+    for (int nPage = 0; nPage < pPdfDocument->getPageCount(); ++nPage)
+    {
+        auto pPage = pPdfDocument->openPage(nPage);
+        CPPUNIT_ASSERT(pPage);
+        auto pTextPage = pPage->getTextPage();
+        CPPUNIT_ASSERT(pTextPage);
+        for (int nObject = 0; nObject < pPage->getObjectCount(); ++nObject)
+        {
+            auto pObject = pPage->getObject(nObject);
+            if (pObject->getType() != vcl::pdf::PDFPageObjectType::Text)
+                continue;
+
+            ++nTextObjectCount;
+            OUString aObjectText = pObject->getText(pTextPage);
+            const bool bTarget = aObjectText.indexOf(rTargetText) >= 0;
+            if (bTarget)
+                bTargetFound = true;
+            CPPUNIT_ASSERT_EQUAL(bTarget ? rTargetColor : rOtherColor, pObject->getFillColor());
+            aText += aObjectText;
+        }
+    }
+    CPPUNIT_ASSERT(nTextObjectCount > 0);
+    CPPUNIT_ASSERT(bTargetFound);
+    return aText;
+}
+
+static void assertPdfPageCornerColor(const OUString& rURL, const Color& rExpectedColor)
+{
+    std::shared_ptr<vcl::pdf::PDFium> pPDFium = vcl::pdf::PDFiumLibrary::get();
+    CPPUNIT_ASSERT(pPDFium);
+
+    SvFileStream aPDFFile(rURL, StreamMode::READ);
+    SvMemoryStream aMemory;
+    aMemory.WriteStream(aPDFFile);
+    std::unique_ptr<vcl::pdf::PDFiumDocument> pPdfDocument
+        = pPDFium->openDocument(aMemory.GetData(), aMemory.GetSize(), OString());
+    CPPUNIT_ASSERT(pPdfDocument);
+    auto pPage = pPdfDocument->openPage(0);
+    CPPUNIT_ASSERT(pPage);
+
+    int nWidth = static_cast<int>(pPage->getWidth());
+    int nHeight = static_cast<int>(pPage->getHeight());
+    auto pBitmap = pPDFium->createBitmap(nWidth, nHeight, 0);
+    CPPUNIT_ASSERT(pBitmap);
+    pBitmap->renderPageBitmap(pPdfDocument.get(), pPage.get(), 0, 0, nWidth, nHeight);
+    Bitmap aBitmap = pBitmap->createBitmapFromBuffer();
+    BitmapScopedReadAccess pReadAccess(aBitmap);
+    CPPUNIT_ASSERT_EQUAL(rExpectedColor,
+                         Color(pReadAccess->GetPixel(nHeight - 8, nWidth - 8)));
+}
+
+// A real dark Writer page-style fill remains the exported page background and
+// keeps automatic textbox glyphs light (tdf#172906 and tdf#173040).
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTdf172906BlackPageStyleTextBoxPDF)
+{
+    if (!vcl::pdf::PDFiumLibrary::get())
+        return;
+
+    const bool bOriginalWhiteBackground = ThemeColors::UseOnlyWhiteDocBackground();
+    comphelper::ScopeGuard aRestore(
+        [bOriginalWhiteBackground]
+        { ThemeColors::SetUseOnlyWhiteDocBackground(bOriginalWhiteBackground); });
+    ThemeColors::SetUseOnlyWhiteDocBackground(false);
+    addDarkLightThemes(COL_BLACK, COL_WHITE);
+
+    SwXTextDocument* pXTextDocument = createDoc("tdf173040-black-background.odt");
+    CPPUNIT_ASSERT(pXTextDocument);
+
+    SwView* pView = getSwDocShell()->GetView();
+    uno::Reference<frame::XFrame> xFrame = pView->GetViewFrame().GetFrame().GetFrameInterface();
+    uno::Sequence<beans::PropertyValue> aPropertyValues = comphelper::InitPropertySequence({
+        { "NewTheme", uno::Any(u"Dark"_ustr) },
+    });
+    comphelper::dispatchCommand(u".uno:ChangeTheme"_ustr, xFrame, aPropertyValues);
+    CPPUNIT_ASSERT_EQUAL("S;Dark"_ostr, pXTextDocument->getViewRenderState());
+
+    uno::Reference<beans::XPropertySet> xPageStyle(
+        getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
+    xPageStyle->setPropertyValue(u"FillStyle"_ustr, uno::Any(drawing::FillStyle_SOLID));
+    xPageStyle->setPropertyValue(u"FillColor"_ustr, uno::Any(sal_Int32(0)));
+    xPageStyle->setPropertyValue(u"FillTransparence"_ustr, uno::Any(sal_Int16(0)));
+
+    uno::Sequence<css::beans::PropertyValue> aExportArgs{
+        comphelper::makePropertyValue(u"SynchronMode"_ustr, true),
+        comphelper::makePropertyValue(u"URL"_ustr, maTempFile.GetURL())
+    };
+    dispatchCommand(mxComponent, u".uno:ExportDirectToPDF"_ustr, aExportArgs);
+
+    assertPdfPageCornerColor(maTempFile.GetURL(), COL_BLACK);
+    OUString aPDFText = getPdfTextAndAssertTargetFillColor(
+        maTempFile.GetURL(), u"This is a text box", COL_WHITE, COL_WHITE);
+    CPPUNIT_ASSERT(aPDFText.indexOf(u"This is some usual text") >= 0);
+}
+
+// Automatic text on a truly dark textbox fill must remain light in the PDF.
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTdf173040DarkFillTextBoxPDF)
+{
+    if (!vcl::pdf::PDFiumLibrary::get())
+        return;
+
+    const bool bOriginalWhiteBackground = ThemeColors::UseOnlyWhiteDocBackground();
+    comphelper::ScopeGuard aRestore(
+        [bOriginalWhiteBackground]
+        { ThemeColors::SetUseOnlyWhiteDocBackground(bOriginalWhiteBackground); });
+    ThemeColors::SetUseOnlyWhiteDocBackground(false);
+    addDarkLightThemes(COL_BLACK, COL_WHITE);
+
+    SwXTextDocument* pXTextDocument = createDoc("tdf173040-black-background.odt");
+    CPPUNIT_ASSERT(pXTextDocument);
+
+    SwView* pView = getSwDocShell()->GetView();
+    uno::Reference<frame::XFrame> xFrame = pView->GetViewFrame().GetFrame().GetFrameInterface();
+    uno::Sequence<beans::PropertyValue> aPropertyValues = comphelper::InitPropertySequence({
+        { "NewTheme", uno::Any(u"Dark"_ustr) },
+    });
+    comphelper::dispatchCommand(u".uno:ChangeTheme"_ustr, xFrame, aPropertyValues);
+
+    uno::Reference<drawing::XDrawPageSupplier> xDrawPageSupplier(mxComponent, uno::UNO_QUERY);
+    uno::Reference<drawing::XDrawPage> xDrawPage = xDrawPageSupplier->getDrawPage();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xDrawPage->getCount());
+    uno::Reference<drawing::XShape> xShape(xDrawPage->getByIndex(0), uno::UNO_QUERY);
+    uno::Reference<beans::XPropertySet> xShapeProperties(xShape, uno::UNO_QUERY);
+    xShapeProperties->setPropertyValue(u"FillStyle"_ustr, uno::Any(drawing::FillStyle_SOLID));
+    xShapeProperties->setPropertyValue(u"FillColor"_ustr, uno::Any(sal_Int32(0)));
+
+    uno::Sequence<css::beans::PropertyValue> aExportArgs{
+        comphelper::makePropertyValue(u"SynchronMode"_ustr, true),
+        comphelper::makePropertyValue(u"URL"_ustr, maTempFile.GetURL())
+    };
+    dispatchCommand(mxComponent, u".uno:ExportDirectToPDF"_ustr, aExportArgs);
+
+    OUString aPDFText = getPdfTextAndAssertTargetFillColor(
+        maTempFile.GetURL(), u"This is a text box", COL_WHITE, COL_BLACK);
+    CPPUNIT_ASSERT(aPDFText.indexOf(u"This is some usual text") >= 0);
 }
 
 // Toggle chart into dark mode and print as pdf. The automatic text
