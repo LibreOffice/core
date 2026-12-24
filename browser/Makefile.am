@@ -18,6 +18,7 @@ TYPESCRIPT_JS_DIR = $(builddir)/typescript_js
 ENGINE_SRCDIR = $(abs_top_srcdir)/engine
 ENGINE_UI_XCU_DIR = $(ENGINE_SRCDIR)/officecfg/registry/data/org/openoffice/Office/UI
 UNO_GENERATED_STAMP = $(DIST_FOLDER)/.uno-l10n-generated.stamp
+UNO_SHORTCUTS = $(DIST_FOLDER)/src/unoshortcuts.json
 UNO_L10N_STAMP = $(DIST_FOLDER)/l10n/uno/.uno-l10n.stamp
 
 # The localization map files (localizations.json, help-localizations.json,
@@ -178,7 +179,7 @@ $(MOCHA_JS_DIR)/SourceDir.ts: Makefile
 
 # tsc can report a failure, but still create a .js and a second make attempt will succeed,
 # so if this returns an error then delete the target
-$(MOCHA_JS_DIR)/main.js: $(MOCHA_DIR)/main.ts $(wildcard $(MOCHA_DIR)/*.ts $(MOCHA_DIR)/*/*.ts) $(MOCHA_SRC_DEPS) $(srcdir)/src/unoshortcuts.ts $(MOCHA_JS_DIR)/SourceDir.ts tsc-emit.done
+$(MOCHA_JS_DIR)/main.js: $(MOCHA_DIR)/main.ts $(wildcard $(MOCHA_DIR)/*.ts $(MOCHA_DIR)/*/*.ts) $(MOCHA_SRC_DEPS) $(MOCHA_JS_DIR)/SourceDir.ts tsc-emit.done | $(UNO_SHORTCUTS)
 	$(call run_prettier_check,--debug-check $(MOCHA_DIR))
 	$(QUIET_TSC) $(NODE) $(builddir)/node_modules/typescript/bin/tsc $(MOCHA_JS_DIR)/SourceDir.ts $< $(MOCHA_DECLARATIONS) --outfile $@ --module none --moduleResolution node --lib dom,es2016 --target ES5 --downlevelIteration --allowJs --jsx react --jsxFactory h --jsxFragmentFactory Fragment || (rm -f $@ && false)
 
@@ -633,7 +634,6 @@ COOL_JS_LST =\
 	src/Leaflet.js \
 	src/errormessages.ts \
 	src/unocommands.js \
-	src/unoshortcuts.ts \
 	src/UNO/Key.js \
 	src/core/Util.js \
 	src/core/Class.js \
@@ -1649,16 +1649,18 @@ $(UNO_L10N_STAMP): $(UNO_GENERATED_STAMP)
 	@cp $(srcdir)/l10n/uno/*.json $(dir $@)
 	@touch $@
 
-# Generate unoshortcuts.ts from the engine's Accelerators.xcu (the en-US
-# shortcuts and the localized modifier names). Like unocommands.js above:
-# regenerated in a git checkout, shipped in the tarball by the top-level
-# dist-hook, and a no-op when the engine is absent. It is a .ts source, so tsc
-# (which depends on it via COOL_TS_SRC) picks up the regenerated file before
-# compiling.
-$(srcdir)/src/unoshortcuts.ts: $(abs_top_srcdir)/scripts/unoshortcuts.py \
+# Generate unoshortcuts.json from the engine's Accelerators.xcu (the en-US
+# shortcuts and the localized modifier names). Regenerated in a git checkout,
+# and copied when the engine is absent.
+$(UNO_SHORTCUTS): $(abs_top_srcdir)/scripts/unoshortcuts.py \
 		$(wildcard $(ENGINE_SRCDIR)/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu) \
 		$(wildcard $(ENGINE_SRCDIR)/vcl/unx/generic/app/keysymnames.cxx)
-	$(QUIET_UNOSHORTCUTS) test ! -d "$(ENGINE_UI_XCU_DIR)" || $(PYTHON) $(abs_top_srcdir)/scripts/unoshortcuts.py --update $(abs_top_srcdir) $(ENGINE_SRCDIR)
+	@mkdir -p $(dir $@)
+	$(QUIET_UNOSHORTCUTS) if test -d "$(ENGINE_UI_XCU_DIR)"; then \
+		$(PYTHON) $(abs_top_srcdir)/scripts/unoshortcuts.py --update $(abs_top_srcdir) $(ENGINE_SRCDIR) $(DIST_FOLDER); \
+	else \
+		cp $(srcdir)/src/unoshortcuts.json $@; \
+	fi
 
 $(INTERMEDIATE_DIR)/cool-src.js: tscompile.done $(call prereq_cool) $(COOL_JS_DST) $(srcdir)/src/unocommands.js $(abs_top_srcdir)/scripts/unocommands.py $(srcdir)/cool-src.js.m4
 	@mkdir -p $(dir $@)
@@ -1719,6 +1721,7 @@ COOL_QT_HTML = $(DIST_FOLDER)/cool-qt.html
 endif
 
 cool_html_prereqs = $(srcdir)/html/cool.html.m4 \
+	$(UNO_SHORTCUTS) \
 	$(COOL_HTML_DST) \
 	$(COOL_WELCOME_DST) \
 	$(COOL_EXTENSIONS_DST) \
@@ -1741,6 +1744,7 @@ cool_html_defines = -PE -I $(INTERMEDIATE_DIR) \
 	-DVENDOR="$(VENDOR)" \
 	-DINFO_URL="$(INFO_URL)" \
 	-DHELP_HTML=$(srcdir)/html/cool-help.html \
+	-DUNO_SHORTCUTS=$(UNO_SHORTCUTS) \
 	-DBRANDING_APP_JS=$(BRANDING_APP_JS)
 
 # cool.html is the server page and cool-qt.html the app page; QTAPP is the only
@@ -2313,7 +2317,6 @@ endif
 # absent and these shipped copies must survive clean.
 	@test ! -d "$(ENGINE_UI_XCU_DIR)" || rm -f \
 		$(srcdir)/src/unocommands.js \
-		$(srcdir)/src/unoshortcuts.ts \
 		$(srcdir)/l10n/localizations.json \
 		$(srcdir)/l10n/help-localizations.json \
 		$(srcdir)/l10n/uno-localizations.json

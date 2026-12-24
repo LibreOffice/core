@@ -360,9 +360,9 @@ class KeyboardShortcuts {
                 window.detect(d.features);
         });
         if (inEditor) return true;
-        if (typeof unoShortcutsMap === 'undefined') return false;
-        return Object.keys(unoShortcutsMap).some((command) => {
-            const engine = parseEngineShortcut(unoShortcutsMap[command]);
+        const shortcuts: Record<string, string> = JSDialog.ShortcutsUtil.engine.common;
+        return Object.values(shortcuts).some((shortcut) => {
+            const engine = parseEngineShortcut(shortcut);
             return engine !== null && engine.modifier === modifier &&
                 engine.key.toLowerCase() === key.toLowerCase();
         });

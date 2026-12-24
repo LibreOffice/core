@@ -82,7 +82,7 @@ $(RENDERER_BUNDLE): $$(RENDERER_SRCS)
 # Runs the tests against a coolwsd that already listens at COOLWSD_URL.
 check-integration: $(BUILD_MARKER) $(RENDERER_BUNDLE)
 	COOLWSD_URL="$(COOLWSD_URL)" COOL_TEST_SAMPLES="$(abs_top_srcdir)/test/samples" \
-		COOL_TEST_WORKDIR="$(DOCUMENTS_DIR)" \
+		COOL_TEST_WORKDIR="$(DOCUMENTS_DIR)" COOL_DIST_DIR="$(abs_top_builddir)/browser/dist" \
 		$(MOCHA) --config $(abs_srcdir)/.mocharc.json '$(WORKDIR)/**/*.test.js' \
 		$(RENDERER_BUNDLE)
 

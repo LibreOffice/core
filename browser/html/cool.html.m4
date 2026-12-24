@@ -92,6 +92,9 @@ m4_ifelse(APP, [true],
 <input type="hidden" id="init-uri-prefix" value="m4_ifelse(APP, [], [%SERVICE_ROOT%/browser/%VERSION%/])" />
 <input type="hidden" id="init-branding-name" value="%BRANDING_THEME%" />
 
+m4_dnl# A data block is no script, so the Content-Security-Policy allows it.
+<script type="application/json" id="init-uno-shortcuts">m4_syscmd([cat ]m4_defn([UNO_SHORTCUTS]))</script>
+
 m4_dnl# For use in conditionals in JS:
 m4_ifelse(IOSAPP, [true], [<input type="hidden" id="init-mobile-app-os-type" value="IOS" />])
 m4_ifelse(MACOSAPP, [true], [<input type="hidden" id="init-mobile-app-os-type" value="MACOS" />])

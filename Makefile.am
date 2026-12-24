@@ -581,7 +581,7 @@ dist-hook:
 	   @LOKIT_PATH@/COKit/COKitInit.h \
 	   $(distdir)/bundled/include/COKit/
 # Generate the localization maps, browser/src/unocommands.js,
-# browser/l10n/uno/*.json and browser/src/unoshortcuts.ts into the tarball from
+# browser/l10n/uno/*.json and browser/src/unoshortcuts.json into the tarball from
 # the engine sources. These are not committed to git and the engine is not part
 # of the tarball, so the from-tarball build relies on these shipped copies (the
 # engine is present here, in the git checkout where make dist runs). genlangmaps

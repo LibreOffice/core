@@ -34,11 +34,6 @@ interface DocumentPageOptions {
 	placeholders?: { [name: string]: string };
 }
 
-function documentPageDist(): string {
-	const path = require('path');
-	return process.env.COOL_DIST_DIR || path.join(__dirname, '..', '..', 'dist');
-}
-
 /// The page as wsd/FileServer.cpp fills it in, with the placeholders in options and the other
 /// placeholders empty.
 function documentPageHtml(dist: string, options: DocumentPageOptions): string {

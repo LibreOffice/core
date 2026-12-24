@@ -376,7 +376,6 @@
 /// <reference path="../src/control/Control.ESignatureDialog.ts" />
 /// <reference path="../src/control/Control.TableStylesDialog.ts" />
 /// <reference path="../src/control/ColorPicker.ts" />
-/// <reference path="../src/unoshortcuts.ts" />
 /// <reference path="../src/control/jsdialog/Util.Shortcuts.ts" />
 /// <reference path="../src/control/jsdialog/Util.ModelState.ts" />
 /// <reference path="../src/control/jsdialog/Component.Toolbar.ts" />

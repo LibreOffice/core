@@ -264,15 +264,15 @@ class Util {
 		if (!window.L.Browser.mac) return msg;
 
 		// Find the localized modifier names for the current language
-		// from the generated unoShortcutsModifierL10N table.
+		// from the engine's shortcut data.
 		let ctrlName = 'Ctrl';
 		let altName = 'Alt';
-		if (typeof unoShortcutsModifierL10N !== 'undefined') {
-			const replacements = Util.getLanguageEntry(unoShortcutsModifierL10N);
-			if (replacements) {
-				if (replacements['Ctrl']) ctrlName = replacements['Ctrl'];
-				if (replacements['Alt']) altName = replacements['Alt'];
-			}
+		const replacements = Util.getLanguageEntry<Record<string, string>>(
+			JSDialog.ShortcutsUtil.engine.modifiers,
+		);
+		if (replacements) {
+			if (replacements['Ctrl']) ctrlName = replacements['Ctrl'];
+			if (replacements['Alt']) altName = replacements['Alt'];
 		}
 
 		return msg

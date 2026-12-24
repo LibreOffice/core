@@ -13,7 +13,7 @@
  * Shortcuts for the classic toolbar & the Notebookbar.
  *
  * UNO command shortcuts are generated from core's Accelerators.xcu by
- * scripts/unoshortcuts.py into browser/src/unoshortcuts.js.
+ * scripts/unoshortcuts.py, and the build puts them into the page as JSON.
  */
 
 declare var JSDialog: any;
@@ -43,7 +43,26 @@ const EXPLICIT_ALIASES: Record<string, string> = {
 	switchtoedit: 'Ctrl+Shift+E',
 };
 
+// A shortcut by its command, such as 'Ctrl+B' by '.uno:Bold'. An empty string
+// means that the command has no shortcut there.
+type CommandShortcuts = Record<string, string>;
+
+interface EngineShortcuts {
+	/** en-US, where the document types agree. */
+	common: CommandShortcuts;
+	/** By document type, where en-US differs from common. */
+	docTypes: Record<string, CommandShortcuts>;
+	/** By language and document type, where the language differs from en-US. */
+	languages: Record<string, Record<string, CommandShortcuts>>;
+	/** By language, the translated names of Ctrl, Shift and Alt. */
+	modifiers: Record<string, Record<string, string>>;
+}
+
 class ShortcutsUtil {
+	public readonly engine: EngineShortcuts = JSON.parse(
+		document.getElementById('init-uno-shortcuts')?.textContent ?? '',
+	);
+
 	// One map per document type, built the first time that type asks.
 	private shortcutMaps: Map<string, Map<string, string>> = new Map();
 
@@ -56,23 +75,12 @@ class ShortcutsUtil {
 	private buildMap(docType: string): Map<string, string> {
 		const shortcutMap = new Map<string, string>();
 
-		// Shortcuts generated from core's Accelerators.xcu: what every
-		// document type shares, then what this one says instead, then
-		// what this UI language says instead of that.  An empty string
-		// means the command has no shortcut here.
-		const layers: Record<string, string>[] = [];
-		if (typeof unoShortcutsMap !== 'undefined') {
-			layers.push(unoShortcutsMap);
-		}
-		if (typeof unoShortcutsDocType !== 'undefined') {
-			layers.push(unoShortcutsDocType[docType] || {});
-		}
-		if (typeof unoShortcutsL10N !== 'undefined') {
-			const overrides = Util.getLanguageEntry(unoShortcutsL10N);
-			if (overrides) {
-				layers.push(overrides[docType] || {});
-			}
-		}
+		// A later layer overrides the earlier ones.
+		const layers = [
+			this.engine.common,
+			this.engine.docTypes[docType] || {},
+			Util.getLanguageEntry(this.engine.languages)?.[docType] || {},
+		];
 		for (const layer of layers) {
 			for (const [command, shortcut] of Object.entries(layer)) {
 				shortcutMap.set(command, shortcut);
@@ -125,12 +133,10 @@ class ShortcutsUtil {
 	 * @returns {string} - The localized text with the shortcut.
 	 */
 	public localizeModifiers(text: string): string {
-		if (typeof unoShortcutsModifierL10N !== 'undefined') {
-			const replacements = Util.getLanguageEntry(unoShortcutsModifierL10N);
-			if (replacements) {
-				for (const [eng, loc] of Object.entries(replacements)) {
-					text = text.replace(eng, loc);
-				}
+		const replacements = Util.getLanguageEntry(this.engine.modifiers);
+		if (replacements) {
+			for (const [eng, loc] of Object.entries(replacements)) {
+				text = text.replace(eng, loc);
 			}
 		}
 		return text;

@@ -135,10 +135,21 @@ noopClass.addInitHook = () => {};
 	},
 };
 
+function documentPageDist(): string {
+	const path = require('path');
+	return process.env.COOL_DIST_DIR || path.join(__dirname, '..', '..', 'dist');
+}
+
 globalThis.window = (function () {
 	const jsdom = require('jsdom');
+	const shortcuts = require('fs').readFileSync(
+		require('path').join(documentPageDist(), 'src', 'unoshortcuts.json'),
+		'utf8',
+	);
 	const dom = new jsdom.JSDOM(
-		'<html><body><div id="document-container"></div></body></html>',
+		'<html><body><div id="document-container"></div>' +
+			`<script type="application/json" id="init-uno-shortcuts">${shortcuts}</script>` +
+			'</body></html>',
 		{ pretendToBeVisual: true },
 	);
 	return dom.window;

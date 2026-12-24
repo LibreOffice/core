@@ -10,6 +10,7 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
 
+import json
 import os
 import re
 import sys
@@ -21,18 +22,20 @@ from unocommands import (extractMenuCommands, extractContextCommands,
 
 
 def usageAndExit():
-    message = """usage: {program} [--check|--update] online_dir [...]
+    message = """usage: {program} [--check|--update] online_dir [...] [output_dir]
 
 Extracts .uno: keyboard shortcuts from the LibreOffice Accelerators.xcu
 file for all commands used in Online.
 
-Check that unoshortcuts.js exists and is valid:
+Check that unoshortcuts.json exists and is valid:
 
     {program} --check /path/to/online
 
-Update unoshortcuts.js by reading Accelerators.xcu from core:
+Update unoshortcuts.json by reading Accelerators.xcu from the engine:
 
     {program} --update /path/to/online /path/to/core
+
+The generated file is in output_dir, which is online_dir/browser by default.
 
 """
     print(message.format(program=sys.argv[0]))
@@ -493,111 +496,23 @@ def generateShortcuts(onlinePath, corePath):
     return shortcuts, byDocType, l10nShortcuts, modifierL10N
 
 
-_IDENT_RE = re.compile(r'^[A-Za-z_$][A-Za-z0-9_$]*$')
+def writeUnoshortcuts(outputDir, shortcuts, byDocType, l10nShortcuts,
+                      modifierL10N):
+    """Write the generated unoshortcuts.json file.
 
-
-def _jsKey(key):
-    """Render a JS object key prettier-style (quoteProps: as-needed).
-
-    Identifier-like keys come out unquoted; everything else stays
-    single-quoted.  This matches what `make prettier-write` produces
-    for unoshortcuts.js.
+    Its structure is EngineShortcuts in Util.Shortcuts.ts.
     """
-    if _IDENT_RE.match(key):
-        return key
-    return "'%s'" % key.replace("'", "\\'")
-
-
-# Prettier's default print width and tab width.
-_PRINT_WIDTH = 80
-_TAB_WIDTH = 2
-
-
-def _renderObject(props, indent, trailing=','):
-    """Render a list of (key, value) pairs as a JS object literal.
-
-    Tries a single-line form `{ k: v, k: v }`; falls back to a
-    multi-line form when the single-line version (including trailing
-    punctuation) exceeds prettier's print width.  Tabs in `indent` are
-    counted as `_TAB_WIDTH` columns to match prettier's measurement.
-    """
-    inline = "{ %s }" % ', '.join(
-        '%s: %s' % (k, v) for k, v in props)
-    width = len(indent.expandtabs(_TAB_WIDTH)) + len(inline) + len(trailing)
-    if width <= _PRINT_WIDTH:
-        return inline
-    inner = indent + '\t'
-    body = ''.join('%s%s: %s,\n' % (inner, k, v) for k, v in props)
-    return '{\n%s%s}' % (body, indent)
-
-
-def _writeDocTypeMap(f, byDocType, indent):
-    """Write a {docType: {command: display}} object."""
-    for docType in sorted(byDocType.keys()):
-        f.write("%s%s: {\n" % (indent, _jsKey(docType)))
-        for cmd in sorted(byDocType[docType].keys()):
-            f.write("%s\t%s: '%s',\n"
-                    % (indent, _jsKey(cmd), byDocType[docType][cmd]))
-        f.write("%s},\n" % indent)
-
-
-def writeUnoshortcutsJS(onlinePath, shortcuts, byDocType, l10nShortcuts,
-                        modifierL10N):
-    """Write the generated unoshortcuts.ts file."""
-    outPath = os.path.join(onlinePath, 'browser/src/unoshortcuts.ts')
+    outPath = os.path.join(outputDir, 'src/unoshortcuts.json')
+    os.makedirs(os.path.dirname(outPath), exist_ok=True)
+    data = {
+        'common': shortcuts,
+        'docTypes': byDocType,
+        'languages': l10nShortcuts,
+        'modifiers': modifierL10N,
+    }
     with open(outPath, 'w', encoding='utf-8') as f:
-        f.write("// Don't modify, generated using scripts/unoshortcuts.py\n")
-        f.write("/* eslint-disable no-unused-vars */\n\n")
-
-        # en-US command -> display string, where every document type
-        # agrees.  An empty string means the command has no shortcut in
-        # that context, so the menu says nothing rather than a key
-        # combination that does something else there.
-        f.write("var unoShortcutsMap: Record<string, string> = {\n")
-        for cmd in sorted(shortcuts.keys()):
-            f.write("\t%s: '%s',\n" % (_jsKey(cmd), shortcuts[cmd]))
-        f.write("};\n\n")
-
-        # Where en-US differs for one document type.
-        f.write("var unoShortcutsDocType: "
-                "Record<string, Record<string, string>> = {\n")
-        _writeDocTypeMap(f, byDocType, "\t")
-        f.write("};\n\n")
-
-        # Where a language differs from the en-US answer for the same
-        # document type.
-        f.write("var unoShortcutsL10N: "
-                "Record<string, Record<string, Record<string, string>>> = {\n")
-        for lang in sorted(l10nShortcuts.keys()):
-            f.write("\t%s: {\n" % _jsKey(lang))
-            _writeDocTypeMap(f, l10nShortcuts[lang], "\t\t")
-            f.write("\t},\n")
-        f.write("};\n\n")
-
-        # Localized modifier key names, extracted from
-        # vcl/unx/generic/app/keysymnames.cxx in core.
-        f.write("var unoShortcutsModifierL10N: Record<string, Record<string, string>> = {\n")
-        for lang in sorted(modifierL10N.keys()):
-            props = []
-            for eng in ('Ctrl', 'Shift', 'Alt'):
-                if eng in modifierL10N[lang]:
-                    props.append((eng, "'%s'" % modifierL10N[lang][eng]))
-            if props:
-                f.write("\t%s: %s,\n"
-                        % (_jsKey(lang), _renderObject(props, '\t')))
-        f.write("};\n")
-
-
-def parseUnoshortcutsJS(onlinePath):
-    """Read the existing unoshortcuts.ts and return command -> shortcut map."""
-    jsPath = os.path.join(onlinePath, 'browser/src/unoshortcuts.ts')
-    shortcuts = {}
-    with open(jsPath, 'r', encoding='utf-8') as f:
-        for line in f:
-            m = re.match(r"\t'([^']+)': '([^']+)',", line)
-            if m:
-                shortcuts[m.group(1)] = m.group(2)
-    return shortcuts
+        json.dump(data, f, ensure_ascii=False, separators=(',', ':'),
+                  sort_keys=True)
 
 
 if __name__ == "__main__":
@@ -605,24 +520,28 @@ if __name__ == "__main__":
         usageAndExit()
 
     if sys.argv[1] == '--check':
-        if len(sys.argv) != 3:
+        if len(sys.argv) not in (3, 4):
             usageAndExit()
 
         onlineDir = os.path.abspath(sys.argv[2])
-        existing = parseUnoshortcutsJS(onlineDir)
+        outputDir = sys.argv[3] if len(sys.argv) == 4 else os.path.join(onlineDir, 'browser')
+        with open(os.path.join(outputDir, 'src/unoshortcuts.json'), 'r',
+                  encoding='utf-8') as f:
+            existing = json.load(f)
 
-        if not existing:
+        if not existing['common']:
             sys.stderr.write(
-                "ERROR: unoshortcuts.js is empty or missing, "
+                "ERROR: unoshortcuts.json is empty, "
                 "run scripts/unoshortcuts.py --update\n")
             exit(1)
 
     elif sys.argv[1] == '--update':
-        if len(sys.argv) != 4:
+        if len(sys.argv) not in (4, 5):
             usageAndExit()
 
         onlineDir = os.path.abspath(sys.argv[2])
         coreDir = os.path.abspath(sys.argv[3])
+        outputDir = sys.argv[4] if len(sys.argv) == 5 else os.path.join(onlineDir, 'browser')
 
         if not os.path.isdir(coreDir):
             sys.stderr.write(
@@ -633,7 +552,7 @@ if __name__ == "__main__":
         shortcuts, byDocType, l10nSC, modL10N = generateShortcuts(
             onlineDir, coreDir)
 
-        writeUnoshortcutsJS(onlineDir, shortcuts, byDocType, l10nSC, modL10N)
+        writeUnoshortcuts(outputDir, shortcuts, byDocType, l10nSC, modL10N)
 
     else:
         usageAndExit()

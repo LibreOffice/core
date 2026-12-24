@@ -11,8 +11,8 @@
 
 describe('ShortcutsUtil', function () {
 	// 'search' is a UNO_ALIAS for vnd.sun.star.findbar:FocusToFindbar,
-	// resolved via the generated unoShortcutsMap (loaded by sources.ts
-	// from browser/src/unoshortcuts.js) — Ctrl+F by default.
+	// resolved via the generated browser/dist/src/unoshortcuts.json -
+	// Ctrl+F by default.
 
 	describe('getTooltipLabel()', function () {
 		it('appends the shortcut in parentheses', function () {
