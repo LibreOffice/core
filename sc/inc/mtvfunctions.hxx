@@ -136,8 +136,8 @@ void EachElemReverse(NodeT& rNode, FuncElem& rFuncElem)
 {
     auto it = BlkT::rbegin(*rNode.data);
     auto itEnd = BlkT::rend(*rNode.data);
-    size_t nRow = rNode.position;
-    for (; it != itEnd; ++it, ++nRow)
+    size_t nRow = rNode.position + rNode.size - 1;
+    for (; it != itEnd; ++it, --nRow)
         rFuncElem(nRow, *it);
 }
 
