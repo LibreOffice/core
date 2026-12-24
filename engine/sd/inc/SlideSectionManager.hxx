@@ -144,6 +144,13 @@ public:
     /// Rename a section.
     void RenameSection(sal_Int32 nSectionIndex, const OUString& rNewName);
 
+    /** Add a copy of a section, with a copy of each of its slides, directly after the section.
+        The canvas page is not copied. One undo action.
+
+        @return the index of the first slide of the copy, or -1 when nothing was copied.
+    */
+    sal_Int32 DuplicateSection(sal_Int32 nSectionIndex);
+
     /// Move a section (and its slides) to a new position. False when nothing moved.
     bool MoveSection(sal_Int32 nOldIndex, sal_Int32 nNewIndex);
 

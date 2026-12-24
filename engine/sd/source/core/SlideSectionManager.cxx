@@ -444,6 +444,40 @@ void SlideSectionManager::RenameSection(sal_Int32 nSectionIndex, const OUString&
     NotifySectionsChanged();
 }
 
+sal_Int32 SlideSectionManager::DuplicateSection(sal_Int32 nSectionIndex)
+{
+    if (nSectionIndex < 0 || nSectionIndex >= GetSectionCount())
+        return -1;
+
+    const OUString aName = maSections[nSectionIndex].maName;
+    const sal_Int32 nStart = maSections[nSectionIndex].mnStartIndex;
+    const sal_Int32 nEnd = nStart + GetSectionSlideCount(nSectionIndex);
+
+    SfxUndoManager* pUndoManager
+        = mrDoc.beginUndoAction(SdResId(STR_UNDO_DUPLICATE_SLIDE_SECTION));
+    comphelper::ScopeGuard aLeaveUndo(
+        [this, pUndoManager] { mrDoc.endUndoAction(/*bUndo=*/false, pUndoManager); });
+
+    sal_Int32 nCopied = 0;
+    for (sal_Int32 nSlide = nStart; nSlide < nEnd; ++nSlide)
+    {
+        // The handout page is page 0, and each slide is followed by its notes page.
+        const sal_uInt16 nCopy = mrDoc.DuplicatePage(nSlide, (nEnd + nCopied) * 2 + 1);
+        // The canvas page has no copy.
+        if (nCopy == 0xffff)
+            continue;
+        ++nCopied;
+        if (mrDoc.IsUndoEnabled())
+        {
+            for (PageKind eKind : { PageKind::Standard, PageKind::Notes })
+                mrDoc.AddUndo(
+                    SdrUndoFactory::CreateUndoNewPage(*mrDoc.GetSdPage(nCopy, eKind)));
+        }
+    }
+
+    return AddInsertedSection(nEnd, nCopied, aName) ? nEnd : -1;
+}
+
 bool SlideSectionManager::MoveSection(sal_Int32 nOldIndex, sal_Int32 nNewIndex)
 {
     if (nOldIndex < 0 || nOldIndex >= static_cast<sal_Int32>(maSections.size()))

@@ -23,6 +23,7 @@
 #include <sdpage.hxx>
 #include <sdtiledrenderingtest.hxx>
 #include <comphelper/kit.hxx>
+#include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>
 
 using namespace css;
@@ -1217,6 +1218,78 @@ CPPUNIT_TEST_FIXTURE(SlideSectionTest, testSectionLinkIsOneUndoStep)
 
     getUndoManager().Redo();
     CPPUNIT_ASSERT(findSectionLink(*getDoc(), 1));
+}
+
+// The copy of a section follows the section, with the same name and a copy of each slide
+CPPUNIT_TEST_FIXTURE(SlideSectionTest, testDuplicateSection)
+{
+    createSdImpressDoc("pptx/slide-section-test.pptx");
+    SdDrawDocument* pDoc = getDoc();
+    sd::SlideSectionManager& rMgr = getSectionManager();
+    const std::vector<std::pair<OUString, sal_Int32>> aBefore{ { u"Section-1"_ustr, 0 },
+                                                               { u"Section-2"_ustr, 4 },
+                                                               { u"Section-3"_ustr, 11 } };
+    assertSectionStarts(rMgr, aBefore);
+    const std::vector<SdPage*> aSlides = getSlides(pDoc);
+    const size_t nUndoCount = getUndoManager().GetUndoActionCount();
+
+    dispatchCommand(
+        mxComponent, u".uno:DuplicateSlideSection"_ustr,
+        { comphelper::makePropertyValue(u"SectionIndex"_ustr, sal_Int32(0)) });
+
+    const std::vector<std::pair<OUString, sal_Int32>> aAfter{ { u"Section-1"_ustr, 0 },
+                                                              { u"Section-1"_ustr, 4 },
+                                                              { u"Section-2"_ustr, 8 },
+                                                              { u"Section-3"_ustr, 15 } };
+    assertSectionStarts(rMgr, aAfter);
+    CPPUNIT_ASSERT(rMgr.GetSection(0).maId != rMgr.GetSection(1).maId);
+    const std::vector<SdPage*> aNewSlides = getSlides(pDoc);
+    CPPUNIT_ASSERT_EQUAL(size_t(17), aNewSlides.size());
+    for (size_t i = 0; i < 4; ++i)
+    {
+        CPPUNIT_ASSERT_EQUAL(aSlides[i], aNewSlides[i]);
+        CPPUNIT_ASSERT_EQUAL(aSlides[i]->GetObjCount(), aNewSlides[4 + i]->GetObjCount());
+        CPPUNIT_ASSERT_EQUAL(aSlides[i]->GetLayoutName(), aNewSlides[4 + i]->GetLayoutName());
+    }
+
+    // The slides and their section are one step to undo.
+    CPPUNIT_ASSERT_EQUAL(nUndoCount + 1, getUndoManager().GetUndoActionCount());
+    getUndoManager().Undo();
+    assertSectionStarts(rMgr, aBefore);
+    CPPUNIT_ASSERT(bool(aSlides == getSlides(pDoc)));
+    getUndoManager().Redo();
+    assertSectionStarts(rMgr, aAfter);
+    CPPUNIT_ASSERT(bool(aNewSlides == getSlides(pDoc)));
+
+    // The last section has no section after it.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(17), rMgr.DuplicateSection(3));
+    assertSectionStarts(rMgr, { { u"Section-1"_ustr, 0 },
+                                { u"Section-1"_ustr, 4 },
+                                { u"Section-2"_ustr, 8 },
+                                { u"Section-3"_ustr, 15 },
+                                { u"Section-3"_ustr, 17 } });
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1), rMgr.DuplicateSection(5));
+}
+
+// The copy of the first section leaves the canvas page out
+CPPUNIT_TEST_FIXTURE(SlideSectionTest, testDuplicateSectionWithCanvasPage)
+{
+    createSdImpressDoc("pptx/slide-section-test.pptx");
+    SdDrawDocument* pDoc = getDoc();
+    dispatchCommand(mxComponent, u".uno:InsertCanvasSlide"_ustr, {});
+    CPPUNIT_ASSERT(pDoc->GetSdPage(0, PageKind::Standard)->IsCanvasPage());
+    showSlide(0);
+
+    dispatchCommand(
+        mxComponent, u".uno:DuplicateSlideSection"_ustr,
+        { comphelper::makePropertyValue(u"SectionIndex"_ustr, sal_Int32(0)) });
+
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(18), pDoc->GetSdPageCount(PageKind::Standard));
+    assertSectionStarts(getSectionManager(), { { u"Section-1"_ustr, 0 },
+                                               { u"Section-1"_ustr, 5 },
+                                               { u"Section-2"_ustr, 9 },
+                                               { u"Section-3"_ustr, 16 } });
+    CPPUNIT_ASSERT(!pDoc->GetSdPage(5, PageKind::Standard)->IsCanvasPage());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

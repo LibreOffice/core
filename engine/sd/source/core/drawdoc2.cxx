@@ -1704,7 +1704,7 @@ sal_uInt16 SdDrawDocument::CreatePage (
         nInsertPosition);
 }
 
-sal_uInt16 SdDrawDocument::DuplicatePage (sal_uInt16 nPageNum)
+sal_uInt16 SdDrawDocument::DuplicatePage (sal_uInt16 nPageNum, sal_Int32 nInsertPosition)
 {
     PageKind ePageKind = PageKind::Standard;
 
@@ -1725,7 +1725,7 @@ sal_uInt16 SdDrawDocument::DuplicatePage (sal_uInt16 nPageNum)
         // No names for the new slides
         OUString(), OUString(),
         aVisibleLayers.IsSet(aBckgrnd),
-        aVisibleLayers.IsSet(aBckgrndObj), -1);
+        aVisibleLayers.IsSet(aBckgrndObj), nInsertPosition);
 }
 
 sal_uInt16 SdDrawDocument::DuplicatePage (

@@ -3364,6 +3364,29 @@ void DrawViewShell::FuTemporary(SfxRequest& rReq)
         }
         break;
 
+        case SID_DUPLICATE_SLIDE_SECTION:
+        {
+            if (const SfxInt32Item* pIndexItem = rReq.GetArg<SfxInt32Item>(FN_PARAM_1))
+            {
+                // The text being edited is part of the slide only once the edit ends.
+                if (mpDrawView->IsTextEdit())
+                    mpDrawView->SdrEndTextEdit();
+
+                const sal_Int32 nFirstCopy
+                    = GetDoc()->GetSectionManager().DuplicateSection(pIndexItem->GetValue());
+                if (nFirstCopy >= 0)
+                {
+                    GetDocSh()->SetModified();
+                    if (meEditMode == EditMode::Page)
+                        SwitchPage(static_cast<sal_uInt16>(nFirstCopy));
+                }
+            }
+
+            Cancel();
+            rReq.Done();
+        }
+        break;
+
         case SID_MOVE_SLIDE_SECTION:
         {
             // The section at SectionIndex takes the place NewIndex in the order of the sections.

@@ -1156,11 +1156,15 @@ public:
             The page number as passed to the <member>GetSdPage()</member>
             method for which the standard page and the notes page are to be
             copied.
+        @param nInsertPosition
+            The page number, as SdrPage::GetPageNum() counts, that the copy of
+            the standard page gets.  When it is negative the copies are
+            inserted directly after the given page.
         @return
             Returns an index of the inserted pages that can be used with the
             <member>GetSdPage()</member> method.
     */
-    SAL_DLLPRIVATE sal_uInt16 DuplicatePage (sal_uInt16 nPageNum);
+    SAL_DLLPRIVATE sal_uInt16 DuplicatePage (sal_uInt16 nPageNum, sal_Int32 nInsertPosition = -1);
 
     /** Create and insert a set of two new pages that are copies of the
         given <argument>pCurrentPage</argument> and its associated notes
