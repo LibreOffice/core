@@ -5521,6 +5521,8 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testHorizontalBinaryLookupPastData)
                                  { "=XMATCH(3;F13:K13;0;2)", "3" },
                                  { "=XMATCH(\"c\";F9:K9;0;2)", "3" },
                                  { "=XLOOKUP(\"c\";F9:K9;F10:K10;;0;2)", "30" },
+                                 // No match in a range extending beyond its populated cells.
+                                 { "=XMATCH(\"z\";F9:K9;0;2)", "#N/A" },
                                  { "=XMATCH(2;F11:K11;0;-2)", "3" } });
 
     m_pDoc->DeleteTab(0);
