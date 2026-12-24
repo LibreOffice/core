@@ -19,6 +19,7 @@
 
 #include <comphelper/processfactory.hxx>
 #include <comphelper/random.hxx>
+#include <o3tl/float_int_conversion.hxx>
 #include <svl/numformat.hxx>
 #include <svl/zforlist.hxx>
 #include <svl/zformat.hxx>
@@ -2512,7 +2513,7 @@ void ScTable::TopTenQuery( ScQueryParam& rParam )
                             rItem.meType = ScQueryEntry::ByValue;
                             rItem.mfVal = 10;   // 10 and 10% respectively
                         }
-                        SCSIZE nVal = (rItem.mfVal >= 1 ? static_cast<SCSIZE>(rItem.mfVal) : 1);
+                        SCSIZE nVal = (rItem.mfVal >= 1 ? o3tl::saturating_cast<SCSIZE>(rItem.mfVal) : 1);
                         SCSIZE nOffset = 0;
                         switch (rEntry.eOp)
                         {
