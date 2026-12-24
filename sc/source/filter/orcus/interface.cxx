@@ -1067,7 +1067,7 @@ void ScOrcusArrayFormula::set_range(const os::range_t& range)
     mnRow = range.first.row;
 
     mnColRange = range.last.column - range.first.column + 1;
-    mnRowRange = range.last.row - range.first.column + 1;
+    mnRowRange = range.last.row - range.first.row + 1;
 }
 
 void ScOrcusArrayFormula::set_formula(os::formula_grammar_t grammar, std::string_view formula)
