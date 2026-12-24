@@ -46,7 +46,10 @@ describe('Notebookbar labels', function () {
 	const unoSandbox: any = { _: (text: string) => text, window: {} };
 	vm.createContext(unoSandbox);
 	vm.runInContext(
-		fs.readFileSync(path.join(browserDir, 'src', 'unocommands.js'), 'utf8'),
+		fs.readFileSync(
+			path.join(documentPageDist(), 'src', 'unocommands.js'),
+			'utf8',
+		),
 		unoSandbox,
 	);
 

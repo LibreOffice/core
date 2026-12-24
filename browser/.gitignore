@@ -33,7 +33,7 @@ coverage/
 dist/l10n/ui-*json
 dist/l10n/help-*.json
 
-# Generated from the engine sources at build time (see Makefile.am).
+# The generator scripts write these when run without an output directory.
 src/unocommands.js
 src/unoshortcuts.*
 l10n/uno/

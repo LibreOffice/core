@@ -10,7 +10,7 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
 
-"""Generate the localization map files under browser/l10n/ from the shared
+"""Generate the localization map files from the shared
 language list engine/distro-configs/Langs.conf.
 
 That list (curated from Weblate statistics) is the single source of truth for
@@ -21,7 +21,9 @@ translate or that are poorly translated. The generated maps are:
     help-localizations.json  (help strings, l10n/help-<lang>.json)
     uno-localizations.json   (UNO commands, l10n/uno/<lang>.json)
 
-Usage: genlangmaps.py <online_dir> <engine_dir>
+Usage: genlangmaps.py <online_dir> <engine_dir> [<output_dir>]
+
+The maps go to l10n/ in output_dir, which is <online_dir>/browser by default.
 """
 
 import os
@@ -109,14 +111,15 @@ def writeMap(path, mapping):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
-        sys.exit('usage: genlangmaps.py <online_dir> <engine_dir>')
+    if len(sys.argv) not in (3, 4):
+        sys.exit('usage: genlangmaps.py <online_dir> <engine_dir> [<output_dir>]')
 
     onlineDir = sys.argv[1]
     engineDir = sys.argv[2]
     langs = readLangs(engineDir)
 
-    l10nDir = os.path.join(onlineDir, 'browser', 'l10n')
+    outputDir = sys.argv[3] if len(sys.argv) == 4 else os.path.join(onlineDir, 'browser')
+    l10nDir = os.path.join(outputDir, 'l10n')
     os.makedirs(l10nDir, exist_ok=True)
 
     for kind, name in (('ui', 'localizations.json'),

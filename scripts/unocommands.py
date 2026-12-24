@@ -19,7 +19,7 @@ from lxml import etree
 
 
 def usageAndExit():
-    message = """usage: {program} [--check|--update|--translate] online_dir [...]
+    message = """usage: {program} [--check|--update|--translate] online_dir [...] [output_dir]
 
 Checks, extracts, or translates .uno: command descriptions from the
 LibreOffice XCU files.
@@ -38,6 +38,8 @@ dialogs to the menus:
 Update the translations of unocommands.js before releasing:
 
     {program} --translate /path/to/online /path/to/translations
+
+The generated files are in output_dir, which is online_dir/browser by default.
 
 """
     print(message.format(program=sys.argv[0]))
@@ -312,7 +314,7 @@ def collectCommandsFromXCU(xcu, descriptions, commands, label, type):
 
 # Print commands from all the XCU files, and collect them too
 def writeUnocommandsJS(
-        onlineDir, lofficeDir, menuCommands, contextCommands, toolbarCommands,
+        outputDir, lofficeDir, menuCommands, contextCommands, toolbarCommands,
         menubuttonCommands, comboboxCommands):
 
     descriptions = {}
@@ -374,7 +376,8 @@ def writeUnocommandsJS(
                                                   'Label', type)
 
     # output the unocommands.js
-    f = open(onlineDir + '/browser/src/unocommands.js', 'w',
+    os.makedirs(outputDir + '/src', exist_ok=True)
+    f = open(outputDir + '/src/unocommands.js', 'w',
              encoding='utf-8')
     f.write('''// Don't modify, generated using unocommands.py
 
@@ -437,10 +440,10 @@ window.removeAccessKey = function(text) {
 
 
 # Read the uno commands present in the unocommands.js for checking
-def parseUnocommandsJS(onlineDir):
+def parseUnocommandsJS(outputDir):
     strings = {}
 
-    f = open(onlineDir + '/browser/src/unocommands.js', 'r',
+    f = open(outputDir + '/src/unocommands.js', 'r',
              encoding='utf-8')
     for line in f:
         m = re.match(r"\t\'([^:]*)\':.*", line)
@@ -460,8 +463,8 @@ def parseUnocommandsJS(onlineDir):
 # engine/translations happens to ship. This keeps the generated set and the map
 # in lockstep and makes generation work even when engine/translations (a separate
 # repo) is absent.
-def languagesFromMap(onlineDir):
-    mapFile = onlineDir + '/browser/l10n/uno-localizations.json'
+def languagesFromMap(outputDir):
+    mapFile = outputDir + '/l10n/uno-localizations.json'
     with open(mapFile, 'r', encoding='utf-8') as f:
         mapping = json.load(f)
 
@@ -472,7 +475,7 @@ def languagesFromMap(onlineDir):
     return langs
 
 
-def writeTranslations(onlineDir, translationsDir, strings):
+def writeTranslations(onlineDir, translationsDir, outputDir, strings):
     keys = set(strings.keys())
 
     # The UNO command translations are bundled into window.LOCALIZATIONS next to
@@ -482,9 +485,9 @@ def writeTranslations(onlineDir, translationsDir, strings):
     sys.path.insert(0, onlineDir + '/browser/util')
     import l10n_html_check
 
-    os.makedirs(onlineDir + '/browser/l10n/uno', exist_ok=True)
+    os.makedirs(outputDir + '/l10n/uno', exist_ok=True)
 
-    for lang in sorted(languagesFromMap(onlineDir)):
+    for lang in sorted(languagesFromMap(outputDir)):
         poFile = translationsDir + '/source/' + lang + \
             '/officecfg/registry/data/org/openoffice/Office/UI.po'
 
@@ -514,7 +517,7 @@ def writeTranslations(onlineDir, translationsDir, strings):
                                     continue
                                 translations[entry.msgid] = entry.msgstr
 
-        f = open(onlineDir + '/browser/l10n/uno/' +
+        f = open(outputDir + '/l10n/uno/' +
                  lang + '.json', 'w', encoding='utf-8')
         f.write('{\n')
 
@@ -551,20 +554,20 @@ if __name__ == "__main__":
     lofficeDir = ''
     translationsDir = ''
     if (sys.argv[1] == '--check'):
-        if len(sys.argv) != 3:
+        if len(sys.argv) not in (3, 4):
             usageAndExit()
 
         check = True
         onlineDir = sys.argv[2]
     elif (sys.argv[1] == '--translate'):
         translate = True
-        if len(sys.argv) != 4:
+        if len(sys.argv) not in (4, 5):
             usageAndExit()
 
         onlineDir = sys.argv[2]
         translationsDir = sys.argv[3]
     elif (sys.argv[1] == "--update"):
-        if len(sys.argv) != 4:
+        if len(sys.argv) not in (4, 5):
             usageAndExit()
 
         onlineDir = sys.argv[2]
@@ -580,6 +583,9 @@ if __name__ == "__main__":
         sys.stderr.write("ERROR: invalid online_dir parameter '{}' is not a dir\n".format(sys.argv[2]))
         exit(1)
 
+    outputArg = 3 if check else 4
+    outputDir = sys.argv[outputArg] if len(sys.argv) > outputArg else onlineDir + '/browser'
+
     menuCommands = extractMenuCommands(onlineDir)
     contextCommands = extractContextCommands(onlineDir)
     toolbarCommands = extractToolbarCommands(onlineDir)
@@ -589,10 +595,10 @@ if __name__ == "__main__":
     processedCommands = set([])
     parsed = {}
     if (check or translate):
-        parsed = parseUnocommandsJS(onlineDir)
+        parsed = parseUnocommandsJS(outputDir)
         processedCommands = set(parsed.keys())
     else:
-        written = writeUnocommandsJS(onlineDir, lofficeDir, menuCommands,
+        written = writeUnocommandsJS(outputDir, lofficeDir, menuCommands,
                                      contextCommands, toolbarCommands,
                                      menubuttonCommands, comboboxCommands)
         processedCommands = set(written.keys())
@@ -610,6 +616,6 @@ if __name__ == "__main__":
         exit(1)
 
     if (translate):
-        writeTranslations(onlineDir, translationsDir, parsed)
+        writeTranslations(onlineDir, translationsDir, outputDir, parsed)
 
 # vim: set shiftwidth=4 softtabstop=4 expandtab:

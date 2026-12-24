@@ -18,9 +18,12 @@ import re
 
 
 def usageAndExit():
-    message = """usage: {program} online_dir lo_translations_dir lang
+    message = """usage: {program} online_dir lo_translations_dir lang [output_dir]
 
 Prints en-US strings that do not have translations in the specified language.
+
+output_dir has src/unocommands.js, and is online_dir/browser by default. A build generates the
+file into browser/dist.
 
 """
     print(message.format(program=os.path.basename(sys.argv[0])))
@@ -46,10 +49,10 @@ def extractFromPo(poFile, stringIds, untranslated):
 
 
 # Read the uno commands present in the unocommands.js for checking
-def parseUnocommandsJS(onlineDir):
+def parseUnocommandsJS(outputDir):
     strings = {}
 
-    with open(onlineDir + '/browser/src/unocommands.js', 'r', encoding='utf-8') as f:
+    with open(outputDir + '/src/unocommands.js', 'r', encoding='utf-8') as f:
         for line in f:
             m = re.match(r"\t([^:]*):.*", line)
             if m:
@@ -68,12 +71,13 @@ def uniq(seq):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5):
         usageAndExit()
 
     onlineDir = sys.argv[1]
     translationsDir = sys.argv[2]
     lang = sys.argv[3]
+    outputDir = sys.argv[4] if len(sys.argv) == 5 else onlineDir + '/browser'
 
     dir = translationsDir + '/source/'
 
@@ -126,7 +130,7 @@ if __name__ == "__main__":
 
 # UNO command strings
 
-    parsed = parseUnocommandsJS(onlineDir)
+    parsed = parseUnocommandsJS(outputDir)
     keys = set(parsed.keys())
 
     poFile = dir + lang + '/officecfg/registry/data/org/openoffice/Office/UI.po'

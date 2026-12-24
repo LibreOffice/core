@@ -22,7 +22,14 @@ parser.add_argument(
     default=os.path.join(BASE_PATH, "po"),
     help="directory of the ui-*.po.json and help-*.po.json files (default: po/)",
 )
-PO_JSON_DIR = os.path.abspath(parser.parse_args().po_json_dir)
+parser.add_argument(
+    "--l10n-dir",
+    default=os.path.join(BASE_PATH, "l10n"),
+    help="directory of localizations.json and uno/*.json (default: l10n/)",
+)
+args = parser.parse_args()
+PO_JSON_DIR = os.path.abspath(args.po_json_dir)
+L10N_DIR = os.path.abspath(args.l10n_dir)
 
 
 def readwhole(file_path):
@@ -117,7 +124,7 @@ def read_langs():
         for line in readwhole(conf).splitlines():
             if line.startswith("--with-lang="):
                 return line[len("--with-lang="):].split()
-    mapping = json.loads(readwhole(os.path.join(BASE_PATH, "l10n", "localizations.json")))
+    mapping = json.loads(readwhole(os.path.join(L10N_DIR, "localizations.json")))
     langs = set()
     for value in mapping.values():
         if isinstance(value, str):  # ".../ui-en_GB.json" -> "en-GB"
@@ -154,7 +161,7 @@ for lang in sorted(aliases.keys()):
         "    window.LOCALIZATIONS = "
         + insert(
             os.path.join(PO_JSON_DIR, f"ui-{lang}.po.json"),
-            f"l10n/uno/{lang_hyphen}.json",
+            os.path.join(L10N_DIR, "uno", f"{lang_hyphen}.json"),
         )
         + ";"
     )
@@ -173,7 +180,7 @@ for lang in simple:
         "    window.LOCALIZATIONS = "
         + insert(
             os.path.join(PO_JSON_DIR, f"ui-{lang}.po.json"),
-            f"l10n/uno/{lang_hyphen}.json",
+            os.path.join(L10N_DIR, "uno", f"{lang_hyphen}.json"),
         )
         + ";"
     )

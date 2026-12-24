@@ -43,6 +43,7 @@
       "templates",
       "introdocs",
       "extensions",
-      "branding"
+      "branding",
+      "src/unocommands.js"
     ]
   }

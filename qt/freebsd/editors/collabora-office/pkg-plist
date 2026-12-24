@@ -3749,7 +3749,6 @@ share/coolwsd/browser/admin-templates/adminBody.html.template
 share/coolwsd/browser/admin-templates/adminClusterBody.html.template
 share/coolwsd/browser/admin-templates/adminshell.html.template
 share/coolwsd/browser/dist/.l10n-maps.stamp
-share/coolwsd/browser/dist/.uno-l10n-generated.stamp
 share/coolwsd/browser/dist/admin-bundle.js
 share/coolwsd/browser/dist/admin/admin.html
 share/coolwsd/browser/dist/admin/adminAnalytics.html
