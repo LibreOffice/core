@@ -353,6 +353,7 @@ private:
     OUString m_sHyperlinkTarget;
     OUString m_sHyperlinkName;
     OUString m_sHyperlinkStyle;
+    bool m_bHyperlinkStyleSet = false;
 
     FFDataHandler::Pointer_t m_pFFDataHandler;
     FormControlHelper::Pointer_t m_pFormControlHelper;
@@ -410,7 +411,19 @@ public:
     const OUString& GetHyperlinkTarget() const { return m_sHyperlinkTarget; }
     void SetHyperlinkName(const OUString& rName) { m_sHyperlinkName = rName; }
     const OUString& GetHyperlinkName() const { return m_sHyperlinkName; }
-    void  SetHyperlinkStyle(const OUString& rStyle) { m_sHyperlinkStyle = rStyle; }
+    void SetHyperlinkStyle(const OUString& rStyle)
+    {
+        // A field-level style affects every result run; keep it only if all runs agree.
+        if (!m_bHyperlinkStyleSet)
+        {
+            m_sHyperlinkStyle = rStyle;
+            m_bHyperlinkStyleSet = true;
+        }
+        else if (m_sHyperlinkStyle != rStyle)
+        {
+            m_sHyperlinkStyle.clear();
+        }
+    }
     const OUString& GetHyperlinkStyle() const { return m_sHyperlinkStyle; }
 
     void setFFDataHandler(const FFDataHandler::Pointer_t& pFFDataHandler) { m_pFFDataHandler = pFFDataHandler; }

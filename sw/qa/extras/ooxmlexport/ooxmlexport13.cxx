@@ -1378,6 +1378,23 @@ DECLARE_OOXMLEXPORT_TEST(testTdf127741, "tdf127741.docx")
     CPPUNIT_ASSERT(visitedStyleName.equalsIgnoreAsciiCase("Visited Internet Link"));
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testTdf167682)
+{
+    createSwDoc("tdf167682.docx");
+
+    auto checkRuns = [this](sal_Int32 nParagraph) {
+        uno::Reference<text::XTextRange> xPara = getParagraph(nParagraph);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(100.f, getProperty<float>(getRun(xPara, 1), u"CharWeight"_ustr), 0.f);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(150.f, getProperty<float>(getRun(xPara, 2), u"CharWeight"_ustr), 0.f);
+    };
+    checkRuns(2);
+    checkRuns(3);
+
+    saveAndReload(TestFilter::DOCX);
+    checkRuns(2);
+    checkRuns(3);
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testTdf142693_hugePaperSize)
 {
     createSwDoc("tdf142693_hugePaperSize.docx");
