@@ -3,9 +3,9 @@
 const helper = require('../../common/helper');
 
 describe(['tagdesktop'], 'Accessibility check deck', function() {
-
+	var filePath;
 	beforeEach(function() {
-		helper.setupAndLoadDocument('writer/sidebar.odt');
+		filePath = helper.setupAndLoadDocument('writer/sidebar.odt');
 		cy.getFrameWindow().then(function(win) {
 			this.win = win;
 		}.bind(this));
@@ -17,6 +17,20 @@ describe(['tagdesktop'], 'Accessibility check deck', function() {
 		});
 		cy.cGet('#updateLinkButton').should('be.visible');
 	}
+
+	it('Deck is restored after reloading the document', function() {
+		openDeck();
+		// The reload is only meaningful once the open deck has been saved.
+		cy.getFrameWindow().should(function(win) {
+			expect(win.prefs.getBoolean('text.A11yCheckDeck')).to.equal(true);
+			expect(win.prefs.getBoolean('text.PropertyDeck')).to.equal(false);
+		});
+
+		helper.reloadDocument(filePath);
+
+		cy.cGet('#A11yCheckDeck').should('be.visible');
+		cy.cGet('#updateLinkButton').should('be.visible');
+	});
 
 	it('Update runs the check', function() {
 		openDeck();

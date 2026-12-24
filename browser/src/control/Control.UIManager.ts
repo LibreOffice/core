@@ -1317,17 +1317,25 @@ class UIManager extends window.L.Control {
 	}
 
 	/**
+	 * The decks besides the properties deck that can be restored, as
+	 * preference name and command, in order of preference.
+	 */
+	private restorableSidebarDecks(): [string, string][] {
+		return this.map.getDocType() === 'presentation'
+			? [['SdCustomAnimationDeck', '.uno:CustomAnimation'],
+				['SdMasterPagesDeck', '.uno:MasterSlidesPanel']]
+			: [['StyleListDeck', '.uno:SidebarDeck.StyleListDeck'],
+				['A11yCheckDeck', '.uno:SidebarDeck.A11yCheckDeck']];
+	}
+
+	/**
 	 * The sidebar deck the stored preferences ask for, in the order a document
 	 * restores them as it opens; the properties deck when none is asked for.
 	 */
 	private preferredSidebarDeck(): string {
-		const decks = this.map.getDocType() === 'presentation'
-			? ['SdCustomAnimationDeck', 'SdMasterPagesDeck']
-			: ['StyleListDeck', 'A11yCheckDeck'];
-		for (const deck of decks) {
-			if (this.getBooleanDocTypePref(deck, false)) return deck;
-		}
-		return 'PropertyDeck';
+		const found = this.restorableSidebarDecks().find(([pref]) =>
+			this.getBooleanDocTypePref(pref, false));
+		return found ? found[0] : 'PropertyDeck';
 	}
 
 	/**
@@ -1385,11 +1393,10 @@ class UIManager extends window.L.Control {
 	 * they name no such deck.
 	 */
 	private storedSidebarDeckCommand(): string {
-		const decks: [string, string][] = this.map.getDocType() === 'presentation'
-			? [['SdSlideTransitionDeck', '.uno:SlideChangeWindow'],
-				['SdCustomAnimationDeck', '.uno:CustomAnimation'],
-				['SdMasterPagesDeck', '.uno:MasterSlidesPanel']]
-			: [['StyleListDeck', '.uno:SidebarDeck.StyleListDeck']];
+		const decks = this.restorableSidebarDecks();
+		// The slide transition deck is only restored as the document loads.
+		if (this.map.getDocType() === 'presentation')
+			decks.unshift(['SdSlideTransitionDeck', '.uno:SlideChangeWindow']);
 		const found = decks.find(([pref]) => this.getBooleanDocTypePref(pref, false));
 		return found ? found[1] : '';
 	}
