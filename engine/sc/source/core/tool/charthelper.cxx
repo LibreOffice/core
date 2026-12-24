@@ -285,13 +285,13 @@ void ScChartHelper::AddRangesIfProtectedChart( ScRangeListVector& rRangesVector,
     if ( !xEmbeddedObj.is() )
         return;
 
-    bool bDisableDataTableDialog = false;
+    bool bEnableDataTableDialog = true;
     sal_Int32 nOldState = xEmbeddedObj->getCurrentState();
     (void)svt::EmbeddedObjectRef::TryRunningState( xEmbeddedObj );
     uno::Reference< beans::XPropertySet > xProps( xEmbeddedObj->getComponent(), uno::UNO_QUERY );
     if ( xProps.is() &&
-         ( xProps->getPropertyValue(u"DisableDataTableDialog"_ustr) >>= bDisableDataTableDialog ) &&
-         bDisableDataTableDialog )
+         ( xProps->getPropertyValue(u"EnableDataTableDialog"_ustr) >>= bEnableDataTableDialog ) &&
+         !bEnableDataTableDialog )
     {
         ScChartListenerCollection* pCollection = rDocument.GetChartListenerCollection();
         if (pCollection)
@@ -367,12 +367,12 @@ void ScChartHelper::CreateProtectedChartListenersAndNotify( ScDocument& rDoc, co
                     const uno::Reference< embed::XEmbeddedObject >& xEmbeddedObj = pSdrOle2Obj->GetObjRef();
                     if ( xEmbeddedObj.is() && ( nRangeList < nRangeListCount ) )
                     {
-                        bool bDisableDataTableDialog = false;
+                        bool bEnableDataTableDialog = true;
                         (void)svt::EmbeddedObjectRef::TryRunningState( xEmbeddedObj );
                         uno::Reference< beans::XPropertySet > xProps( xEmbeddedObj->getComponent(), uno::UNO_QUERY );
                         if ( xProps.is() &&
-                             ( xProps->getPropertyValue(u"DisableDataTableDialog"_ustr) >>= bDisableDataTableDialog ) &&
-                             bDisableDataTableDialog )
+                             ( xProps->getPropertyValue(u"EnableDataTableDialog"_ustr) >>= bEnableDataTableDialog ) &&
+                             !bEnableDataTableDialog )
                         {
                             if ( bSameDoc )
                             {
@@ -387,8 +387,8 @@ void ScChartHelper::CreateProtectedChartListenersAndNotify( ScDocument& rDoc, co
                             }
                             else
                             {
-                                xProps->setPropertyValue(u"DisableDataTableDialog"_ustr,
-                                    cpo::uno::Any( false ) );
+                                xProps->setPropertyValue(u"EnableDataTableDialog"_ustr,
+                                    cpo::uno::Any( true ) );
                                 xProps->setPropertyValue(u"EnableComplexChartTypes"_ustr,
                                     cpo::uno::Any( true ) );
                             }

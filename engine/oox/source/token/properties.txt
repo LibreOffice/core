@@ -164,13 +164,13 @@ DiagonalBLTR
 DiagonalTLBR
 DialogLibraries
 Diffusion
-DisableDataTableDialog
 DisplayLabels
 DisplayUnits
 DrillDownOnDoubleClick
 Dropdown
 EchoChar
 EnableComplexChartTypes
+EnableDataTableDialog
 EnableVisible
 Enabled
 EndPosition

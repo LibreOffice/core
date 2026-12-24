@@ -766,7 +766,7 @@ void SchXMLTableHelper::applyTableToInternalDataProvider(
             Reference< beans::XPropertySet > xProps( xChartDoc, uno::UNO_QUERY );
             if (xProps)
             {
-                xProps->setPropertyValue( u"DisableDataTableDialog"_ustr, cpo::uno::Any( true ) );
+                xProps->setPropertyValue( u"EnableDataTableDialog"_ustr, cpo::uno::Any( false ) );
                 xProps->setPropertyValue( u"EnableComplexChartTypes"_ustr, cpo::uno::Any( false ) );
             }
         }

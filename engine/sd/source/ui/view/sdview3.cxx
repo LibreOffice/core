@@ -1221,14 +1221,14 @@ bool View::InsertData( const TransferableDataHelper& rDataHelper,
 
                     if (bInserted && pObj->IsChart())
                     {
-                        bool bDisableDataTableDialog = false;
+                        bool bEnableDataTableDialog = true;
                         svt::EmbeddedObjectRef::TryRunningState( xObj );
                         uno::Reference< beans::XPropertySet > xProps( xObj->getComponent(), uno::UNO_QUERY );
                         if ( xProps.is() &&
-                             ( xProps->getPropertyValue( u"DisableDataTableDialog"_ustr ) >>= bDisableDataTableDialog ) &&
-                             bDisableDataTableDialog )
+                             ( xProps->getPropertyValue( u"EnableDataTableDialog"_ustr ) >>= bEnableDataTableDialog ) &&
+                             !bEnableDataTableDialog )
                         {
-                            xProps->setPropertyValue( u"DisableDataTableDialog"_ustr , cpo::uno::Any( false ) );
+                            xProps->setPropertyValue( u"EnableDataTableDialog"_ustr , cpo::uno::Any( true ) );
                             xProps->setPropertyValue( u"EnableComplexChartTypes"_ustr , cpo::uno::Any( true ) );
                             uno::Reference< util::XModifiable > xModifiable( xProps, uno::UNO_QUERY );
                             if ( xModifiable.is() )

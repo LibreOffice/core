@@ -665,15 +665,15 @@ bool SwWrtShell::InsertOleObject( const svt::EmbeddedObjectRef& xRef, SwFlyFrame
         const uno::Reference< embed::XEmbeddedObject >& xEmbeddedObj = xRef.GetObject();
         if ( xEmbeddedObj.is() )
         {
-            bool bDisableDataTableDialog = false;
+            bool bEnableDataTableDialog = true;
             svt::EmbeddedObjectRef::TryRunningState( xEmbeddedObj );
             uno::Reference< beans::XPropertySet > xProps( xEmbeddedObj->getComponent(), uno::UNO_QUERY );
             if ( xProps.is() &&
-                 ( xProps->getPropertyValue(u"DisableDataTableDialog"_ustr) >>= bDisableDataTableDialog ) &&
-                 bDisableDataTableDialog )
+                 ( xProps->getPropertyValue(u"EnableDataTableDialog"_ustr) >>= bEnableDataTableDialog ) &&
+                 !bEnableDataTableDialog )
             {
-                xProps->setPropertyValue(u"DisableDataTableDialog"_ustr,
-                    cpo::uno::Any( false ) );
+                xProps->setPropertyValue(u"EnableDataTableDialog"_ustr,
+                    cpo::uno::Any( true ) );
                 xProps->setPropertyValue(u"EnableComplexChartTypes"_ustr,
                     cpo::uno::Any( true ) );
                 uno::Reference< util::XModifiable > xModifiable( xProps, uno::UNO_QUERY );

@@ -1710,11 +1710,11 @@ void SchXMLExportHelper_Impl::exportTable()
 
     try
     {
-        bool bProtected = false;
+        bool bEnableDataTableDialog = true;
         Reference< beans::XPropertySet > xProps( mrExport.GetModel(), uno::UNO_QUERY );
         if ( xProps &&
-             ( xProps->getPropertyValue(u"DisableDataTableDialog"_ustr) >>= bProtected ) &&
-             bProtected )
+             ( xProps->getPropertyValue(u"EnableDataTableDialog"_ustr) >>= bEnableDataTableDialog ) &&
+             !bEnableDataTableDialog )
         {
             mrExport.AddAttribute( XML_NAMESPACE_TABLE, XML_PROTECTED, XML_TRUE );
         }
