@@ -11,34 +11,19 @@
 #pragma once
 
 #include <undobase.hxx>
+#include "SparklineUndoData.hxx"
 #include <memory>
-#include <utility>
+#include <vector>
 
 namespace sc
 {
-/** Previous sparkline group data, which is restored at Undo grouping */
-struct UndoGroupSparklinesData
-{
-    UndoGroupSparklinesData(ScAddress const& rAddress, ScRangeList aDataRangeList,
-                            std::shared_ptr<sc::SparklineGroup> pGroup)
-        : m_aAddress(rAddress)
-        , m_aDataRangeList(std::move(aDataRangeList))
-        , m_pSparklineGroup(std::move(pGroup))
-    {
-    }
-
-    ScAddress m_aAddress;
-    ScRangeList m_aDataRangeList;
-    std::shared_ptr<sc::SparklineGroup> m_pSparklineGroup;
-};
-
 /** Undo action for grouping sparklines */
 class UndoGroupSparklines : public ScSimpleUndo
 {
 private:
     ScRange m_aRange;
     std::shared_ptr<sc::SparklineGroup> m_pSparklineGroup;
-    std::vector<UndoGroupSparklinesData> m_aUndoData;
+    std::vector<SparklineUndoData> m_aUndoData;
 
 public:
     UndoGroupSparklines(ScDocShell& rDocShell, ScRange const& rRange,
