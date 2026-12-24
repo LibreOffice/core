@@ -448,6 +448,7 @@ SvXMLImportContext * XMLTableImportContext::ImportRow( const Reference< XFastAtt
             InitColumns();      // first init columns
 
         mnCurrentColumn = -1;
+        msDefaultCellStyleName.clear();
 
         const sal_Int32 nRowCount = mxRows->getCount();
         if( ( nRowCount - 1) < mnCurrentRow )

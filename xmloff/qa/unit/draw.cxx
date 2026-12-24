@@ -25,6 +25,7 @@
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/drawing/XMasterPageTarget.hpp>
 #include <com/sun/star/sheet/XSpreadsheetDocument.hpp>
+#include <com/sun/star/table/XCellRange.hpp>
 #include <com/sun/star/table/XTableChart.hpp>
 #include <com/sun/star/table/XTableCharts.hpp>
 #include <com/sun/star/table/XTableChartsSupplier.hpp>
@@ -1231,6 +1232,23 @@ CPPUNIT_TEST_FIXTURE(XmloffDrawTest, testEmptyGraphicShapeOdf)
     // leaving draw:image's choice between xlink:href and office:binary-data unsatisfied,
     // and the validator rejected the element as incomplete.
     saveAndReload(TestFilter::ODG);
+}
+
+CPPUNIT_TEST_FIXTURE(XmloffDrawTest, testTableDefaultCellStyle)
+{
+    // The column and the first row have a default cell style, the second row has none.
+    loadFromFile(u"table-default-cell-style.fodp");
+
+    auto xTable = getShape(0)
+                      .queryThrow<beans::XPropertySet>()
+                      ->getPropertyValue(u"Model"_ustr)
+                      .queryThrow<table::XCellRange>();
+    auto xFirstRowCell = xTable->getCellByPosition(0, 0).queryThrow<beans::XPropertySet>();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0xff0000),
+                         xFirstRowCell->getPropertyValue(u"FillColor"_ustr).get<sal_Int32>());
+    auto xSecondRowCell = xTable->getCellByPosition(0, 1).queryThrow<beans::XPropertySet>();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x0000ff),
+                         xSecondRowCell->getPropertyValue(u"FillColor"_ustr).get<sal_Int32>());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
