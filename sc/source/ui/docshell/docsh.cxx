@@ -147,6 +147,7 @@
 #include <documentlinkmgr.hxx>
 #include <refupdatecontext.hxx>
 #include <DocumentModelAccessor.hxx>
+#include <MessageWithCheck.hxx>
 
 #include <memory>
 #include <vector>
@@ -444,20 +445,6 @@ void processDataStream( ScDocShell& rShell, const sc::ImportPostProcessData& rDa
     rMgr.setDataStream(pStrm);
 }
 
-class MessageWithCheck : public weld::MessageDialogController
-{
-private:
-    std::unique_ptr<weld::CheckButton> m_xWarningOnBox;
-public:
-    MessageWithCheck(weld::Window *pParent, const OUString& rUIFile, const OUString& rDialogId)
-        : MessageDialogController(pParent, rUIFile, rDialogId, u"ask"_ustr)
-        , m_xWarningOnBox(m_xBuilder->weld_check_button(u"ask"_ustr))
-    {
-    }
-    bool get_active() const { return m_xWarningOnBox->get_active(); }
-    void hide_ask() const { m_xWarningOnBox->set_visible(false); };
-};
-
 #if HAVE_FEATURE_SCRIPTING
 class VBAScriptListener : public ::cppu::WeakImplHelper< css::script::vba::XVBAScriptListener >
 {
@@ -500,9 +487,9 @@ bool ScDocShell::GetRecalcRowHeightsMode()
             if (m_pDocument->IsUserInteractionEnabled())
             {
                 // Ask if the user wants to perform full re-calculation.
-                MessageWithCheck aQueryBox(ScDocShell::GetActiveDialogParent(),
-                                           u"modules/scalc/ui/recalcquerydialog.ui"_ustr,
-                                           u"RecalcQueryDialog"_ustr);
+                sc::MessageWithCheck aQueryBox(ScDocShell::GetActiveDialogParent(),
+                                               u"modules/scalc/ui/recalcquerydialog.ui"_ustr,
+                                               u"RecalcQueryDialog"_ustr);
                 aQueryBox.set_primary_text(ScResId(STR_QUERY_OPT_ROW_HEIGHT_RECALC_ONLOAD));
                 aQueryBox.set_default_response(RET_YES);
 
@@ -592,7 +579,7 @@ bool ScDocShell::LoadXML( SfxMedium* pLoadMedium, const css::uno::Reference< css
         {
             // Generator is not LibreOffice.  Ask if the user wants to perform
             // full re-calculation.
-            MessageWithCheck aQueryBox(GetActiveDialogParent(),
+            sc::MessageWithCheck aQueryBox(GetActiveDialogParent(),
                     u"modules/scalc/ui/recalcquerydialog.ui"_ustr, u"RecalcQueryDialog"_ustr);
             aQueryBox.set_primary_text(ScResId(STR_QUERY_FORMULA_RECALC_ONLOAD_ODS));
             aQueryBox.set_default_response(RET_YES);
@@ -811,7 +798,7 @@ void ScDocShell::Notify( SfxBroadcaster&, const SfxHint& rHint )
                         ScAppOptions aAppOptions = mod->GetAppOptions();
                         if ( aAppOptions.GetShowSharedDocumentWarning() )
                         {
-                            MessageWithCheck aWarningBox(ScDocShell::GetActiveDialogParent(),
+                            sc::MessageWithCheck aWarningBox(ScDocShell::GetActiveDialogParent(),
                                     u"modules/scalc/ui/sharedwarningdialog.ui"_ustr, u"SharedWarningDialog"_ustr);
                             aWarningBox.run();
 
