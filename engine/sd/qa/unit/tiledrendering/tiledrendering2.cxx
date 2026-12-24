@@ -6095,6 +6095,51 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testClickBesideTextOfRotatedVerticalT
     CPPUNIT_ASSERT(pView->IsTextEdit());
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testMasterTextEditContinuesAfterSlideViewCloses)
+{
+    // Given a second view that shows the first slide:
+    SdXImpressDocument* pXImpressDocument = createDoc("2slides.odp");
+    const int nView1 = KitHelper::getCurrentView();
+    KitHelper::createView();
+    pXImpressDocument->initializeForTiledRendering({});
+    const int nView2 = KitHelper::getCurrentView();
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(0, pXImpressDocument->getPart());
+
+    // And the first view editing the title on the master page of that slide:
+    KitHelper::setView(nView1);
+    pXImpressDocument->setEditMode(1);
+    Scheduler::ProcessEventsToIdle();
+    KitHelper::setView(nView1);
+    CPPUNIT_ASSERT_EQUAL(1, pXImpressDocument->getEditMode());
+    sd::ViewShell* pViewShell1 = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView1 = pViewShell1->GetView();
+    SdPage* pMasterPage = static_cast<SdPage*>(pView1->GetSdrPageView()->GetPage());
+    CPPUNIT_ASSERT(pMasterPage->IsMasterPage());
+    SdrObject* pTitle = pMasterPage->GetPresObj(PresObjKind::Title);
+    CPPUNIT_ASSERT(pTitle);
+    pView1->SdrBeginTextEdit(pTitle);
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+    SdrOutliner* pOutliner = pView1->GetTextEditOutliner();
+    // The window of the second view shows the title too, so it is told about the edit.
+    CPPUNIT_ASSERT_EQUAL(size_t(2), pOutliner->GetViewCount());
+
+    // When the second view closes:
+    KitHelper::destroyView(nView2);
+    Scheduler::ProcessEventsToIdle();
+    KitHelper::setView(nView1);
+
+    // Then the edit of the title keeps only the window of the first view:
+    CPPUNIT_ASSERT_EQUAL(size_t(1), pOutliner->GetViewCount());
+
+    // And the first view goes on editing the title:
+    OutlinerView* pOutlinerView = pView1->GetTextEditOutlinerView();
+    pOutlinerView->InsertText(u"one\ntwo\nthree\nfour"_ustr);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(4), pOutliner->GetParagraphCount());
+}
+
 namespace
 {
 /// The images on the page.

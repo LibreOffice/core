@@ -311,7 +311,25 @@ tools::Long getModelCoordinate(double fShown, double fStart, double fEnd, double
 
 namespace
 {
-/// Removes outliner views registered in other draw views that use pOutputDevice.
+/// Removes the outliner views of the text edit of rView that use pOutputDevice.
+void lcl_RemoveOutlinerViewsOfDevice(SdrView& rView, OutputDevice const* pOutputDevice)
+{
+    SdrOutliner* pOutliner = rView.GetTextEditOutliner();
+    for (size_t nView = pOutliner->GetViewCount(); nView > 0;)
+    {
+        nView--;
+        OutlinerView* pOutlinerView = pOutliner->GetView(nView);
+        vcl::Window* pWin = pOutlinerView->GetWindow();
+        if (!pWin || pWin->isDisposed() || pWin->GetOutDev() != pOutputDevice)
+            continue;
+
+        pOutliner->RemoveView(pOutlinerView);
+        delete pOutlinerView;
+    }
+}
+
+/// Removes outliner views registered in other draw views that show the page of pPageView and use
+/// pOutputDevice.
 void lcl_RemoveTextEditOutlinerViews(SdrObjEditView const* pThis, SdrPageView const* pPageView,
                                      OutputDevice const* pOutputDevice)
 {
@@ -328,19 +346,31 @@ void lcl_RemoveTextEditOutlinerViews(SdrObjEditView const* pThis, SdrPageView co
         if (pView == pThis || !pView->IsTextEdit())
             return;
 
-        SdrOutliner* pOutliner = pView->GetTextEditOutliner();
-        for (size_t nView = pOutliner->GetViewCount(); nView > 0;)
-        {
-            nView--;
-            OutlinerView* pOutlinerView = pOutliner->GetView(nView);
-            vcl::Window* pWin = pOutlinerView->GetWindow();
-            if (!pWin || pWin->isDisposed() || pWin->GetOutDev() != pOutputDevice)
-                continue;
-
-            pOutliner->RemoveView(pOutlinerView);
-            delete pOutlinerView;
-        }
+        lcl_RemoveOutlinerViewsOfDevice(*pView, pOutputDevice);
     });
+}
+
+/// Removes outliner views registered in any other draw view of the model that use pOutputDevice.
+/// A draw view that edits an object of a master page also has outliner views for the windows that
+/// show a slide of that master page, so the draw views that hold such outliner views can show
+/// another page than the one shown in pOutputDevice.
+void lcl_RemoveAllTextEditOutlinerViews(SdrObjEditView const* pThis,
+                                        OutputDevice const* pOutputDevice)
+{
+    if (pOutputDevice->GetOutDevType() != OUTDEV_WINDOW)
+        return;
+
+    pThis->GetModel().ForAllListeners(
+        [pThis, pOutputDevice](SfxListener* pListener)
+        {
+            if (!pListener->IsSdrView())
+                return false;
+
+            SdrView* pView = static_cast<SdrView*>(pListener);
+            if (pView != pThis && pView->IsTextEdit())
+                lcl_RemoveOutlinerViewsOfDevice(*pView, pOutputDevice);
+            return false;
+        });
 }
 }
 
@@ -2967,7 +2997,7 @@ void SdrObjEditView::DeleteDeviceFromPaintView(OutputDevice& rOldDev)
         }
     }
 
-    lcl_RemoveTextEditOutlinerViews(this, GetSdrPageView(), &rOldDev);
+    lcl_RemoveAllTextEditOutlinerViews(this, &rOldDev);
 }
 
 bool SdrObjEditView::IsTextEditInSelectionMode() const
