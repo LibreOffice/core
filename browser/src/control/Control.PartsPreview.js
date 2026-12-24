@@ -1642,7 +1642,11 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		else
 			this._collapsedSections.add(section.name);
 
-		this._applySectionCollapse(sectionIndex);
+		// Sections with the same name share their collapsed state, so all of them are redrawn.
+		for (let i = 0; i < sections.length; i++) {
+			if (sections[i].name === section.name)
+				this._applySectionCollapse(i);
+		}
 		// Expanding may reveal thumbnails whose images were never fetched.
 		this._ensureVisiblePreviews();
 	},
@@ -2261,7 +2265,9 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		var sections = app.impress.sections || [];
 
 		const hasCollapsed = this._collapsedSections.size > 0;
-		const hasExpanded = this._collapsedSections.size < sections.length;
+		// The collapsed state is kept by name, and several sections can have the same name.
+		const hasExpanded = sections.some(
+			(other) => !this._collapsedSections.has(other.name));
 
 		var entries = [{
 			id: 'renameSection',
@@ -2270,6 +2276,13 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			img: 'renameslidesection',
 			pos: 0,
 		}];
+		entries.push({
+			id: 'duplicateSection',
+			type: 'comboboxentry',
+			text: _('Duplicate Section'),
+			img: 'DuplicatePage',
+			pos: 0,
+		});
 		entries.push({
 			id: 'removeSection',
 			type: 'comboboxentry',
@@ -2356,6 +2369,20 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			case 'renameSection':
 				that._renameSection(section, sectionIndex);
 				break;
+			case 'duplicateSection': {
+				// Another user can change the sections while the menu is open, so the
+				// section is looked up again by its id. Not every section has an id.
+				const index = section.id
+					? (app.impress.sections || []).findIndex(
+						(other) => other.id === section.id)
+					: sectionIndex;
+				if (index >= 0) {
+					app.socket.sendMessage('uno .uno:DuplicateSlideSection ' + JSON.stringify({
+						SectionIndex: { type: 'long', value: index },
+					}));
+				}
+				break;
+			}
 			case 'moveSectionUp':
 				that._map.setPart(section.startIndex);
 				that._map.selectPart(section.startIndex, 1, false);

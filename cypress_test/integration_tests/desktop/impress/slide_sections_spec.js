@@ -183,6 +183,45 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Slide sections', function(
 			assertSectionHeaders(['Section-2', 'Section-1', 'Section-3']);
 		});
 
+		it('Duplicate Section adds a copy of the section and its slides below it', function() {
+			helper.processToIdle(this.win);
+			waitForSectionsLoaded();
+
+			// Section-1 holds four slides.
+			rightClickSectionHeader(0);
+			clickContextMenuItem('Duplicate Section');
+			helper.processToIdle(this.win);
+
+			assertSectionHeaders(['Section-1', 'Section-1', 'Section-2', 'Section-3']);
+			cy.window().should(function(win) {
+				var impress = win['0'].app.impress;
+				expect(impress.sections.map(function(section) { return section.startIndex; }))
+					.to.deep.equal([0, 4, 8, 15]);
+				expect(impress.partList).to.have.length(17);
+				// The first slide of the copy is shown.
+				expect(win['0'].app.map.getCurrentPartNumber()).to.equal(4);
+			});
+
+			// The copy and the original share their name, so they collapse and expand together.
+			[true, false].forEach(function(collapsed) {
+				cy.cGet('.slide-section-header').eq(1).find('.slide-section-toggle').click();
+				[0, 3, 4, 7].forEach(function(part) {
+					cy.cGet('#preview-frame-part-' + part)
+						.should((collapsed ? '' : 'not.') + 'have.class', 'section-collapsed');
+				});
+				cy.cGet('#preview-frame-part-8').should('not.have.class', 'section-collapsed');
+			});
+
+			// Once every section is collapsed, the menu offers only to expand them.
+			helper.processToIdle(this.win);
+			rightClickSectionHeader(0);
+			clickContextMenuItem('Collapse All Sections');
+			helper.processToIdle(this.win);
+			rightClickSectionHeader(0);
+			cy.cGet('[id$="-dropdown"]:visible').should('contain', 'Expand All Sections');
+			cy.cGet('[id$="-dropdown"]:visible').should('not.contain', 'Collapse All Sections');
+		});
+
 		it('Section slide selection', function() {
 			helper.processToIdle(this.win);
 
