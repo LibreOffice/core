@@ -50,7 +50,7 @@
                     <property name="can-focus">True</property>
                     <property name="margin">6</property>
                     <property name="model">images_model</property>
-                    <property name="columns">3</property>
+                    <property name="columns">2</property>
                     <property name="pixbuf-column">0</property>
                     <property name="tooltip-column">2</property>
                     <property name="activate-on-single-click">True</property>
@@ -105,6 +105,7 @@
       <object class="GtkFrame" id="frame1">
         <property name="visible">True</property>
         <property name="can-focus">False</property>
+        <property name="width-request">360</property>
         <property name="hexpand">True</property>
         <property name="vexpand">True</property>
         <property name="label-xalign">0</property>
