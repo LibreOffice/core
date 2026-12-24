@@ -313,7 +313,7 @@ void ChartSpaceConverter::convertFromModel( const Reference< XShapes >& rxExtern
     {
         PropertySet aProps( getChartDocument() );
         aProps.setProperty( PROP_DisableDataTableDialog , true );
-        aProps.setProperty( PROP_DisableComplexChartTypes , true );
+        aProps.setProperty( PROP_EnableComplexChartTypes , false );
     }
 
     if(!mrModel.maSheetPath.isEmpty() )

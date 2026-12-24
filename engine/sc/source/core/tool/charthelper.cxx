@@ -389,8 +389,8 @@ void ScChartHelper::CreateProtectedChartListenersAndNotify( ScDocument& rDoc, co
                             {
                                 xProps->setPropertyValue(u"DisableDataTableDialog"_ustr,
                                     cpo::uno::Any( false ) );
-                                xProps->setPropertyValue(u"DisableComplexChartTypes"_ustr,
-                                    cpo::uno::Any( false ) );
+                                xProps->setPropertyValue(u"EnableComplexChartTypes"_ustr,
+                                    cpo::uno::Any( true ) );
                             }
                         }
                     }

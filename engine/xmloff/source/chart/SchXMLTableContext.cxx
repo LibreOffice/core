@@ -767,7 +767,7 @@ void SchXMLTableHelper::applyTableToInternalDataProvider(
             if (xProps)
             {
                 xProps->setPropertyValue( u"DisableDataTableDialog"_ustr, cpo::uno::Any( true ) );
-                xProps->setPropertyValue( u"DisableComplexChartTypes"_ustr, cpo::uno::Any( true ) );
+                xProps->setPropertyValue( u"EnableComplexChartTypes"_ustr, cpo::uno::Any( false ) );
             }
         }
         catch ( cpo::uno::Exception& )

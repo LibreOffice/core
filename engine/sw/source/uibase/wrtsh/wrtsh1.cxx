@@ -674,8 +674,8 @@ bool SwWrtShell::InsertOleObject( const svt::EmbeddedObjectRef& xRef, SwFlyFrame
             {
                 xProps->setPropertyValue(u"DisableDataTableDialog"_ustr,
                     cpo::uno::Any( false ) );
-                xProps->setPropertyValue(u"DisableComplexChartTypes"_ustr,
-                    cpo::uno::Any( false ) );
+                xProps->setPropertyValue(u"EnableComplexChartTypes"_ustr,
+                    cpo::uno::Any( true ) );
                 uno::Reference< util::XModifiable > xModifiable( xProps, uno::UNO_QUERY );
                 if ( xModifiable.is() )
                 {
