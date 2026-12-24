@@ -3730,19 +3730,11 @@ void DrawViewShell::FuTemporary(SfxRequest& rReq)
                     }
                     else if(pObj->GetObjIdentifier() == SdrObjKind::OutlineText)
                     {
-                        for (sal_uInt16 nLevel = 1; nLevel < 10; nLevel++)
-                        {
-                            pSheet = mpActualPage->GetStyleSheetForPresObj( PresObjKind::Outline );
-                            DBG_ASSERT(pSheet, "Template for outline object not found");
-                            if (pSheet)
-                            {
-                                pObj->StartListening(*pSheet);
-
-                                if( nLevel == 1 )
-                                    // text frame listens on StyleSheet of level1
-                                    pObj->NbcSetStyleSheet(pSheet, false);
-                            }
-                        }
+                        // The text frame takes the outline style of level 1.
+                        pSheet = mpActualPage->GetStyleSheetForPresObj(PresObjKind::Outline);
+                        DBG_ASSERT(pSheet, "Template for outline object not found");
+                        if (pSheet)
+                            pObj->NbcSetStyleSheet(pSheet, false);
                     }
 
                     if( pPresPage->IsPresObj( pObj ) )

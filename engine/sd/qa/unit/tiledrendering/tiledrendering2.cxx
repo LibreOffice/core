@@ -3323,6 +3323,35 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkEditMarksSlideLinkedOnIt
     CPPUNIT_ASSERT_EQUAL(u"Slide 1"_ustr, pPathLinked->GetBookmarkName());
 }
 
+// Clear Direct Formatting on a selected outline box removes its direct formatting, and the box
+// keeps the outline style of level 1.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetDefaultOnOutlineBoxKeepsOutlineStyle)
+{
+    // Given an outline box with a direct fill, selected on its slide:
+    SdXImpressDocument* pXImpressDocument = createDoc("2slides.odp");
+    pXImpressDocument->setPart(1);
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdPage* pPage = pViewShell->GetActualPage();
+    SdrObject* pOutline = pPage->GetPresObj(PresObjKind::Outline);
+    CPPUNIT_ASSERT(pOutline);
+    SfxStyleSheet* pLevel1
+        = static_cast<SfxStyleSheet*>(pXImpressDocument->GetDoc()->GetStyleSheetPool()->Find(
+            pPage->GetLayoutName() + " 1", SfxStyleFamily::Page));
+    CPPUNIT_ASSERT(pLevel1);
+    pOutline->SetMergedItem(XFillStyleItem(drawing::FillStyle_SOLID));
+    SdrView* pView = pViewShell->GetView();
+    pView->MarkObj(pOutline, pView->GetSdrPageView());
+
+    // When its direct formatting is cleared:
+    dispatchCommand(mxComponent, u".uno:SetDefault"_ustr, {});
+
+    // Then the fill is gone, and the box has the outline style of level 1 and follows it:
+    CPPUNIT_ASSERT_EQUAL(SfxItemState::DEFAULT,
+                         pOutline->GetMergedItemSet().GetItemState(XATTR_FILLSTYLE, false));
+    CPPUNIT_ASSERT_EQUAL(pLevel1, pOutline->GetStyleSheet());
+    CPPUNIT_ASSERT(pOutline->IsListening(*pLevel1));
+}
+
 namespace
 {
 /// Moves the first shape of the slide at nIndex of rXImpressDocument, as somebody editing the
