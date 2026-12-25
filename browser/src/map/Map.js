@@ -812,6 +812,14 @@ window.L.Map = window.L.Evented.extend({
 		return this._viewInfo[viewid].color;
 	},
 
+	// The color of the cursor and the selection of a view. The author colors of a text document
+	// can be pale, and white text is unreadable on them, so the view id gives the color there.
+	getViewCursorColor: function(viewid) {
+		if (this.getDocType() === 'text')
+			return app.LOUtil.getViewIdColor(viewid);
+		return this.getViewColor(viewid);
+	},
+
 	isViewReadOnly: function(viewid) {
 		return this._viewInfo[viewid].readonly !== '0';
 	},

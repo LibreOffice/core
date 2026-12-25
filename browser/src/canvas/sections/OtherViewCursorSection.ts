@@ -133,7 +133,7 @@ class TextCursorSection extends HTMLObjectSection {
 		mode: number,
 	) {
 		let rectangle = new cool.SimpleRectangle(0, 0, 0, 0);
-		const color = app.LOUtil.rgbToHex(app.LOUtil.getViewIdColor(viewId));
+		const color = app.LOUtil.rgbToHex(app.map.getViewCursorColor(viewId));
 
 		if (rectangleData) {
 			rectangle = new cool.SimpleRectangle(

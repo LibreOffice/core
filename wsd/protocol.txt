@@ -2126,7 +2126,7 @@ statechanged: <key>=<value>
       and of the views, with the color as the number 0xRRGGBB
     - types: array of {type, color}, the types of change that have a color of
       their own, with the color as #rrggbb
-    - unknownAuthor: the color of any other author, as #rrggbb
+    - unknownAuthor: the color of a change that names no author, as #rrggbb
     A change of a type that types does not name has the color of its author.
 
     The text edit lock event is a statechanged whose value is a JSON object. It

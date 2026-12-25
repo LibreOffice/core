@@ -446,9 +446,15 @@ void HTTPWSTest::testViewInfoColorOfASpreadsheetUser()
     try
     {
         sendTextFrame(socket0, "load url=" + docURL, testname);
-        LOK_ASSERT_MESSAGE("Expected status: message",
-                           !getResponseString(socket0, "status:", testname + "0 ").empty());
-        std::string response = getResponseString(socket0, "viewinfo: ", testname + "0 ");
+        std::string response = getResponseString(socket0, "status:", testname + "0 ");
+        LOK_ASSERT_MESSAGE("Expected status: message", !response.empty());
+        const Poco::JSON::Array::Ptr sheets = Poco::JSON::Parser()
+                                                  .parse(response.substr(7))
+                                                  .extract<Poco::JSON::Object::Ptr>()
+                                                  ->getArray("parts");
+        LOK_ASSERT_MESSAGE("Expected the sheets", !sheets.isNull() && sheets->size() > 0);
+        const std::string sheetId = sheets->getObject(0)->get("id").convert<std::string>();
+        response = getResponseString(socket0, "viewinfo: ", testname + "0 ");
         LOK_ASSERT_MESSAGE("Expected viewinfo: message", !response.empty());
         Poco::JSON::Array::Ptr views =
             Poco::JSON::Parser().parse(response.substr(9)).extract<Poco::JSON::Array::Ptr>();
@@ -464,6 +470,18 @@ void HTTPWSTest::testViewInfoColorOfASpreadsheetUser()
             "Expected the changes to be recorded",
             !getResponseString(socket0, "statechanged: .uno:TraceChangeMode=true", testname + "0 ")
                  .empty());
+
+        // The first user is told the authors with the content, and goes away before the second
+        // user joins.
+        const std::string contentRequest = "commandvalues command=.uno:VectorPrimitives?partid=" +
+                                           sheetId + "&mode=-1&blocks=0:0";
+        const std::string authorsTold =
+            "statechanged: { \"commandName\": \".uno:TrackedChangeAuthors\"";
+        sendTextFrame(socket0, contentRequest, testname);
+        LOK_ASSERT_MESSAGE("Expected the first user to be told the authors",
+                           !getResponseString(socket0, authorsTold, testname + "0 ").empty());
+        sendTextFrame(socket0, "userinactive", testname);
+
         sendTextFrame(socket1, "load url=" + docURL, testname);
         LOK_ASSERT_MESSAGE("Expected status: message",
                            !getResponseString(socket1, "status:", testname + "1 ").empty());
@@ -500,6 +518,18 @@ void HTTPWSTest::testViewInfoColorOfASpreadsheetUser()
             if (username == firstUsername)
                 LOK_ASSERT_EQUAL(firstColor, author->second);
         }
+
+        // The content that the second user asks for tells both views the new author. The first user
+        // learns it on return.
+        sendTextFrame(socket1, contentRequest, testname);
+        LOK_ASSERT_MESSAGE("Expected the second user to be told the authors",
+                           !getResponseString(socket1, authorsTold, testname + "1 ").empty());
+        sendTextFrame(socket0, "useractive", testname);
+        response = getResponseString(socket0, authorsTold, testname + "0 ");
+        LOK_ASSERT_MESSAGE("Expected the authors once active again", !response.empty());
+        for (const auto& author : authorColors)
+            LOK_ASSERT_MESSAGE("Expected [" + author.first + "] among the authors",
+                               response.find('"' + author.first + '"') != std::string::npos);
 
         socket1->asyncShutdown();
         socket0->asyncShutdown();

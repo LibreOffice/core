@@ -158,6 +158,7 @@
 /// <reference path="./CDarkOverlay.test.ts" />
 /// <reference path="./AIChatMessageCodes.test.ts" />
 /// <reference path="./OtherViewCursorSection.test.ts" />
+/// <reference path="./ViewColor.test.ts" />
 /// <reference path="./TextSelectionSection.test.ts" />
 /// <reference path="./GlidePace.test.ts" />
 /// <reference path="./SlideImportSession.test.ts" />

@@ -46,8 +46,25 @@ describe('Color of a user', function () {
 			nodeassert.deepEqual(page.errors, [], 'the page reported no errors');
 		});
 
-		it('is the color that the user comes with', function () {
+		it('is the color that the user comes with', async function () {
 			nodeassert.equal(page.map.getViewColor(3), 255);
+
+			// The cell cursor and the selection of the user have the same color.
+			page.serverSays(
+				'cellviewcursor: {"viewId":"3","part":"0","rectangle":"0, 0, 1280, 256, 0, 0"}',
+			);
+			const app = page.window.app;
+			const cursor = await page.waitFor(
+				() =>
+					app.sectionContainer.getSectionWithName(
+						'OtherViewCellCursorSection 3',
+					),
+				'the cell cursor of the user',
+			);
+			nodeassert.equal(cursor.sectionProperties.color, '#0000ff');
+			const selection = app.activeDocument.getView(3).selectionSection;
+			nodeassert.equal(selection.color, '#0000ff');
+			nodeassert.deepEqual(page.errors, [], 'the page reported no errors');
 		});
 	});
 
@@ -65,6 +82,13 @@ describe('Color of a user', function () {
 		it('stays 0 for a user without a color', function () {
 			nodeassert.equal(page.map.getViewColor(2), 0);
 			nodeassert.equal(page.map.getViewColor(3), 255);
+
+			// The selection of a user has the color of the view id.
+			const app = page.window.app;
+			nodeassert.equal(
+				app.activeDocument.getView(3).selectionSection.color,
+				app.LOUtil.rgbToHex(app.LOUtil.getViewIdColor(3)),
+			);
 			nodeassert.deepEqual(page.errors, [], 'the page reported no errors');
 		});
 	});

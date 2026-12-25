@@ -7693,6 +7693,15 @@ void ChildSession::rememberEventsForInactiveUser(const COKitCallbackType type,
         {
             rememberTextEditLockedForInactiveUser(payload);
         }
+        // These are JSON and hold the whole state, so the last one of each is kept.
+        else if (payload.find("\".uno:TrackedChangeAuthors\"") != std::string::npos)
+        {
+            _stateRecorder.recordState(".uno:TrackedChangeAuthors", payload);
+        }
+        else if (payload.find("\".uno:TrackedChangeColors\"") != std::string::npos)
+        {
+            _stateRecorder.recordState(".uno:TrackedChangeColors", payload);
+        }
         else if (COOLProtocol::parseNameValuePair(payload, name, value, '='))
         {
             _stateRecorder.recordState(name, payload);

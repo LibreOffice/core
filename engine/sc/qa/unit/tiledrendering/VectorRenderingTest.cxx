@@ -1456,9 +1456,9 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorTrackedChangeColorsAreGiven
     CPPUNIT_ASSERT(aTold.moColors->get_child("types").empty());
     CPPUNIT_ASSERT(authorsOf(aTold.moAuthors).contains(aAuthor));
     // An unknown author has the color of the first author.
-    CPPUNIT_ASSERT_EQUAL(std::string("#ff0000"), aTold.moColors->get<std::string>("unknownAuthor"));
+    CPPUNIT_ASSERT_EQUAL(std::string("#916e00"), aTold.moColors->get<std::string>("unknownAuthor"));
     CPPUNIT_ASSERT_EQUAL(
-        sal_uInt32(0xff0000),
+        sal_uInt32(0x916e00),
         aTold.moAuthors->get_child("authors").front().second.get<sal_uInt32>("color"));
 
     ScModule* pModule = ScModule::get();

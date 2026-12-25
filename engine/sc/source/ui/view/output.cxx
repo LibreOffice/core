@@ -74,14 +74,15 @@ using namespace com::sun::star;
 
 // Static Data
 
-// color for ChangeTracking "by author" as in the writer (swmodul1.cxx)
+// The colors of tracked changes by author. They are the author colors of a text document in the
+// light theme, and stay readable under white text and on a dark sheet.
 
 #define SC_AUTHORCOLORCOUNT     9
 
 const Color nAuthorColor[ SC_AUTHORCOLORCOUNT ] = {
-                    COL_LIGHTRED,       COL_LIGHTBLUE,      COL_LIGHTMAGENTA,
-                    COL_GREEN,          COL_RED,            COL_BLUE,
-                    COL_BROWN,          COL_MAGENTA,        COL_CYAN };
+                    Color(0x916E00),    Color(0x116ADE),    Color(0x078907),
+                    Color(0xB832D4),    Color(0xDC2C48),    Color(0x007F76),
+                    Color(0x6D7A25),    Color(0x637398),    Color(0xC15100) };
 
 // Helper class for color assignment to avoid repeated lookups for the same user
 

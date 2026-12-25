@@ -214,6 +214,7 @@ interface MapInterface extends Evented {
 	sidebar: Sidebar;
 	notesPanel: NotesPanel;
 	getViewColor(viewId: number): number;
+	getViewCursorColor(viewId: number): number;
 	// The user name of a view, or null when the view is not known yet.
 	getViewName(viewId: number): string | null;
 

@@ -161,8 +161,10 @@ class DocumentBase {
 		if (this.views.has(viewID))
 			return this.views.get(viewID) as DocumentViewBase;
 		else {
-			this.views.set(viewID, new DocumentViewBase(viewID));
-			return this.views.get(viewID) as DocumentViewBase;
+			const view = new DocumentViewBase(viewID);
+			view.setColor(app.LOUtil.rgbToHex(app.map.getViewCursorColor(viewID)));
+			this.views.set(viewID, view);
+			return view;
 		}
 	}
 
