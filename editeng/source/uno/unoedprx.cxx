@@ -1143,6 +1143,10 @@ bool SvxAccessibleTextEditViewAdapter::GetSelection( ESelection& rSel ) const
     if( !mpViewForwarder->GetSelection( aSelection ) )
         return false;
 
+    const sal_Int32 nParaCount = mpTextForwarder->GetParagraphCount();
+    if( aSelection.start.nPara >= nParaCount || aSelection.end.nPara >= nParaCount )
+        return false;
+
     SvxAccessibleTextIndex aStartIndex;
     SvxAccessibleTextIndex aEndIndex;
 
