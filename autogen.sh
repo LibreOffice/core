@@ -1,10 +1,14 @@
 #! /usr/bin/env bash
 
-srcdir=`dirname $0`
-test -n "$srcdir" || srcdir=.
+srcdir=$(cd "$(dirname "$0")" && pwd)
 
-builddir=`pwd`
-cd "$srcdir"
+# In a separate build directory, everything is generated there, not in the source tree.
+run=()
+srcdir_arg=
+if ! [ "$srcdir" -ef . ]; then
+    run=("$srcdir/scripts/autotools-builddir")
+    srcdir_arg="--srcdir=$srcdir"
+fi
 
 function failed {
     cat << EOF 1>&2
@@ -18,27 +22,29 @@ EOF
 
 case `uname -s` in
 Linux|FreeBSD|MINGW*|MSYS*)
-    libtoolize || failed "libtool"
+    "${run[@]}" libtoolize || failed "libtool"
     ;;
 Darwin)
-    libtoolize 2>/dev/null || glibtoolize 2>/dev/null || {
+    "${run[@]}" libtoolize 2>/dev/null || "${run[@]}" glibtoolize 2>/dev/null || {
         echo "Can't find libtoolize or glibtoolize. Use lode or install it yourself." >&2
         failed libtoolize
     }
     ;;
 esac
 
-aclocal || failed "aclocal"
+"${run[@]}" aclocal || failed "aclocal"
 
-autoheader || failed "autoheader"
+"${run[@]}" autoheader || failed "autoheader"
 
-automake --add-missing || failed "automake"
+"${run[@]}" automake --add-missing || failed "automake"
 
-autoreconf || failed "autoreconf"
+if [ -z "$srcdir_arg" ]; then
+    autoreconf || failed "autoreconf"
+else
+    "${run[@]}" autoconf || failed "autoconf"
+fi
 
-scripts/refresh-git-hooks || failed "refresh-git-hooks"
-
-cd "${builddir}"
+abs_srcdir="$srcdir" "$srcdir/scripts/refresh-git-hooks" || failed "refresh-git-hooks"
 
 if [ $# -gt 0 ]; then
     # If we got parameters, we can execute configure directly. An unknown --with or --enable
@@ -54,20 +60,21 @@ if [ $# -gt 0 ]; then
         fi
     done
     args+=("--enable-option-checking=$option_checking")
+    [ -z "$srcdir_arg" ] || args+=("$srcdir_arg")
 
-    echo -n "Result: All went OK, running $srcdir/configure "
+    echo -n "Result: All went OK, running ./configure "
     for arg in "${args[@]}"
     do
         echo -n "'${arg}' "
     done
     echo "now."
-    $srcdir/configure "${args[@]}" || failed "configure"
+    ./configure "${args[@]}" || failed "configure"
     exit 0
 fi
 
 cat << EOF
 
-Result: All went OK, please run $srcdir/configure (with the appropriate parameters) now.
+Result: All went OK, please run ./configure ${srcdir_arg:+$srcdir_arg }(with the appropriate parameters) now.
 
 EOF
 

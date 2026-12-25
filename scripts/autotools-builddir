@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+#
+# Copyright the Collabora Office contributors.
+#
+# SPDX-License-Identifier: MPL-2.0
+#
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Runs one of the autotools in a separate build directory, and makes its output
+# look for the generated files there, not in $(srcdir). Used by autogen.sh, and
+# by the generated Makefiles to rebuild themselves.
+#
+# Usage: autotools-builddir libtoolize|aclocal|autoheader|automake|autoconf [arguments]
+
+set -e
+
+self=$(cd "$(dirname "$0")" && pwd)/${0##*/}
+srcdir=${self%/scripts/*}
+
+# Autotools look for their input in the current directory. In MSYS2, the link can be a copy.
+function link_source {
+    ! cmp -s "$srcdir/$1" "$1" || return 0
+    mkdir -p "$(dirname "$1")"
+    ln -sf "$srcdir/$1" "$1"
+}
+
+# Like sed -i, but keeps the timestamp when nothing changes.
+function edit {
+    sed -E "${@:2}" "$1" > "$1.tmp"
+    cmp -s "$1.tmp" "$1" || cat "$1.tmp" > "$1"
+    rm "$1.tmp"
+}
+
+link_source configure.ac
+
+case $1 in
+autoconf)
+    "$@"
+    # The second form is of autoconf 2.69.
+    edit configure -e 's/^(ac_aux_dir_candidates=")/\1.${PATH_SEPARATOR}/' \
+                   -e 's/^(for ac_dir in )("\$srcdir")/\1. \2/'
+    grep -qE '^(ac_aux_dir_candidates="\.\$|for ac_dir in \. )' configure || {
+        echo "$0: unknown search for the auxiliary files in configure" >&2
+        exit 1
+    }
+    ;;
+automake)
+    makefiles=()
+    # config.status takes a file in the build directory before the one in the source tree.
+    temporary=()
+    trap 'rm -f "${temporary[@]}"' EXIT
+    for config_file in $(autoconf --trace='AC_CONFIG_FILES:$1' --trace='AC_CONFIG_HEADERS:$1' \
+                                  --trace='AC_CONFIG_LINKS:$1')
+    do
+        # Either "output:input", or "output" with the input "output.in".
+        input=${config_file#*:}
+        [ "$input" != "$config_file" ] || input=$config_file.in
+        if [ -f "$srcdir/${input%.in}.am" ]; then
+            link_source "${input%.in}.am"
+            makefiles+=("$input")
+        elif [ -f "$srcdir/$input" ] && [ ! -e "$input" ]; then
+            temporary+=("$input")
+            link_source "$input"
+        fi
+    done
+
+    "$@"
+
+    generated='Makefile\.in|aclocal\.m4|autom4te\.cache|compile|config\.guess|config\.sub'
+    generated+='|config_unused\.h\.in~?|configure~?|depcomp|install-sh|ltmain\.sh|missing'
+    generated+='|m4(/[^ ]*)?'
+    for makefile in "${makefiles[@]}"
+    do
+        edit "$makefile" \
+            -e ':a' -e "s,\\\$\((top_)?srcdir\)/($generated)( |:|\$),\$(\1builddir)/\2\4," -e 'ta' \
+            -e 's,\$\(am__cd\) \$\((top_)?srcdir\)( &&),$(am__cd) $(\1builddir)\2,' \
+            -e 's,cd \$\((top_)?srcdir\)( && \$\(AUTOMAKE\)),cd $(\1builddir)\2,' \
+            -e "s,^ACLOCAL = .*,ACLOCAL = '$self' aclocal," \
+            -e "s,^AUTOCONF = .*,AUTOCONF = '$self' autoconf," \
+            -e "s,^AUTOHEADER = .*,AUTOHEADER = '$self' autoheader," \
+            -e "s,^AUTOMAKE = .*,AUTOMAKE = '$self' automake,"
+    done
+    ;;
+*)
+    "$@"
+    ;;
+esac
+
+# vim:set shiftwidth=4 softtabstop=4 expandtab:
