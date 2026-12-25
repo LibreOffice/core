@@ -82,8 +82,8 @@ OGridControlModel::OGridControlModel(const Reference<XComponentContext>& _rxFact
     ,m_bDisplaySynchron(true)
 {
     m_nClassId = FormComponentType::GRIDCONTROL;
-    // tdf#51727 - explicitly set to false so tab navigation skips this control by default
-    m_aTabStop <<= false;
+    // tdf#51727, tdf#108621 - explicitly set to true so tab navigation includes this control by default
+    m_aTabStop <<= true;
 }
 
 OGridControlModel::OGridControlModel( const OGridControlModel* _pOriginal, const Reference< XComponentContext >& _rxFactory )
@@ -662,10 +662,10 @@ Any OGridControlModel::getPropertyDefaultByHandle( sal_Int32 nHandle ) const
         case PROPERTY_ID_DISPLAYSYNCHRON:
         case PROPERTY_ID_ENABLED:
         case PROPERTY_ID_ENABLEVISIBLE:
+        case PROPERTY_ID_TABSTOP:
             aReturn <<= true;
             break;
         case PROPERTY_ID_ALWAYSSHOWCURSOR:
-        case PROPERTY_ID_TABSTOP:
             aReturn <<= false;
             break;
         case PROPERTY_ID_HELPURL:
