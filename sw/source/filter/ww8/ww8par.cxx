@@ -430,73 +430,6 @@ OUString BasicProjImportHelper::getProjectName() const
     return sProjName;
 }
 
-namespace {
-
-class Sttb : public TBBase
-{
-struct SBBItem
-{
-    sal_uInt16 cchData;
-    OUString data;
-    SBBItem() : cchData(0){}
-};
-    sal_uInt16 m_fExtend;
-    sal_uInt16 m_cData;
-    sal_uInt16 m_cbExtra;
-
-    std::vector< SBBItem > m_dataItems;
-
-    Sttb(Sttb const&) = delete;
-    Sttb& operator=(Sttb const&) = delete;
-
-public:
-    Sttb();
-
-    bool Read(SvStream &rS) override;
-    OUString getStringAtIndex( sal_uInt32 );
-};
-
-}
-
-Sttb::Sttb()
-    : m_fExtend(0)
-    , m_cData(0)
-    , m_cbExtra(0)
-{
-}
-
-bool Sttb::Read( SvStream& rS )
-{
-    SAL_INFO("sw.ww8", "stream pos " << rS.Tell());
-    nOffSet = rS.Tell();
-    rS.ReadUInt16( m_fExtend ).ReadUInt16( m_cData ).ReadUInt16( m_cbExtra );
-    if ( m_cData )
-    {
-        //if they are all going to be empty strings, how many could there be
-        const size_t nMaxPossibleRecords = rS.remainingSize() / sizeof(sal_uInt16);
-        if (m_cData > nMaxPossibleRecords)
-            return false;
-        for ( sal_Int32 index = 0; index < m_cData; ++index )
-        {
-            SBBItem aItem;
-            rS.ReadUInt16( aItem.cchData );
-            aItem.data = read_uInt16s_ToOUString(rS, aItem.cchData);
-            m_dataItems.push_back( aItem );
-        }
-    }
-    return true;
-}
-
-OUString
-Sttb::getStringAtIndex( sal_uInt32 index )
-{
-    OUString aRet;
-    if ( index < m_dataItems.size() )
-        aRet = m_dataItems[ index ].data;
-    return aRet;
-
-}
-
 SwMSDffManager::SwMSDffManager( SwWW8ImplReader& rRdr, bool bSkipImages )
     : SvxMSDffManager(*rRdr.m_pTableStream, rRdr.GetBaseURL(), rRdr.m_xWwFib->m_fcDggInfo,
         rRdr.m_pDataStream, nullptr, 0, COL_WHITE, rRdr.m_pStrm, bSkipImages),
@@ -4761,13 +4694,19 @@ void SwWW8ImplReader::ReadDocInfo()
     }
     else if (m_xWwFib->m_lcbSttbfAssoc) // not a template, and has a SttbfAssoc
     {
-        auto nCur = m_pTableStream->Tell();
-        Sttb aSttb;
-        // point at tgc record
-        if (!checkSeek(*m_pTableStream, m_xWwFib->m_fcSttbfAssoc) || !aSttb.Read(*m_pTableStream))
-            SAL_WARN("sw.ww8", "** Read of SttbAssoc data failed!!!! ");
-        m_pTableStream->Seek( nCur ); // return to previous position, is that necessary?
-        OUString sPath = aSttb.getStringAtIndex( 0x1 );
+        std::vector<OUString> aStrings;
+        WW8ReadSTTBF(
+            !m_bVer67,
+            *m_pTableStream,
+            m_xWwFib->m_fcSttbfAssoc,
+            m_xWwFib->m_lcbSttbfAssoc,
+            0,
+            m_eStructCharSet,
+            aStrings);
+
+        OUString sPath;
+        if (aStrings.size() > 1)
+            sPath = aStrings[1];
         OUString aURL;
         // attempt to convert to url (won't work for obvious reasons on linux)
         if ( !sPath.isEmpty() )
@@ -4910,24 +4849,6 @@ void SwWW8ImplReader::ReadGlobalTemplateSettings( std::u16string_view sCreatedFr
 ErrCode SwWW8ImplReader::CoreLoad(WW8Glossary const *pGloss)
 {
     m_rDoc.SetDocumentType( SwDoc::DOCTYPE_MSWORD );
-    if (m_bNewDoc && m_pStg && !pGloss)
-    {
-        // Initialize RDF metadata, to be able to add statements during the import.
-        try
-        {
-            rtl::Reference<SwXTextDocument> const xModel(m_rDoc.GetDocShell()->GetBaseModel());
-            const uno::Reference<uno::XComponentContext>& xComponentContext(comphelper::getProcessComponentContext());
-            uno::Reference<embed::XStorage> xStorage = comphelper::OStorageHelper::GetTemporaryStorage();
-            const uno::Reference<rdf::XURI> xBaseURI(sfx2::createBaseURI(xComponentContext, static_cast<SfxBaseModel*>(xModel.get()), m_sBaseURL));
-            uno::Reference<task::XInteractionHandler> xHandler;
-            xModel->loadMetadataFromStorage(xStorage, xBaseURI, xHandler);
-        }
-        catch (const uno::Exception&)
-        {
-            TOOLS_WARN_EXCEPTION("sw.ww8", "failed to initialize RDF metadata");
-        }
-        ReadDocInfo();
-    }
 
     auto pFibData = std::make_shared<::ww8::WW8FibData>();
 
@@ -4984,6 +4905,25 @@ ErrCode SwWW8ImplReader::CoreLoad(WW8Glossary const *pGloss)
 
     m_eTextCharSet = WW8Fib::GetFIBCharset(m_xWwFib->m_chse, m_xWwFib->m_lid);
     m_eStructCharSet = WW8Fib::GetFIBCharset(m_xWwFib->m_chseTables, m_xWwFib->m_lid);
+
+    if (m_bNewDoc && m_pStg && !pGloss)
+    {
+        // Initialize RDF metadata, to be able to add statements during the import.
+        try
+        {
+            rtl::Reference<SwXTextDocument> const xModel(m_rDoc.GetDocShell()->GetBaseModel());
+            const uno::Reference<uno::XComponentContext>& xComponentContext(comphelper::getProcessComponentContext());
+            uno::Reference<embed::XStorage> xStorage = comphelper::OStorageHelper::GetTemporaryStorage();
+            const uno::Reference<rdf::XURI> xBaseURI(sfx2::createBaseURI(xComponentContext, static_cast<SfxBaseModel*>(xModel.get()), m_sBaseURL));
+            uno::Reference<task::XInteractionHandler> xHandler;
+            xModel->loadMetadataFromStorage(xStorage, xBaseURI, xHandler);
+        }
+        catch (const uno::Exception&)
+        {
+            TOOLS_WARN_EXCEPTION("sw.ww8", "failed to initialize RDF metadata");
+        }
+        ReadDocInfo();
+    }
 
     m_bWWBugNormal = m_xWwFib->m_nProduct == 0xc03d;
 

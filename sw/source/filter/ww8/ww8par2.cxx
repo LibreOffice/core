@@ -257,9 +257,8 @@ sal_uInt16 SwWW8ImplReader::End_Footnote()
         {
             bFtEdOk = true;
 
-            OSL_ENSURE(sChar.getLength()==1 && ((rDesc.mbAutoNum == (sChar[0] == 2))),
-             "footnote autonumbering must be 0x02, and everything else must not be");
-
+            OSL_ENSURE(sChar.getLength() == 1 && (rDesc.mbAutoNum ? sChar[0] == '?' : sChar[0] != 2),
+             "unexpected footnote reference character");
             // If no automatic numbering use the following char from the main text
             // as the footnote number
             if (!rDesc.mbAutoNum)

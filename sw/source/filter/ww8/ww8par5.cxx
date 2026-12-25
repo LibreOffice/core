@@ -687,6 +687,9 @@ sal_uInt16 SwWW8ImplReader::End_Field()
                 m_rDoc.getIDocumentContentOperations().InsertPoolItem(*m_pPaM, SwFormatField(aHTField));
                 break;
             }
+            case ww::eGOTOBUTTON:
+                // Import nested fields, but ignore the navigation field itself.
+                break;
             default:
                 OUString aCode = m_aFieldStack.back().GetBookmarkCode();
                 if (!aCode.isEmpty() && !o3tl::starts_with(o3tl::trim(aCode), u"SHAPE"))
@@ -781,6 +784,7 @@ static bool AcceptableNestedField(sal_uInt16 nFieldCode)
         case ww::eAUTOTEXTLIST:
         // tdf#129247 CONTROL contains a nested SHAPE field in the result
         case ww::eCONTROL:
+        case ww::eGOTOBUTTON:
             return true;
         default:
             return false;
@@ -964,6 +968,10 @@ tools::Long SwWW8ImplReader::Read_Field(WW8PLCFManResult* pRes)
 
     if (bNested)
         return 0;
+
+    if (aF.nId == ww::eGOTOBUTTON && aF.bCodeNest)
+        // Process fields nested in the GOTOBUTTON instruction.
+        return aF.nLCode + 1;
 
     sal_uInt16 n = (aF.nId <= eMax) ? aF.nId : eMax;
     sal_uInt32 nI = n / 32U;                     // # of sal_uInt32
