@@ -35,15 +35,12 @@ CPPUNIT_TEST_FIXTURE(FormsTest, testTdf51727_GridControlTabStopDefault)
 {
     auto xModel = createFormComponent(u"com.sun.star.form.component.GridControl"_ustr);
 
-    // Without the fix in place, this test would have failed with
-    // - Expected: false
-    // - Actual  : void
-    // i.e. the tab stop property of the grid control was not initialized correctly
+    // tdf#51727, tdf#108621 - check that tab navigation includes grid controls by default
     uno::Any aTabStop = xModel->getPropertyValue(u"Tabstop"_ustr);
     CPPUNIT_ASSERT(aTabStop.hasValue());
-    bool bTabStop = true;
+    bool bTabStop = false;
     CPPUNIT_ASSERT(aTabStop >>= bTabStop);
-    CPPUNIT_ASSERT_EQUAL(false, bTabStop);
+    CPPUNIT_ASSERT_EQUAL(true, bTabStop);
 }
 
 } // namespace
