@@ -26,6 +26,7 @@
 #include <svl/numformat.hxx>
 #include <sal/log.hxx>
 #include <algorithm>
+#include <cmath>
 #include <initializer_list>
 #include <memory>
 #include <utility>
@@ -286,6 +287,8 @@ void applySharedFormulas(
                     // numeric value.
                     {
                         const double fVal = rDesc.maCellValue.toDouble();
+                        if (!std::isfinite(fVal))
+                            break;
                         if (!bHasCalculatedFormulaCells && fVal != 0.0)
                         {
                             rWorkbookHelper.setCalculatedFormulaCells();
@@ -468,6 +471,8 @@ void applyCellFormulaValues(
             case XML_n:
             {
                 const double fVal = rValueStr.toDouble();
+                if (!std::isfinite(fVal))
+                    break;
                 if (!bHasCalculatedFormulaCells && fVal != 0.0)
                 {
                     rWorkbookHelper.setCalculatedFormulaCells();
