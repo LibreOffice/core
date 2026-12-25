@@ -587,6 +587,9 @@ public:
         const sal_uInt32 nSourceWidth(cairo_image_surface_get_width(mpCairoSurface.get()));
         const sal_uInt32 nSourceHeight(cairo_image_surface_get_height(mpCairoSurface.get()));
 
+        if (0 == nSourceWidth || 0 == nSourceHeight)
+            return mpCairoSurface;
+
         // zoomed in on both axes, need to stretch at paint, no pre-scale useful
         if (nTargetWidth >= nSourceWidth && nTargetHeight >= nSourceHeight)
             return mpCairoSurface;
