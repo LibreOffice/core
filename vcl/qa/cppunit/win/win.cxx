@@ -9,9 +9,16 @@
 
 #include <sal/config.h>
 
+#include <thread>
+
+#include <prewin.h>
+#include <postwin.h>
+
 #include <basegfx/polygon/b2dpolypolygon.hxx>
 #include <test/bootstrapfixture.hxx>
+#include <vcl/sysdata.hxx>
 #include <vcl/virdev.hxx>
+#include <vcl/wrkwin.hxx>
 
 namespace
 {
@@ -45,6 +52,43 @@ CPPUNIT_TEST_FIXTURE(WinTest, testGlyphOutlinesOfCachedFont)
     CPPUNIT_ASSERT(pDevice2->GetGlyphOutlines(&nGlyph, 1, aOutlines));
     CPPUNIT_ASSERT_EQUAL(size_t(1), aOutlines.size());
     CPPUNIT_ASSERT_GREATER(sal_uInt32(0), aOutlines[0].count());
+}
+
+CPPUNIT_TEST_FIXTURE(WinTest, testFrameDestroyedInSentMessage)
+{
+    ScopedVclPtrInstance<WorkWindow> pWindow(nullptr, WB_STDWORK);
+    static vcl::Window* s_pWindow;
+    s_pWindow = pWindow.get();
+    static WNDPROC s_pFrameWndProc;
+    static LONG_PTR s_nFrameOfDestroyedWindow;
+    WNDPROC pTestWndProc = [](HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lParam) -> LRESULT {
+        if (nMsg == WM_SETTINGCHANGE && !s_pWindow->isDisposed())
+        {
+            s_pWindow->disposeOnce(); // destroys the frame and its window
+            s_nFrameOfDestroyedWindow = GetWindowLongPtrW(hWnd, GWLP_USERDATA); // the WinSalFrame
+        }
+        return CallWindowProcW(s_pFrameWndProc, hWnd, nMsg, wParam, lParam);
+    };
+
+    const HWND hWnd = pWindow->GetSystemData()->hWnd;
+    s_pFrameWndProc = reinterpret_cast<WNDPROC>(
+        SetWindowLongPtrW(hWnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(pTestWndProc)));
+
+    // From another thread, like the system's notification when the workstation is locked
+    std::thread aSender([hWnd] { SendMessageW(hWnd, WM_SETTINGCHANGE, 0, 0); });
+    HANDLE hSender = aSender.native_handle();
+    while (MsgWaitForMultipleObjects(1, &hSender, FALSE, INFINITE, QS_SENDMESSAGE)
+           == WAIT_OBJECT_0 + 1)
+    {
+        MSG aMsg;
+        PeekMessageW(&aMsg, nullptr, 0, 0, PM_NOREMOVE); // handles the sent message
+    }
+    aSender.join();
+
+    CPPUNIT_ASSERT(pWindow->isDisposed());
+    // Without the fix, this failed: the destroyed window still gave the deleted frame, which the
+    // WM_SETTINGCHANGE handler then used
+    CPPUNIT_ASSERT_EQUAL(LONG_PTR(0), s_nFrameOfDestroyedWindow);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

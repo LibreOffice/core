@@ -979,8 +979,8 @@ WinSalFrame::~WinSalFrame()
             SetApplicationID( OUString() );
 
         // destroy system frame
-        if ( !DestroyWindow( mhWnd ) )
-            SetWindowPtr( mhWnd, nullptr );
+        SetWindowPtr(mhWnd, nullptr); // readable after DestroyWindow during a sent message
+        DestroyWindow(mhWnd);
 
         mhWnd = nullptr;
     }
