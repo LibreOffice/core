@@ -1592,15 +1592,15 @@ bool OutputDevice::RemoveTransparenciesFromMetaFile( const GDIMetaFile& rInMtf, 
             aTotalComponents.aComponentList.emplace_back(
                     pCurrAct, nActionNum );
 
-            // add aTotalComponents as a new entry to aCCList
-            aCCList.push_back(std::move(aTotalComponents));
-
             SAL_WARN_IF( aTotalComponents.aComponentList.empty(), "vcl",
                         "Printer::GetPreparedMetaFile empty component" );
             SAL_WARN_IF( aTotalComponents.aBounds.IsEmpty() && (aTotalComponents.aComponentList.size() != 1), "vcl",
                         "Printer::GetPreparedMetaFile non-output generating actions must be solitary");
             SAL_WARN_IF( aTotalComponents.bIsFullyTransparent && (aTotalComponents.aComponentList.size() != 1), "vcl",
                         "Printer::GetPreparedMetaFile fully transparent actions must be solitary");
+
+            // add aTotalComponents as a new entry to aCCList
+            aCCList.push_back(std::move(aTotalComponents));
         }
 
         // well now, we've got the list of disjunct connected
