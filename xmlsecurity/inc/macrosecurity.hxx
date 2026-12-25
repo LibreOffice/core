@@ -50,6 +50,7 @@ private:
 
     DECL_LINK(ActivatePageHdl, const OUString&, void);
     DECL_LINK(OkBtnHdl, weld::Button&, void);
+    DECL_LINK(ResetBtnHdl, weld::Button&, void);
 public:
     MacroSecurity(weld::Window* pParent,
         css::uno::Reference<css::xml::crypto::XSecurityEnvironment> xSecurityEnvironment);
@@ -74,6 +75,7 @@ public:
 
     virtual void ActivatePage();
     virtual void ClosePage() = 0;
+    virtual void ResetPage() = 0;
 };
 
 class MacroSecurityLevelTP : public MacroSecurityTP
@@ -100,6 +102,8 @@ private:
     std::unique_ptr<weld::Label> m_xLowLabel;
 
     void SetWarningLabel(const OUString& sMsg);
+    void SelectLevel(sal_uInt16 nLevel);
+    weld::Widget* GetLevelImage(sal_uInt16 nLevel);
 
     DECL_LINK(RadioButtonHdl, weld::Toggleable&, void);
     DECL_LINK(VHighLabelClicked, const MouseEvent&, bool);
@@ -108,7 +112,9 @@ private:
     DECL_LINK(LowLabelClicked, const MouseEvent&, bool);
 public:
     MacroSecurityLevelTP(weld::Container* pParent, MacroSecurity* pDlg);
+    virtual void ActivatePage() override;
     virtual void ClosePage() override;
+    virtual void ResetPage() override;
 };
 
 class MacroSecurityTrustedSourcesTP : public MacroSecurityTP
@@ -118,6 +124,7 @@ private:
 
     bool          mbAuthorsReadonly;
     bool          mbURLsReadonly;
+    bool          mbModified = false;
 
     std::unique_ptr<weld::Image> m_xTrustCertROFI;
     std::unique_ptr<weld::TreeView> m_xTrustCertLB;
@@ -136,6 +143,8 @@ private:
     DECL_LINK(TrustFileLocLBSelectHdl, weld::ItemView&, void);
 
     void FillCertLB(const bool bShowWarnings = false);
+    void FillFileLocLB();
+    void SetModified();
     void ImplCheckButtons();
     void ShowBrokenCertificateError(std::u16string_view rData);
 
@@ -144,6 +153,7 @@ public:
 
     virtual void        ActivatePage() override;
     virtual void        ClosePage() override;
+    virtual void ResetPage() override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
