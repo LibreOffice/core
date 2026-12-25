@@ -492,3 +492,83 @@ describe('Save As entries in the Qt app', function () {
 		nodeassert.deepStrictEqual(fired, []);
 	});
 });
+
+describe('Save As in an integration', function () {
+	let savedReady: any;
+	let savedApp: any;
+	let savedFeature: any;
+	let prompts: any[];
+	let fired: any[];
+	let map: any;
+
+	beforeEach(function () {
+		savedReady = window.WOPIPostmessageReady;
+		savedApp = (window as any).ThisIsAnApp;
+		savedFeature = window.features.saveAsFormatChooser;
+		(window as any).ThisIsAnApp = false;
+		window.features.saveAsFormatChooser = 0 as any;
+		prompts = [];
+		fired = [];
+
+		const methods = (globalThis as any).L.Map.included.find(
+			(set: any) => set && typeof set.openSaveAs === 'function',
+		);
+		map = Object.assign({}, methods);
+		map.wopi = {
+			WopiHostIsSharePoint: false,
+			UserCanNotWriteRelative: false,
+			BaseFileName: 'doc.odt',
+			performSaveOrExportAs: () => {},
+			requestSaveAsName: (fileName: string, format: string) => {
+				prompts.push([fileName, format]);
+			},
+		};
+		map.fire = (name: string, args: any) => {
+			fired.push([name, args.msgId, args.args.format]);
+		};
+	});
+
+	afterEach(function () {
+		window.WOPIPostmessageReady = savedReady;
+		(window as any).ThisIsAnApp = savedApp;
+		window.features.saveAsFormatChooser = savedFeature;
+	});
+
+	it('leaves the file name to a host that completed the handshake', function () {
+		window.WOPIPostmessageReady = true;
+		map.openSaveAs('docx');
+		nodeassert.deepStrictEqual(fired, [['postMessage', 'UI_SaveAs', 'docx']]);
+		nodeassert.deepStrictEqual(prompts, []);
+	});
+
+	it('asks for the file name when the host never completed the handshake', function () {
+		window.WOPIPostmessageReady = false;
+		map.openSaveAs();
+		map.openSaveAs('pdf');
+		nodeassert.deepStrictEqual(prompts, [
+			['doc.odt', 'odt'],
+			['doc.odt', 'pdf'],
+		]);
+		nodeassert.deepStrictEqual(fired, []);
+	});
+
+	it('does not ask for a file name when the host allows no new file', function () {
+		window.WOPIPostmessageReady = false;
+		map.wopi.UserCanNotWriteRelative = true;
+		map.openSaveAs();
+		nodeassert.deepStrictEqual(prompts, []);
+		nodeassert.deepStrictEqual(fired, [
+			['postMessage', 'UI_SaveAs', undefined],
+		]);
+	});
+
+	it('does not ask for a file name in the apps', function () {
+		window.WOPIPostmessageReady = false;
+		(window as any).ThisIsAnApp = true;
+		map.openSaveAs();
+		nodeassert.deepStrictEqual(prompts, []);
+		nodeassert.deepStrictEqual(fired, [
+			['postMessage', 'UI_SaveAs', undefined],
+		]);
+	});
+});

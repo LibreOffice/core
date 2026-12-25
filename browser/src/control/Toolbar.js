@@ -993,7 +993,11 @@ window.L.Map.include({
 			return;
 		}
 		let wopi = map.wopi;
-		if (wopi.WopiHostIsSharePoint) {
+		// Action_SaveAs is ignored until the host completes the postMessage handshake, so
+		// without one the host cannot answer UI_SaveAs with a file name.
+		const hostCannotAnswer = !window.ThisIsAnApp && !window.WOPIPostmessageReady
+			&& !wopi.UserCanNotWriteRelative;
+		if (wopi.WopiHostIsSharePoint || hostCannotAnswer) {
 			// request filename. SharePoint doesn't support `UI_SaveAs`
 			let fileName = wopi.BaseFileName;
 			if (!format) {
