@@ -68,6 +68,7 @@
 #include <rtl/math.hxx>
 #include <sax/tools/converter.hxx>
 
+#include <cmath>
 #include <memory>
 #include <string_view>
 
@@ -2281,6 +2282,8 @@ bool ScImportExport::Sylk2Doc( SvStream& rStrm )
                                     double fVal = rtl_math_uStringToDouble( p,
                                             aLine.getStr() + aLine.getLength(),
                                             cDecSep, cGrpSep, nullptr, nullptr );
+                                    if (!std::isfinite(fVal))
+                                        fVal = 0.0;
                                     rDoc.SetValue( nCol, nRow, aRange.aStart.Tab(), fVal );
                                 }
                             }
