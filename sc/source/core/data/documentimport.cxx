@@ -30,6 +30,7 @@
 #include <svl/sharedstringpool.hxx>
 #include <svl/languageoptions.hxx>
 #include <comphelper/configuration.hxx>
+#include <cmath>
 #include <unordered_map>
 
 namespace {
@@ -260,6 +261,10 @@ void ScDocumentImport::setAutoInput(const ScAddress& rPos, const OUString& rStr,
 
 void ScDocumentImport::setNumericCell(const ScAddress& rPos, double fVal)
 {
+    // A number cell has no error state, so it only holds finite values.
+    if (!std::isfinite(fVal))
+        fVal = 0.0;
+
     ScTable* pTab = mpImpl->mrDoc.FetchTable(rPos.Tab());
     if (!pTab)
         return;
