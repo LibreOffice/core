@@ -1890,7 +1890,7 @@ bool PDFWriterImpl::emitType3Font(const vcl::font::PhysicalFontFace* pFace,
             appendDouble(pWidths[i] * fScale, aContents);
             aContents.append(" 0 d0\n");
 
-            const auto& rGlyph = rSubset.m_aMapping.find(pGlyphIds[i])->second;
+            const auto& rGlyph = rSubset.m_aMapping.at(pGlyphIds[i]);
             const auto& rLayers = rGlyph.getColorLayers();
             for (const auto& rLayer : rLayers)
             {
