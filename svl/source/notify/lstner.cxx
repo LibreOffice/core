@@ -77,7 +77,7 @@ void SfxListener::StartListening(SfxBroadcaster& rBroadcaster, DuplicateHandling
     if (bListeningAlready && eDuplicateHanding == DuplicateHandling::Unexpected)
     {
         auto f = maCallStacks.find( &rBroadcaster );
-        SAL_WARN("svl", "previous StartListening call came from: " << sal::backtrace_to_string(f->second.get()));
+        SAL_WARN_IF(f != maCallStacks.end(), "svl", "previous StartListening call came from: " << sal::backtrace_to_string(f->second.get()));
     }
 #endif
     assert(!(bListeningAlready && eDuplicateHanding == DuplicateHandling::Unexpected) && "duplicate listener, try building with DBG_UTIL to find the other insert site.");
@@ -106,7 +106,8 @@ void SfxListener::EndListening( SfxBroadcaster& rBroadcaster, bool bRemoveAllDup
             break;
     }
 #ifdef DBG_UTIL
-    maCallStacks.erase(&rBroadcaster);
+    if (!IsListening(rBroadcaster))
+        maCallStacks.erase(&rBroadcaster);
 #endif
 }
 
