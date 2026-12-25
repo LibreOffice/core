@@ -57,6 +57,15 @@ IMPL_LINK_NOARG(MacroSecurity, OkBtnHdl, weld::Button&, void)
     m_xDialog->response(RET_OK);
 }
 
+IMPL_LINK_NOARG(MacroSecurity, ResetBtnHdl, weld::Button&, void)
+{
+    if (m_xTabCtrl->get_current_page_ident() == "SecurityTrustPage")
+        m_xTrustSrcTP->ResetPage();
+    else
+        m_xLevelTP->ResetPage();
+    EnableReset(false);
+}
+
 MacroSecurity::MacroSecurity(weld::Window* pParent,
     css::uno::Reference<css::xml::crypto::XSecurityEnvironment> xSecurityEnvironment)
     : GenericDialogController(pParent, u"xmlsec/ui/macrosecuritydialog.ui"_ustr, u"MacroSecurityDialog"_ustr)
@@ -72,6 +81,8 @@ MacroSecurity::MacroSecurity(weld::Window* pParent,
 
     m_xTabCtrl->set_current_page(u"SecurityLevelPage"_ustr);
     m_xOkBtn->connect_clicked(LINK(this, MacroSecurity, OkBtnHdl));
+    m_xResetBtn->connect_clicked(LINK(this, MacroSecurity, ResetBtnHdl));
+    EnableReset(false);
 }
 
 IMPL_LINK(MacroSecurity, ActivatePageHdl, const OUString&, rPage, void)
@@ -150,36 +161,11 @@ MacroSecurityLevelTP::MacroSecurityLevelTP(weld::Container* pParent, MacroSecuri
     mnInitialLevel = mnCurLevel;
     bool bReadonly = SvtSecurityOptions::IsReadOnly( SvtSecurityOptions::EOption::MacroSecLevel );
 
-    weld::RadioButton* pCheck = nullptr;
-    weld::Widget* pImage = nullptr;
-    switch (mnCurLevel)
+    SelectLevel(mnCurLevel);
+    if (bReadonly)
     {
-        case 3:
-            pCheck = m_xVeryHighRB.get();
-            pImage = m_xVHighImg.get();
-            break;
-        case 2:
-            pCheck = m_xHighRB.get();
-            pImage = m_xHighImg.get();
-            break;
-        case 1:
-            pCheck = m_xMediumRB.get();
-            pImage = m_xMedImg.get();
-            break;
-        case 0:
-            pCheck = m_xLowRB.get();
-            pImage = m_xLowImg.get();
-            break;
-    }
-    if (pCheck)
-        pCheck->set_active(true);
-    else
-    {
-        OSL_FAIL("illegal macro security level");
-    }
-    if (bReadonly && pImage)
-    {
-        pImage->show();
+        if (const auto pImage = GetLevelImage(mnCurLevel))
+            pImage->show();
         m_xVeryHighRB->set_sensitive(false);
         m_xHighRB->set_sensitive(false);
         m_xMediumRB->set_sensitive(false);
@@ -206,6 +192,45 @@ void MacroSecurityLevelTP::SetWarningLabel(const OUString& sMsg)
         m_xWarningLb->hide();
         m_xWarningImg->hide();
         m_xWarningBox->set_background(COL_TRANSPARENT);
+    }
+}
+
+void MacroSecurityLevelTP::SelectLevel(sal_uInt16 nLevel)
+{
+    switch (nLevel)
+    {
+        case 3:
+            m_xVeryHighRB->set_active(true);
+            break;
+        case 2:
+            m_xHighRB->set_active(true);
+            break;
+        case 1:
+            m_xMediumRB->set_active(true);
+            break;
+        case 0:
+            m_xLowRB->set_active(true);
+            break;
+        default:
+            OSL_FAIL("illegal macro security level");
+    }
+}
+
+weld::Widget* MacroSecurityLevelTP::GetLevelImage(sal_uInt16 nLevel)
+{
+    switch (nLevel)
+    {
+        case 3:
+            return m_xVHighImg.get();
+        case 2:
+            return m_xHighImg.get();
+        case 1:
+            return m_xMedImg.get();
+        case 0:
+            return m_xLowImg.get();
+        default:
+            OSL_FAIL("illegal macro security level");
+            return nullptr;
     }
 }
 
@@ -243,11 +268,8 @@ IMPL_LINK_NOARG(MacroSecurityLevelTP, RadioButtonHdl, weld::Toggleable&, void)
     else if( m_xMediumRB->get_active() )
         nNewLevel = 1;
 
-    if ( nNewLevel != mnCurLevel )
-    {
-        mnCurLevel = nNewLevel;
-        m_pDlg->EnableReset();
-    }
+    mnCurLevel = nNewLevel;
+    m_pDlg->EnableReset(nNewLevel != mnInitialLevel);
 
     // Show warning message if a different security level is chosen
     if (nNewLevel != mnInitialLevel)
@@ -261,6 +283,18 @@ IMPL_LINK_NOARG(MacroSecurityLevelTP, RadioButtonHdl, weld::Toggleable&, void)
 void MacroSecurityLevelTP::ClosePage()
 {
     SvtSecurityOptions::SetMacroSecurityLevel( mnCurLevel );
+}
+
+void MacroSecurityLevelTP::ActivatePage()
+{
+    m_pDlg->EnableReset(mnCurLevel != mnInitialLevel);
+}
+
+void MacroSecurityLevelTP::ResetPage()
+{
+    SelectLevel(mnInitialLevel);
+    mnCurLevel = mnInitialLevel;
+    SetWarningLabel(u""_ustr);
 }
 
 void MacroSecurityTrustedSourcesTP::ImplCheckButtons()
@@ -332,6 +366,7 @@ IMPL_LINK_NOARG(MacroSecurityTrustedSourcesTP, RemoveCertPBHdl, weld::Button&, v
 
         FillCertLB();
         ImplCheckButtons();
+        SetModified();
     }
 }
 
@@ -361,7 +396,10 @@ IMPL_LINK_NOARG(MacroSecurityTrustedSourcesTP, AddLocPBHdl, weld::Button&, void)
             aNewPathStr = aSystemFileURL;
 
         if (m_xTrustFileLocLB->find_text(aNewPathStr) == -1)
+        {
             m_xTrustFileLocLB->append_text(aNewPathStr);
+            SetModified();
+        }
 
         ImplCheckButtons();
     }
@@ -388,6 +426,7 @@ IMPL_LINK_NOARG(MacroSecurityTrustedSourcesTP, RemoveLocPBHdl, weld::Button&, vo
         m_xTrustFileLocLB->select(nSel);
     }
     ImplCheckButtons();
+    SetModified();
 }
 
 IMPL_LINK_NOARG(MacroSecurityTrustedSourcesTP, TrustCertLBSelectHdl, weld::ItemView&, void)
@@ -477,11 +516,18 @@ MacroSecurityTrustedSourcesTP::MacroSecurityTrustedSourcesTP(weld::Container* pP
 
     FillCertLB(true);
 
-    std::vector< OUString > aSecureURLs = SvtSecurityOptions::GetSecureURLs();
     mbURLsReadonly = SvtSecurityOptions::IsReadOnly( SvtSecurityOptions::EOption::SecureUrls );
     m_xTrustFileROFI->set_visible(mbURLsReadonly);
     m_xAddLocPB->set_sensitive(!mbURLsReadonly);
 
+    FillFileLocLB();
+}
+
+void MacroSecurityTrustedSourcesTP::FillFileLocLB()
+{
+    m_xTrustFileLocLB->clear();
+
+    std::vector< OUString > aSecureURLs = SvtSecurityOptions::GetSecureURLs();
     for (const auto& rSecureURL : aSecureURLs)
     {
         OUString aSystemFileURL( rSecureURL );
@@ -490,9 +536,15 @@ MacroSecurityTrustedSourcesTP::MacroSecurityTrustedSourcesTP(weld::Container* pP
     }
 }
 
+void MacroSecurityTrustedSourcesTP::SetModified()
+{
+    mbModified = true;
+    m_pDlg->EnableReset();
+}
+
 void MacroSecurityTrustedSourcesTP::ActivatePage()
 {
-    m_pDlg->EnableReset( false );
+    m_pDlg->EnableReset(mbModified);
     FillCertLB();
 }
 
@@ -517,6 +569,15 @@ void MacroSecurityTrustedSourcesTP::ClosePage()
         SvtSecurityOptions::SetSecureURLs( std::vector< OUString >() );
 
     SvtSecurityOptions::SetTrustedAuthors( m_aTrustedAuthors );
+}
+
+void MacroSecurityTrustedSourcesTP::ResetPage()
+{
+    m_aTrustedAuthors = SvtSecurityOptions::GetTrustedAuthors();
+    FillCertLB();
+    FillFileLocLB();
+    ImplCheckButtons();
+    mbModified = false;
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
