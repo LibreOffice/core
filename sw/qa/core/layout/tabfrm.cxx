@@ -258,6 +258,20 @@ CPPUNIT_TEST_FIXTURE(Test, testSplitFlyHeader)
     // Then make sure we get one more page, since the first page is now 2 pages:
     CPPUNIT_ASSERT_EQUAL(9, getPages());
 }
+
+CPPUNIT_TEST_FIXTURE(Test, testSplitRowEndnoteFly)
+{
+    // Given a table row that is split over two pages, with a centered frame in its endnote, and the
+    // endnotes collected at the end of the section:
+    createSwDoc("endnote-fly-split-row.fodt");
+
+    // When laying out the document:
+    calcLayout();
+
+    // Then make sure the frame is laid out in the endnote:
+    xmlDocUniquePtr pLayout = parseLayoutDump();
+    assertXPath(pLayout, "//ftn//fly", 1);
+}
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

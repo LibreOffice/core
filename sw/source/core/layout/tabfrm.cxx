@@ -3655,6 +3655,7 @@ bool SwTabFrame::CalcFlyOffsets( SwTwips& rUpper,
         //   at the page frame, the table is on, but it's anchor character
         //   text frame has already changed its page.
         const SwTextFrame* pAnchorCharFrame = pFly->FindAnchorCharFrame();
+        const SwPageFrame* pAnchorPage = pFly->GetAnchorFrame()->FindPageFrame();
         const SwFormatHoriOrient& rHori= pFly->GetFormat()->GetHoriOrient();
         // Only consider invalid Writer fly frames if they'll be shifted down.
         bool bIgnoreFlyValidity = bAddVerticalFlyOffsets;
@@ -3680,8 +3681,9 @@ bool SwTabFrame::CalcFlyOffsets( SwTwips& rUpper,
             // which is inside a frame.
             && (!pMyFly || pMyFly->IsAnLower(pFly))
             && pMyFly == pFly->GetAnchorFrameContainingAnchPos()->FindFlyFrame()
-            // anchor frame not on following page
-            && pPage->GetPhyPageNum() >= pFly->GetAnchorFrame()->FindPageFrame()->GetPhyPageNum()
+            // anchor frame not on following page, and not in an endnote that is cut from its page
+            // while the endnotes of a section are collected
+            && pAnchorPage && pPage->GetPhyPageNum() >= pAnchorPage->GetPhyPageNum()
             // anchor character text frame on same page
             && (!pAnchorCharFrame ||
                 pAnchorCharFrame->FindPageFrame()->GetPhyPageNum() == pPage->GetPhyPageNum());
