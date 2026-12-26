@@ -180,6 +180,11 @@ void SwFrameControlsManager::SetUnfloatTableButton( const SwFlyFrame* pFlyFrame,
 void SwFrameControlsManager::SetContentControlAliasButton(SwContentControl* pContentControl,
                                                           Point aTopLeftPixel)
 {
+    // The view has no shell yet while that shell is being constructed.
+    SwWrtShell* pWrtShell = m_pEditWin->GetView().GetWrtShellPtr();
+    if (!pWrtShell)
+        return;
+
     SwFrameControlPtr pControl;
     SwFrameControlPtrMap& rControls = m_aControls[FrameControlType::ContentControl];
     // We don't really have a key, the SwPaM's mark decides what is the single content control in
@@ -191,12 +196,8 @@ void SwFrameControlsManager::SetContentControlAliasButton(SwContentControl* pCon
     {
         pControl = std::make_shared<SwFrameControl>(
             VclPtr<SwContentControlAliasButton>::Create(m_pEditWin, pContentControl).get());
-        SwWrtShell* pWrtShell = m_pEditWin->GetView().GetWrtShellPtr();
-        if (pWrtShell)
-        {
-            const SwViewOption* pViewOpt = pWrtShell->GetViewOptions();
-            pControl->SetReadonly(pViewOpt->IsReadonly());
-        }
+        const SwViewOption* pViewOpt = pWrtShell->GetViewOptions();
+        pControl->SetReadonly(pViewOpt->IsReadonly());
         rControls[nullptr] = pControl;
     }
 

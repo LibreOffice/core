@@ -621,8 +621,8 @@ public:
     bool GoNextBookmark(); // true, if there was one
     bool GoPrevBookmark();
 
-    bool IsFormProtected();
-    ::sw::mark::Fieldmark* GetCurrentFieldmark();
+    SW_DLLPUBLIC bool IsFormProtected();
+    SW_DLLPUBLIC ::sw::mark::Fieldmark* GetCurrentFieldmark();
     sw::mark::Fieldmark* GetFieldmarkAfter();
     sw::mark::Fieldmark* GetFieldmarkBefore();
     bool GotoFieldmark(const ::sw::mark::Fieldmark* const pMark);
