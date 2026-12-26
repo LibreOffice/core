@@ -1408,19 +1408,31 @@ void ScTabView::MoveCursorEnd( SCCOL nMovX, SCROW nMovY, ScFollowMode eMode, boo
     // tdf#107994 - move to the freeze pane splitter position first
     SCCOL nFixX = aViewData.GetHSplitMode() == SC_SPLIT_FIX ? aViewData.GetFixPosX() : 0;
     SCROW nFixY = aViewData.GetVSplitMode() == SC_SPLIT_FIX ? aViewData.GetFixPosY() : 0;
+    const bool bFrozen = nFixX > 0 || nFixY > 0;
     // tdf#173894 - skip hidden, merged or protected cells towards the non-frozen area
-    if (nMovX < 0 && nFixX > 0)
+    if (nMovX < 0 && bFrozen)
     {
         SCROW nTmpY = nMovY < 0 ? nFixY : nCurY;
-        SkipCursorHorizontal(nFixX, nTmpY, nCurX, 1);
+        // tdf#175032 - the skip direction is reversed at the first column
+        SkipCursorHorizontal(nFixX, nTmpY, nCurX, nFixX > 0 ? 1 : -1);
     }
-    if (nMovY < 0 && nFixY > 0)
+    if (nMovY < 0 && bFrozen)
     {
         SCCOL nTmpX = nMovX < 0 ? nFixX : nCurX;
-        SkipCursorVertical(nTmpX, nFixY, nCurY, 1);
+        // tdf#175032 - the skip direction is reversed at the first row
+        SkipCursorVertical(nTmpX, nFixY, nCurY, nFixY > 0 ? 1 : -1);
     }
     // tdf#173894 - move to the first column/row once at the splitter position or within the frozen area
-    const bool bAtFixPos = (nMovX >= 0 || nCurX <= nFixX) && (nMovY >= 0 || nCurY <= nFixY);
+    bool bAtFixPos = (nMovX >= 0 || nCurX <= nFixX) && (nMovY >= 0 || nCurY <= nFixY);
+    // tdf#175032 - move back to the freeze pane splitter position once at the first cell
+    if (bAtFixPos && !bShift && nMovX < 0 && nMovY < 0 && bFrozen)
+    {
+        SCCOL nHomeX = 0;
+        SCROW nHomeY = 0;
+        SkipCursorHorizontal(nHomeX, nHomeY, nCurX, -1);
+        SkipCursorVertical(nHomeX, nHomeY, nCurY, -1);
+        bAtFixPos = nCurX != nHomeX || nCurY != nHomeY;
+    }
 
     if (nMovX < 0)
         nNewX = bAtFixPos ? 0 : nFixX;

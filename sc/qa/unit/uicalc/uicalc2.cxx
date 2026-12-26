@@ -2598,6 +2598,59 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testTdf173894_MoveActiveCellBeyondFreezePane
     checkCurrentCursorPosition(*pDocSh, u"A5");
 }
 
+CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testTdf175032_ToggleFirstCellAndFreezePaneSplitterPos)
+{
+    createScDoc();
+    ScDocShell* pDocSh = getScDocShell();
+
+    // Freeze panes at C3
+    goToCell(u"C3"_ustr);
+    dispatchCommand(mxComponent, u".uno:FreezePanes"_ustr, {});
+
+    // Ctrl+Home toggles between the first cell and the freeze pane splitter position
+    goToCell(u"A1"_ustr);
+    dispatchCommand(mxComponent, u".uno:GoToStart"_ustr, {});
+
+    // Without the fix in place, this test would have failed with
+    // - Expected: C3
+    // - Actual  : A1
+    // i.e. the cursor was not moved back to the freeze pane splitter position
+    checkCurrentCursorPosition(*pDocSh, u"C3");
+    dispatchCommand(mxComponent, u".uno:GoToStart"_ustr, {});
+    checkCurrentCursorPosition(*pDocSh, u"A1");
+
+    // Ctrl+Shift+Home at the first cell does not select up to the freeze pane splitter position
+    goToCell(u"A1"_ustr);
+    dispatchCommand(mxComponent, u".uno:GoToStartSel"_ustr, {});
+    checkCurrentCursorPosition(*pDocSh, u"A1");
+    CPPUNIT_ASSERT(!getViewShell()->GetViewData().GetMarkData().IsMarked());
+
+    // Ctrl+Home moves to the first visible cell if the first column is hidden
+    ScDocument* pDoc = getScDoc();
+    pDoc->SetColHidden(0, 0, 0, true);
+    goToCell(u"E5"_ustr);
+    dispatchCommand(mxComponent, u".uno:GoToStart"_ustr, {});
+    checkCurrentCursorPosition(*pDocSh, u"C3");
+    dispatchCommand(mxComponent, u".uno:GoToStart"_ustr, {});
+    checkCurrentCursorPosition(*pDocSh, u"B1");
+    dispatchCommand(mxComponent, u".uno:GoToStart"_ustr, {});
+    checkCurrentCursorPosition(*pDocSh, u"C3");
+    pDoc->SetColHidden(0, 0, 0, false);
+
+    // Ctrl+Home skips the hidden first column if only rows are frozen
+    dispatchCommand(mxComponent, u".uno:FreezePanes"_ustr, {});
+    goToCell(u"A3"_ustr);
+    dispatchCommand(mxComponent, u".uno:FreezePanes"_ustr, {});
+    pDoc->SetColHidden(0, 0, 0, true);
+    goToCell(u"E5"_ustr);
+    dispatchCommand(mxComponent, u".uno:GoToStart"_ustr, {});
+    checkCurrentCursorPosition(*pDocSh, u"B3");
+    dispatchCommand(mxComponent, u".uno:GoToStart"_ustr, {});
+    checkCurrentCursorPosition(*pDocSh, u"B1");
+    dispatchCommand(mxComponent, u".uno:GoToStart"_ustr, {});
+    checkCurrentCursorPosition(*pDocSh, u"B3");
+}
+
 CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testSpillMatrixContractionOnPaste)
 {
     createScDoc();
