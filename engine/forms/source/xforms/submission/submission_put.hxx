@@ -25,7 +25,7 @@ class CSubmissionPut : public CSubmission
 {
 public:
     CSubmissionPut(std::u16string_view aURL,
-                   const cpo::uno::Reference<css::xml::dom::XDocumentFragment>& aFragment);
+                   const cpo::uno::Reference<cpo::xml::dom::XDocumentFragment>& aFragment);
     virtual SubmissionResult
     submit(const cpo::uno::Reference<cpo::task::XInteractionHandler>& aInteractionHandler) override;
 };

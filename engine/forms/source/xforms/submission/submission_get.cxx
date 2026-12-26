@@ -35,7 +35,7 @@ using namespace ::cpo::uno;
 using namespace ucbhelper;
 
 
-CSubmissionGet::CSubmissionGet(std::u16string_view aURL, const cpo::uno::Reference< css::xml::dom::XDocumentFragment >& aFragment)
+CSubmissionGet::CSubmissionGet(std::u16string_view aURL, const cpo::uno::Reference< cpo::xml::dom::XDocumentFragment >& aFragment)
     : CSubmission(aURL, aFragment)
 {
 }

@@ -83,7 +83,7 @@ SdXMLBodyContext_Impl::SdXMLBodyContext_Impl( SdXMLImport& rImport ) :
 
 cpo::uno::Reference< css::xml::sax::XFastContextHandler > SdXMLBodyContext_Impl::createFastChildContext(
         sal_Int32 /*nElement*/,
-        const uno::Reference< xml::sax::XFastAttributeList > & /*xAttrList*/ )
+        const uno::Reference< css::xml::sax::XFastAttributeList > & /*xAttrList*/ )
 {
     return new SdXMLBodyContext(GetSdImport());
 }
@@ -112,8 +112,8 @@ SdXMLDocContext_Impl::SdXMLDocContext_Impl(
 {
 }
 
-uno::Reference< xml::sax::XFastContextHandler > SdXMLDocContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference< xml::sax::XFastAttributeList >& /*xAttrList*/ )
+uno::Reference< css::xml::sax::XFastContextHandler > SdXMLDocContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     switch (nElement)
     {
@@ -207,8 +207,8 @@ SdXMLFlatDocContext_Impl::SdXMLFlatDocContext_Impl( SdXMLImport& i_rImport,
 {
 }
 
-uno::Reference< xml::sax::XFastContextHandler > SdXMLFlatDocContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference< xml::sax::XFastAttributeList >& xAttrList )
+uno::Reference< css::xml::sax::XFastContextHandler > SdXMLFlatDocContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
 {
     // behave like meta base class iff we encounter office:meta
     if ( nElement == XML_ELEMENT( OFFICE, XML_META ) ) {
@@ -619,7 +619,7 @@ void SdXMLImport::endDocument()
 }
 
 SvXMLImportContext *SdXMLImport::CreateFastContext( sal_Int32 nElement,
-        const uno::Reference< xml::sax::XFastAttributeList >& xAttrList )
+        const uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContext* pContext = nullptr;
 
@@ -651,7 +651,7 @@ SvXMLImportContext *SdXMLImport::CreateFastContext( sal_Int32 nElement,
 }
 
 SvXMLImportContext *SdXMLImport::CreateMetaContext(const sal_Int32 /*nElement*/,
-    const uno::Reference<xml::sax::XFastAttributeList>&)
+    const uno::Reference<css::xml::sax::XFastAttributeList>&)
 {
     SvXMLImportContext* pContext = nullptr;
 

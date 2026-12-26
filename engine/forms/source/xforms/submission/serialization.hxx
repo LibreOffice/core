@@ -21,7 +21,7 @@
 
 #include <cpo/uno/Reference.hxx>
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/xml/dom/XDocumentFragment.hpp>
+#include <cpo/xml/dom/XDocumentFragment.hpp>
 
 /**
 Serialize an XObject
@@ -30,7 +30,7 @@ Serialize an XObject
 class CSerialization
 {
 protected:
-    cpo::uno::Reference<css::xml::dom::XDocumentFragment> m_aFragment;
+    cpo::uno::Reference<cpo::xml::dom::XDocumentFragment> m_aFragment;
 
 public:
     virtual ~CSerialization() {}
@@ -38,7 +38,7 @@ public:
     /**
     sets the XObject that is to serialized
     */
-    void setSource(const cpo::uno::Reference<css::xml::dom::XDocumentFragment>& aFragment)
+    void setSource(const cpo::uno::Reference<cpo::xml::dom::XDocumentFragment>& aFragment)
     {
         m_aFragment = aFragment;
     }

@@ -29,14 +29,14 @@ module com {  module sun {  module star {  module xforms {
 */
 interface XFormsUIHelper1
 {
-    string getDefaultServiceNameForNode( [in] com::sun::star::xml::dom::XNode xNode );
+    string getDefaultServiceNameForNode( [in] cpo::xml::dom::XNode xNode );
 
-    string getDefaultBindingExpressionForNode( [in] com::sun::star::xml::dom::XNode xNode );
+    string getDefaultBindingExpressionForNode( [in] cpo::xml::dom::XNode xNode );
 
-    string getNodeDisplayName( [in] com::sun::star::xml::dom::XNode xNode,
+    string getNodeDisplayName( [in] cpo::xml::dom::XNode xNode,
                                [in] boolean bDetail );
 
-    string getNodeName( [in] com::sun::star::xml::dom::XNode xNode );
+    string getNodeName( [in] cpo::xml::dom::XNode xNode );
 
     string getBindingName( [in] com::sun::star::beans::XPropertySet xBinding,
                            [in] boolean bDetail );
@@ -53,7 +53,7 @@ interface XFormsUIHelper1
 
     // handle instances
 
-    com::sun::star::xml::dom::XDocument newInstance( [in] string sName,
+    cpo::xml::dom::XDocument newInstance( [in] string sName,
                       [in] string sURL,
                       [in] boolean bURLOnce );
 
@@ -74,23 +74,23 @@ interface XFormsUIHelper1
 
 
     // DOM helpers
-    com::sun::star::xml::dom::XNode
-        createElement( [in] com::sun::star::xml::dom::XNode xParent,
+    cpo::xml::dom::XNode
+        createElement( [in] cpo::xml::dom::XNode xParent,
                        [in] string sName );
-    com::sun::star::xml::dom::XNode
-        createAttribute( [in] com::sun::star::xml::dom::XNode xParent,
+    cpo::xml::dom::XNode
+        createAttribute( [in] cpo::xml::dom::XNode xParent,
                          [in] string sName );
 
-    com::sun::star::xml::dom::XNode renameNode(
-        [in] com::sun::star::xml::dom::XNode xNode,
+    cpo::xml::dom::XNode renameNode(
+        [in] cpo::xml::dom::XNode xNode,
         [in] string sName );
 
     com::sun::star::beans::XPropertySet getBindingForNode(
-        [in] com::sun::star::xml::dom::XNode xNode,
+        [in] cpo::xml::dom::XNode xNode,
         [in] boolean bCreate );
 
     void removeBindingForNode(
-        [in] com::sun::star::xml::dom::XNode xNode );
+        [in] cpo::xml::dom::XNode xNode );
 
     string getResultForExpression(
         [in] com::sun::star::beans::XPropertySet xBinding,
@@ -102,7 +102,7 @@ interface XFormsUIHelper1
     boolean isValidPrefixName( [in] string sName );
 
     void setNodeValue(
-        [in] com::sun::star::xml::dom::XNode xNode,
+        [in] cpo::xml::dom::XNode xNode,
         [in] string sValue );
 
 };

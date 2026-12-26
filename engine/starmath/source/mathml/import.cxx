@@ -358,7 +358,7 @@ ErrCode SmMLImportWrapper::ReadThroughComponentIS(
     // Needs a filter name but checked by caller
 
     // Prepare ParserInputSource
-    xml::sax::InputSource aParserInput;
+    css::xml::sax::InputSource aParserInput;
     aParserInput.aInputStream = xInputStream;
 
     // Prepare property list
@@ -429,11 +429,11 @@ ErrCode SmMLImportWrapper::ReadThroughComponentIS(
             return ERRCODE_SFX_DOLOADFAILED;
         }
     }
-    catch (const xml::sax::SAXParseException& r)
+    catch (const css::xml::sax::SAXParseException& r)
     {
         // Sax parser sends wrapped exceptions, try to find the original one
-        xml::sax::SAXException aTmp;
-        xml::sax::SAXException aSaxEx = *static_cast<const xml::sax::SAXException*>(&r);
+        css::xml::sax::SAXException aTmp;
+        css::xml::sax::SAXException aSaxEx = *static_cast<const css::xml::sax::SAXException*>(&r);
         while (aSaxEx.WrappedException >>= aTmp)
             aSaxEx = aTmp;
 
@@ -450,7 +450,7 @@ ErrCode SmMLImportWrapper::ReadThroughComponentIS(
             return ERRCODE_SFX_WRONGPASSWORD;
         }
     }
-    catch (const xml::sax::SAXException& r)
+    catch (const css::xml::sax::SAXException& r)
     {
         packages::zip::ZipIOException aBrokenPackage;
         if (r.WrappedException >>= aBrokenPackage)
@@ -1182,7 +1182,7 @@ void SmMLImportContext::endFastElement(sal_Int32) { inheritStyleEnd(); }
 
 SvXMLImportContext*
 SmMLImport::CreateFastContext(sal_Int32 nElement,
-                              const uno::Reference<xml::sax::XFastAttributeList>& /*xAttrList*/)
+                              const uno::Reference<css::xml::sax::XFastAttributeList>& /*xAttrList*/)
 {
     SvXMLImportContext* pContext = nullptr;
 

@@ -396,7 +396,7 @@ excludelist:
     - com/sun/star/awt/XBitmap.hpp
     sw/qa/extras/ooxmlexport/ooxmlexport3.cxx:
     # Needed for direct member access
-    - com/sun/star/xml/dom/XDocument.hpp
+    - cpo/xml/dom/XDocument.hpp
     sw/qa/extras/ooxmlexport/ooxmlexport4.cxx:
     # Needed for direct member access
     - com/sun/star/awt/XBitmap.hpp

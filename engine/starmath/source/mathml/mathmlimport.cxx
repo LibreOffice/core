@@ -244,7 +244,7 @@ ErrCode SmXMLImportWrapper::ReadThroughComponent(const Reference<io::XInputStrea
     OSL_ENSURE(nullptr != pFilterName, "I need a service name for the component!");
 
     // prepare ParserInputSource
-    xml::sax::InputSource aParserInput;
+    css::xml::sax::InputSource aParserInput;
     aParserInput.aInputStream = xInputStream;
 
     Sequence<Any> aArgs{ Any(rPropSet) };
@@ -296,16 +296,16 @@ ErrCode SmXMLImportWrapper::ReadThroughComponent(const Reference<io::XInputStrea
         if (pFilter && pFilter->GetSuccess())
             nError = ERRCODE_NONE;
     }
-    catch (const xml::sax::SAXParseException& r)
+    catch (const css::xml::sax::SAXParseException& r)
     {
         // sax parser sends wrapped exceptions,
         // try to find the original one
-        xml::sax::SAXException aSaxEx = *static_cast<const xml::sax::SAXException*>(&r);
+        css::xml::sax::SAXException aSaxEx = *static_cast<const css::xml::sax::SAXException*>(&r);
         bool bTryChild = true;
 
         while (bTryChild)
         {
-            xml::sax::SAXException aTmp;
+            css::xml::sax::SAXException aTmp;
             if (aSaxEx.WrappedException >>= aTmp)
                 aSaxEx = std::move(aTmp);
             else
@@ -319,7 +319,7 @@ ErrCode SmXMLImportWrapper::ReadThroughComponent(const Reference<io::XInputStrea
         if (bEncrypted)
             nError = ERRCODE_SFX_WRONGPASSWORD;
     }
-    catch (const xml::sax::SAXException& r)
+    catch (const css::xml::sax::SAXException& r)
     {
         packages::zip::ZipIOException aBrokenPackage;
         if (r.WrappedException >>= aBrokenPackage)
@@ -510,16 +510,16 @@ public:
             throw std::range_error("too deep");
     }
     // Children and text that no derived context takes are dropped.
-    uno::Reference<xml::sax::XFastContextHandler>
+    uno::Reference<css::xml::sax::XFastContextHandler>
     createFastChildContext(sal_Int32 /*nElement*/,
-                           const uno::Reference<xml::sax::XFastAttributeList>&) override
+                           const uno::Reference<css::xml::sax::XFastAttributeList>&) override
     {
         GetSmImport().SetLossy();
         return nullptr;
     }
-    uno::Reference<xml::sax::XFastContextHandler>
+    uno::Reference<css::xml::sax::XFastContextHandler>
     createUnknownChildContext(const OUString& /*rNamespace*/, const OUString& /*rName*/,
-                              const uno::Reference<xml::sax::XFastAttributeList>&) override
+                              const uno::Reference<css::xml::sax::XFastAttributeList>&) override
     {
         GetSmImport().SetLossy();
         return nullptr;
@@ -680,7 +680,7 @@ struct SmXMLContext_Helper
     }
 
     bool IsFontNodeNeeded() const;
-    void RetrieveAttrs(const uno::Reference<xml::sax::XFastAttributeList>& xAttrList);
+    void RetrieveAttrs(const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList);
     void ApplyAttrs();
 };
 }
@@ -692,7 +692,7 @@ bool SmXMLContext_Helper::IsFontNodeNeeded() const
 }
 
 void SmXMLContext_Helper::RetrieveAttrs(
-    const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     for (auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList))
     {
@@ -852,7 +852,7 @@ namespace
 // Record a loss for font, color, and mathvariant attributes on <mn> or <mtext>, which never
 // apply them. Both render upright, matching mathvariant="normal". A dropped size is accepted.
 void checkUnappliedAttrs(SmXMLImportContext& rContext,
-                         const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+                         const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     // An enclosing <mstyle> reads the shared measure unit at its end tag.
     SvXMLUnitConverter& rConverter = rContext.GetSmImport().GetMM100UnitConverter();
@@ -880,7 +880,7 @@ public:
     {
     }
 
-    void RetrieveAttrs(const uno::Reference<xml::sax::XFastAttributeList>& xAttrList);
+    void RetrieveAttrs(const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList);
     void ApplyAttrs(MathMLMathvariantValue eDefaultMv);
     // True for mathvariant values that MathML renders upright but ApplyAttrs leaves italic.
     bool IsUprightVariant() const;
@@ -888,7 +888,7 @@ public:
 }
 
 void SmXMLTokenAttrHelper::RetrieveAttrs(
-    const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     for (auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList))
     {
@@ -1018,8 +1018,8 @@ public:
     {
     }
 
-    virtual uno::Reference<xml::sax::XFastContextHandler> createFastChildContext(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+    virtual uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
 
     void endFastElement(sal_Int32 nElement) override;
 };
@@ -1037,10 +1037,10 @@ public:
     {
     }
 
-    virtual uno::Reference<xml::sax::XFastContextHandler> createFastChildContext(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+    virtual uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
 
-    uno::Reference<xml::sax::XFastContextHandler> StrictCreateChildContext(sal_Int32 nElement);
+    uno::Reference<css::xml::sax::XFastContextHandler> StrictCreateChildContext(sal_Int32 nElement);
 
     virtual void endFastElement(sal_Int32 nElement) override;
 };
@@ -1061,13 +1061,13 @@ public:
     }
 
     void startFastElement(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
-    uno::Reference<xml::sax::XFastContextHandler> createFastChildContext(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
-    uno::Reference<xml::sax::XFastContextHandler> createUnknownChildContext(
+    uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+    uno::Reference<css::xml::sax::XFastContextHandler> createUnknownChildContext(
         const OUString& rNamespace, const OUString& rName,
-        const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class SmXMLEncloseContext_Impl : public SmXMLRowContext_Impl
@@ -1108,7 +1108,7 @@ public:
     }
 
     void startFastElement(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
 };
 
@@ -1149,12 +1149,12 @@ public:
 
     void endFastElement(sal_Int32 nElement) override;
     void startFastElement(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 }
 
 void SmXMLStyleContext_Impl::startFastElement(
-    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 /*nElement*/, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     aStyleHelper.RetrieveAttrs(xAttrList);
     // <mstyle> applies no mathvariant value to its children.
@@ -1256,13 +1256,13 @@ public:
     }
 
     void startFastElement(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
 };
 }
 
 void SmXMLFencedContext_Impl::startFastElement(
-    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 /*nElement*/, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     for (auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList))
     {
@@ -1411,13 +1411,13 @@ public:
     virtual void TCharacters(const OUString& rChars) override;
 
     void startFastElement(sal_Int32 nElement,
-                          const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+                          const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
 };
 }
 
 void SmXMLNumberContext_Impl::startFastElement(
-    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 /*nElement*/, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     checkUnappliedAttrs(*this, xAttrList);
 }
@@ -1459,13 +1459,13 @@ public:
     void characters(const OUString& rChars) override;
 
     void startFastElement(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
 };
 }
 
 void SmXMLAnnotationContext_Impl::startFastElement(
-    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 /*nElement*/, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     mbTextWasEmpty = GetSmImport().GetText().isEmpty();
     for (auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList))
@@ -1534,13 +1534,13 @@ public:
     virtual void TCharacters(const OUString& rChars) override;
 
     void startFastElement(sal_Int32 nElement,
-                          const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+                          const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
 };
 }
 
 void SmXMLTextContext_Impl::startFastElement(
-    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 /*nElement*/, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     checkUnappliedAttrs(*this, xAttrList);
 }
@@ -1623,7 +1623,7 @@ public:
     void TCharacters(const OUString& rChars) override;
     void
     startFastElement(sal_Int32 /*nElement*/,
-                     const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override
+                     const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override
     {
         maTokenAttrHelper.RetrieveAttrs(xAttrList);
         aStyleHelper.RetrieveAttrs(xAttrList);
@@ -1704,7 +1704,7 @@ public:
 
     void TCharacters(const OUString& rChars) override;
     void startFastElement(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
 };
 }
@@ -1765,7 +1765,7 @@ void SmXMLOperatorContext_Impl::endFastElement(sal_Int32)
 }
 
 void SmXMLOperatorContext_Impl::startFastElement(
-    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 /*nElement*/, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     maTokenAttrHelper.RetrieveAttrs(xAttrList);
 
@@ -1791,8 +1791,8 @@ void SmXMLOperatorContext_Impl::startFastElement(
     }
     // Reject explicit line breaks on <mo>, as on <mspace>.
     // xmloff has no XML_LINEBREAK token, keeping the attribute in getUnknownAttributes().
-    const uno::Sequence<xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
-    for (const xml::Attribute& rAttr : aUnknownAttrs)
+    const uno::Sequence<css::xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
+    for (const css::xml::Attribute& rAttr : aUnknownAttrs)
     {
         if (rAttr.NamespaceURL.isEmpty() && rAttr.Name == "linebreak")
         {
@@ -1814,7 +1814,7 @@ public:
     }
 
     void startFastElement(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 bool lcl_CountBlanks(const MathMLAttributeLengthValue& rLV, sal_Int32* pWide, sal_Int32* pNarrow)
@@ -1846,7 +1846,7 @@ bool lcl_CountBlanks(const MathMLAttributeLengthValue& rLV, sal_Int32* pWide, sa
 }
 
 void SmXMLSpaceContext_Impl::startFastElement(
-    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 /*nElement*/, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     // There is no syntax in Math to specify blank nodes of arbitrary size yet.
     MathMLAttributeLengthValue aLV;
@@ -1869,8 +1869,8 @@ void SmXMLSpaceContext_Impl::startFastElement(
     }
     // Reject explicit line breaks because mspace imports as inline blanks.
     // xmloff has no XML_LINEBREAK token, keeping the attribute in getUnknownAttributes().
-    const uno::Sequence<xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
-    for (const xml::Attribute& rAttr : aUnknownAttrs)
+    const uno::Sequence<css::xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
+    for (const css::xml::Attribute& rAttr : aUnknownAttrs)
     {
         if (rAttr.NamespaceURL.isEmpty() && rAttr.Name == "linebreak")
         {
@@ -2014,14 +2014,14 @@ public:
     }
 
     void startFastElement(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
     void HandleAccent();
 };
 }
 
 void SmXMLUnderContext_Impl::startFastElement(
-    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 /*nElement*/, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     sax_fastparser::FastAttributeList& rAttribList
         = sax_fastparser::castToFastAttributeList(xAttrList);
@@ -2082,13 +2082,13 @@ public:
 
     void endFastElement(sal_Int32 nElement) override;
     void startFastElement(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
     void HandleAccent();
 };
 }
 
 void SmXMLOverContext_Impl::startFastElement(
-    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 /*nElement*/, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     sax_fastparser::FastAttributeList& rAttribList
         = sax_fastparser::castToFastAttributeList(xAttrList);
@@ -2152,8 +2152,8 @@ public:
     }
 
     void endFastElement(sal_Int32 nElement) override;
-    virtual uno::Reference<xml::sax::XFastContextHandler> createFastChildContext(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+    virtual uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class SmXMLNoneContext_Impl : public SmXMLImportContext
@@ -2198,8 +2198,8 @@ public:
     }
 
     void endFastElement(sal_Int32 nElement) override;
-    virtual uno::Reference<xml::sax::XFastContextHandler> createFastChildContext(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+    virtual uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class SmXMLTableContext_Impl : public SmXMLTableRowContext_Impl
@@ -2211,8 +2211,8 @@ public:
     }
 
     void endFastElement(sal_Int32 nElement) override;
-    virtual uno::Reference<xml::sax::XFastContextHandler> createFastChildContext(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+    virtual uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class SmXMLTableCellContext_Impl : public SmXMLRowContext_Impl
@@ -2224,7 +2224,7 @@ public:
     }
 
     void startFastElement(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class SmXMLAlignGroupContext_Impl : public SmXMLRowContext_Impl
@@ -2250,7 +2250,7 @@ public:
     }
 
     void startFastElement(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
 };
 
@@ -2270,8 +2270,8 @@ public:
 };
 }
 
-uno::Reference<xml::sax::XFastContextHandler> SmXMLOfficeContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& /*xAttrList*/)
+uno::Reference<css::xml::sax::XFastContextHandler> SmXMLOfficeContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& /*xAttrList*/)
 {
     if (nElement == XML_ELEMENT(OFFICE, XML_META))
     {
@@ -2308,9 +2308,9 @@ SmXMLFlatDocContext_Impl::SmXMLFlatDocContext_Impl(
 {
 }
 
-uno::Reference<xml::sax::XFastContextHandler>
+uno::Reference<css::xml::sax::XFastContextHandler>
     SmXMLFlatDocContext_Impl::createFastChildContext(
-        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+        sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     // behave like meta base class iff we encounter office:meta
     if (nElement == XML_ELEMENT(OFFICE, XML_META))
@@ -2324,7 +2324,7 @@ uno::Reference<xml::sax::XFastContextHandler>
 }
 
 void SmXMLSemanticsContext_Impl::startFastElement(
-    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     SmXMLRowContext_Impl::startFastElement(nElement, xAttrList);
     mbLossyBefore = GetSmImport().IsLossy();
@@ -2343,18 +2343,18 @@ void SmXMLSemanticsContext_Impl::endFastElement(sal_Int32 nElement)
         GetSmImport().SetLossy();
 }
 
-uno::Reference<xml::sax::XFastContextHandler> SmXMLSemanticsContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+uno::Reference<css::xml::sax::XFastContextHandler> SmXMLSemanticsContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     if (mbTopLevel && nElement == XML_ELEMENT(MATH, XML_ANNOTATION))
         return new SmXMLAnnotationContext_Impl(GetSmImport(), &mbHasStarMathAnnotation);
     return SmXMLRowContext_Impl::createFastChildContext(nElement, xAttrList);
 }
 
-uno::Reference<xml::sax::XFastContextHandler>
+uno::Reference<css::xml::sax::XFastContextHandler>
 SmXMLSemanticsContext_Impl::createUnknownChildContext(
     const OUString& rNamespace, const OUString& rName,
-    const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     const sal_Int32 nColon = rName.indexOf(':');
     const std::u16string_view sLocal
@@ -2364,10 +2364,10 @@ SmXMLSemanticsContext_Impl::createUnknownChildContext(
     return SmXMLRowContext_Impl::createUnknownChildContext(rNamespace, rName, xAttrList);
 }
 
-uno::Reference<xml::sax::XFastContextHandler> SmXMLDocContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& /*xAttrList*/)
+uno::Reference<css::xml::sax::XFastContextHandler> SmXMLDocContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& /*xAttrList*/)
 {
-    uno::Reference<xml::sax::XFastContextHandler> xContext;
+    uno::Reference<css::xml::sax::XFastContextHandler> xContext;
 
     switch (nElement)
     {
@@ -2478,11 +2478,11 @@ void SmXMLDocContext_Impl::endFastElement(sal_Int32)
 }
 
 void SmXMLFracContext_Impl::startFastElement(
-    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     SmXMLRowContext_Impl::startFastElement(nElement, xAttrList);
-    const uno::Sequence<xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
-    for (const xml::Attribute& rAttr : aUnknownAttrs)
+    const uno::Sequence<css::xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
+    for (const css::xml::Attribute& rAttr : aUnknownAttrs)
     {
         // Reject zero-thickness fractions because a fraction line would be drawn.
         // xmloff has no XML_LINETHICKNESS token, keeping the attribute in getUnknownAttributes().
@@ -2675,10 +2675,10 @@ void SmXMLRowContext_Impl::endFastElement(sal_Int32)
     rNodeStack.push_front(std::move(pSNode));
 }
 
-uno::Reference<xml::sax::XFastContextHandler>
+uno::Reference<css::xml::sax::XFastContextHandler>
 SmXMLRowContext_Impl::StrictCreateChildContext(sal_Int32 nElement)
 {
-    uno::Reference<xml::sax::XFastContextHandler> pContext;
+    uno::Reference<css::xml::sax::XFastContextHandler> pContext;
 
     switch (nElement)
     {
@@ -2718,10 +2718,10 @@ SmXMLRowContext_Impl::StrictCreateChildContext(sal_Int32 nElement)
     return pContext;
 }
 
-uno::Reference<xml::sax::XFastContextHandler> SmXMLRowContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+uno::Reference<css::xml::sax::XFastContextHandler> SmXMLRowContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
-    uno::Reference<xml::sax::XFastContextHandler> xContext = StrictCreateChildContext(nElement);
+    uno::Reference<css::xml::sax::XFastContextHandler> xContext = StrictCreateChildContext(nElement);
 
     if (!xContext)
     {
@@ -2732,10 +2732,10 @@ uno::Reference<xml::sax::XFastContextHandler> SmXMLRowContext_Impl::createFastCh
     return xContext;
 }
 
-uno::Reference<xml::sax::XFastContextHandler> SmXMLMultiScriptsContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+uno::Reference<css::xml::sax::XFastContextHandler> SmXMLMultiScriptsContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
-    uno::Reference<xml::sax::XFastContextHandler> xContext;
+    uno::Reference<css::xml::sax::XFastContextHandler> xContext;
 
     switch (nElement)
     {
@@ -2899,13 +2899,13 @@ void SmXMLTableContext_Impl::endFastElement(sal_Int32)
 }
 
 void SmXMLTableCellContext_Impl::startFastElement(
-    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     SmXMLRowContext_Impl::startFastElement(nElement, xAttrList);
     // Reject cell spans because StarMath matrices have uniform grids.
     // xmloff has no rowspan or columnspan tokens, keeping both in getUnknownAttributes().
-    const uno::Sequence<xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
-    for (const xml::Attribute& rAttr : aUnknownAttrs)
+    const uno::Sequence<css::xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
+    for (const css::xml::Attribute& rAttr : aUnknownAttrs)
     {
         if (rAttr.NamespaceURL.isEmpty()
             && (rAttr.Name == "rowspan" || rAttr.Name == "columnspan")
@@ -2926,10 +2926,10 @@ void SmXMLTableRowContext_Impl::endFastElement(sal_Int32 nElement)
     SmXMLRowContext_Impl::endFastElement(nElement);
 }
 
-uno::Reference<xml::sax::XFastContextHandler> SmXMLTableRowContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+uno::Reference<css::xml::sax::XFastContextHandler> SmXMLTableRowContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
-    uno::Reference<xml::sax::XFastContextHandler> xContext;
+    uno::Reference<css::xml::sax::XFastContextHandler> xContext;
 
     switch (nElement)
     {
@@ -2943,10 +2943,10 @@ uno::Reference<xml::sax::XFastContextHandler> SmXMLTableRowContext_Impl::createF
     return xContext;
 }
 
-uno::Reference<xml::sax::XFastContextHandler> SmXMLTableContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+uno::Reference<css::xml::sax::XFastContextHandler> SmXMLTableContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
-    uno::Reference<xml::sax::XFastContextHandler> xContext;
+    uno::Reference<css::xml::sax::XFastContextHandler> xContext;
 
     switch (nElement)
     {
@@ -2969,7 +2969,7 @@ void SmXMLMultiScriptsContext_Impl::endFastElement(sal_Int32)
 }
 
 void SmXMLActionContext_Impl::startFastElement(
-    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 /*nElement*/, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
 {
     for (auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList))
     {
@@ -3025,7 +3025,7 @@ void SmXMLActionContext_Impl::endFastElement(sal_Int32)
 
 SvXMLImportContext*
 SmXMLImport::CreateFastContext(sal_Int32 nElement,
-                               const uno::Reference<xml::sax::XFastAttributeList>& /*xAttrList*/)
+                               const uno::Reference<css::xml::sax::XFastAttributeList>& /*xAttrList*/)
 {
     SvXMLImportContext* pContext = nullptr;
 

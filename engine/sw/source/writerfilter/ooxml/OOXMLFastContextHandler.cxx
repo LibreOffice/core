@@ -127,7 +127,7 @@ OOXMLFastContextHandler::~OOXMLFastContextHandler()
 {
 }
 
-bool OOXMLFastContextHandler::prepareMceContext(Token_t nElement, const uno::Reference<xml::sax::XFastAttributeList>& rAttribs)
+bool OOXMLFastContextHandler::prepareMceContext(Token_t nElement, const uno::Reference<css::xml::sax::XFastAttributeList>& rAttribs)
 {
     switch (oox::getBaseToken(nElement))
     {
@@ -174,7 +174,7 @@ bool OOXMLFastContextHandler::prepareMceContext(Token_t nElement, const uno::Ref
 // xml::sax::XFastContextHandler:
 void OOXMLFastContextHandler::startFastElement
 (sal_Int32 Element,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     // Set xml:space value early, to allow child contexts use it when dealing with strings.
     if (Attribs && Attribs->hasAttribute(oox::NMSP_xml | oox::XML_space))
@@ -222,7 +222,7 @@ void OOXMLFastContextHandler::startFastElement
 
 void OOXMLFastContextHandler::startUnknownElement
 (const OUString & /*Namespace*/, const OUString & /*Name*/,
- const uno::Reference< xml::sax::XFastAttributeList > & /*Attribs*/)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & /*Attribs*/)
 {
 }
 
@@ -243,7 +243,7 @@ void OOXMLFastContextHandler::endFastElement(sal_Int32 Element)
 
 void OOXMLFastContextHandler::lcl_startFastElement
 (Token_t Element,
- const uno::Reference< xml::sax::XFastAttributeList > & /*Attribs*/)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & /*Attribs*/)
 {
     OOXMLFactory::startAction(this);
     if( Element == (NMSP_dmlWordDr|XML_positionV) )
@@ -263,12 +263,12 @@ void OOXMLFastContextHandler::endUnknownElement
 {
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
  OOXMLFastContextHandler::createFastChildContext
 (sal_Int32 Element,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
-    uno::Reference< xml::sax::XFastContextHandler > xResult;
+    uno::Reference< css::xml::sax::XFastContextHandler > xResult;
     if (oox::getNamespace(Element) != NMSP_mce && !m_bDiscardChildren)
         xResult.set(lcl_createFastChildContext(Element, Attribs));
     else if (oox::getNamespace(Element) == NMSP_mce)
@@ -277,21 +277,21 @@ uno::Reference< xml::sax::XFastContextHandler >
     return xResult;
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
  OOXMLFastContextHandler::lcl_createFastChildContext
 (Token_t Element,
- const uno::Reference< xml::sax::XFastAttributeList > & /*Attribs*/)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & /*Attribs*/)
 {
     return OOXMLFactory::createFastChildContext(this, Element);
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
 OOXMLFastContextHandler::createUnknownChildContext
 (const OUString &,
  const OUString &,
- const uno::Reference< xml::sax::XFastAttributeList > & /*Attribs*/)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & /*Attribs*/)
 {
-    return uno::Reference<xml::sax::XFastContextHandler>(new OOXMLFastContextHandler(*this));
+    return uno::Reference<css::xml::sax::XFastContextHandler>(new OOXMLFastContextHandler(*this));
 }
 
 void OOXMLFastContextHandler::characters
@@ -318,7 +318,7 @@ OOXMLValue OOXMLFastContextHandler::getValue() const
 }
 
 void OOXMLFastContextHandler::attributes
-(const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+(const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     OOXMLFactory::attributes(this, Attribs);
 }
@@ -1080,7 +1080,7 @@ void OOXMLFastContextHandlerProperties::lcl_endFastElement
     {
         throw;
     }
-    catch (const xml::sax::SAXException&)
+    catch (const css::xml::sax::SAXException&)
     {
         throw;
     }
@@ -1091,9 +1091,9 @@ void OOXMLFastContextHandlerProperties::lcl_endFastElement
     }
 }
 
-uno::Reference<xml::sax::XFastContextHandler>
+uno::Reference<css::xml::sax::XFastContextHandler>
 OOXMLFastContextHandlerProperties::lcl_createFastChildContext(
-    Token_t Element, const uno::Reference<xml::sax::XFastAttributeList>& Attribs)
+    Token_t Element, const uno::Reference<css::xml::sax::XFastAttributeList>& Attribs)
 {
     // The reference to the parts of a diagram is read as dgm:relIds in both "a" and "dgm" namespaces
     if (getId() == NS_ooxml::LN_CT_GraphicalObject_graphicData)
@@ -1362,10 +1362,10 @@ OOXMLFastContextHandlerTable::~OOXMLFastContextHandlerTable()
 {
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
 OOXMLFastContextHandlerTable::createFastChildContext
 (sal_Int32 Element,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     addCurrentChild();
 
@@ -1419,7 +1419,7 @@ OOXMLFastContextHandlerXNote::~OOXMLFastContextHandlerXNote()
 
 void OOXMLFastContextHandlerXNote::lcl_startFastElement
 (Token_t /*Element*/,
- const uno::Reference< xml::sax::XFastAttributeList > & /*Attribs*/)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & /*Attribs*/)
 {
     mbForwardEventsSaved = isForwardEvents();
 
@@ -1678,7 +1678,7 @@ OOXMLFastContextHandlerTextTable::~OOXMLFastContextHandlerTextTable()
 
 void OOXMLFastContextHandlerTextTable::lcl_startFastElement
 (Token_t /*Element*/,
- const uno::Reference< xml::sax::XFastAttributeList > & /*Attribs*/)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & /*Attribs*/)
 {
     if (mpParserState->GetFloatingTableEnded())
     {
@@ -1793,7 +1793,7 @@ OOXMLFastContextHandlerShape::~OOXMLFastContextHandlerShape()
 
 void OOXMLFastContextHandlerShape::lcl_startFastElement
 (Token_t Element,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     startAction();
 
@@ -1843,7 +1843,7 @@ void OOXMLFastContextHandlerShape::lcl_startFastElement
 void OOXMLFastContextHandlerShape::startUnknownElement
 (const OUString & Namespace,
  const OUString & Name,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     if (mrShapeContext.is())
         mrShapeContext->startUnknownElement(Namespace, Name, Attribs);
@@ -1962,10 +1962,10 @@ void OOXMLFastContextHandlerShape::endUnknownElement
         mrShapeContext->endUnknownElement(Namespace, Name);
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
 OOXMLFastContextHandlerShape::lcl_createFastChildContext
 (Token_t Element,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     // we need to share a single theme across all the shapes, but we parse it
     // in ShapeContextHandler. So if it has been parsed there, propagate it to
@@ -1976,7 +1976,7 @@ OOXMLFastContextHandlerShape::lcl_createFastChildContext
         getDocument()->setTheme(pThemePtr);
     }
 
-    uno::Reference< xml::sax::XFastContextHandler > xContextHandler;
+    uno::Reference< css::xml::sax::XFastContextHandler > xContextHandler;
 
     bool bGroupShape = Element == Token_t(NMSP_vml | XML_group);
     // drawingML version also counts as a group shape.
@@ -2035,13 +2035,13 @@ OOXMLFastContextHandlerShape::lcl_createFastChildContext
     return xContextHandler;
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
 OOXMLFastContextHandlerShape::createUnknownChildContext
 (const OUString & Namespace,
  const OUString & Name,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
-    uno::Reference< xml::sax::XFastContextHandler > xResult;
+    uno::Reference< css::xml::sax::XFastContextHandler > xResult;
 
     if (mrShapeContext.is())
         xResult.set(mrShapeContext->createUnknownChildContext
@@ -2100,7 +2100,7 @@ OOXMLFastContextHandlerWrapper::~OOXMLFastContextHandlerWrapper()
 void OOXMLFastContextHandlerWrapper::startUnknownElement
 (const OUString & Namespace,
  const OUString & Name,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     if (mxWrappedContext.is())
         mxWrappedContext->startUnknownElement(Namespace, Name, Attribs);
@@ -2126,7 +2126,7 @@ void OOXMLFastContextHandlerWrapper::endFastElement(::sal_Int32 Element)
         if (!nLevel)
         {
             std::deque<CallData>& callDataDeque = mxShadowContext->getCallData();
-            std::deque<uno::Reference<xml::sax::XFastContextHandler>> aLocalHandlers;
+            std::deque<uno::Reference<css::xml::sax::XFastContextHandler>> aLocalHandlers;
             for (auto callDataIt = callDataDeque.begin(); callDataIt != callDataDeque.end(); ++callDataIt)
             {
                 switch (callDataIt->getType())
@@ -2142,7 +2142,7 @@ void OOXMLFastContextHandlerWrapper::endFastElement(::sal_Int32 Element)
                             if (pShapeContext)
                                 pShapeContext->setWriterShape();
                         }
-                        uno::Reference< xml::sax::XFastContextHandler > newWrapper = lcl_createFastChildContext(nElement, rAttribs);
+                        uno::Reference< css::xml::sax::XFastContextHandler > newWrapper = lcl_createFastChildContext(nElement, rAttribs);
                         if (OOXMLFastContextHandlerWrapper* pWrapper = dynamic_cast<OOXMLFastContextHandlerWrapper*>(newWrapper.get()))
                             pWrapper->mbIsWriterFrameDetected = mbIsWriterFrameDetected;
                         aLocalHandlers.push_back(newWrapper);
@@ -2201,7 +2201,7 @@ void OOXMLFastContextHandlerWrapper::endFastElement(::sal_Int32 Element)
                         sal_Int32 nElement = callDataIt->getElement();
                         cpo::uno::Reference<css::xml::sax::XFastAttributeList> rAttrs
                             = callDataIt->getAttributes();
-                        uno::Reference< xml::sax::XFastContextHandler > newContext = aLocalHandlers.back()->createFastChildContext(nElement, rAttrs);
+                        uno::Reference< css::xml::sax::XFastContextHandler > newContext = aLocalHandlers.back()->createFastChildContext(nElement, rAttrs);
                         if (nElement == Token_t(NMSP_vml | XML_textbox))
                         {
                             if (OOXMLFastContextHandlerWrapper* pWrapper = dynamic_cast<OOXMLFastContextHandlerWrapper*>(newContext.get()))
@@ -2216,7 +2216,7 @@ void OOXMLFastContextHandlerWrapper::endFastElement(::sal_Int32 Element)
                         const ::rtl::OUString& rElement = callDataIt->getUnknownElement();
                         cpo::uno::Reference<css::xml::sax::XFastAttributeList> rAttrs
                             = callDataIt->getAttributes();
-                        uno::Reference< xml::sax::XFastContextHandler > newContext = aLocalHandlers.back()->createUnknownChildContext(rNameSpace, rElement, rAttrs);
+                        uno::Reference< css::xml::sax::XFastContextHandler > newContext = aLocalHandlers.back()->createUnknownChildContext(rNameSpace, rElement, rAttrs);
                         aLocalHandlers.push_back(newContext);
                     }
                     break;
@@ -2226,13 +2226,13 @@ void OOXMLFastContextHandlerWrapper::endFastElement(::sal_Int32 Element)
     }
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
 OOXMLFastContextHandlerWrapper::createUnknownChildContext
 (const OUString & Namespace,
  const OUString & Name,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
-    uno::Reference< xml::sax::XFastContextHandler > xResult;
+    uno::Reference< css::xml::sax::XFastContextHandler > xResult;
 
     if (mxWrappedContext.is())
         xResult = mxWrappedContext->createUnknownChildContext
@@ -2244,7 +2244,7 @@ OOXMLFastContextHandlerWrapper::createUnknownChildContext
 }
 
 void OOXMLFastContextHandlerWrapper::attributes
-(const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+(const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     if (mxWrappedContext.is())
     {
@@ -2272,7 +2272,7 @@ void OOXMLFastContextHandlerWrapper::addToken( Token_t Token )
 
 void OOXMLFastContextHandlerWrapper::lcl_startFastElement
 (Token_t Element,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     if (mxWrappedContext.is())
         mxWrappedContext->startFastElement(Element, Attribs);
@@ -2309,12 +2309,12 @@ void OOXMLFastContextHandlerWrapper::lcl_endFastElement
     }
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
 OOXMLFastContextHandlerWrapper::lcl_createFastChildContext
 (Token_t Element,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
-    uno::Reference< xml::sax::XFastContextHandler > xResult;
+    uno::Reference< css::xml::sax::XFastContextHandler > xResult;
     if (mxShadowContext.is() && !mbIsReplayTextBox)
     {
         return mxShadowContext->createFastChildContext(Element, Attribs);
@@ -2516,7 +2516,7 @@ OOXMLFastContextHandlerLinear::OOXMLFastContextHandlerLinear(OOXMLFastContextHan
 }
 
 void OOXMLFastContextHandlerLinear::lcl_startFastElement(Token_t Element,
-    const uno::Reference< xml::sax::XFastAttributeList >& Attribs)
+    const uno::Reference< css::xml::sax::XFastAttributeList >& Attribs)
 {
     m_buffer.appendOpeningTag( Element, Attribs );
     ++m_depthCount;
@@ -2529,11 +2529,11 @@ void OOXMLFastContextHandlerLinear::lcl_endFastElement(Token_t Element)
         process();
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
 OOXMLFastContextHandlerLinear::lcl_createFastChildContext(Token_t,
-    const uno::Reference< xml::sax::XFastAttributeList >&)
+    const uno::Reference< css::xml::sax::XFastAttributeList >&)
 {
-    uno::Reference< xml::sax::XFastContextHandler > xContextHandler;
+    uno::Reference< css::xml::sax::XFastContextHandler > xContextHandler;
     xContextHandler.set( this );
     return xContextHandler;
 }

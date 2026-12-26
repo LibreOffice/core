@@ -20,10 +20,10 @@ def getElementsByTagNamesNS(parent, ns, names, ret=minidom.NodeList()):
 
 
 def createFastChildContextFromFactory(model):
-    print("""uno::Reference<xml::sax::XFastContextHandler> OOXMLFactory::createFastChildContextFromFactory
+    print("""uno::Reference<css::xml::sax::XFastContextHandler> OOXMLFactory::createFastChildContextFromFactory
 (OOXMLFastContextHandler* pHandler, const OOXMLFactory_ns::Pointer_t& pFactory, Token_t Element)
 {
-    uno::Reference <xml::sax::XFastContextHandler> aResult;
+    uno::Reference <css::xml::sax::XFastContextHandler> aResult;
     const Id nDefine = pHandler->getDefine();
 
     if (pFactory.get() != NULL)
@@ -86,10 +86,10 @@ def getFactoryForNamespace(model):
 
 
 def createFastChildContextFromStart(model):
-    print("""uno::Reference<xml::sax::XFastContextHandler> OOXMLFactory::createFastChildContextFromStart
+    print("""uno::Reference<css::xml::sax::XFastContextHandler> OOXMLFactory::createFastChildContextFromStart
 (OOXMLFastContextHandler* pHandler, Token_t Element)
 {
-    uno::Reference<xml::sax::XFastContextHandler> aResult;
+    uno::Reference<css::xml::sax::XFastContextHandler> aResult;
     OOXMLFactory_ns::Pointer_t pFactory;
 
 """)
@@ -148,7 +148,7 @@ std::string fastTokenToId(sal_uInt32 nToken)
 
 
 def getFastParser():
-    print("""uno::Reference <xml::sax::XFastParser> OOXMLStreamImpl::getFastParser()
+    print("""uno::Reference <css::xml::sax::XFastParser> OOXMLStreamImpl::getFastParser()
 {
     if (!mxFastParser.is())
     {

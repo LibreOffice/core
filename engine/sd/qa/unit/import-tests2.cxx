@@ -81,7 +81,7 @@
 #include <com/sun/star/text/GraphicCrop.hpp>
 #include <com/sun/star/text/WritingMode2.hpp>
 #include <com/sun/star/text/XTextColumns.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/datatransfer/XTransferable.hpp>
 #include <com/sun/star/datatransfer/clipboard/XClipboard.hpp>
 
@@ -1771,7 +1771,7 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testOOXTheme)
         if (prop.Name == "OOXTheme")
         {
             bTheme = true;
-            uno::Reference<xml::dom::XDocument> aThemeDom;
+            uno::Reference<cpo::xml::dom::XDocument> aThemeDom;
             CPPUNIT_ASSERT(prop.Value >>= aThemeDom); // PropertyValue of proper type
             CPPUNIT_ASSERT(aThemeDom); // Reference not empty
         }

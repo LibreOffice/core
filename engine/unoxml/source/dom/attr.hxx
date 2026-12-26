@@ -27,8 +27,8 @@
 #include <cppuhelper/implbase.hxx>
 
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XAttr.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XAttr.hpp>
 
 #include <node.hxx>
 
@@ -36,7 +36,7 @@ namespace DOM
 {
     typedef ::std::pair< OString, OString > stringpair_t;
 
-    typedef ::cppu::ImplInheritanceHelper< CNode, css::xml::dom::XAttr > CAttr_Base;
+    typedef ::cppu::ImplInheritanceHelper< CNode, cpo::xml::dom::XAttr > CAttr_Base;
 
     class CAttr
         : public CAttr_Base
@@ -53,8 +53,8 @@ namespace DOM
         /// return the libxml namespace corresponding to m_pNamespace on pNode
         xmlNsPtr GetNamespace(xmlNodePtr const pNode);
 
-        virtual bool IsChildTypeAllowed(css::xml::dom::NodeType const nodeType,
-                        css::xml::dom::NodeType const*) override;
+        virtual bool IsChildTypeAllowed(cpo::xml::dom::NodeType const nodeType,
+                        cpo::xml::dom::NodeType const*) override;
 
         /**
         Returns the name of this attribute.
@@ -65,7 +65,7 @@ namespace DOM
         The Element node this attribute is attached to or null if this
         attribute is not in use.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XElement > getOwnerElement() override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XElement > getOwnerElement() override;
 
         /**
         If this attribute was explicitly given a value in the original
@@ -91,49 +91,49 @@ namespace DOM
         virtual OUString getLocalName() override;
 
     // --- delegation for XNode base.
-    virtual cpo::uno::Reference< css::xml::dom::XNode > appendChild(const cpo::uno::Reference< css::xml::dom::XNode >& newChild) override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > appendChild(const cpo::uno::Reference< cpo::xml::dom::XNode >& newChild) override
     {
         return CNode::appendChild(newChild);
     }
-    virtual cpo::uno::Reference< css::xml::dom::XNode > cloneNode(bool deep) override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > cloneNode(bool deep) override
     {
         return CNode::cloneNode(deep);
     }
-    virtual cpo::uno::Reference< css::xml::dom::XNamedNodeMap > getAttributes() override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNamedNodeMap > getAttributes() override
     {
         return CNode::getAttributes();
     }
-    virtual cpo::uno::Reference< css::xml::dom::XNodeList > getChildNodes() override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNodeList > getChildNodes() override
     {
         return CNode::getChildNodes();
     }
-    virtual cpo::uno::Reference< css::xml::dom::XNode > getFirstChild() override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > getFirstChild() override
     {
         return CNode::getFirstChild();
     }
-    virtual cpo::uno::Reference< css::xml::dom::XNode > getLastChild() override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > getLastChild() override
     {
         return CNode::getLastChild();
     }
     virtual OUString getNamespaceURI() override;
-    virtual cpo::uno::Reference< css::xml::dom::XNode > getNextSibling() override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > getNextSibling() override
     {
         return CNode::getNextSibling();
     }
-    virtual css::xml::dom::NodeType getNodeType() override
+    virtual cpo::xml::dom::NodeType getNodeType() override
     {
         return CNode::getNodeType();
     }
-    virtual cpo::uno::Reference< css::xml::dom::XDocument > getOwnerDocument() override
+    virtual cpo::uno::Reference< cpo::xml::dom::XDocument > getOwnerDocument() override
     {
         return CNode::getOwnerDocument();
     }
-    virtual cpo::uno::Reference< css::xml::dom::XNode > getParentNode() override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > getParentNode() override
     {
         return CNode::getParentNode();
     }
     virtual OUString getPrefix() override;
-    virtual cpo::uno::Reference< css::xml::dom::XNode > getPreviousSibling() override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > getPreviousSibling() override
     {
         return CNode::getPreviousSibling();
     }
@@ -145,8 +145,8 @@ namespace DOM
     {
         return CNode::hasChildNodes();
     }
-    virtual cpo::uno::Reference< css::xml::dom::XNode > insertBefore(
-            const cpo::uno::Reference< css::xml::dom::XNode >& newChild, const cpo::uno::Reference< css::xml::dom::XNode >& refChild) override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > insertBefore(
+            const cpo::uno::Reference< cpo::xml::dom::XNode >& newChild, const cpo::uno::Reference< cpo::xml::dom::XNode >& refChild) override
     {
         return CNode::insertBefore(newChild, refChild);
     }
@@ -158,12 +158,12 @@ namespace DOM
     {
         CNode::normalize();
     }
-    virtual cpo::uno::Reference< css::xml::dom::XNode > removeChild(const cpo::uno::Reference< css::xml::dom::XNode >& oldChild) override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > removeChild(const cpo::uno::Reference< cpo::xml::dom::XNode >& oldChild) override
     {
         return CNode::removeChild(oldChild);
     }
-    virtual cpo::uno::Reference< css::xml::dom::XNode > replaceChild(
-            const cpo::uno::Reference< css::xml::dom::XNode >& newChild, const cpo::uno::Reference< css::xml::dom::XNode >& oldChild) override
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > replaceChild(
+            const cpo::uno::Reference< cpo::xml::dom::XNode >& newChild, const cpo::uno::Reference< cpo::xml::dom::XNode >& oldChild) override
     {
         return CNode::replaceChild(newChild, oldChild);
     }

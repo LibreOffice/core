@@ -80,7 +80,7 @@
 #include <com/sun/star/util/NumberFormatter.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
 #include <com/sun/star/util/XNumberFormatter.hpp>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <cpo/xml/xpath/XPathAPI.hpp>
 #include <com/sun/star/document/XViewDataSupplier.hpp>
 #include <com/sun/star/container/XIndexContainer.hpp>
@@ -1316,7 +1316,7 @@ void DomainMapper_Impl::PopSdt()
     GetSdtHelper().clear();
 }
 
-std::unordered_map<OUString, uno::Reference<css::xml::dom::XDocument>>&
+std::unordered_map<OUString, uno::Reference<cpo::xml::dom::XDocument>>&
 DomainMapper_Impl::GetPropertiesXMLs()
 {
     if (!m_bPropertiesXMLsLoaded)
@@ -1335,8 +1335,8 @@ void DomainMapper_Impl::loadPropertiesXMLs()
     if (!xImporter.is())
         return;
 
-    uno::Reference<css::xml::dom::XDocumentBuilder> xDomBuilder(
-        css::xml::dom::DocumentBuilder::create(m_xComponentContext));
+    uno::Reference<cpo::xml::dom::XDocumentBuilder> xDomBuilder(
+        cpo::xml::dom::DocumentBuilder::create(m_xComponentContext));
     if (!xDomBuilder.is())
         return;
 
@@ -1369,9 +1369,9 @@ void DomainMapper_Impl::loadPropertiesXMLs()
     // TODO: some other property items?
 
     // Add custom XMLs
-    uno::Sequence<uno::Reference<css::xml::dom::XDocument>> aCustomXmls
+    uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aCustomXmls
         = getDocumentReference()->getCustomXmlDomList();
-    uno::Sequence<uno::Reference<css::xml::dom::XDocument>> aCustomXmlProps
+    uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aCustomXmlProps
         = getDocumentReference()->getCustomXmlDomPropsList();
     if (aCustomXmls.getLength())
     {

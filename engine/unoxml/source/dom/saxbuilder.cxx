@@ -19,7 +19,7 @@
 
 #include "saxbuilder.hxx"
 
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <com/sun/star/xml/sax/SAXException.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include <sax/fastattribs.hxx>
@@ -28,7 +28,7 @@
 using namespace css::lang;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace css::xml::dom;
+using namespace cpo::xml::dom;
 using namespace css::xml::sax;
 
 namespace DOM
@@ -40,7 +40,7 @@ namespace DOM
 
     Sequence< OUString > CSAXDocumentBuilder::getSupportedServiceNames()
     {
-        return { u"com.sun.star.xml.dom.SAXDocumentBuilder"_ustr };
+        return { u"cpo.xml.dom.SAXDocumentBuilder"_ustr };
     }
 
     OUString CSAXDocumentBuilder::getImplementationName()

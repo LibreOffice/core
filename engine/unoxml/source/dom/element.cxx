@@ -26,8 +26,8 @@
 #include <osl/diagnose.h>
 #include <rtl/ustrbuf.hxx>
 
-#include <com/sun/star/xml/dom/DOMException.hpp>
-#include <com/sun/star/xml/dom/events/XMutationEvent.hpp>
+#include <cpo/xml/dom/DOMException.hpp>
+#include <cpo/xml/dom/events/XMutationEvent.hpp>
 #include <com/sun/star/xml/sax/FastToken.hpp>
 
 #include <comphelper/attributelist.hxx>
@@ -41,8 +41,8 @@
 #include "document.hxx"
 
 using namespace ::cpo::uno;
-using namespace css::xml::dom;
-using namespace css::xml::dom::events;
+using namespace cpo::xml::dom;
+using namespace cpo::xml::dom::events;
 using namespace css::xml::sax;
 
 namespace DOM

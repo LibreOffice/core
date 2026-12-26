@@ -33,19 +33,19 @@ OUString XFormsEventConcrete::getType()
     return m_eventType;
 }
 
-cpo::uno::Reference< css::xml::dom::events::XEventTarget > XFormsEventConcrete::getTarget()
+cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > XFormsEventConcrete::getTarget()
 {
-    return cpo::uno::Reference< css::xml::dom::events::XEventTarget >();
+    return cpo::uno::Reference< cpo::xml::dom::events::XEventTarget >();
 }
 
-cpo::uno::Reference< css::xml::dom::events::XEventTarget > XFormsEventConcrete::getCurrentTarget()
+cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > XFormsEventConcrete::getCurrentTarget()
 {
-    return cpo::uno::Reference< css::xml::dom::events::XEventTarget >();
+    return cpo::uno::Reference< cpo::xml::dom::events::XEventTarget >();
 }
 
-css::xml::dom::events::PhaseType XFormsEventConcrete::getEventPhase()
+cpo::xml::dom::events::PhaseType XFormsEventConcrete::getEventPhase()
 {
-    return css::xml::dom::events::PhaseType_CAPTURING_PHASE;
+    return cpo::xml::dom::events::PhaseType_CAPTURING_PHASE;
 }
 
 bool XFormsEventConcrete::getBubbles()

@@ -34,11 +34,11 @@
 // forward declarations
 namespace com::sun::star
 {
-    namespace xml::dom { class XDocument; }
-    namespace xml::dom { class XNode; }
     namespace beans { class XPropertySet; }
     namespace container { class XNameContainer; }
 }
+namespace cpo::xml::dom { class XDocument; }
+namespace cpo::xml::dom { class XNode; }
 namespace xforms
 {
     class BindingCollection;
@@ -70,7 +70,7 @@ typedef cppu::ImplInheritanceHelper<
 class Model : public Model_t
 {
     // a number of local typedefs, to make the remaining header readable
-    typedef cpo::uno::Reference<css::xml::dom::XNode> XNode_t;
+    typedef cpo::uno::Reference<cpo::xml::dom::XNode> XNode_t;
     typedef cpo::uno::Reference<css::beans::XPropertySet> XPropertySet_t;
 
     typedef std::multimap<XNode_t,std::pair<void*,MIP> > MIPs_t;
@@ -84,7 +84,7 @@ private:
     rtl::Reference<InstanceCollection>   mxInstances;    /// the instance(s)
 
     rtl::Reference<ODataTypeRepository> mxDataTypes;      /// the XSD data-types used
-    cpo::uno::Reference<css::xml::dom::XDocument> mxForeignSchema;            /// the XSD-schema part we cannot
+    cpo::uno::Reference<cpo::xml::dom::XDocument> mxForeignSchema;            /// the XSD-schema part we cannot
                                             /// map onto data types
     OUString msSchemaRef;              /// xforms:model/@schema attribute
 
@@ -110,8 +110,8 @@ public:
     xforms::EvaluationContext getEvaluationContext();
 
     // get/set that part of the schema, that we can't interpret as data types
-    cpo::uno::Reference<css::xml::dom::XDocument> getForeignSchema() const { return mxForeignSchema;}
-    void setForeignSchema( const cpo::uno::Reference<css::xml::dom::XDocument>& );
+    cpo::uno::Reference<cpo::xml::dom::XDocument> getForeignSchema() const { return mxForeignSchema;}
+    void setForeignSchema( const cpo::uno::Reference<cpo::xml::dom::XDocument>& );
 
     // get/set the xforms:model/@schema attribute
     OUString getSchemaRef() const { return msSchemaRef;}
@@ -198,9 +198,9 @@ public:
 
     virtual cpo::uno::Reference<css::container::XSet> getInstances() override;
 
-    virtual cpo::uno::Reference<css::xml::dom::XDocument> getInstanceDocument( const OUString& ) override;
+    virtual cpo::uno::Reference<cpo::xml::dom::XDocument> getInstanceDocument( const OUString& ) override;
 
-    virtual cpo::uno::Reference<css::xml::dom::XDocument> getDefaultInstance() override;
+    virtual cpo::uno::Reference<cpo::xml::dom::XDocument> getDefaultInstance() override;
 
 
     // XModel: binding management
@@ -254,10 +254,10 @@ public:
 
     /// determine a reasonable control service for a given node
     /// (based on data type MIP assigned to the node)
-    virtual OUString getDefaultServiceNameForNode( const cpo::uno::Reference<css::xml::dom::XNode>& xNode ) override;
+    virtual OUString getDefaultServiceNameForNode( const cpo::uno::Reference<cpo::xml::dom::XNode>& xNode ) override;
 
     /// call getDefaultBindingExpressionForNode with default evaluation context
-    virtual OUString getDefaultBindingExpressionForNode( const cpo::uno::Reference<css::xml::dom::XNode>& xNode ) override;
+    virtual OUString getDefaultBindingExpressionForNode( const cpo::uno::Reference<cpo::xml::dom::XNode>& xNode ) override;
 
     /// determine a reasonable default binding expression for a given node
     /// and a given evaluation context
@@ -266,10 +266,10 @@ public:
         const XNode_t&,
         const EvaluationContext& );
 
-    virtual OUString getNodeDisplayName( const cpo::uno::Reference<css::xml::dom::XNode>&,
+    virtual OUString getNodeDisplayName( const cpo::uno::Reference<cpo::xml::dom::XNode>&,
                                                        bool bDetail ) override;
 
-    virtual OUString getNodeName( const cpo::uno::Reference<css::xml::dom::XNode>& ) override;
+    virtual OUString getNodeName( const cpo::uno::Reference<cpo::xml::dom::XNode>& ) override;
 
     virtual OUString getBindingName( const cpo::uno::Reference< ::css::beans::XPropertySet >&,
                                                    bool bDetail ) override;
@@ -281,7 +281,7 @@ public:
 
     virtual void removeBindingIfUseless( const cpo::uno::Reference< ::css::beans::XPropertySet >& ) override;
 
-    virtual cpo::uno::Reference<css::xml::dom::XDocument> newInstance( const OUString& sName,
+    virtual cpo::uno::Reference<cpo::xml::dom::XDocument> newInstance( const OUString& sName,
                                               const OUString& sURL,
                                               bool bURLOnce ) override;
 
@@ -303,23 +303,23 @@ public:
                                        const OUString& sName ) override;
 
 
-    virtual cpo::uno::Reference< css::xml::dom::XNode > createElement(
-                                            const cpo::uno::Reference< ::css::xml::dom::XNode >& xParent,
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > createElement(
+                                            const cpo::uno::Reference< ::cpo::xml::dom::XNode >& xParent,
                                             const OUString& sName ) override;
 
-    virtual cpo::uno::Reference< css::xml::dom::XNode > createAttribute(
-                                              const cpo::uno::Reference< ::css::xml::dom::XNode >& xParent,
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > createAttribute(
+                                              const cpo::uno::Reference< ::cpo::xml::dom::XNode >& xParent,
                                               const OUString& sName ) override;
 
-    virtual cpo::uno::Reference< css::xml::dom::XNode > renameNode(
-                                         const cpo::uno::Reference< ::css::xml::dom::XNode >& xNode,
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > renameNode(
+                                         const cpo::uno::Reference< ::cpo::xml::dom::XNode >& xNode,
                                          const OUString& sName ) override;
 
     virtual cpo::uno::Reference< css::beans::XPropertySet > getBindingForNode( const
-                                         cpo::uno::Reference<css::xml::dom::XNode>&,
+                                         cpo::uno::Reference<cpo::xml::dom::XNode>&,
                                          bool bCreate ) override;
 
-    virtual void removeBindingForNode( const cpo::uno::Reference< ::css::xml::dom::XNode >& ) override;
+    virtual void removeBindingForNode( const cpo::uno::Reference< ::cpo::xml::dom::XNode >& ) override;
 
     virtual OUString getResultForExpression(
         const cpo::uno::Reference< css::beans::XPropertySet >& xBinding,
@@ -331,7 +331,7 @@ public:
     virtual bool isValidPrefixName( const OUString& sName ) override;
 
     virtual void setNodeValue(
-        const cpo::uno::Reference< ::css::xml::dom::XNode >& xNode,
+        const cpo::uno::Reference< ::cpo::xml::dom::XNode >& xNode,
         const OUString& sValue ) override;
 
 

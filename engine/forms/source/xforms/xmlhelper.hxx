@@ -23,8 +23,8 @@
 
 namespace com::sun::star {
     namespace container { class XNameContainer; }
-    namespace xml::dom { class XDocumentBuilder; }
 }
+namespace cpo::xml::dom { class XDocumentBuilder; }
 namespace cpo::uno { template<typename T> class Reference; }
 
 
@@ -34,7 +34,7 @@ bool isValidQName( const OUString& sName,
 bool isValidPrefixName( const OUString& sName,
                         const cpo::uno::Reference<css::container::XNameContainer>& xNamespaces );
 
-cpo::uno::Reference<css::xml::dom::XDocumentBuilder> getDocumentBuilder();
+cpo::uno::Reference<cpo::xml::dom::XDocumentBuilder> getDocumentBuilder();
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

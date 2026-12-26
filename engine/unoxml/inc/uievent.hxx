@@ -21,9 +21,9 @@
 
 #include <sal/types.h>
 
-#include <com/sun/star/xml/dom/events/PhaseType.hpp>
-#include <com/sun/star/xml/dom/events/XUIEvent.hpp>
-#include <com/sun/star/xml/dom/views/XAbstractView.hpp>
+#include <cpo/xml/dom/events/PhaseType.hpp>
+#include <cpo/xml/dom/events/XUIEvent.hpp>
+#include <cpo/xml/dom/views/XAbstractView.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -31,30 +31,30 @@
 
 namespace DOM::events {
 
-typedef ::cppu::ImplInheritanceHelper< CEvent, css::xml::dom::events::XUIEvent > CUIEvent_Base;
+typedef ::cppu::ImplInheritanceHelper< CEvent, cpo::xml::dom::events::XUIEvent > CUIEvent_Base;
 
 class CUIEvent
     : public CUIEvent_Base
 {
     sal_Int32 m_detail;
-    cpo::uno::Reference< css::xml::dom::views::XAbstractView > m_view;
+    cpo::uno::Reference< cpo::xml::dom::views::XAbstractView > m_view;
 
 public:
     explicit CUIEvent();
 
-    virtual cpo::uno::Reference< css::xml::dom::views::XAbstractView > getView() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::views::XAbstractView > getView() override;
     virtual sal_Int32 getDetail() override;
     virtual void initUIEvent(const OUString& typeArg,
                      bool canBubbleArg,
                      bool cancelableArg,
-                     const cpo::uno::Reference< css::xml::dom::views::XAbstractView >& viewArg,
+                     const cpo::uno::Reference< cpo::xml::dom::views::XAbstractView >& viewArg,
                      sal_Int32 detailArg) override;
 
     // delegate to CEvent, since we are inheriting from CEvent and XEvent
     virtual OUString getType() override;
-    virtual cpo::uno::Reference< css::xml::dom::events::XEventTarget > getTarget() override;
-    virtual cpo::uno::Reference< css::xml::dom::events::XEventTarget > getCurrentTarget() override;
-    virtual css::xml::dom::events::PhaseType getEventPhase() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > getTarget() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > getCurrentTarget() override;
+    virtual cpo::xml::dom::events::PhaseType getEventPhase() override;
     virtual bool getBubbles() override;
     virtual bool getCancelable() override;
     virtual css::util::Time getTimeStamp() override;

@@ -23,8 +23,8 @@
 #include <rtl/ref.hxx>
 
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -33,7 +33,7 @@
 namespace DOM
 {
     class CChildList
-        : public cppu::WeakImplHelper< css::xml::dom::XNodeList >
+        : public cppu::WeakImplHelper< cpo::xml::dom::XNodeList >
     {
     private:
         ::rtl::Reference<CNode> const m_pNode;
@@ -50,7 +50,7 @@ namespace DOM
         /**
         Returns the indexth item in the collection.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode > item(sal_Int32 index) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > item(sal_Int32 index) override;
     };
 }
 

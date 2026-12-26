@@ -20,7 +20,7 @@
 #include <event.hxx>
 
 using namespace ::cpo::uno;
-using namespace css::xml::dom::events;
+using namespace cpo::xml::dom::events;
 
 namespace DOM::events
 {

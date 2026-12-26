@@ -25,11 +25,9 @@
 // forward declarations
 
 
-namespace com::sun::star {
-    namespace xml::dom {
-        class XNode;
-        class XDocument;
-    }
+namespace cpo::xml::dom {
+    class XNode;
+    class XDocument;
 }
 class SvXMLImport;
 
@@ -38,7 +36,7 @@ class SvXMLImport;
  * XML data from a sequence of SAX events */
 class DomBuilderContext final : public SvXMLImportContext
 {
-    cpo::uno::Reference<css::xml::dom::XNode> mxNode;
+    cpo::uno::Reference<cpo::xml::dom::XNode> mxNode;
 
     void HandleAttributes(const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs);
 
@@ -53,11 +51,11 @@ public:
     /** constructor: create DOM subtree under the given node */
     DomBuilderContext( SvXMLImport& rImport,
                        sal_Int32 nElement,
-                       cpo::uno::Reference<css::xml::dom::XNode> const & );
+                       cpo::uno::Reference<cpo::xml::dom::XNode> const & );
     /** constructor: create DOM subtree under the given node */
     DomBuilderContext( SvXMLImport& rImport,
                        const OUString & Namespace, const OUString & Name,
-                       cpo::uno::Reference<css::xml::dom::XNode> const & );
+                       cpo::uno::Reference<cpo::xml::dom::XNode> const & );
 
     virtual ~DomBuilderContext() override;
 
@@ -66,7 +64,7 @@ public:
 
 
     /** access the DOM tree */
-    cpo::uno::Reference<css::xml::dom::XDocument> getTree();
+    cpo::uno::Reference<cpo::xml::dom::XDocument> getTree();
 
 
     // implement SvXMLImportContext methods:

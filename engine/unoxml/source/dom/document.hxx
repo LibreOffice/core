@@ -31,12 +31,12 @@
 
 #include <cpo/uno/Reference.h>
 #include <com/sun/star/beans/StringPair.hpp>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XAttr.hpp>
-#include <com/sun/star/xml/dom/XElement.hpp>
-#include <com/sun/star/xml/dom/XDOMImplementation.hpp>
-#include <com/sun/star/xml/dom/events/XDocumentEvent.hpp>
-#include <com/sun/star/xml/dom/events/XEvent.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XAttr.hpp>
+#include <cpo/xml/dom/XElement.hpp>
+#include <cpo/xml/dom/XDOMImplementation.hpp>
+#include <cpo/xml/dom/events/XDocumentEvent.hpp>
+#include <cpo/xml/dom/events/XEvent.hpp>
 #include <com/sun/star/xml/sax/XSAXSerializable.hpp>
 #include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
 #include <com/sun/star/xml/sax/XDocumentHandler.hpp>
@@ -58,7 +58,7 @@ namespace DOM
     class CElement;
 
     typedef ::cppu::ImplInheritanceHelper<
-            CNode, css::xml::dom::XDocument, css::xml::dom::events::XDocumentEvent,
+            CNode, cpo::xml::dom::XDocument, cpo::xml::dom::events::XDocumentEvent,
             css::io::XActiveDataControl, css::io::XActiveDataSource,
             css::xml::sax::XSAXSerializable, css::xml::sax::XFastSAXSerializable>
         CDocument_Base;
@@ -114,104 +114,104 @@ namespace DOM
 
         virtual void fastSaxify( Context& rContext ) override;
 
-        virtual bool IsChildTypeAllowed(css::xml::dom::NodeType const nodeType,
-                css::xml::dom::NodeType const* pReplacedNodeType) override;
+        virtual bool IsChildTypeAllowed(cpo::xml::dom::NodeType const nodeType,
+                cpo::xml::dom::NodeType const* pReplacedNodeType) override;
 
         /**
         Creates an Attr of the given name.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XAttr > createAttribute(const OUString& name) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XAttr > createAttribute(const OUString& name) override;
 
         /**
         Creates an attribute of the given qualified name and namespace URI.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XAttr > createAttributeNS(const OUString& namespaceURI, const OUString& qualifiedName) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XAttr > createAttributeNS(const OUString& namespaceURI, const OUString& qualifiedName) override;
 
         /**
         Creates a CDATASection node whose value is the specified string.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XCDATASection > createCDATASection(const OUString& data) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XCDATASection > createCDATASection(const OUString& data) override;
 
         /**
         Creates a Comment node given the specified string.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XComment > createComment(const OUString& data) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XComment > createComment(const OUString& data) override;
 
         /**
         Creates an empty DocumentFragment object.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XDocumentFragment > createDocumentFragment() override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XDocumentFragment > createDocumentFragment() override;
 
         /**
         Creates an element of the type specified.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XElement > createElement(const OUString& tagName) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XElement > createElement(const OUString& tagName) override;
 
         /**
         Creates an element of the given qualified name and namespace URI.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XElement > createElementNS(const OUString& namespaceURI, const OUString& qualifiedName) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XElement > createElementNS(const OUString& namespaceURI, const OUString& qualifiedName) override;
 
         /**
         Creates an EntityReference object.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XEntityReference > createEntityReference(const OUString& name) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XEntityReference > createEntityReference(const OUString& name) override;
 
         /**
         Creates a ProcessingInstruction node given the specified name and
         data strings.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XProcessingInstruction > createProcessingInstruction(
+        virtual cpo::uno::Reference< cpo::xml::dom::XProcessingInstruction > createProcessingInstruction(
                 const OUString& target, const OUString& data) override;
 
         /**
         Creates a Text node given the specified string.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XText > createTextNode(const OUString& data) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XText > createTextNode(const OUString& data) override;
 
         /**
         The Document Type Declaration (see DocumentType) associated with this
         document.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XDocumentType > getDoctype() override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XDocumentType > getDoctype() override;
 
         /**
         This is a convenience attribute that allows direct access to the child
         node that is the root element of the document.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XElement > getDocumentElement() override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XElement > getDocumentElement() override;
 
         /**
         Returns the Element whose ID is given by elementId.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XElement > getElementById(const OUString& elementId) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XElement > getElementById(const OUString& elementId) override;
 
         /**
         Returns a NodeList of all the Elements with a given tag name in the
         order in which they are encountered in a preorder traversal of the
         Document tree.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNodeList > getElementsByTagName(const OUString& tagname) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNodeList > getElementsByTagName(const OUString& tagname) override;
 
         /**
         Returns a NodeList of all the Elements with a given local name and
         namespace URI in the order in which they are encountered in a preorder
         traversal of the Document tree.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNodeList > getElementsByTagNameNS(const OUString& namespaceURI, const OUString& localName) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNodeList > getElementsByTagNameNS(const OUString& namespaceURI, const OUString& localName) override;
 
         /**
         The DOMImplementation object that handles this document.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XDOMImplementation > getImplementation() override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XDOMImplementation > getImplementation() override;
 
         /**
         Imports a node from another document to this document.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode > importNode(const cpo::uno::Reference< css::xml::dom::XNode >& importedNode, bool deep) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > importNode(const cpo::uno::Reference< cpo::xml::dom::XNode >& importedNode, bool deep) override;
 
         // XDocumentEvent
-        virtual cpo::uno::Reference< css::xml::dom::events::XEvent > createEvent(const OUString& eventType) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::events::XEvent > createEvent(const OUString& eventType) override;
 
         // XActiveDataControl,
         // see https://api.libreoffice.org/docs/common/ref/com/sun/star/io/XActiveDataControl.html
@@ -229,25 +229,25 @@ namespace DOM
         // overrides for XNode base
         virtual OUString getNodeName() override;
         virtual OUString getNodeValue() override;
-        virtual cpo::uno::Reference< css::xml::dom::XNode > cloneNode(bool deep) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > cloneNode(bool deep) override;
         // --- delegation for XNode base.
-        virtual cpo::uno::Reference< css::xml::dom::XNode > appendChild(const cpo::uno::Reference< css::xml::dom::XNode >& newChild) override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > appendChild(const cpo::uno::Reference< cpo::xml::dom::XNode >& newChild) override
         {
             return CNode::appendChild(newChild);
         }
-        virtual cpo::uno::Reference< css::xml::dom::XNamedNodeMap > getAttributes() override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNamedNodeMap > getAttributes() override
         {
             return CNode::getAttributes();
         }
-        virtual cpo::uno::Reference< css::xml::dom::XNodeList > getChildNodes() override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNodeList > getChildNodes() override
         {
             return CNode::getChildNodes();
         }
-        virtual cpo::uno::Reference< css::xml::dom::XNode > getFirstChild() override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > getFirstChild() override
         {
             return CNode::getFirstChild();
         }
-        virtual cpo::uno::Reference< css::xml::dom::XNode > getLastChild() override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > getLastChild() override
         {
             return CNode::getLastChild();
         }
@@ -259,19 +259,19 @@ namespace DOM
         {
             return CNode::getNamespaceURI();
         }
-        virtual cpo::uno::Reference< css::xml::dom::XNode > getNextSibling() override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > getNextSibling() override
         {
             return CNode::getNextSibling();
         }
-        virtual css::xml::dom::NodeType getNodeType() override
+        virtual cpo::xml::dom::NodeType getNodeType() override
         {
             return CNode::getNodeType();
         }
-        virtual cpo::uno::Reference< css::xml::dom::XDocument > getOwnerDocument() override
+        virtual cpo::uno::Reference< cpo::xml::dom::XDocument > getOwnerDocument() override
         {
             return CNode::getOwnerDocument();
         }
-        virtual cpo::uno::Reference< css::xml::dom::XNode > getParentNode() override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > getParentNode() override
         {
             return CNode::getParentNode();
         }
@@ -279,7 +279,7 @@ namespace DOM
         {
            return CNode::getPrefix();
         }
-        virtual cpo::uno::Reference< css::xml::dom::XNode > getPreviousSibling() override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > getPreviousSibling() override
         {
             return CNode::getPreviousSibling();
         }
@@ -291,8 +291,8 @@ namespace DOM
         {
             return CNode::hasChildNodes();
         }
-        virtual cpo::uno::Reference< css::xml::dom::XNode > insertBefore(
-                const cpo::uno::Reference< css::xml::dom::XNode >& newChild, const cpo::uno::Reference< css::xml::dom::XNode >& refChild) override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > insertBefore(
+                const cpo::uno::Reference< cpo::xml::dom::XNode >& newChild, const cpo::uno::Reference< cpo::xml::dom::XNode >& refChild) override
         {
             return CNode::insertBefore(newChild, refChild);
         }
@@ -304,12 +304,12 @@ namespace DOM
         {
             CNode::normalize();
         }
-        virtual cpo::uno::Reference< css::xml::dom::XNode > removeChild(const cpo::uno::Reference< css::xml::dom::XNode >& oldChild) override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > removeChild(const cpo::uno::Reference< cpo::xml::dom::XNode >& oldChild) override
         {
             return CNode::removeChild(oldChild);
         }
-        virtual cpo::uno::Reference< css::xml::dom::XNode > replaceChild(
-                const cpo::uno::Reference< css::xml::dom::XNode >& newChild, const cpo::uno::Reference< css::xml::dom::XNode >& oldChild) override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > replaceChild(
+                const cpo::uno::Reference< cpo::xml::dom::XNode >& newChild, const cpo::uno::Reference< cpo::xml::dom::XNode >& oldChild) override
         {
             return CNode::replaceChild(newChild, oldChild);
         }

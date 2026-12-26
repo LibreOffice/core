@@ -32,7 +32,7 @@
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/i18n/ScriptType.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/xml/sax/XSAXSerializable.hpp>
 #include <com/sun/star/xml/sax/Writer.hpp>
 #include <com/sun/star/awt/XControlModel.hpp>
@@ -42,8 +42,8 @@
 #include <com/sun/star/text/XTextFieldsSupplier.hpp>
 #include <com/sun/star/util/XModifiable.hpp>
 #include <cpo/xml/xpath/XPathAPI.hpp>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
 #include <cpo/xml/xpath/XXPathObject.hpp>
 #include <databindingnamespaces.hxx>
 
@@ -1884,7 +1884,7 @@ void DocxExport::WriteGlossary()
     if ( !xPropSetInfo->hasPropertyByName( aName ) )
         return;
 
-    uno::Reference<css::xml::dom::XDocument> glossaryDocDom;
+    uno::Reference<cpo::xml::dom::XDocument> glossaryDocDom;
     cpo::uno::Sequence< cpo::uno::Sequence<beans::NamedValue> > glossaryDomList;
     cpo::uno::Sequence< beans::PropertyValue > propList;
     m_xTextDoc->getPropertyValue( aName ) >>= propList;
@@ -1925,7 +1925,7 @@ void DocxExport::WriteGlossary()
     for (const cpo::uno::Sequence<beans::NamedValue>& glossaryElement : glossaryDomList)
     {
         OUString gTarget, gType, gId, contentType, targetMode;
-        uno::Reference<css::xml::dom::XDocument> xDom;
+        uno::Reference<cpo::xml::dom::XDocument> xDom;
         for (const auto& [name, value] : glossaryElement)
         {
             if (name == "Id")
@@ -1965,7 +1965,7 @@ void DocxExport::WriteGlossary()
     }
 }
 
-static OUString lcl_GetStoreItemID(const uno::Reference<css::xml::dom::XDocument>& xDocumentProps)
+static OUString lcl_GetStoreItemID(const uno::Reference<cpo::xml::dom::XDocument>& xDocumentProps)
 {
     if (!xDocumentProps.is())
         return OUString();
@@ -1988,7 +1988,7 @@ static OUString lcl_GetStoreItemID(const uno::Reference<css::xml::dom::XDocument
 }
 
 static void lcl_UpdateXmlValues(const SdtData& rSdtData,
-                                const uno::Reference<css::xml::dom::XDocument>& xDocument)
+                                const uno::Reference<cpo::xml::dom::XDocument>& xDocument)
 {
     uno::Reference<cpo::xml::xpath::XXPathAPI> xXPathAPI
         = cpo::xml::xpath::XPathAPI::create(comphelper::getProcessComponentContext());
@@ -1996,12 +1996,12 @@ static void lcl_UpdateXmlValues(const SdtData& rSdtData,
 
     try
     {
-        uno::Reference<css::xml::dom::XNodeList> xNodes
+        uno::Reference<cpo::xml::dom::XNodeList> xNodes
             = xXPathAPI->eval(xDocument, rSdtData.xpath)->getNodeList();
         for (sal_Int32 nNode = 0; nNode < xNodes->getLength(); ++nNode)
         {
-            uno::Reference<css::xml::dom::XNode> xNode = xNodes->item(nNode);
-            while (uno::Reference<css::xml::dom::XNode> xChild = xNode->getFirstChild())
+            uno::Reference<cpo::xml::dom::XNode> xNode = xNodes->item(nNode);
+            while (uno::Reference<cpo::xml::dom::XNode> xChild = xNode->getFirstChild())
                 xNode->removeChild(xChild);
             xNode->appendChild(xDocument->createTextNode(rSdtData.data));
         }
@@ -2018,8 +2018,8 @@ void DocxExport::WriteCustomXml()
     if ( !xPropSetInfo->hasPropertyByName( UNO_NAME_MISC_OBJ_INTEROPGRABBAG ) )
         return;
 
-    cpo::uno::Sequence<uno::Reference<css::xml::dom::XDocument> > customXmlDomlist;
-    cpo::uno::Sequence<uno::Reference<css::xml::dom::XDocument> > customXmlDomPropslist;
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument> > customXmlDomlist;
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument> > customXmlDomPropslist;
     cpo::uno::Sequence< beans::PropertyValue > propList;
     m_xTextDoc->getPropertyValue( UNO_NAME_MISC_OBJ_INTEROPGRABBAG ) >>= propList;
     auto pProp = std::find_if(std::cbegin(propList), std::cend(propList),
@@ -2035,8 +2035,8 @@ void DocxExport::WriteCustomXml()
     for (sal_Int32 j = 0; j < customXmlDomlist.getLength(); j++)
     {
         uno::Reference < css::io::XOutputStream > xCustomXmlItemOutStream;
-        const uno::Reference<css::xml::dom::XDocument>& customXmlDom = customXmlDomlist[j];
-        const uno::Reference<css::xml::dom::XDocument>& customXmlDomProps = customXmlDomPropslist[j];
+        const uno::Reference<cpo::xml::dom::XDocument>& customXmlDom = customXmlDomlist[j];
+        const uno::Reference<cpo::xml::dom::XDocument>& customXmlDomProps = customXmlDomPropslist[j];
         if (customXmlDom.is())
         {
             m_rFilter.addRelation( m_pDocumentFS->getOutputStream(),
@@ -2046,7 +2046,7 @@ void DocxExport::WriteCustomXml()
             xCustomXmlItemOutStream = GetFilter().openFragmentStream(
                 "customXml/item" + OUString::number(j + 1) + ".xml", u"application/xml"_ustr);
 
-            uno::Reference<css::xml::dom::XDocument> xItemDom = customXmlDom;
+            uno::Reference<cpo::xml::dom::XDocument> xItemDom = customXmlDom;
             const OUString aStoreItemID = lcl_GetStoreItemID(customXmlDomProps);
             if (!aStoreItemID.isEmpty())
             {
@@ -2054,7 +2054,7 @@ void DocxExport::WriteCustomXml()
                 // document was loaded, so write the current values into the stored XML. Each
                 // value goes to the item its own data binding names. The edit goes to a copy,
                 // which leaves the document model as it is.
-                uno::Reference<css::xml::dom::XDocument> xCopy;
+                uno::Reference<cpo::xml::dom::XDocument> xCopy;
                 for (const SdtData& rSdtData : m_SdtData)
                 {
                     if (rSdtData.storeItemID != aStoreItemID)
@@ -2099,7 +2099,7 @@ void DocxExport::WriteWebSettings()
     if (!xPropSetInfo->hasPropertyByName(UNO_NAME_MISC_OBJ_INTEROPGRABBAG))
         return;
 
-    cpo::uno::Reference<css::xml::dom::XDocument> xWebSettingsDom;
+    cpo::uno::Reference<cpo::xml::dom::XDocument> xWebSettingsDom;
     cpo::uno::Sequence<beans::PropertyValue> propList;
     m_xTextDoc->getPropertyValue(UNO_NAME_MISC_OBJ_INTEROPGRABBAG) >>= propList;
     auto pProp = std::find_if(std::cbegin(propList), std::cend(propList),

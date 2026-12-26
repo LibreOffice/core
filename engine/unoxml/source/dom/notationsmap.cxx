@@ -22,7 +22,7 @@
 #include <osl/diagnose.h>
 
 using namespace ::cpo::uno;
-using namespace css::xml::dom;
+using namespace cpo::xml::dom;
 
 namespace DOM
 {

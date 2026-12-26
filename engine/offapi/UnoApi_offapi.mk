@@ -417,7 +417,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/xml/crypto,\
 	SEInitializer \
 	XMLSecurityContext \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/xml/dom,\
+$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,cpo/xml/dom,\
 	DocumentBuilder \
 	SAXDocumentBuilder \
 ))
@@ -3919,7 +3919,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/csax,\
 	XCompressedDocumentHandler \
 	XMLAttribute \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/dom,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/xml/dom,\
 	DOMException \
 	DOMExceptionType \
 	NodeType \
@@ -3945,7 +3945,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/dom,\
 	XSAXDocumentBuilder2 \
 	XText \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/dom/events,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/xml/dom/events,\
 	AttrChangeType \
 	EventException \
 	EventType \
@@ -3958,7 +3958,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/dom/events,\
 	XMutationEvent \
 	XUIEvent \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/dom/views,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/xml/dom/views,\
 	XAbstractView \
 	XDocumentView \
 ))

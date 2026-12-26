@@ -40,8 +40,8 @@ excludelist:
     - com/sun/star/awt/XControlModel.hpp
     forms/source/xforms/binding.cxx:
     # Actually used
-    - com/sun/star/xml/dom/XNodeList.hpp
-    - com/sun/star/xml/dom/events/XEventListener.hpp
+    - cpo/xml/dom/XNodeList.hpp
+    - cpo/xml/dom/events/XEventListener.hpp
     - com/sun/star/lang/XUnoTunnel.hpp
     - com/sun/star/container/XNameContainer.hpp
     forms/source/xforms/enumeration.cxx:
@@ -50,15 +50,15 @@ excludelist:
     - cpo/uno/Any.hxx
     forms/source/xforms/pathexpression.cxx:
     # Actually used
-    - com/sun/star/xml/dom/XNode.hpp
-    - com/sun/star/xml/dom/XNodeList.hpp
+    - cpo/xml/dom/XNode.hpp
+    - cpo/xml/dom/XNodeList.hpp
     forms/source/xforms/propertysetbase.cxx:
     # Actually used
     - cpo/uno/Reference.hxx
     forms/source/xforms/submission.cxx:
     # Actually used
     - com/sun/star/xforms/XModel.hpp
-    - com/sun/star/xml/dom/XDocumentFragment.hpp
+    - cpo/xml/dom/XDocumentFragment.hpp
     - cpo/task/XInteractionHandler.hpp
     forms/source/xforms/unohelper.cxx:
     # Actually used
@@ -66,4 +66,4 @@ excludelist:
     - com/sun/star/beans/XPropertySet.hpp
     forms/source/xforms/submission/serialization_urlencoded.cxx:
     # Actually used
-    - com/sun/star/xml/dom/XNode.hpp
+    - cpo/xml/dom/XNode.hpp

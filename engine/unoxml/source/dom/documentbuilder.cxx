@@ -48,7 +48,7 @@ using namespace css::lang;
 using namespace css::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace css::xml::dom;
+using namespace cpo::xml::dom;
 using namespace css::xml::sax;
 using namespace ucbhelper;
 using cpo::task::XInteractionHandler;
@@ -98,7 +98,7 @@ namespace DOM
 
     Sequence< OUString > CDocumentBuilder::getSupportedServiceNames()
     {
-        return { u"com.sun.star.xml.dom.DocumentBuilder"_ustr };
+        return { u"cpo.xml.dom.DocumentBuilder"_ustr };
     }
 
     OUString CDocumentBuilder::getImplementationName()

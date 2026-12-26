@@ -71,7 +71,7 @@
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/random.hxx>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/xml/sax/XSAXSerializable.hpp>
 #include <com/sun/star/xml/sax/Writer.hpp>
 #include <com/sun/star/drawing/FillStyle.hpp>
@@ -2323,7 +2323,7 @@ void PowerPointExport::WriteKeptPart(std::u16string_view rGrabBagKey, std::u16st
     if (!xPropsInfo.is() || !xPropsInfo->hasPropertyByName(aGrabBagName))
         return;
 
-    uno::Reference<xml::dom::XDocument> xPart;
+    uno::Reference<cpo::xml::dom::XDocument> xPart;
     uno::Sequence<beans::PropertyValue> aGrabBag;
     mXModel->getPropertyValue(aGrabBagName) >>= aGrabBag;
     for (const auto& rProperty : aGrabBag)
@@ -2335,15 +2335,15 @@ void PowerPointExport::WriteKeptPart(std::u16string_view rGrabBagKey, std::u16st
         }
     }
 
-    uno::Reference<xml::sax::XSAXSerializable> xSerializable(xPart, uno::UNO_QUERY);
+    uno::Reference<css::xml::sax::XSAXSerializable> xSerializable(xPart, uno::UNO_QUERY);
     if (!xSerializable.is())
         return;
 
     uno::Reference<io::XOutputStream> xOutputStream
         = openFragmentStream(OUString::Concat("ppt/") + rTarget, rContentType);
 
-    uno::Reference<xml::sax::XWriter> xWriter
-        = xml::sax::Writer::create(comphelper::getProcessComponentContext());
+    uno::Reference<css::xml::sax::XWriter> xWriter
+        = css::xml::sax::Writer::create(comphelper::getProcessComponentContext());
     xWriter->setOutputStream(xOutputStream);
     xSerializable->serialize(xWriter, uno::Sequence<beans::StringPair>());
 

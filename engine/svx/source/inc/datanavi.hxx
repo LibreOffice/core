@@ -40,8 +40,8 @@
 #include <com/sun/star/xforms/XFormsUIHelper1.hpp>
 #include <com/sun/star/xforms/XModel.hpp>
 #include <com/sun/star/xforms/XSubmission.hpp>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/events/XEventTarget.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/events/XEventTarget.hpp>
 
 #include "datalistener.hxx"
 
@@ -209,7 +209,7 @@ namespace svxform
         DECL_LINK(PopupMenuHdl, const CommandEvent&, bool);
 
         void                        AddChildren(const weld::TreeIter* _pParent,
-                                                const cpo::uno::Reference< css::xml::dom::XNode >& _xNode);
+                                                const cpo::uno::Reference< cpo::xml::dom::XNode >& _xNode);
         bool                        DoToolBoxAction(std::u16string_view rToolBoxID);
         void                        AddEntry(std::unique_ptr<ItemNode> _pNewNode, bool _bIsElement, weld::TreeIter* pRet = nullptr);
         void                        AddEntry(const cpo::uno::Reference< css::beans::XPropertySet >& _rPropSet, weld::TreeIter* pRet = nullptr);
@@ -243,8 +243,8 @@ namespace svxform
         void                 SetLinkOnce( bool bLinkOnce ) { m_bLinkOnce=bLinkOnce; }
 
         cpo::uno::Reference<css::beans::XPropertySet>
-                             GetBindingForNode( const cpo::uno::Reference<css::xml::dom::XNode> &xNode ) { return m_xUIHelper->getBindingForNode(xNode,true); }
-        OUString             GetServiceNameForNode( const cpo::uno::Reference<css::xml::dom::XNode> &xNode ) { return m_xUIHelper->getDefaultServiceNameForNode(xNode); }
+                             GetBindingForNode( const cpo::uno::Reference<cpo::xml::dom::XNode> &xNode ) { return m_xUIHelper->getBindingForNode(xNode,true); }
+        OUString             GetServiceNameForNode( const cpo::uno::Reference<cpo::xml::dom::XNode> &xNode ) { return m_xUIHelper->getDefaultServiceNameForNode(xNode); }
         const cpo::uno::Reference< css::xforms::XFormsUIHelper1 >&
                              GetXFormsHelper() const { return m_xUIHelper; }
     };
@@ -269,7 +269,7 @@ namespace svxform
                                     m_aPageList;
         std::vector< cpo::uno::Reference< css::container::XContainer >  >
                                     m_aContainerList;
-        std::vector< cpo::uno::Reference< css::xml::dom::events::XEventTarget > >
+        std::vector< cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > >
                                     m_aEventTargetList;
         Timer                       m_aUpdateTimer;
 
@@ -307,7 +307,7 @@ namespace svxform
         static void                 SetDocModified();
         void                        NotifyChanges( bool _bLoadAll = false );
         void                        AddContainerBroadcaster( const cpo::uno::Reference< css::container::XContainer > & xContainer );
-        void                        AddEventBroadcaster( const cpo::uno::Reference< css::xml::dom::events::XEventTarget >& xTarget );
+        void                        AddEventBroadcaster( const cpo::uno::Reference< cpo::xml::dom::events::XEventTarget >& xTarget );
         void                        RemoveBroadcaster();
 
         weld::Window*               GetFrameWeld() const { return m_xParent->GetFrameWeld(); }

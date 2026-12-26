@@ -39,7 +39,7 @@
 #include "stlpool.hxx"
 #include "sdpage.hxx"
 
-namespace com::sun::star::xml::dom { class XNode; }
+namespace cpo::xml::dom { class XNode; }
 namespace editeng { class SvxFieldItemUpdater; }
 namespace vcl { class Font; }
 namespace com::sun::star::presentation { class XPresentation; }
@@ -450,9 +450,9 @@ private:
                         DECL_DLLPRIVATE_LINK(OnlineSpellEventHdl, EditStatus&, void);
 
     std::vector< OUString > maAnnotationAuthors;
-    std::vector<cpo::uno::Reference< css::xml::dom::XNode> > maLayoutInfo;
+    std::vector<cpo::uno::Reference< cpo::xml::dom::XNode> > maLayoutInfo;
 
-    std::vector<cpo::uno::Reference< css::xml::dom::XNode> > maPresObjectInfo;
+    std::vector<cpo::uno::Reference< cpo::xml::dom::XNode> > maPresObjectInfo;
 
     bool mbEmbedFonts : 1;
     bool mbEmbedUsedFontsOnly : 1;
@@ -742,13 +742,13 @@ public:
     /// load xml-based impress layout definitions into document
     SAL_DLLPRIVATE void InitLayoutVector();
     /// return reference to vector of Impress layout definitions
-    SAL_DLLPRIVATE const std::vector<cpo::uno::Reference< css::xml::dom::XNode> >& GetLayoutVector() const
+    SAL_DLLPRIVATE const std::vector<cpo::uno::Reference< cpo::xml::dom::XNode> >& GetLayoutVector() const
     { return maLayoutInfo; }
 
    /// load xml-based impress master presentation object definitions into document
     SAL_DLLPRIVATE void InitObjectVector();
     /// return reference to vector of master presentation object definitions
-    SAL_DLLPRIVATE const std::vector<cpo::uno::Reference<css::xml::dom::XNode> >& GetObjectVector() const { return maPresObjectInfo; }
+    SAL_DLLPRIVATE const std::vector<cpo::uno::Reference<cpo::xml::dom::XNode> >& GetObjectVector() const { return maPresObjectInfo; }
 
 
     /**

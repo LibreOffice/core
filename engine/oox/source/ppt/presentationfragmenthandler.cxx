@@ -48,7 +48,7 @@
 #include <com/sun/star/i18n/ScriptType.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/text/XTextField.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
 #include <com/sun/star/presentation/XPresentationPage.hpp>
 #include <cpo/task/XStatusIndicator.hpp>

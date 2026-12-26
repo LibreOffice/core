@@ -23,9 +23,9 @@
 #include <cpo/uno/Reference.hxx>
 
 namespace com::sun::star {
-    namespace xml::dom { class XDocument; }
     namespace xforms { class XModel; }
 }
+namespace cpo::xml::dom { class XDocument; }
 
 class SvXMLImport;
 
@@ -33,7 +33,7 @@ class SvXMLImport;
 class XFormsInstanceContext : public TokenContext
 {
     cpo::uno::Reference<css::xforms::XModel> mxModel;
-    cpo::uno::Reference<css::xml::dom::XDocument> mxInstance;
+    cpo::uno::Reference<cpo::xml::dom::XDocument> mxInstance;
     OUString msId;
     OUString msURL;
 

@@ -19,8 +19,8 @@
 
 #pragma once
 
-#include <com/sun/star/xml/dom/events/PhaseType.hpp>
-#include <com/sun/star/xml/dom/events/XMouseEvent.hpp>
+#include <cpo/xml/dom/events/PhaseType.hpp>
+#include <cpo/xml/dom/events/XMouseEvent.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -28,7 +28,7 @@
 
 namespace DOM::events {
 
-typedef ::cppu::ImplInheritanceHelper< CUIEvent, css::xml::dom::events::XMouseEvent >
+typedef ::cppu::ImplInheritanceHelper< CUIEvent, cpo::xml::dom::events::XMouseEvent >
     CMouseEvent_Base;
 
 class CMouseEvent final
@@ -56,13 +56,13 @@ public:
     virtual bool getAltKey() override;
     virtual bool getMetaKey() override;
     virtual sal_Int16 getButton() override;
-    virtual cpo::uno::Reference< css::xml::dom::events::XEventTarget > getRelatedTarget() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > getRelatedTarget() override;
 
     virtual void initMouseEvent(
                         const OUString& typeArg,
                         bool canBubbleArg,
                         bool cancelableArg,
-                        const cpo::uno::Reference< css::xml::dom::views::XAbstractView >& viewArg,
+                        const cpo::uno::Reference< cpo::xml::dom::views::XAbstractView >& viewArg,
                         sal_Int32 detailArg,
                         sal_Int32 screenXArg,
                         sal_Int32 screenYArg,
@@ -73,20 +73,20 @@ public:
                         bool shiftKeyArg,
                         bool metaKeyArg,
                         sal_Int16 buttonArg,
-                        const cpo::uno::Reference< css::xml::dom::events::XEventTarget >& relatedTargetArg) override;
+                        const cpo::uno::Reference< cpo::xml::dom::events::XEventTarget >& relatedTargetArg) override;
 
     // delegate to CUIevent
-    virtual cpo::uno::Reference< css::xml::dom::views::XAbstractView > getView() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::views::XAbstractView > getView() override;
     virtual sal_Int32 getDetail() override;
     virtual void initUIEvent(const OUString& typeArg,
                      bool canBubbleArg,
                      bool cancelableArg,
-                     const cpo::uno::Reference< css::xml::dom::views::XAbstractView >& viewArg,
+                     const cpo::uno::Reference< cpo::xml::dom::views::XAbstractView >& viewArg,
                      sal_Int32 detailArg) override;
     virtual OUString getType() override;
-    virtual cpo::uno::Reference< css::xml::dom::events::XEventTarget > getTarget() override;
-    virtual cpo::uno::Reference< css::xml::dom::events::XEventTarget > getCurrentTarget() override;
-    virtual css::xml::dom::events::PhaseType getEventPhase() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > getTarget() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > getCurrentTarget() override;
+    virtual cpo::xml::dom::events::PhaseType getEventPhase() override;
     virtual bool getBubbles() override;
     virtual bool getCancelable() override;
     virtual css::util::Time getTimeStamp() override;

@@ -78,10 +78,10 @@
 #include <unotools/localedatawrapper.hxx>
 #include <unotools/syslocale.hxx>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/xml/dom/XDocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/XDocumentBuilder.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <rtl/ustring.hxx>
 
@@ -122,7 +122,7 @@ using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::linguistic2;
 
-using namespace com::sun::star::xml::dom;
+using namespace ::cpo::xml::dom;
 using ::cpo::uno::Reference;
 
 

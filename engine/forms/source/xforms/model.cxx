@@ -45,10 +45,10 @@
 
 // UNO classes
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/dom/XCharacterData.hpp>
-#include <com/sun/star/xml/dom/NodeType.hpp>
-#include <com/sun/star/xml/dom/XDocumentBuilder.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XCharacterData.hpp>
+#include <cpo/xml/dom/NodeType.hpp>
+#include <cpo/xml/dom/XDocumentBuilder.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/ucb/SimpleFileAccess.hpp>
@@ -62,7 +62,7 @@ using com::sun::star::io::XInputStream;
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace com::sun::star::xml::dom;
+using namespace ::cpo::xml::dom;
 using namespace xforms;
 
 
@@ -133,7 +133,7 @@ EvaluationContext Model::getEvaluationContext()
 }
 
 
-void Model::setForeignSchema( const cpo::uno::Reference<css::xml::dom::XDocument>& rDocument )
+void Model::setForeignSchema( const cpo::uno::Reference<cpo::xml::dom::XDocument>& rDocument )
 {
     mxForeignSchema = rDocument;
 }
@@ -496,7 +496,7 @@ cpo::uno::Reference<css::container::XSet> Model::getInstances()
     return mxInstances;
 }
 
-cpo::uno::Reference<css::xml::dom::XDocument> Model::getInstanceDocument( const OUString& rName )
+cpo::uno::Reference<cpo::xml::dom::XDocument> Model::getInstanceDocument( const OUString& rName )
 {
     ensureAtLeastOneInstance();
     Reference<XDocument> aInstance;
@@ -507,7 +507,7 @@ cpo::uno::Reference<css::xml::dom::XDocument> Model::getInstanceDocument( const 
     return aInstance;
 }
 
-cpo::uno::Reference<css::xml::dom::XDocument> Model::getDefaultInstance()
+cpo::uno::Reference<cpo::xml::dom::XDocument> Model::getDefaultInstance()
 {
     ensureAtLeastOneInstance();
     DBG_ASSERT( mxInstances->countItems() > 0, "no instance?" );
@@ -595,8 +595,8 @@ void Model::initializePropertySet()
 {
     registerProperty( css::beans::Property(u"ID"_ustr, HANDLE_ID, cppu::UnoType<OUString>::get(), css::beans::PropertyAttribute::BOUND ),
     new APIPropertyAccessor< Model, OUString >(this, &Model::setID, &Model::getID) );
-    registerProperty( css::beans::Property(u"ForeignSchema"_ustr, HANDLE_ForeignSchema, cppu::UnoType<cpo::uno::Reference<css::xml::dom::XDocument>>::get(), css::beans::PropertyAttribute::BOUND ),
-    new DirectPropertyAccessor< Model, cpo::uno::Reference<css::xml::dom::XDocument> >( this, &Model::setForeignSchema, &Model::getForeignSchema) );
+    registerProperty( css::beans::Property(u"ForeignSchema"_ustr, HANDLE_ForeignSchema, cppu::UnoType<cpo::uno::Reference<cpo::xml::dom::XDocument>>::get(), css::beans::PropertyAttribute::BOUND ),
+    new DirectPropertyAccessor< Model, cpo::uno::Reference<cpo::xml::dom::XDocument> >( this, &Model::setForeignSchema, &Model::getForeignSchema) );
 
     registerProperty( css::beans::Property(u"SchemaRef"_ustr, HANDLE_SchemaRef, cppu::UnoType<OUString>::get(), css::beans::PropertyAttribute::BOUND ),
     new DirectPropertyAccessor< Model, OUString >( this, &Model::setSchemaRef, &Model::getSchemaRef) );

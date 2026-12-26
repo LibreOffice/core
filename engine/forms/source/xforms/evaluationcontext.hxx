@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XNode.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <com/sun/star/xforms/XModel.hpp>
 #include <utility>
@@ -39,7 +39,7 @@ public:
     { }
 
     EvaluationContext(
-        cpo::uno::Reference<css::xml::dom::XNode> xContextNode,
+        cpo::uno::Reference<cpo::xml::dom::XNode> xContextNode,
         cpo::uno::Reference<css::xforms::XModel> xModel,
         cpo::uno::Reference<css::container::XNameContainer> xNamespaces )
         : mxContextNode(std::move( xContextNode )),
@@ -47,7 +47,7 @@ public:
           mxNamespaces(std::move( xNamespaces ))
     { }
 
-    cpo::uno::Reference<css::xml::dom::XNode> mxContextNode;
+    cpo::uno::Reference<cpo::xml::dom::XNode> mxContextNode;
     cpo::uno::Reference<css::xforms::XModel> mxModel;
     cpo::uno::Reference<css::container::XNameContainer> mxNamespaces;
 };

@@ -29,10 +29,10 @@
 #include <rtl/ref.hxx>
 
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
-#include <com/sun/star/xml/dom/events/XEvent.hpp>
-#include <com/sun/star/xml/dom/events/XEventListener.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/events/XEvent.hpp>
+#include <cpo/xml/dom/events/XEventListener.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -42,8 +42,8 @@ namespace DOM
     class CElement;
 
     class CElementListImpl
-        : public cppu::WeakImplHelper< css::xml::dom::XNodeList,
-                css::xml::dom::events::XEventListener >
+        : public cppu::WeakImplHelper< cpo::xml::dom::XNodeList,
+                cpo::xml::dom::events::XEventListener >
     {
     private:
         /** @short  proxy weak binding to forward Events to ourself without
@@ -76,15 +76,15 @@ namespace DOM
         /**
         Returns the indexth item in the collection.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode > item(sal_Int32 index) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > item(sal_Int32 index) override;
 
         // XEventListener
-        virtual void handleEvent(const cpo::uno::Reference< css::xml::dom::events::XEvent >& evt) override;
+        virtual void handleEvent(const cpo::uno::Reference< cpo::xml::dom::events::XEvent >& evt) override;
     };
 
     class CElementList
-        : public cppu::WeakImplHelper< css::xml::dom::XNodeList,
-                css::xml::dom::events::XEventListener >
+        : public cppu::WeakImplHelper< cpo::xml::dom::XNodeList,
+                cpo::xml::dom::events::XEventListener >
     {
     private:
         rtl::Reference<CElementListImpl> m_xImpl;
@@ -103,13 +103,13 @@ namespace DOM
         /**
         Returns the indexth item in the collection.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode > item(sal_Int32 index) override
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > item(sal_Int32 index) override
         {
             return m_xImpl->item(index);
         }
 
         // XEventListener
-        virtual void handleEvent(const cpo::uno::Reference< css::xml::dom::events::XEvent >& evt) override
+        virtual void handleEvent(const cpo::uno::Reference< cpo::xml::dom::events::XEvent >& evt) override
         {
             m_xImpl->handleEvent(evt);
         }

@@ -22,8 +22,8 @@
 #include <sal/types.h>
 
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/xml/dom/events/XEvent.hpp>
-#include <com/sun/star/xml/dom/events/XEventTarget.hpp>
+#include <cpo/xml/dom/events/XEvent.hpp>
+#include <cpo/xml/dom/events/XEventTarget.hpp>
 #include <com/sun/star/util/Time.hpp>
 
 #include <cppuhelper/implbase.hxx>
@@ -31,7 +31,7 @@
 
 namespace DOM::events
 {
-class CEvent : public cppu::WeakImplHelper< css::xml::dom::events::XEvent >
+class CEvent : public cppu::WeakImplHelper< cpo::xml::dom::events::XEvent >
 {
 friend class CEventDispatcher;
 
@@ -39,9 +39,9 @@ protected:
     std::mutex m_Mutex;
     bool m_canceled;
     OUString m_eventType;
-    cpo::uno::Reference< css::xml::dom::events::XEventTarget > m_target;
-    cpo::uno::Reference< css::xml::dom::events::XEventTarget > m_currentTarget;
-    css::xml::dom::events::PhaseType m_phase;
+    cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > m_target;
+    cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > m_currentTarget;
+    cpo::xml::dom::events::PhaseType m_phase;
     bool m_bubbles;
     bool m_cancelable;
     css::util::Time m_time;
@@ -52,9 +52,9 @@ public:
 
     virtual ~CEvent() override;
     virtual OUString getType() override;
-    virtual cpo::uno::Reference< css::xml::dom::events::XEventTarget > getTarget() override;
-    virtual cpo::uno::Reference< css::xml::dom::events::XEventTarget > getCurrentTarget() override;
-    virtual css::xml::dom::events::PhaseType getEventPhase() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > getTarget() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > getCurrentTarget() override;
+    virtual cpo::xml::dom::events::PhaseType getEventPhase() override;
     virtual bool getBubbles() override;
     virtual bool getCancelable() override;
     virtual css::util::Time getTimeStamp() override;

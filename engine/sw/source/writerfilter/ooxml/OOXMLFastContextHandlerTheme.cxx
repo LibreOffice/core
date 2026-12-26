@@ -12,7 +12,6 @@
 #include <oox/drawingml/theme.hxx>
 #include <oox/token/namespaces.hxx>
 
-using namespace ::com::sun::star;
 using namespace ::cpo;
 
 namespace writerfilter::ooxml
@@ -22,9 +21,9 @@ OOXMLFastContextHandlerTheme::OOXMLFastContextHandlerTheme(OOXMLFastContextHandl
 {
 }
 
-uno::Reference<xml::sax::XFastContextHandler>
+uno::Reference<css::xml::sax::XFastContextHandler>
 OOXMLFastContextHandlerTheme::lcl_createFastChildContext(
-    Token_t Element, const uno::Reference<xml::sax::XFastAttributeList>& Attribs)
+    Token_t Element, const uno::Reference<css::xml::sax::XFastAttributeList>& Attribs)
 {
     if (mpThemeFragmentHandler.is())
         return mpThemeFragmentHandler->createFastChildContext(Element, Attribs);
@@ -33,7 +32,7 @@ OOXMLFastContextHandlerTheme::lcl_createFastChildContext(
 }
 
 void OOXMLFastContextHandlerTheme::lcl_startFastElement(
-    Token_t Element, const uno::Reference<xml::sax::XFastAttributeList>& Attribs)
+    Token_t Element, const uno::Reference<css::xml::sax::XFastAttributeList>& Attribs)
 {
     if (!mpThemeFragmentHandler.is())
     {

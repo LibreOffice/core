@@ -35,7 +35,7 @@
 #include <editeng/outlobj.hxx>
 #include <rtl/ustrbuf.hxx>
 
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
@@ -461,8 +461,8 @@ public:
     // transition between two nodes, and for a ModelId that names no presentation Point.
     bool isPresentationOfDataNode(std::u16string_view rModelId) const;
 
-    const cpo::uno::Reference< css::xml::dom::XDocument >& getThemeDocument() const { return mxThemeDocument; }
-    void setThemeDocument( const cpo::uno::Reference< css::xml::dom::XDocument >& xRef ) { mxThemeDocument = xRef; }
+    const cpo::uno::Reference< cpo::xml::dom::XDocument >& getThemeDocument() const { return mxThemeDocument; }
+    void setThemeDocument( const cpo::uno::Reference< cpo::xml::dom::XDocument >& xRef ) { mxThemeDocument = xRef; }
 
     // model modifiers
     // Removes the node that rNodeId leads to. A node that still holds nodes below it stays, unless
@@ -525,13 +525,13 @@ protected:
     // - data point entries
     Points maPoints;
 
-    // - Theme definition as css::xml::dom::XDocument
+    // - Theme definition as cpo::xml::dom::XDocument
     //    Note: I decided to use dom::XDocument which is already in use, instead of a
     //          temp file what is also possible (implemented that for POC) but would
     //          need to be created in PresentationFragmentHandler::importSlide. If
     //          this needs to be written to a File, please refer to
     //          fileDocxExport::WriteTheme(), look for "OOXTheme"
-    cpo::uno::Reference< css::xml::dom::XDocument > mxThemeDocument;
+    cpo::uno::Reference< cpo::xml::dom::XDocument > mxThemeDocument;
 
     // temporary processing data, partially deleted when using build()
     PointsNameMap     maPointsPresNameMap;

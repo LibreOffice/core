@@ -40,10 +40,10 @@
 #include <com/sun/star/ucb/SimpleFileAccess.hpp>
 #include <com/sun/star/ucb/XCommandEnvironment.hpp>
 #include <cpo/uno/Sequence.h>
-#include <com/sun/star/xml/dom/DOMException.hpp>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/events/XDocumentEvent.hpp>
-#include <com/sun/star/xml/dom/events/XMutationEvent.hpp>
+#include <cpo/xml/dom/DOMException.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/events/XDocumentEvent.hpp>
+#include <cpo/xml/dom/events/XMutationEvent.hpp>
 #include <com/sun/star/xml/sax/FastToken.hpp>
 #include <com/sun/star/xml/sax/SAXException.hpp>
 #include <com/sun/star/xml/sax/SAXParseException.hpp>

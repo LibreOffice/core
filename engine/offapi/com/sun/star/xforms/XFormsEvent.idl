@@ -19,7 +19,7 @@
 
 module com {  module sun {  module star {  module xforms {
 
-interface XFormsEvent : com::sun::star::xml::dom::events::XEvent {
+interface XFormsEvent : cpo::xml::dom::events::XEvent {
 
     void initXFormsEvent([in] string typeArg,
                          [in] boolean canBubbleArg,

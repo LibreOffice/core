@@ -25,11 +25,11 @@
 #include <xmloff/xmlerror.hxx>
 
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/xml/dom/XAttr.hpp>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XElement.hpp>
-#include <com/sun/star/xml/dom/NodeType.hpp>
-#include <com/sun/star/xml/dom/XNamedNodeMap.hpp>
+#include <cpo/xml/dom/XAttr.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XElement.hpp>
+#include <cpo/xml/dom/NodeType.hpp>
+#include <cpo/xml/dom/XNamedNodeMap.hpp>
 
 #include <rtl/ustring.hxx>
 #include <sal/log.hxx>
@@ -43,7 +43,7 @@ using cpo::uno::Reference;
 using cpo::uno::UNO_QUERY_THROW;
 using std::vector;
 
-using namespace com::sun::star::xml::dom;
+using namespace ::cpo::xml::dom;
 
 namespace {
 

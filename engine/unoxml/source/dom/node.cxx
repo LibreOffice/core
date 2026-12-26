@@ -29,8 +29,8 @@
 #include <osl/diagnose.h>
 #include <sal/log.hxx>
 
-#include <com/sun/star/xml/dom/DOMException.hpp>
-#include <com/sun/star/xml/dom/events/XMutationEvent.hpp>
+#include <cpo/xml/dom/DOMException.hpp>
+#include <cpo/xml/dom/events/XMutationEvent.hpp>
 #include <com/sun/star/xml/sax/FastToken.hpp>
 
 #include <comphelper/servicehelper.hxx>
@@ -43,8 +43,8 @@
 
 using namespace css;
 using namespace ::cpo::uno;
-using namespace css::xml::dom;
-using namespace css::xml::dom::events;
+using namespace cpo::xml::dom;
+using namespace cpo::xml::dom::events;
 using namespace css::xml::sax;
 using namespace ::cpo::uno;
 
@@ -941,7 +941,7 @@ namespace DOM
 
         // --- XEventTarget
     void CNode::addEventListener(const OUString& eventType,
-        const Reference< css::xml::dom::events::XEventListener >& listener,
+        const Reference< cpo::xml::dom::events::XEventListener >& listener,
         bool useCapture)
     {
         ::osl::MutexGuard const g(m_rMutex);
@@ -952,7 +952,7 @@ namespace DOM
     }
 
     void CNode::removeEventListener(const OUString& eventType,
-        const Reference< css::xml::dom::events::XEventListener >& listener,
+        const Reference< cpo::xml::dom::events::XEventListener >& listener,
         bool useCapture)
     {
         ::osl::MutexGuard const g(m_rMutex);

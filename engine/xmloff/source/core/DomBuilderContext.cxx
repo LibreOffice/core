@@ -26,10 +26,10 @@
 
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/Sequence.hxx>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XElement.hpp>
-#include <com/sun/star/xml/dom/NodeType.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XElement.hpp>
+#include <cpo/xml/dom/NodeType.hpp>
 
 #include <rtl/ustring.hxx>
 #include <sal/log.hxx>
@@ -42,12 +42,12 @@ using cpo::uno::Reference;
 using cpo::uno::Sequence;
 using cpo::uno::UNO_QUERY;
 using cpo::uno::UNO_QUERY_THROW;
-using com::sun::star::xml::dom::DocumentBuilder;
-using com::sun::star::xml::dom::XDocument;
-using com::sun::star::xml::dom::XDocumentBuilder;
-using com::sun::star::xml::dom::XNode;
-using com::sun::star::xml::dom::XElement;
-using com::sun::star::xml::dom::NodeType_ELEMENT_NODE;
+using cpo::xml::dom::DocumentBuilder;
+using cpo::xml::dom::XDocument;
+using cpo::xml::dom::XDocumentBuilder;
+using cpo::xml::dom::XNode;
+using cpo::xml::dom::XElement;
+using cpo::xml::dom::NodeType_ELEMENT_NODE;
 
 
 // helper functions; implemented below

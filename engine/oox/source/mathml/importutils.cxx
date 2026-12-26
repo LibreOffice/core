@@ -23,7 +23,6 @@
 #define OPENING( token ) XML_STREAM_OPENING( token )
 #define CLOSING( token ) XML_STREAM_CLOSING( token )
 
-using namespace com::sun::star;
 using namespace ::cpo;
 
 namespace oox::formulaimport
@@ -37,15 +36,15 @@ class AttributeListBuilder
     : public XmlStream::AttributeList
 {
 public:
-    explicit AttributeListBuilder( const uno::Reference< xml::sax::XFastAttributeList >& a );
+    explicit AttributeListBuilder( const uno::Reference< css::xml::sax::XFastAttributeList >& a );
 };
 
-AttributeListBuilder::AttributeListBuilder( const uno::Reference< xml::sax::XFastAttributeList >& a )
+AttributeListBuilder::AttributeListBuilder( const uno::Reference< css::xml::sax::XFastAttributeList >& a )
 {
     if( !a )
         return;
-    const cpo::uno::Sequence< xml::FastAttribute > aFastAttrSeq = a->getFastAttributes();
-    for( const xml::FastAttribute& rFastAttr : aFastAttrSeq )
+    const cpo::uno::Sequence< css::xml::FastAttribute > aFastAttrSeq = a->getFastAttributes();
+    for( const css::xml::FastAttribute& rFastAttr : aFastAttrSeq )
     {
         attrs[ rFastAttr.Token ] = rFastAttr.Value;
     }
@@ -136,7 +135,7 @@ sal_Unicode XmlStream::AttributeList::attribute( int token, sal_Unicode def ) co
     return def;
 }
 
-XmlStream::Tag::Tag( int t, const uno::Reference< xml::sax::XFastAttributeList >& a )
+XmlStream::Tag::Tag( int t, const uno::Reference< css::xml::sax::XFastAttributeList >& a )
 : token( t )
 , attributes( AttributeListBuilder( a ))
 {
@@ -330,7 +329,7 @@ std::vector<OUString> XmlStream::tagAttributesWithin( int nEnclosingToken, int n
     return aValues;
 }
 
-void XmlStreamBuilder::appendOpeningTag( int token, const uno::Reference< xml::sax::XFastAttributeList >& attrs )
+void XmlStreamBuilder::appendOpeningTag( int token, const uno::Reference< css::xml::sax::XFastAttributeList >& attrs )
 {
     tags.emplace_back( OPENING( token ), attrs );
 }

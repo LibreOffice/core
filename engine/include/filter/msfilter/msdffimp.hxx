@@ -30,7 +30,7 @@
 
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <comphelper/stl_types.hxx>
 #include <filter/msfilter/dffpropset.hxx>
 #include <filter/msfilter/dffrecordheader.hxx>
@@ -749,7 +749,7 @@ public:
     rtl::Reference<SdrObject> getShapeForId( sal_Int32 nShapeId );
 
     // Read drs/shapexml.xml from metroBlob and return the document element
-    cpo::uno::Reference<css::xml::dom::XDocument> ParseMetroBlobShapeXML(SvStream& rStream);
+    cpo::uno::Reference<cpo::xml::dom::XDocument> ParseMetroBlobShapeXML(SvStream& rStream);
 };
 
 struct SvxMSDffShapeInfo

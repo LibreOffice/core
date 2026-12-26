@@ -41,7 +41,7 @@
 #include <com/sun/star/ucb/NameClashException.hpp>
 #include <com/sun/star/ucb/InteractiveIOException.hpp>
 #include <com/sun/star/util/MalformedNumberFormatException.hpp>
-#include <com/sun/star/xml/dom/DOMException.hpp>
+#include <cpo/xml/dom/DOMException.hpp>
 #include <com/sun/star/xml/sax/SAXException.hpp>
 #include <com/sun/star/xml/sax/SAXParseException.hpp>
 #include <comphelper/anytostring.hxx>
@@ -298,7 +298,7 @@ static void exceptionToStringImpl(OStringBuffer& sMessage, const cpo::uno::Any &
         }
     }
     {
-        css::xml::dom::DOMException specialized;
+        cpo::xml::dom::DOMException specialized;
         if ( caught >>= specialized )
         {
             sMessage.append(" Code: ");

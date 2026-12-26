@@ -39,7 +39,7 @@
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/document/NamedPropertyValues.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/form/binding/XBindableValue.hpp>
 #include <com/sun/star/form/binding/XListEntrySink.hpp>
 #include <com/sun/star/form/submission/XSubmissionSupplier.hpp>
@@ -69,7 +69,7 @@ using com::sun::star::container::XNameAccess;
 using com::sun::star::container::XNameContainer;
 using com::sun::star::container::XEnumerationAccess;
 using com::sun::star::container::XEnumeration;
-using com::sun::star::xml::dom::XDocument;
+using cpo::xml::dom::XDocument;
 using com::sun::star::form::binding::XBindableValue;
 using com::sun::star::form::binding::XListEntrySink;
 using com::sun::star::form::submission::XSubmissionSupplier;

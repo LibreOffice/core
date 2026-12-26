@@ -22,8 +22,8 @@
 #include "unohelper.hxx"
 #include "evaluationcontext.hxx"
 
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
 #include <cpo/xml/xpath/XXPathObject.hpp>
 #include <osl/diagnose.h>
 
@@ -31,8 +31,8 @@
 
 
 using cpo::uno::Reference;
-using com::sun::star::xml::dom::XNode;
-using com::sun::star::xml::dom::XNodeList;
+using cpo::xml::dom::XNode;
+using cpo::xml::dom::XNodeList;
 
 
 namespace xforms

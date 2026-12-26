@@ -33,7 +33,7 @@ using namespace css::io;
 using namespace ucbhelper;
 
 
-CSubmissionPut::CSubmissionPut(std::u16string_view aURL, const cpo::uno::Reference< css::xml::dom::XDocumentFragment >& aFragment)
+CSubmissionPut::CSubmissionPut(std::u16string_view aURL, const cpo::uno::Reference< cpo::xml::dom::XDocumentFragment >& aFragment)
     : CSubmission(aURL, aFragment)
 {
 }

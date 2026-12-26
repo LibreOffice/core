@@ -129,7 +129,7 @@ sal_Int32 lcl_findInstance( const InstanceCollection*,
 void getInstanceData(
     const cpo::uno::Sequence<css::beans::PropertyValue>&,
     OUString* pID,
-    cpo::uno::Reference<css::xml::dom::XDocument>*,
+    cpo::uno::Reference<cpo::xml::dom::XDocument>*,
     OUString* pURL,
     bool* pURLOnce );
 
@@ -137,7 +137,7 @@ void getInstanceData(
 void setInstanceData(
     cpo::uno::Sequence<css::beans::PropertyValue>&,
     const OUString* pID,
-    const cpo::uno::Reference<css::xml::dom::XDocument>*,
+    const cpo::uno::Reference<cpo::xml::dom::XDocument>*,
     const OUString* pURL,
     const bool* pURLOnce );
 

@@ -227,9 +227,9 @@ SvXMLMetaDocumentContext(i_rImport, i_xDocProps)
 {
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
     ScXMLFlatDocContext_Impl::createFastChildContext( sal_Int32 nElement,
-    const uno::Reference< xml::sax::XFastAttributeList > & xAttrList )
+    const uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList )
 {
     if ( nElement == XML_ELEMENT( OFFICE, XML_META ) )
         return SvXMLMetaDocumentContext::createFastChildContext( nElement, xAttrList );
@@ -256,18 +256,18 @@ ScXMLImportContext( rImport )
 {
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
     ScXMLBodyContext_Impl::createFastChildContext( sal_Int32 /*nElement*/,
-    const uno::Reference< xml::sax::XFastAttributeList > & xAttrList )
+    const uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList )
 {
     sax_fastparser::FastAttributeList *pAttribList =
         &sax_fastparser::castToFastAttributeList( xAttrList );
     return GetScImport().CreateBodyContext( pAttribList );
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
     ScXMLDocContext_Impl::createFastChildContext( sal_Int32 nElement,
-    const uno::Reference< xml::sax::XFastAttributeList > & /*xAttrList*/ )
+    const uno::Reference< css::xml::sax::XFastAttributeList > & /*xAttrList*/ )
 {
     SvXMLImportContext *pContext(nullptr);
 
@@ -324,7 +324,7 @@ sc::PivotTableSources& ScXMLImport::GetPivotTableSources()
 }
 
 SvXMLImportContext *ScXMLImport::CreateFastContext( sal_Int32 nElement,
-        const uno::Reference< xml::sax::XFastAttributeList >& /*xAttrList*/ )
+        const uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     SvXMLImportContext *pContext = nullptr;
 
@@ -849,7 +849,7 @@ sal_Int32 ScXMLImport::SetCurrencySymbol(const sal_Int32 nKey, std::u16string_vi
                     sFormatString + " at position " +
                     OUString::number(rException.CheckPos);
                 cpo::uno::Sequence<OUString> aSeq { sErrorMessage };
-                uno::Reference<xml::sax::XLocator> xLocator;
+                uno::Reference<css::xml::sax::XLocator> xLocator;
                 SetError(XMLERROR_API | XMLERROR_FLAG_ERROR, aSeq, rException.Message, xLocator);
             }
         }
@@ -1633,7 +1633,7 @@ void ScXMLImport::UnlockSolarMutex()
 sal_Int64 ScXMLImport::GetByteOffset() const
 {
     sal_Int64 nOffset = -1;
-    uno::Reference<xml::sax::XLocator> xLocator = GetLocator();
+    uno::Reference<css::xml::sax::XLocator> xLocator = GetLocator();
     uno::Reference<io::XSeekable> xSeek( xLocator, uno::UNO_QUERY );        //! should use different interface
     if ( xSeek.is() )
         nOffset = xSeek->getPosition();

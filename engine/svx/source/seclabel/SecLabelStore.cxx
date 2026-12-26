@@ -16,8 +16,8 @@
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/util/XModifiable.hpp>
 #include <com/sun/star/xml/sax/Writer.hpp>
 #include <com/sun/star/xml/sax/XSAXSerializable.hpp>
@@ -40,7 +40,7 @@ namespace svx::seclabel
 {
 namespace
 {
-uno::Reference<xml::dom::XDocument>
+uno::Reference<cpo::xml::dom::XDocument>
 parseToDom(const uno::Reference<cpo::uno::XComponentContext>& xContext, std::u16string_view rXml)
 {
     const OString aUtf8 = OUStringToOString(rXml, RTL_TEXTENCODING_UTF8);
@@ -48,16 +48,16 @@ parseToDom(const uno::Reference<cpo::uno::XComponentContext>& xContext, std::u16
     aStream.WriteBytes(aUtf8.getStr(), aUtf8.getLength());
     aStream.Seek(0);
     uno::Reference<io::XInputStream> xInput(new utl::OInputStreamWrapper(aStream));
-    uno::Reference<xml::dom::XDocumentBuilder> xBuilder(xml::dom::DocumentBuilder::create(xContext));
+    uno::Reference<cpo::xml::dom::XDocumentBuilder> xBuilder(cpo::xml::dom::DocumentBuilder::create(xContext));
     return xBuilder->parse(xInput);
 }
 
 // Insert xDom into the rKey list of rGrabBag at nIndex, or at its end when nIndex is not a
 // position in the list.
 void insertDomAt(comphelper::SequenceAsHashMap& rGrabBag, const OUString& rKey,
-                 const uno::Reference<xml::dom::XDocument>& xDom, sal_Int32 nIndex)
+                 const uno::Reference<cpo::xml::dom::XDocument>& xDom, sal_Int32 nIndex)
 {
-    cpo::uno::Sequence<uno::Reference<xml::dom::XDocument>> aList;
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aList;
     rGrabBag[rKey] >>= aList; // empty if the key was absent
     const sal_Int32 nOld = aList.getLength();
     if (nIndex < 0 || nIndex > nOld)
@@ -71,15 +71,15 @@ void insertDomAt(comphelper::SequenceAsHashMap& rGrabBag, const OUString& rKey,
 }
 
 // Serialize a DOM document back to its XML string.
-OUString domToString(const uno::Reference<xml::dom::XDocument>& xDom)
+OUString domToString(const uno::Reference<cpo::xml::dom::XDocument>& xDom)
 {
-    uno::Reference<xml::sax::XSAXSerializable> xSer(xDom, uno::UNO_QUERY);
+    uno::Reference<css::xml::sax::XSAXSerializable> xSer(xDom, uno::UNO_QUERY);
     if (!xSer.is())
         return OUString();
     SvMemoryStream aStream;
     uno::Reference<io::XOutputStream> xOut(new utl::OOutputStreamWrapper(aStream));
-    uno::Reference<xml::sax::XWriter> xWriter(
-        xml::sax::Writer::create(comphelper::getProcessComponentContext()));
+    uno::Reference<css::xml::sax::XWriter> xWriter(
+        css::xml::sax::Writer::create(comphelper::getProcessComponentContext()));
     xWriter->setOutputStream(xOut);
     xSer->serialize(xWriter, cpo::uno::Sequence<beans::StringPair>());
     return OUString(static_cast<const char*>(aStream.GetData()),
@@ -88,7 +88,7 @@ OUString domToString(const uno::Reference<xml::dom::XDocument>& xDom)
 
 // Parse a customXml part into rLabel. True when it carries a confidentiality label,
 // whether a 4778 binding wrapper or a standalone 4774 label.
-bool parseLabelDom(const uno::Reference<xml::dom::XDocument>& xDom, StanagLabel& rLabel)
+bool parseLabelDom(const uno::Reference<cpo::xml::dom::XDocument>& xDom, StanagLabel& rLabel)
 {
     if (!xDom.is())
         return false;
@@ -111,7 +111,7 @@ bool parseLabelDom(const uno::Reference<xml::dom::XDocument>& xDom, StanagLabel&
 // whose payload we cannot parse.
 sal_Int32 findStanagPart(comphelper::SequenceAsHashMap& rGrabBag)
 {
-    cpo::uno::Sequence<uno::Reference<xml::dom::XDocument>> aList;
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aList;
     rGrabBag[u"OOXCustomXml"_ustr] >>= aList;
     for (sal_Int32 i = 0; i < aList.getLength(); ++i)
     {
@@ -120,7 +120,7 @@ sal_Int32 findStanagPart(comphelper::SequenceAsHashMap& rGrabBag)
             return i;
     }
 
-    cpo::uno::Sequence<uno::Reference<xml::dom::XDocument>> aProps;
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aProps;
     rGrabBag[u"OOXCustomXmlProps"_ustr] >>= aProps;
     for (sal_Int32 i = 0; i < aProps.getLength(); ++i)
     {
@@ -134,11 +134,11 @@ sal_Int32 findStanagPart(comphelper::SequenceAsHashMap& rGrabBag)
 // Drop the DOM at nIndex from the rKey list of rGrabBag.
 void eraseDomAt(comphelper::SequenceAsHashMap& rGrabBag, const OUString& rKey, sal_Int32 nIndex)
 {
-    cpo::uno::Sequence<uno::Reference<xml::dom::XDocument>> aList;
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aList;
     rGrabBag[rKey] >>= aList;
     if (nIndex < 0 || nIndex >= aList.getLength())
         return;
-    cpo::uno::Sequence<uno::Reference<xml::dom::XDocument>> aOut(aList.getLength() - 1);
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aOut(aList.getLength() - 1);
     auto* pOut = aOut.getArray();
     for (sal_Int32 i = 0, j = 0; i < aList.getLength(); ++i)
     {
@@ -183,9 +183,9 @@ LabelPart readLabelPart(const uno::Reference<frame::XModel>& xModel)
     const sal_Int32 nIndex = findStanagPart(aGrabBag);
     if (nIndex < 0)
         return aPart;
-    cpo::uno::Sequence<uno::Reference<xml::dom::XDocument>> aList;
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aList;
     aGrabBag[u"OOXCustomXml"_ustr] >>= aList;
-    cpo::uno::Sequence<uno::Reference<xml::dom::XDocument>> aProps;
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aProps;
     aGrabBag[u"OOXCustomXmlProps"_ustr] >>= aProps;
     if (nIndex < aList.getLength())
         aPart.xBinding = aList[nIndex];
@@ -245,7 +245,7 @@ bool readLabel(const uno::Reference<frame::XModel>& xModel, StanagLabel& rLabel)
         return false;
 
     comphelper::SequenceAsHashMap aGrabBag(xProps->getPropertyValue(u"InteropGrabBag"_ustr));
-    cpo::uno::Sequence<uno::Reference<xml::dom::XDocument>> aList;
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aList;
     aGrabBag[u"OOXCustomXml"_ustr] >>= aList;
     for (const auto& xDom : aList)
     {

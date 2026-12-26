@@ -28,8 +28,8 @@
 
 #include <comphelper/processfactory.hxx>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/frame/XComponentLoader.hpp>
 #include <com/sun/star/frame/FrameSearchFlag.hpp>
@@ -43,7 +43,7 @@ using namespace com::sun::star::frame;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::beans;
 using namespace ::cpo::task;
-using namespace com::sun::star::xml::dom;
+using namespace ::cpo::xml::dom;
 
 CSubmission::SubmissionResult CSubmission::replace(std::u16string_view aReplace, const Reference<XDocument>& aDocument, const Reference<XFrame>& aFrame)
 {

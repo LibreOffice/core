@@ -44,7 +44,7 @@ excludelist:
     # Actually used
     - diagram/datamodel_oox.hxx
     # Needed for direct member access
-    - com/sun/star/xml/dom/XDocument.hpp
+    - cpo/xml/dom/XDocument.hpp
     oox/source/drawingml/textparagraph.cxx:
     # Actually used
     - com/sun/star/text/XText.hpp
@@ -75,7 +75,7 @@ excludelist:
     - com/sun/star/chart2/XCoordinateSystem.hpp
     oox/source/drawingml/diagram/diagram.cxx:
     # Actually used
-    - com/sun/star/xml/dom/XDocument.hpp
+    - cpo/xml/dom/XDocument.hpp
     oox/source/export/drawingml.cxx:
     # Needed for template
     - com/sun/star/text/XTextFrame.hpp
@@ -158,7 +158,7 @@ excludelist:
     - com/sun/star/frame/XModel.hpp
     oox/source/shape/ShapeContextHandler.cxx:
     # Actually used
-    - com/sun/star/xml/dom/XDocument.hpp
+    - cpo/xml/dom/XDocument.hpp
     oox/source/token/propertynames.cxx:
     # Auto-generated C array of property names
     - propertynames.inc

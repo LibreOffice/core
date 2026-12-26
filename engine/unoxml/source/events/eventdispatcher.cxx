@@ -31,8 +31,8 @@
 #include <utility>
 
 using namespace ::cpo::uno;
-using namespace css::xml::dom;
-using namespace css::xml::dom::events;
+using namespace cpo::xml::dom;
+using namespace cpo::xml::dom::events;
 
 namespace DOM::events {
 

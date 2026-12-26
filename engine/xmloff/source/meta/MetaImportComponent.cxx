@@ -70,7 +70,7 @@ XMLMetaImportComponent::XMLMetaImportComponent(
 }
 
 SvXMLImportContext *XMLMetaImportComponent::CreateFastContext( sal_Int32 nElement,
-        const uno::Reference< xml::sax::XFastAttributeList >& /*xAttrList*/ )
+        const uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     if (nElement == XML_ELEMENT( OFFICE, XML_DOCUMENT_META ))
     {

@@ -30,7 +30,7 @@ interface XXPathObject : cpo::uno::XInterface
     /**
         get the nodes from a node list type object
     */
-    com::sun::star::xml::dom::XNodeList getNodeList();
+    cpo::xml::dom::XNodeList getNodeList();
 
     /**
         get value of a boolean object

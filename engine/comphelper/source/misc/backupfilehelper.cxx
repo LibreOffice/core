@@ -30,11 +30,11 @@
 #include <com/sun/star/ucb/CommandFailedException.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/xml/dom/XDocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/XElement.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
-#include <com/sun/star/xml/dom/XText.hpp>
+#include <cpo/xml/dom/XDocumentBuilder.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/XElement.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XText.hpp>
 #include <com/sun/star/xml/sax/XSAXSerializable.hpp>
 #include <com/sun/star/xml/sax/Writer.hpp>
 #include <com/sun/star/xml/sax/XWriter.hpp>
@@ -44,7 +44,6 @@
 
 using namespace comphelper;
 using namespace css;
-using namespace css::xml::dom;
 using namespace ::cpo;
 
 const sal_uInt32 BACKUP_FILE_HELPER_BLOCK_SIZE = 16384;

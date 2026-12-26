@@ -43,7 +43,7 @@
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace css::xml::dom;
+using namespace cpo::xml::dom;
 using namespace cpo::xml::xpath;
 
 namespace XPath

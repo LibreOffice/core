@@ -190,7 +190,7 @@ ErrCodeMsg ReadThroughComponent(
     SAL_INFO( "sd.filter", "ReadThroughComponent" );
 
     // prepare ParserInputSource
-    xml::sax::InputSource aParserInput;
+    css::xml::sax::InputSource aParserInput;
     aParserInput.sSystemId = rName;
     aParserInput.aInputStream = xInputStream;
 
@@ -203,8 +203,8 @@ ErrCodeMsg ReadThroughComponent(
     SAL_WARN_IF(!xFilter.is(), "sd.filter", "Can't instantiate filter component: " << aFilterName);
     if( !xFilter.is() )
         return SD_XML_READERROR;
-    Reference< xml::sax::XFastParser > xFastParser(xFilter, UNO_QUERY);
-    Reference< xml::sax::XDocumentHandler > xDocumentHandler;
+    Reference< css::xml::sax::XFastParser > xFastParser(xFilter, UNO_QUERY);
+    Reference< css::xml::sax::XDocumentHandler > xDocumentHandler;
     if (!xFastParser)
         xDocumentHandler.set(xFilter, UNO_QUERY);
     if (!xFastParser && !xDocumentHandler)
@@ -227,23 +227,23 @@ ErrCodeMsg ReadThroughComponent(
             xFastParser->parseStream( aParserInput );
         else
         {
-            Reference< xml::sax::XParser > xParser = xml::sax::Parser::create(rxContext);
+            Reference< css::xml::sax::XParser > xParser = css::xml::sax::Parser::create(rxContext);
             // connect parser and filter
             xParser->setDocumentHandler( xDocumentHandler );
             xParser->parseStream( aParserInput );
         }
     }
-    catch (const xml::sax::SAXParseException& r)
+    catch (const css::xml::sax::SAXParseException& r)
     {
         cpo::uno::Any ex( cppu::getCaughtException() );
         // sax parser sends wrapped exceptions,
         // try to find the original one
-        xml::sax::SAXException aSaxEx = *static_cast<xml::sax::SAXException const *>(&r);
+        css::xml::sax::SAXException aSaxEx = *static_cast<css::xml::sax::SAXException const *>(&r);
         bool bTryChild = true;
 
         while( bTryChild )
         {
-            xml::sax::SAXException aTmp;
+            css::xml::sax::SAXException aTmp;
             if ( aSaxEx.WrappedException >>= aTmp )
                 aSaxEx = std::move(aTmp);
             else
@@ -277,7 +277,7 @@ ErrCodeMsg ReadThroughComponent(
                              DialogMask::ButtonsOk | DialogMask::MessageError );
         }
     }
-    catch (const xml::sax::SAXException& r)
+    catch (const css::xml::sax::SAXException& r)
     {
         cpo::uno::Any ex( cppu::getCaughtException() );
         packages::zip::ZipIOException aBrokenPackage;
@@ -785,7 +785,7 @@ bool SdXMLFilter::Export()
 
         const uno::Reference<cpo::uno::XComponentContext>& xContext( ::comphelper::getProcessComponentContext() );
 
-        uno::Reference< xml::sax::XWriter > xWriter = xml::sax::Writer::create( xContext );
+        uno::Reference< css::xml::sax::XWriter > xWriter = css::xml::sax::Writer::create( xContext );
 
         /** property map for export info set */
         static PropertyMapEntry const aExportInfoMap[] =

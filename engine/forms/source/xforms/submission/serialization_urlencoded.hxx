@@ -36,7 +36,7 @@ private:
 
     static bool is_unreserved(char);
     static void encode_and_append(std::u16string_view aString, OStringBuffer& aBuffer);
-    void serialize_node(const cpo::uno::Reference<css::xml::dom::XNode>& aNode);
+    void serialize_node(const cpo::uno::Reference<cpo::xml::dom::XNode>& aNode);
 
 public:
     CSerializationURLEncoded();

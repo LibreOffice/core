@@ -21,14 +21,14 @@
 
 #include <string.h>
 
-#include <com/sun/star/xml/dom/DOMException.hpp>
+#include <cpo/xml/dom/DOMException.hpp>
 #include <utility>
 
 #include "element.hxx"
 #include "document.hxx"
 
 using namespace ::cpo::uno;
-using namespace css::xml::dom;
+using namespace cpo::xml::dom;
 
 namespace DOM
 {

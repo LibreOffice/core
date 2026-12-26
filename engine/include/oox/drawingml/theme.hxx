@@ -32,8 +32,8 @@
 
 namespace com::sun::star {
     namespace drawing { class XDrawPage; }
-    namespace xml::dom { class XDocument; }
 }
+namespace cpo::xml::dom { class XDocument; }
 namespace model {
     class Theme;
 }
@@ -103,8 +103,8 @@ public:
     Shape&                   getTxDef() { return maTxDef; }
     const Shape&             getTxDef() const { return maTxDef; }
 
-    const cpo::uno::Reference<css::xml::dom::XDocument>& getFragment() const { return mxFragment; }
-    void                     setFragment( const cpo::uno::Reference< css::xml::dom::XDocument>& xRef ) { mxFragment=xRef; }
+    const cpo::uno::Reference<cpo::xml::dom::XDocument>& getFragment() const { return mxFragment; }
+    void                     setFragment( const cpo::uno::Reference< cpo::xml::dom::XDocument>& xRef ) { mxFragment=xRef; }
 
     void addTheme(const cpo::uno::Reference<css::drawing::XDrawPage>& xDrawPage) const;
 
@@ -131,7 +131,7 @@ private:
     Shape               maSpDef;
     Shape               maLnDef;
     Shape               maTxDef;
-    cpo::uno::Reference< css::xml::dom::XDocument> mxFragment;
+    cpo::uno::Reference< cpo::xml::dom::XDocument> mxFragment;
 
     std::shared_ptr<model::Theme> mpTheme;
 };

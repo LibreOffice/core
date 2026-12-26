@@ -115,9 +115,9 @@ module org.libreoffice.uno
     exports com.sun.star.xml.crypto;
     exports com.sun.star.xml.crypto.sax;
     exports com.sun.star.xml.csax;
-    exports com.sun.star.xml.dom;
-    exports com.sun.star.xml.dom.events;
-    exports com.sun.star.xml.dom.views;
+    exports cpo.xml.dom;
+    exports cpo.xml.dom.events;
+    exports cpo.xml.dom.views;
     exports com.sun.star.xml.input;
     exports com.sun.star.xml.sax;
     exports cpo.xml.wrapper;

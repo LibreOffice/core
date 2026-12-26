@@ -20,7 +20,7 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/drawing/XGluePointsSupplier.hpp>
 #include <com/sun/star/container/XIdentifierContainer.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
 
 #include <oox/shape/ShapeContextHandler.hxx>
@@ -64,7 +64,7 @@ ShapeContextHandler::~ShapeContextHandler()
 {
 }
 
-uno::Reference<xml::sax::XFastContextHandler> ShapeContextHandler::getLockedCanvasContext(sal_Int32 nElement)
+uno::Reference<css::xml::sax::XFastContextHandler> ShapeContextHandler::getLockedCanvasContext(sal_Int32 nElement)
 {
     if (!mxLockedCanvasContext.is())
     {
@@ -86,7 +86,7 @@ uno::Reference<xml::sax::XFastContextHandler> ShapeContextHandler::getLockedCanv
 /*
  * This method creates new ChartGraphicDataContext Object.
  */
-uno::Reference<xml::sax::XFastContextHandler> ShapeContextHandler::getChartShapeContext(sal_Int32 nElement)
+uno::Reference<css::xml::sax::XFastContextHandler> ShapeContextHandler::getChartShapeContext(sal_Int32 nElement)
 {
     if (!mxChartShapeContext.is())
     {
@@ -108,7 +108,7 @@ uno::Reference<xml::sax::XFastContextHandler> ShapeContextHandler::getChartShape
     return mxChartShapeContext;
 }
 
-uno::Reference<xml::sax::XFastContextHandler> ShapeContextHandler::getWpsContext(sal_Int32 nStartElement, sal_Int32 nElement)
+uno::Reference<css::xml::sax::XFastContextHandler> ShapeContextHandler::getWpsContext(sal_Int32 nStartElement, sal_Int32 nElement)
 {
     if (!mxWpsContext.is())
     {
@@ -138,7 +138,7 @@ uno::Reference<xml::sax::XFastContextHandler> ShapeContextHandler::getWpsContext
     return mxWpsContext;
 }
 
-uno::Reference<xml::sax::XFastContextHandler> ShapeContextHandler::getWpgContext(sal_Int32 nElement)
+uno::Reference<css::xml::sax::XFastContextHandler> ShapeContextHandler::getWpgContext(sal_Int32 nElement)
 {
     if (!mxWpgContext.is())
     {
@@ -160,7 +160,7 @@ uno::Reference<xml::sax::XFastContextHandler> ShapeContextHandler::getWpgContext
     return static_cast<ContextHandler *>(mxWpgContext.get());
 }
 
-uno::Reference<xml::sax::XFastContextHandler> const &
+uno::Reference<css::xml::sax::XFastContextHandler> const &
 ShapeContextHandler::getGraphicShapeContext(::sal_Int32 Element )
 {
     if (! mxGraphicShapeContext.is())
@@ -187,7 +187,7 @@ ShapeContextHandler::getGraphicShapeContext(::sal_Int32 Element )
     return mxGraphicShapeContext;
 }
 
-uno::Reference<xml::sax::XFastContextHandler>
+uno::Reference<css::xml::sax::XFastContextHandler>
 ShapeContextHandler::getDrawingShapeContext()
 {
     if (!mxDrawingFragmentHandler.is())
@@ -212,7 +212,7 @@ ShapeContextHandler::getDrawingShapeContext()
     return static_cast<ContextHandler *>(mxDrawingFragmentHandler.get());
 }
 
-uno::Reference<xml::sax::XFastContextHandler>
+uno::Reference<css::xml::sax::XFastContextHandler>
 ShapeContextHandler::getDiagramShapeContext()
 {
     if (!mxDiagramShapeContext.is())
@@ -226,7 +226,7 @@ ShapeContextHandler::getDiagramShapeContext()
     return mxDiagramShapeContext;
 }
 
-uno::Reference<xml::sax::XFastContextHandler> ShapeContextHandler::getWordprocessingCanvasContext(sal_Int32 nElement)
+uno::Reference<css::xml::sax::XFastContextHandler> ShapeContextHandler::getWordprocessingCanvasContext(sal_Int32 nElement)
 {
     if (!mxWordprocessingCanvasContext.is())
     {
@@ -245,10 +245,10 @@ uno::Reference<xml::sax::XFastContextHandler> ShapeContextHandler::getWordproces
     return static_cast<ContextHandler *>(mxWordprocessingCanvasContext.get());
 }
 
-uno::Reference<xml::sax::XFastContextHandler>
+uno::Reference<css::xml::sax::XFastContextHandler>
 ShapeContextHandler::getContextHandler(sal_Int32 nElement)
 {
-    uno::Reference<xml::sax::XFastContextHandler> xResult;
+    uno::Reference<css::xml::sax::XFastContextHandler> xResult;
     const sal_uInt32 nStartToken = getStartToken();
 
     switch (getNamespace( nStartToken ))
@@ -286,7 +286,7 @@ ShapeContextHandler::getContextHandler(sal_Int32 nElement)
 // css::xml::sax::XFastContextHandler:
 void ShapeContextHandler::startFastElement
 (::sal_Int32 Element,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     mxShapeFilterBase->filter(maMediaDescriptor);
 
@@ -337,7 +337,7 @@ void ShapeContextHandler::startFastElement
 
 void ShapeContextHandler::startUnknownElement
 (const OUString & Namespace, const OUString & Name,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     if ( getContextHandler() == getDrawingShapeContext() )
         mpDrawing->getShapes().pushMark();
@@ -389,13 +389,13 @@ void ShapeContextHandler::endUnknownElement
         xContextHandler->endUnknownElement(Namespace, Name);
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
 ShapeContextHandler::createFastChildContext
 (::sal_Int32 Element,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
-    uno::Reference< xml::sax::XFastContextHandler > xResult;
-    uno::Reference< xml::sax::XFastContextHandler > xContextHandler(getContextHandler(Element));
+    uno::Reference< css::xml::sax::XFastContextHandler > xResult;
+    uno::Reference< css::xml::sax::XFastContextHandler > xContextHandler(getContextHandler(Element));
 
     if (xContextHandler.is())
         xResult.set(xContextHandler->createFastChildContext
@@ -404,11 +404,11 @@ ShapeContextHandler::createFastChildContext
     return xResult;
 }
 
-uno::Reference< xml::sax::XFastContextHandler >
+uno::Reference< css::xml::sax::XFastContextHandler >
 ShapeContextHandler::createUnknownChildContext
 (const OUString & Namespace,
  const OUString & Name,
- const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
+ const uno::Reference< css::xml::sax::XFastAttributeList > & Attribs)
 {
     uno::Reference<XFastContextHandler> xContextHandler(getContextHandler());
 
@@ -416,7 +416,7 @@ ShapeContextHandler::createUnknownChildContext
         return xContextHandler->createUnknownChildContext
             (Namespace, Name, Attribs);
 
-    return uno::Reference< xml::sax::XFastContextHandler >();
+    return uno::Reference< css::xml::sax::XFastContextHandler >();
 }
 
 void ShapeContextHandler::characters(const OUString & aChars)

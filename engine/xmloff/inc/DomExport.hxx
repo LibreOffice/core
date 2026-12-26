@@ -21,11 +21,9 @@
 #include <sal/types.h>
 
 class SvXMLExport;
-namespace com::sun::star {
-    namespace xml::dom { class XDocument; }
-}
+namespace cpo::xml::dom { class XDocument; }
 namespace cpo::uno { template<typename T> class Reference; }
 
-void exportDom( SvXMLExport&, const cpo::uno::Reference<css::xml::dom::XDocument>& );
+void exportDom( SvXMLExport&, const cpo::uno::Reference<cpo::xml::dom::XDocument>& );
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

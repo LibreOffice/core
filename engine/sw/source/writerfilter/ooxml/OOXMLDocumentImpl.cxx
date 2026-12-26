@@ -22,7 +22,7 @@
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
 #include <com/sun/star/document/XDocumentPropertiesSupplier.hpp>
 #include <com/sun/star/xml/sax/SAXException.hpp>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <com/sun/star/graphic/GraphicMapper.hpp>
 #include <ooxml/resourceids.hxx>
 #include <oox/drawingml/theme.hxx>
@@ -101,7 +101,7 @@ void OOXMLDocument::resolveFastSubStream(Stream & rStreamHandler,
     OOXMLStream::Pointer_t savedStream = mpStream;
     mpStream = std::move(pStream);
 
-    uno::Reference<xml::sax::XFastParser> xParser(mpStream->getFastParser());
+    uno::Reference<css::xml::sax::XFastParser> xParser(mpStream->getFastParser());
 
     if (xParser.is())
     {
@@ -109,7 +109,7 @@ void OOXMLDocument::resolveFastSubStream(Stream & rStreamHandler,
         rtl::Reference<OOXMLFastDocumentHandler> pDocHandler =
                         new OOXMLFastDocumentHandler(xContext, &rStreamHandler, this, mnXNoteId);
 
-        uno::Reference<xml::sax::XFastTokenHandler> xTokenHandler(mpStream->getFastTokenHandler());
+        uno::Reference<css::xml::sax::XFastTokenHandler> xTokenHandler(mpStream->getFastTokenHandler());
 
         xParser->setFastDocumentHandler(pDocHandler);
         xParser->setTokenHandler(xTokenHandler);
@@ -118,7 +118,7 @@ void OOXMLDocument::resolveFastSubStream(Stream & rStreamHandler,
 
         if (xInputStream.is())
         {
-            struct xml::sax::InputSource oInputSource;
+            struct css::xml::sax::InputSource oInputSource;
             oInputSource.aInputStream = xInputStream;
             xParser->parseStream(oInputSource);
 
@@ -136,9 +136,9 @@ void OOXMLDocument::resolveFastSubStreamWithId(Stream & rStream,
     rStream.substream(nId, pStream);
 }
 
-uno::Reference<xml::dom::XDocument> OOXMLDocument::importSubStream(OOXMLStream::StreamType_t nType)
+uno::Reference<cpo::xml::dom::XDocument> OOXMLDocument::importSubStream(OOXMLStream::StreamType_t nType)
 {
-    uno::Reference<xml::dom::XDocument> xRet;
+    uno::Reference<cpo::xml::dom::XDocument> xRet;
 
     OOXMLStream::Pointer_t pStream;
     try
@@ -158,7 +158,7 @@ uno::Reference<xml::dom::XDocument> OOXMLDocument::importSubStream(OOXMLStream::
         try
         {
             uno::Reference<cpo::uno::XComponentContext> xContext(mpStream->getContext());
-            uno::Reference<xml::dom::XDocumentBuilder> xDomBuilder(xml::dom::DocumentBuilder::create(xContext));
+            uno::Reference<cpo::xml::dom::XDocumentBuilder> xDomBuilder(cpo::xml::dom::DocumentBuilder::create(xContext));
             xRet = xDomBuilder->parse(xInputStream);
         }
         catch (cpo::uno::Exception const&)
@@ -184,7 +184,7 @@ uno::Reference<xml::dom::XDocument> OOXMLDocument::importSubStream(OOXMLStream::
 
 void OOXMLDocument::importSubStreamRelations(const OOXMLStream::Pointer_t& pStream, OOXMLStream::StreamType_t nType)
 {
-    uno::Reference<xml::dom::XDocument> xRelation;
+    uno::Reference<cpo::xml::dom::XDocument> xRelation;
     OOXMLStream::Pointer_t cStream;
     try
     {
@@ -208,7 +208,7 @@ void OOXMLDocument::importSubStreamRelations(const OOXMLStream::Pointer_t& pStre
         try
         {
              uno::Reference<cpo::uno::XComponentContext> xcpContext(pStream->getContext());
-             uno::Reference<xml::dom::XDocumentBuilder> xDomBuilder(xml::dom::DocumentBuilder::create(xcpContext));
+             uno::Reference<cpo::xml::dom::XDocumentBuilder> xDomBuilder(cpo::xml::dom::DocumentBuilder::create(xcpContext));
              xRelation = xDomBuilder->parse(xcpInputStream);
         }
         catch (cpo::uno::Exception const&)
@@ -394,8 +394,8 @@ void OOXMLDocument::resolveWebSettingsStream(Stream& /*rStream*/)
 
     try
     {
-        uno::Reference<xml::dom::XDocumentBuilder> xDomBuilder(
-            xml::dom::DocumentBuilder::create(pStream->getContext()));
+        uno::Reference<cpo::xml::dom::XDocumentBuilder> xDomBuilder(
+            cpo::xml::dom::DocumentBuilder::create(pStream->getContext()));
         mxWebSettingsDom = xDomBuilder->parse(xInputStream);
     }
     catch (cpo::uno::Exception const&)
@@ -516,7 +516,7 @@ void OOXMLDocument::resolve(Stream & rStream)
         return;
     }
 
-    uno::Reference<xml::sax::XFastParser> xParser(mpStream->getFastParser());
+    uno::Reference<css::xml::sax::XFastParser> xParser(mpStream->getFastParser());
 
     if (mxModel.is())
     {
@@ -551,7 +551,7 @@ void OOXMLDocument::resolve(Stream & rStream)
     rtl::Reference<OOXMLFastDocumentHandler> pDocHandler =
                 new OOXMLFastDocumentHandler(xContext, &rStream, this, mnXNoteId);
     pDocHandler->setIsSubstream( mbIsSubstream );
-    uno::Reference < xml::sax::XFastTokenHandler > xTokenHandler(mpStream->getFastTokenHandler());
+    uno::Reference < css::xml::sax::XFastTokenHandler > xTokenHandler(mpStream->getFastTokenHandler());
 
     resolveFastSubStream(rStream, OOXMLStream::StreamType_t::SETTINGS);
     mxThemeDom = importSubStream(OOXMLStream::StreamType_t::THEME);
@@ -580,14 +580,14 @@ void OOXMLDocument::resolve(Stream & rStream)
     xParser->setFastDocumentHandler( pDocHandler );
     xParser->setTokenHandler( xTokenHandler );
 
-    xml::sax::InputSource aParserInput;
+    css::xml::sax::InputSource aParserInput;
     aParserInput.sSystemId = mpStream->getTarget();
     aParserInput.aInputStream = mpStream->getDocumentStream();
     try
     {
         xParser->parseStream(aParserInput);
     }
-    catch (xml::sax::SAXException const&)
+    catch (css::xml::sax::SAXException const&)
     {
         // don't silently swallow these - handlers may not have been executed,
         // and the domain mapper is likely in an inconsistent state
@@ -640,8 +640,8 @@ void OOXMLDocument::resolveCustomXmlStream()
     static const char sCustomTypeStrict[] = "http://purl.oclc.org/ooxml/officeDocument/relationships/customXml";
     bool bFound = false;
     const cpo::uno::Sequence<cpo::uno::Sequence< beans::StringPair>> aSeqs = xRelationshipAccess->getAllRelationships();
-    std::vector<uno::Reference<xml::dom::XDocument>> aCustomXmlDomList;
-    std::vector<uno::Reference<xml::dom::XDocument>> aCustomXmlDomPropsList;
+    std::vector<uno::Reference<cpo::xml::dom::XDocument>> aCustomXmlDomList;
+    std::vector<uno::Reference<cpo::xml::dom::XDocument>> aCustomXmlDomPropsList;
     for (const cpo::uno::Sequence<beans::StringPair>& aSeq : aSeqs)
     {
         for (const beans::StringPair& aPair : aSeq)
@@ -661,7 +661,7 @@ void OOXMLDocument::resolveCustomXmlStream()
 
         if (bFound)
         {
-            uno::Reference<xml::dom::XDocument> customXmlTemp = importSubStream(OOXMLStream::StreamType_t::CUSTOMXML);
+            uno::Reference<cpo::xml::dom::XDocument> customXmlTemp = importSubStream(OOXMLStream::StreamType_t::CUSTOMXML);
             // This will add all item[n].xml with its relationship file i.e itemprops.xml to
             // grabbag list.
             if (mxCustomXmlProsDom.is() && customXmlTemp.is())
@@ -781,7 +781,7 @@ void OOXMLDocument::resolveGlossaryStream(Stream & /*rStream*/)
                           : OOXMLDocumentFactory::createStream(pStream, nType);
                 uno::Reference xInputStream = gStream->getDocumentStream();
                 uno::Reference xContext(pStream->getContext());
-                uno::Reference xDomBuilder(xml::dom::DocumentBuilder::create(xContext));
+                uno::Reference xDomBuilder(cpo::xml::dom::DocumentBuilder::create(xContext));
                 uno::Reference xDom = xDomBuilder->parse(xInputStream);
                 aRelDefinition.put(u"_relDom"_ustr, xDom);
             }
@@ -881,7 +881,7 @@ void OOXMLDocument::resolveEmbeddingsStream(const OOXMLStream::Pointer_t& pStrea
         mxEmbeddingsList = comphelper::containerToSequence(m_aEmbeddings);
 }
 
-const uno::Reference<xml::dom::XDocument>& OOXMLDocument::getGlossaryDocDom() const
+const uno::Reference<cpo::xml::dom::XDocument>& OOXMLDocument::getGlossaryDocDom() const
 {
     return mxGlossaryDocDom;
 }
@@ -948,22 +948,22 @@ void OOXMLDocument::popShapeContext()
         maShapeContexts.pop();
 }
 
-const uno::Reference<xml::dom::XDocument> & OOXMLDocument::getThemeDom() const
+const uno::Reference<cpo::xml::dom::XDocument> & OOXMLDocument::getThemeDom() const
 {
     return mxThemeDom;
 }
 
-const cpo::uno::Sequence<uno::Reference<xml::dom::XDocument> >& OOXMLDocument::getCustomXmlDomList( ) const
+const cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument> >& OOXMLDocument::getCustomXmlDomList( ) const
 {
     return mxCustomXmlDomList;
 }
 
-const uno::Reference<xml::dom::XDocument>& OOXMLDocument::getWebSettingsDom() const
+const uno::Reference<cpo::xml::dom::XDocument>& OOXMLDocument::getWebSettingsDom() const
 {
     return mxWebSettingsDom;
 }
 
-const cpo::uno::Sequence<uno::Reference<xml::dom::XDocument> >& OOXMLDocument::getCustomXmlDomPropsList( ) const
+const cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument> >& OOXMLDocument::getCustomXmlDomPropsList( ) const
 {
     return mxCustomXmlDomPropsList;
 }

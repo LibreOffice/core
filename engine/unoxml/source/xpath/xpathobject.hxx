@@ -29,7 +29,7 @@
 #include <cppuhelper/implbase.hxx>
 
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
 #include <cpo/xml/xpath/XXPathObject.hpp>
 
 #include "../dom/document.hxx"
@@ -57,7 +57,7 @@ namespace XPath
     /**
         get the nodes from a nodelist type object
     */
-    virtual cpo::uno::Reference< css::xml::dom::XNodeList > getNodeList() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::XNodeList > getNodeList() override;
 
      /**
         get value of a boolean object

@@ -26,9 +26,9 @@
 #include <cpo/uno/Reference.h>
 #include <cpo/uno/Sequence.h>
 
-#include <com/sun/star/xml/dom/XDocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/dom/XDOMImplementation.hpp>
+#include <cpo/xml/dom/XDocumentBuilder.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDOMImplementation.hpp>
 #include <com/sun/star/xml/sax/XEntityResolver.hpp>
 #include <com/sun/star/xml/sax/XErrorHandler.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
@@ -38,7 +38,7 @@
 namespace DOM
 {
     typedef ::cppu::WeakImplHelper
-        < css::xml::dom::XDocumentBuilder
+        < cpo::xml::dom::XDocumentBuilder
         , css::lang::XServiceInfo
         > CDocumentBuilder_Base;
 
@@ -63,7 +63,7 @@ namespace DOM
         /**
         Obtain an instance of a DOMImplementation object.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XDOMImplementation > getDOMImplementation() override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XDOMImplementation > getDOMImplementation() override;
 
         /**
         Indicates whether or not this parser is configured to understand
@@ -81,19 +81,19 @@ namespace DOM
         Obtain a new instance of a DOM Document object to build a DOM tree
         with.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XDocument > newDocument() override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XDocument > newDocument() override;
 
         /**
         Parse the content of the given InputStream as an XML document and
         return a new DOM Document object.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XDocument > parse(const cpo::uno::Reference< css::io::XInputStream >& is) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XDocument > parse(const cpo::uno::Reference< css::io::XInputStream >& is) override;
 
         /**
         Parse the content of the given URI as an XML document and return
         a new DOM Document object.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XDocument > parseURI(const OUString& uri) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XDocument > parseURI(const OUString& uri) override;
 
         /**
         Specify the EntityResolver to be used to resolve entities present

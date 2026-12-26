@@ -28,7 +28,7 @@ class CSerializationAppXML : public CSerialization
 private:
     cpo::uno::Reference<css::io::XPipe> m_xBuffer;
 
-    void serialize_node(const cpo::uno::Reference<css::xml::dom::XNode>& aNode);
+    void serialize_node(const cpo::uno::Reference<cpo::xml::dom::XNode>& aNode);
 
 public:
     CSerializationAppXML();

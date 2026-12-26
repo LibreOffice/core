@@ -24,7 +24,7 @@
 #include <com/sun/star/xml/sax/XExtendedDocumentHandler.hpp>
 
 using namespace ::cpo::uno;
-using namespace css::xml::dom;
+using namespace cpo::xml::dom;
 using namespace css::xml::sax;
 
 namespace DOM

@@ -48,7 +48,7 @@
 #include <com/sun/star/frame/XController.hpp>
 #include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
 #include <com/sun/star/xforms/XFormsSupplier.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <comphelper/string.hxx>
 
 using namespace ::com::sun::star::beans;
@@ -57,7 +57,7 @@ using namespace ::com::sun::star::datatransfer;
 using namespace ::com::sun::star::frame;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::xml::dom::events;
+using namespace ::cpo::xml::dom::events;
 using namespace ::svx;
 
 constexpr OUString CFGNAME_DATANAVIGATOR = u"DataNavigator"_ustr;
@@ -98,10 +98,10 @@ namespace svxform
 
     struct ItemNode
     {
-        Reference< css::xml::dom::XNode >   m_xNode;
+        Reference< cpo::xml::dom::XNode >   m_xNode;
         Reference< XPropertySet >           m_xPropSet;
 
-        explicit ItemNode( const Reference< css::xml::dom::XNode >& _rxNode ) :
+        explicit ItemNode( const Reference< cpo::xml::dom::XNode >& _rxNode ) :
             m_xNode( _rxNode ) {}
         explicit ItemNode( const Reference< XPropertySet >& _rxSet ) :
             m_xPropSet( _rxSet ) {}
@@ -290,7 +290,7 @@ namespace svxform
         }
 
         OUString szName = m_xItemList->get_text(*m_xScratchIter);
-        Reference<css::xml::dom::XNode> xNode(pItemNode->m_xNode);
+        Reference<cpo::xml::dom::XNode> xNode(pItemNode->m_xNode);
         Reference<XPropertySet> xPropSet(pItemNode->m_xPropSet);
 
         // tdf#154535 create the OXFormsDescriptor on-demand so we don't cause an unwanted
@@ -316,31 +316,31 @@ namespace svxform
     }
 
     void XFormsPage::AddChildren(const weld::TreeIter* _pParent,
-        const Reference< css::xml::dom::XNode >& _xNode)
+        const Reference< cpo::xml::dom::XNode >& _xNode)
     {
         DBG_ASSERT( m_xUIHelper.is(), "XFormsPage::AddChildren(): invalid UIHelper" );
 
         try
         {
-            Reference< css::xml::dom::XNodeList > xNodeList = _xNode->getChildNodes();
+            Reference< cpo::xml::dom::XNodeList > xNodeList = _xNode->getChildNodes();
             if ( xNodeList.is() )
             {
                 bool bShowDetails = m_pNaviWin->IsShowDetails();
                 sal_Int32 i, nNodeCount = xNodeList->getLength();
                 for ( i = 0; i < nNodeCount; ++i )
                 {
-                    Reference< css::xml::dom::XNode > xChild = xNodeList->item(i);
-                    css::xml::dom::NodeType eChildType = xChild->getNodeType();
+                    Reference< cpo::xml::dom::XNode > xChild = xNodeList->item(i);
+                    cpo::xml::dom::NodeType eChildType = xChild->getNodeType();
                     OUString aExpImg;
                     switch ( eChildType )
                     {
-                        case css::xml::dom::NodeType_ATTRIBUTE_NODE:
+                        case cpo::xml::dom::NodeType_ATTRIBUTE_NODE:
                             aExpImg = RID_SVXBMP_ATTRIBUTE;
                             break;
-                        case css::xml::dom::NodeType_ELEMENT_NODE:
+                        case cpo::xml::dom::NodeType_ELEMENT_NODE:
                             aExpImg = RID_SVXBMP_ELEMENT;
                             break;
-                        case css::xml::dom::NodeType_TEXT_NODE:
+                        case cpo::xml::dom::NodeType_TEXT_NODE:
                             aExpImg = RID_SVXBMP_TEXT;
                             break;
                         default:
@@ -358,14 +358,14 @@ namespace svxform
 
                         if ( xChild->hasAttributes() )
                         {
-                            Reference< css::xml::dom::XNamedNodeMap > xMap = xChild->getAttributes();
+                            Reference< cpo::xml::dom::XNamedNodeMap > xMap = xChild->getAttributes();
                             if ( xMap.is() )
                             {
                                 aExpImg = RID_SVXBMP_ATTRIBUTE;
                                 sal_Int32 j, nMapLen = xMap->getLength();
                                 for ( j = 0; j < nMapLen; ++j )
                                 {
-                                    Reference< css::xml::dom::XNode > xAttr = xMap->item(j);
+                                    Reference< cpo::xml::dom::XNode > xAttr = xMap->item(j);
                                     pNode = new ItemNode( xAttr );
                                     OUString sSubId(weld::toId(pNode));
                                     OUString sAttrName = m_xUIHelper->getNodeDisplayName( xAttr, bShowDetails );
@@ -425,7 +425,7 @@ namespace svxform
                 bool bEntry = m_xItemList->get_selected(xEntry.get());
 
                 std::unique_ptr<ItemNode> pNode;
-                Reference< css::xml::dom::XNode > xParentNode;
+                Reference< cpo::xml::dom::XNode > xParentNode;
                 Reference< XPropertySet > xNewBinding;
                 TranslateId pResId;
                 bool bIsElement = true;
@@ -442,7 +442,7 @@ namespace svxform
                     ItemNode* pParentNode = weld::fromId<ItemNode*>(m_xItemList->get_id(*xEntry));
                     assert(pParentNode && "XFormsPage::DoToolBoxAction(): no parent node");
                     xParentNode = pParentNode->m_xNode;
-                    Reference< css::xml::dom::XNode > xNewNode;
+                    Reference< cpo::xml::dom::XNode > xNewNode;
                     if (rToolBoxID == u"addelement")
                     {
                         try
@@ -481,7 +481,7 @@ namespace svxform
 
                     try
                     {
-                        Reference< css::xml::dom::XNode > xPNode;
+                        Reference< cpo::xml::dom::XNode > xPNode;
                         if ( xNewNode.is() )
                              xPNode = xNewNode->getParentNode();
                         // attributes don't have parents in the DOM model
@@ -537,8 +537,8 @@ namespace svxform
                     {
                         try
                         {
-                            Reference< css::xml::dom::XNode > xPNode;
-                            Reference< css::xml::dom::XNode > xNode =
+                            Reference< cpo::xml::dom::XNode > xPNode;
+                            Reference< cpo::xml::dom::XNode > xNode =
                                 xParentNode->removeChild( pNode->m_xNode );
                             if ( xNode.is() )
                                 xPNode = xNode->getParentNode();
@@ -602,8 +602,8 @@ namespace svxform
                     {
                         try
                         {
-                            css::xml::dom::NodeType eChildType = pNode->m_xNode->getNodeType();
-                            if ( eChildType == css::xml::dom::NodeType_ATTRIBUTE_NODE )
+                            cpo::xml::dom::NodeType eChildType = pNode->m_xNode->getNodeType();
+                            if ( eChildType == cpo::xml::dom::NodeType_ATTRIBUTE_NODE )
                             {
                                 pResId = RID_STR_DATANAV_EDIT_ATTRIBUTE;
                                 eType = DITAttribute;
@@ -886,8 +886,8 @@ namespace svxform
                 try
                 {
                     DBG_ASSERT( pNode->m_xNode.is(), "XFormsPage::RemoveEntry(): no XNode" );
-                    css::xml::dom::NodeType eChildType = pNode->m_xNode->getNodeType();
-                    bool bIsElement = ( eChildType == css::xml::dom::NodeType_ELEMENT_NODE );
+                    cpo::xml::dom::NodeType eChildType = pNode->m_xNode->getNodeType();
+                    bool bIsElement = ( eChildType == cpo::xml::dom::NodeType_ELEMENT_NODE );
                     TranslateId pResId = bIsElement ? RID_STR_QRY_REMOVE_ELEMENT : RID_STR_QRY_REMOVE_ATTRIBUTE;
                     OUString sVar = bIsElement ? u"$ELEMENTNAME"_ustr : u"$ATTRIBUTENAME"_ustr;
                     std::unique_ptr<weld::MessageDialog> xQBox(Application::CreateMessageDialog(m_pNaviWin->GetFrameWeld(),
@@ -905,8 +905,8 @@ namespace svxform
                         ItemNode* pParentNode = weld::fromId<ItemNode*>(m_xItemList->get_id(*xParent));
                         assert(pParentNode && pParentNode->m_xNode.is() && "XFormsPage::RemoveEntry(): no parent XNode");
 
-                        Reference< css::xml::dom::XNode > xPNode;
-                        Reference< css::xml::dom::XNode > xNode =
+                        Reference< cpo::xml::dom::XNode > xPNode;
+                        Reference< cpo::xml::dom::XNode > xNode =
                             pParentNode->m_xNode->removeChild( pNode->m_xNode );
                         if ( xNode.is() )
                             xPNode = xNode->getParentNode();
@@ -1140,7 +1140,7 @@ namespace svxform
         {
             if ( sInstModel == rProp.Name )
             {
-                Reference< css::xml::dom::XNode > xRoot;
+                Reference< cpo::xml::dom::XNode > xRoot;
                 if ( rProp.Value >>= xRoot )
                 {
                     try
@@ -1211,9 +1211,9 @@ namespace svxform
                 {
                     try
                     {
-                        css::xml::dom::NodeType eChildType = pNode->m_xNode->getNodeType();
-                        if ( eChildType != css::xml::dom::NodeType_ELEMENT_NODE
-                            && eChildType != css::xml::dom::NodeType_DOCUMENT_NODE )
+                        cpo::xml::dom::NodeType eChildType = pNode->m_xNode->getNodeType();
+                        if ( eChildType != cpo::xml::dom::NodeType_ELEMENT_NODE
+                            && eChildType != cpo::xml::dom::NodeType_DOCUMENT_NODE )
                         {
                             bEnableAdd = false;
                         }
@@ -1254,8 +1254,8 @@ namespace svxform
             {
                 try
                 {
-                    css::xml::dom::NodeType eChildType = pNode->m_xNode->getNodeType();
-                    if ( eChildType == css::xml::dom::NodeType_ATTRIBUTE_NODE )
+                    cpo::xml::dom::NodeType eChildType = pNode->m_xNode->getNodeType();
+                    if ( eChildType == cpo::xml::dom::NodeType_ATTRIBUTE_NODE )
                     {
                         pResId1 = RID_STR_DATANAV_EDIT_ATTRIBUTE;
                         pResId2 = RID_STR_DATANAV_REMOVE_ATTRIBUTE;
@@ -1984,7 +1984,7 @@ namespace svxform
     }
 
 
-    void DataNavigatorWindow::AddEventBroadcaster( const cpo::uno::Reference< css::xml::dom::events::XEventTarget >& xTarget )
+    void DataNavigatorWindow::AddEventBroadcaster( const cpo::uno::Reference< cpo::xml::dom::events::XEventTarget >& xTarget )
     {
         Reference< XEventListener > xListener = m_xDataListener;
         xTarget->addEventListener( EVENTTYPE_CHARDATA, xListener, true );
@@ -2296,7 +2296,7 @@ namespace svxform
                     m_xUIHelper->setNodeValue( m_pItemNode->m_xNode, m_xDefaultED->get_text() );
                 else
                 {
-                    Reference< css::xml::dom::XNode > xNewNode =
+                    Reference< cpo::xml::dom::XNode > xNewNode =
                         m_xUIHelper->renameNode( m_pItemNode->m_xNode, m_xNameED->get_text() );
                     m_xUIHelper->setNodeValue( xNewNode, m_xDefaultED->get_text() );
                     m_pItemNode->m_xNode = std::move(xNewNode);
@@ -2341,16 +2341,16 @@ namespace svxform
                 try
                 {
                     // detect type of the node
-                    css::xml::dom::NodeType eChildType = m_pItemNode->m_xNode->getNodeType();
+                    cpo::xml::dom::NodeType eChildType = m_pItemNode->m_xNode->getNodeType();
                     switch ( eChildType )
                     {
-                        case css::xml::dom::NodeType_ATTRIBUTE_NODE:
+                        case cpo::xml::dom::NodeType_ATTRIBUTE_NODE:
                             m_eItemType = DITAttribute;
                             break;
-                        case css::xml::dom::NodeType_ELEMENT_NODE:
+                        case cpo::xml::dom::NodeType_ELEMENT_NODE:
                             m_eItemType = DITElement;
                             break;
-                        case css::xml::dom::NodeType_TEXT_NODE:
+                        case cpo::xml::dom::NodeType_TEXT_NODE:
                             m_eItemType = DITText;
                             break;
                         default:
@@ -2364,7 +2364,7 @@ namespace svxform
                         into the original binding.
                      */
 
-                    Reference< css::xml::dom::XNode > xNode = m_pItemNode->m_xNode;
+                    Reference< cpo::xml::dom::XNode > xNode = m_pItemNode->m_xNode;
                     m_xBinding = m_xUIHelper->getBindingForNode( xNode, true );
                     if ( m_xBinding.is() )
                     {
@@ -2984,7 +2984,7 @@ namespace svxform
         if( !m_xTempBinding.is() )
         {
             m_xCreatedBinding = m_xUIHelper->getBindingForNode(
-                Reference<css::xml::dom::XNode>(
+                Reference<cpo::xml::dom::XNode>(
                     xModel->getDefaultInstance()->getDocumentElement(),
                     UNO_QUERY_THROW ),
                 true );

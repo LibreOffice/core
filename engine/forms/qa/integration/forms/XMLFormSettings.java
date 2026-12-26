@@ -29,7 +29,7 @@ import com.sun.star.lang.XMultiServiceFactory;
 import com.sun.star.uno.UnoRuntime;
 import com.sun.star.util.CloseVetoException;
 import com.sun.star.util.XCloseable;
-import com.sun.star.xml.dom.XNode;
+import cpo.xml.dom.XNode;
 import cpo.xsd.DataTypeClass;
 import java.io.File;
 import org.openoffice.xforms.Instance;

@@ -20,7 +20,7 @@ namespace com::sun::star::frame
 {
 class XModel;
 }
-namespace com::sun::star::xml::dom
+namespace cpo::xml::dom
 {
 class XDocument;
 }
@@ -42,8 +42,8 @@ inline constexpr OUString STANAG_BINDING_SCHEMA
 /// lists. No binding means no label part, and a position of -1 means the end of the lists.
 struct LabelPart
 {
-    cpo::uno::Reference<css::xml::dom::XDocument> xBinding;
-    cpo::uno::Reference<css::xml::dom::XDocument> xItemProps;
+    cpo::uno::Reference<cpo::xml::dom::XDocument> xBinding;
+    cpo::uno::Reference<cpo::xml::dom::XDocument> xItemProps;
     sal_Int32 nIndex = -1;
 };
 

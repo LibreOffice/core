@@ -27,10 +27,10 @@
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/document/XUndoManager.hpp>
 #include <com/sun/star/document/XUndoManagerSupplier.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/dom/XElement.hpp>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XElement.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
 #include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
 #include <comphelper/kit.hxx>
 #include <comphelper/propertysequence.hxx>
@@ -232,10 +232,10 @@ void PowerPointImport::getSchemeColorToken(sal_Int32& nToken) const
     auto pTheme = std::make_shared<model::Theme>();
     pOoxTheme->setTheme(pTheme);
 
-    Reference<xml::dom::XDocument> xDoc = importFragment(rFragmentPath);
+    Reference<cpo::xml::dom::XDocument> xDoc = importFragment(rFragmentPath);
     importFragment(
         new ::oox::drawingml::ThemeFragmentHandler(*this, rFragmentPath, *pOoxTheme, *pTheme),
-        Reference<xml::sax::XFastSAXSerializable>(xDoc, UNO_QUERY_THROW));
+        Reference<css::xml::sax::XFastSAXSerializable>(xDoc, UNO_QUERY_THROW));
     pOoxTheme->setFragment(xDoc);
     maThemes[rFragmentPath] = pOoxTheme;
 
@@ -308,19 +308,19 @@ oox::drawingml::table::TableStyleListPtr PowerPointImport::getTableStyles()
     if ( !mpTableStyleList && !maTableStyleListPath.isEmpty() )
     {
         mpTableStyleList = std::make_shared<oox::drawingml::table::TableStyleList>( );
-        Reference<xml::dom::XDocument> xDoc = importFragment(maTableStyleListPath);
+        Reference<cpo::xml::dom::XDocument> xDoc = importFragment(maTableStyleListPath);
         if (!xDoc.is())
             return mpTableStyleList;
         importFragment( new oox::drawingml::table::TableStyleListFragmentHandler(
                             *this, maTableStyleListPath, *mpTableStyleList ),
-                        Reference<xml::sax::XFastSAXSerializable>(xDoc, UNO_QUERY_THROW) );
+                        Reference<css::xml::sax::XFastSAXSerializable>(xDoc, UNO_QUERY_THROW) );
         keepFragmentInGrabBag(u"OOXTableStyles"_ustr, xDoc, OOX_NS(dml));
     }
     return mpTableStyleList;
 }
 
 void PowerPointImport::keepFragmentInGrabBag(const OUString& rGrabBagKey,
-                                    const Reference<xml::dom::XDocument>& xDocument,
+                                    const Reference<cpo::xml::dom::XDocument>& xDocument,
                                     sal_Int32 nNamespaceId)
 {
     if (!xDocument.is())
@@ -330,7 +330,7 @@ void PowerPointImport::keepFragmentInGrabBag(const OUString& rGrabBagKey,
     {
         // A save writes a transitional package, so only a part whose root is in the transitional
         // namespace is kept
-        Reference<xml::dom::XElement> xRoot = xDocument->getDocumentElement();
+        Reference<cpo::xml::dom::XElement> xRoot = xDocument->getDocumentElement();
         if (!xRoot.is() || xRoot->getNamespaceURI() != getNamespaceURL(nNamespaceId))
             return;
 
@@ -356,16 +356,16 @@ void PowerPointImport::keepFragmentInGrabBag(const OUString& rGrabBagKey,
 
 void PowerPointImport::keepViewProperties(const OUString& rFragmentPath)
 {
-    Reference<xml::dom::XDocument> xDocument = importFragment(rFragmentPath);
+    Reference<cpo::xml::dom::XDocument> xDocument = importFragment(rFragmentPath);
     if (!xDocument.is())
         return;
 
     try
     {
         const OUString aNamespace = getNamespaceURL(OOX_NS(ppt));
-        Reference<xml::dom::XNodeList> xSlideLists
+        Reference<cpo::xml::dom::XNodeList> xSlideLists
             = xDocument->getElementsByTagNameNS(aNamespace, u"sldLst"_ustr);
-        std::vector<Reference<xml::dom::XNode>> aSlideLists;
+        std::vector<Reference<cpo::xml::dom::XNode>> aSlideLists;
         for (sal_Int32 i = 0; i < xSlideLists->getLength(); ++i)
             aSlideLists.push_back(xSlideLists->item(i));
         for (const auto& xSlideList : aSlideLists)

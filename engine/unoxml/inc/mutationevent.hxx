@@ -23,9 +23,9 @@
 
 #include <cpo/uno/Reference.h>
 
-#include <com/sun/star/xml/dom/events/PhaseType.hpp>
-#include <com/sun/star/xml/dom/events/AttrChangeType.hpp>
-#include <com/sun/star/xml/dom/events/XMutationEvent.hpp>
+#include <cpo/xml/dom/events/PhaseType.hpp>
+#include <cpo/xml/dom/events/AttrChangeType.hpp>
+#include <cpo/xml/dom/events/XMutationEvent.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -33,43 +33,43 @@
 
 namespace DOM::events {
 
-typedef ::cppu::ImplInheritanceHelper< CEvent, css::xml::dom::events::XMutationEvent >
+typedef ::cppu::ImplInheritanceHelper< CEvent, cpo::xml::dom::events::XMutationEvent >
     CMutationEvent_Base;
 
 class CMutationEvent final
     : public CMutationEvent_Base
 {
-    cpo::uno::Reference< css::xml::dom::XNode > m_relatedNode;
+    cpo::uno::Reference< cpo::xml::dom::XNode > m_relatedNode;
     OUString m_prevValue;
     OUString m_newValue;
     OUString m_attrName;
-    css::xml::dom::events::AttrChangeType m_attrChangeType;
+    cpo::xml::dom::events::AttrChangeType m_attrChangeType;
 
 public:
     explicit CMutationEvent();
 
     virtual ~CMutationEvent() override;
 
-    virtual cpo::uno::Reference< css::xml::dom::XNode > getRelatedNode() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::XNode > getRelatedNode() override;
     virtual OUString getPrevValue() override;
     virtual OUString getNewValue() override;
     virtual OUString getAttrName() override;
-    virtual css::xml::dom::events::AttrChangeType getAttrChange() override;
+    virtual cpo::xml::dom::events::AttrChangeType getAttrChange() override;
     virtual void initMutationEvent(
                            const OUString& typeArg,
                            bool canBubbleArg,
                            bool cancelableArg,
-                           const cpo::uno::Reference< css::xml::dom::XNode >& relatedNodeArg,
+                           const cpo::uno::Reference< cpo::xml::dom::XNode >& relatedNodeArg,
                            const OUString& prevValueArg,
                            const OUString& newValueArg,
                            const OUString& attrNameArg,
-                           css::xml::dom::events::AttrChangeType attrChangeArg) override;
+                           cpo::xml::dom::events::AttrChangeType attrChangeArg) override;
 
     // delegate to CEvent, since we are inheriting from CEvent and XEvent
     virtual OUString getType() override;
-    virtual cpo::uno::Reference< css::xml::dom::events::XEventTarget > getTarget() override;
-    virtual cpo::uno::Reference< css::xml::dom::events::XEventTarget > getCurrentTarget() override;
-    virtual css::xml::dom::events::PhaseType getEventPhase() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > getTarget() override;
+    virtual cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > getCurrentTarget() override;
+    virtual cpo::xml::dom::events::PhaseType getEventPhase() override;
     virtual bool getBubbles() override;
     virtual bool getCancelable() override;
     virtual css::util::Time getTimeStamp() override;

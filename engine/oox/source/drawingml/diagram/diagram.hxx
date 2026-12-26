@@ -33,9 +33,7 @@
 #include <oox/drawingml/shape.hxx>
 #include <oox/token/tokens.hxx>
 
-namespace com::sun::star {
-    namespace xml::dom { class XDocument; }
-}
+namespace cpo::xml::dom { class XDocument; }
 
 namespace oox::drawingml {
 
@@ -307,8 +305,8 @@ public:
 
 private:
     // helpers
-    cpo::uno::Reference<css::xml::dom::XDocument> convertAndSet(std::u16string_view rDOM, svx::diagram::DomMapFlag aDomMapFlag);
-    cpo::uno::Reference<css::xml::dom::XDocument> convertAndSet(std::u16string_view rData, svx::diagram::DomMapFlag aDomMapFlag, bool bAdd);
+    cpo::uno::Reference<cpo::xml::dom::XDocument> convertAndSet(std::u16string_view rDOM, svx::diagram::DomMapFlag aDomMapFlag);
+    cpo::uno::Reference<cpo::xml::dom::XDocument> convertAndSet(std::u16string_view rData, svx::diagram::DomMapFlag aDomMapFlag, bool bAdd);
 
     // This contains groups of shapes: automatic font size is the same in each group.
     oox::core::NamedShapePairs maDiagramFontHeights;

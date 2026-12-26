@@ -21,7 +21,7 @@ module cpo { module xml { module xpath {
 
 service XPathExtension : XXPathExtension
 {
-    createWithModel([in] com::sun::star::xforms::XModel Model, [in] com::sun::star::xml::dom::XNode ContextNode);
+    createWithModel([in] com::sun::star::xforms::XModel Model, [in] cpo::xml::dom::XNode ContextNode);
 };
 
 };};};

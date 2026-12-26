@@ -15,8 +15,6 @@
 
 #include <drawingml/textparagraph.hxx>
 
-
-using namespace ::com::sun::star;
 using namespace ::cpo;
 
 namespace oox
@@ -42,9 +40,9 @@ public:
 
     // com.sun.star.xml.sax.XFastContextHandler interface ---------------------
 
-    virtual void startFastElement(::sal_Int32 Element, const uno::Reference<xml::sax::XFastAttributeList>& xAttribs) override;
+    virtual void startFastElement(::sal_Int32 Element, const uno::Reference<css::xml::sax::XFastAttributeList>& xAttribs) override;
     virtual void endFastElement(::sal_Int32 Element) override;
-    virtual uno::Reference< xml::sax::XFastContextHandler> createFastChildContext(::sal_Int32 Element, const uno::Reference<xml::sax::XFastAttributeList >& xAttribs) override;
+    virtual uno::Reference< css::xml::sax::XFastContextHandler> createFastChildContext(::sal_Int32 Element, const uno::Reference<css::xml::sax::XFastAttributeList >& xAttribs) override;
     virtual void characters(const OUString& rChars) override;
 
 };
@@ -60,7 +58,7 @@ LazyMathBufferingContext::LazyMathBufferingContext(
 
 void LazyMathBufferingContext::startFastElement(
         sal_Int32 const nElement,
-        uno::Reference<xml::sax::XFastAttributeList> const& xAttrs)
+        uno::Reference<css::xml::sax::XFastAttributeList> const& xAttrs)
 {
     if (0 < m_OpenElements.size()) // ignore a14:m
     {   // ignore outer oMathPara
@@ -84,9 +82,9 @@ void LazyMathBufferingContext::endFastElement(sal_Int32 const nElement)
     }
 }
 
-uno::Reference<xml::sax::XFastContextHandler>
+uno::Reference<css::xml::sax::XFastContextHandler>
 LazyMathBufferingContext::createFastChildContext(sal_Int32 const,
-        uno::Reference<xml::sax::XFastAttributeList> const&)
+        uno::Reference<css::xml::sax::XFastAttributeList> const&)
 {
     return this;
 }

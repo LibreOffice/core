@@ -36,10 +36,10 @@
 #include <comphelper/processfactory.hxx>
 
 // UNO classes
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XDocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/XDocumentFragment.hpp>
-#include <com/sun/star/xml/dom/XNamedNodeMap.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XDocumentBuilder.hpp>
+#include <cpo/xml/dom/XDocumentFragment.hpp>
+#include <cpo/xml/dom/XNamedNodeMap.hpp>
 #include <cpo/xml/xpath/XXPathObject.hpp>
 #include <cpo/xml/xpath/XPathObjectType.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
@@ -63,14 +63,14 @@ using com::sun::star::xforms::XFormsSupplier;
 using namespace xforms;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace com::sun::star::xml::dom;
+using namespace ::cpo::xml::dom;
 using namespace ::cpo::xml::xpath;
 
 
 // implement XFormsUIHelper1
 
 
-OUString Model::getDefaultServiceNameForNode( const cpo::uno::Reference<css::xml::dom::XNode>& xNode )
+OUString Model::getDefaultServiceNameForNode( const cpo::uno::Reference<cpo::xml::dom::XNode>& xNode )
 {
     // determine service for control. string/text field is default.
     OUString sService = u"com.sun.star.form.component.TextField"_ustr;
@@ -249,7 +249,7 @@ OUString Model::getDefaultBindingExpressionForNode(
 }
 
 
-OUString Model::getDefaultBindingExpressionForNode( const cpo::uno::Reference<css::xml::dom::XNode>& xNode )
+OUString Model::getDefaultBindingExpressionForNode( const cpo::uno::Reference<cpo::xml::dom::XNode>& xNode )
 {
     return getDefaultBindingExpressionForNode( xNode, getEvaluationContext() );
 }
@@ -271,7 +271,7 @@ static bool lcl_isWhitespace( const OUString& rString )
     return bWhitespace;
 }
 
-OUString Model::getNodeDisplayName( const cpo::uno::Reference<css::xml::dom::XNode>& xNode,
+OUString Model::getNodeDisplayName( const cpo::uno::Reference<cpo::xml::dom::XNode>& xNode,
                                     bool bDetail )
 {
     OUStringBuffer aBuffer;
@@ -313,7 +313,7 @@ OUString Model::getNodeDisplayName( const cpo::uno::Reference<css::xml::dom::XNo
     return aBuffer.makeStringAndClear();
 }
 
-OUString Model::getNodeName( const cpo::uno::Reference<css::xml::dom::XNode>& xNode )
+OUString Model::getNodeName( const cpo::uno::Reference<cpo::xml::dom::XNode>& xNode )
 {
     OUStringBuffer aBuffer;
 
@@ -387,12 +387,12 @@ void Model::removeBindingIfUseless( const cpo::uno::Reference< ::css::beans::XPr
     }
 }
 
-cpo::uno::Reference<css::xml::dom::XDocument> Model::newInstance( const OUString& sName,
+cpo::uno::Reference<cpo::xml::dom::XDocument> Model::newInstance( const OUString& sName,
                          const OUString& sURL,
                          bool bURLOnce )
 {
     // create a default instance with <instanceData> element
-    cpo::uno::Reference<css::xml::dom::XDocument> xInstance = getDocumentBuilder()->newDocument();
+    cpo::uno::Reference<cpo::xml::dom::XDocument> xInstance = getDocumentBuilder()->newDocument();
     DBG_ASSERT( xInstance.is(), "failed to create DOM instance" );
 
     Reference<XNode>( xInstance, UNO_QUERY_THROW )->appendChild(
@@ -542,7 +542,7 @@ void Model::removeModel( const Reference<css::frame::XModel>& xCmp,
     }
 }
 
-cpo::uno::Reference<css::xml::dom::XNode> Model::createElement( const cpo::uno::Reference<css::xml::dom::XNode>& xParent,
+cpo::uno::Reference<cpo::xml::dom::XNode> Model::createElement( const cpo::uno::Reference<cpo::xml::dom::XNode>& xParent,
                                      const OUString& sName )
 {
     Reference<XNode> xNode;
@@ -555,7 +555,7 @@ cpo::uno::Reference<css::xml::dom::XNode> Model::createElement( const cpo::uno::
     return xNode;
 }
 
-cpo::uno::Reference<css::xml::dom::XNode> Model::createAttribute( const cpo::uno::Reference<css::xml::dom::XNode>& xParent,
+cpo::uno::Reference<cpo::xml::dom::XNode> Model::createAttribute( const cpo::uno::Reference<cpo::xml::dom::XNode>& xParent,
                                        const OUString& sName )
 {
     Reference<XNode> xNode;
@@ -579,7 +579,7 @@ cpo::uno::Reference<css::xml::dom::XNode> Model::createAttribute( const cpo::uno
     return xNode;
 }
 
-cpo::uno::Reference<css::xml::dom::XNode> Model::renameNode( const cpo::uno::Reference<css::xml::dom::XNode>& xNode,
+cpo::uno::Reference<cpo::xml::dom::XNode> Model::renameNode( const cpo::uno::Reference<cpo::xml::dom::XNode>& xNode,
                                   const OUString& sName )
 {
     // early out if we don't have to change the name
@@ -664,7 +664,7 @@ cpo::uno::Reference<css::xml::dom::XNode> Model::renameNode( const cpo::uno::Ref
     return xNew.is() ? xNew : xNode;
 }
 
-cpo::uno::Reference< ::css::beans::XPropertySet > Model::getBindingForNode( const cpo::uno::Reference<css::xml::dom::XNode>& xNode,
+cpo::uno::Reference< ::css::beans::XPropertySet > Model::getBindingForNode( const cpo::uno::Reference<cpo::xml::dom::XNode>& xNode,
                                                 bool bCreate )
 {
     OSL_ENSURE( xNode.is(), "no node?" );
@@ -720,7 +720,7 @@ cpo::uno::Reference< ::css::beans::XPropertySet > Model::getBindingForNode( cons
     return pBestBinding;
 }
 
-void Model::removeBindingForNode( const cpo::uno::Reference<css::xml::dom::XNode>& )
+void Model::removeBindingForNode( const cpo::uno::Reference<cpo::xml::dom::XNode>& )
 {
     // determine whether suitable binding is still used
 }
@@ -900,7 +900,7 @@ bool Model::isValidPrefixName( const OUString& sName )
 }
 
 void Model::setNodeValue(
-    const cpo::uno::Reference< ::css::xml::dom::XNode >& xNode,
+    const cpo::uno::Reference< ::cpo::xml::dom::XNode >& xNode,
     const OUString& sValue )
 {
     setSimpleContent( xNode, sValue );

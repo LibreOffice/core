@@ -31,8 +31,8 @@
 #include <cpo/uno/Sequence.h>
 
 #include <cpo/xml/xpath/XXPathAPI.hpp>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
 #include <cpo/xml/xpath/XXPathObject.hpp>
 #include <cpo/xml/xpath/XXPathExtension.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -77,26 +77,26 @@ namespace XPath
         /**
         Use an XPath string to select a nodelist.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNodeList > selectNodeList(const cpo::uno::Reference< css::xml::dom::XNode >& contextNode, const OUString& str) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNodeList > selectNodeList(const cpo::uno::Reference< cpo::xml::dom::XNode >& contextNode, const OUString& str) override;
 
         /**
         Use an XPath string to select a nodelist.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNodeList > selectNodeListNS(const cpo::uno::Reference< css::xml::dom::XNode >& contextNode, const OUString& str, const cpo::uno::Reference< css::xml::dom::XNode >&  namespaceNode) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNodeList > selectNodeListNS(const cpo::uno::Reference< cpo::xml::dom::XNode >& contextNode, const OUString& str, const cpo::uno::Reference< cpo::xml::dom::XNode >&  namespaceNode) override;
 
         /**
         Use an XPath string to select a single node.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode > selectSingleNode(const cpo::uno::Reference< css::xml::dom::XNode >& contextNode, const OUString& str) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > selectSingleNode(const cpo::uno::Reference< cpo::xml::dom::XNode >& contextNode, const OUString& str) override;
 
         /**
         Use an XPath string to select a single node.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode > selectSingleNodeNS(const cpo::uno::Reference< css::xml::dom::XNode >& contextNode, const OUString& str, const cpo::uno::Reference< css::xml::dom::XNode >&  namespaceNode) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > selectSingleNodeNS(const cpo::uno::Reference< cpo::xml::dom::XNode >& contextNode, const OUString& str, const cpo::uno::Reference< cpo::xml::dom::XNode >&  namespaceNode) override;
 
-        virtual cpo::uno::Reference< cpo::xml::xpath::XXPathObject > eval(const cpo::uno::Reference< css::xml::dom::XNode >& contextNode, const OUString& str) override;
+        virtual cpo::uno::Reference< cpo::xml::xpath::XXPathObject > eval(const cpo::uno::Reference< cpo::xml::dom::XNode >& contextNode, const OUString& str) override;
 
-        virtual cpo::uno::Reference< cpo::xml::xpath::XXPathObject > evalNS(const cpo::uno::Reference< css::xml::dom::XNode >& contextNode, const OUString& str, const cpo::uno::Reference< css::xml::dom::XNode >&  namespaceNode) override;
+        virtual cpo::uno::Reference< cpo::xml::xpath::XXPathObject > evalNS(const cpo::uno::Reference< cpo::xml::dom::XNode >& contextNode, const OUString& str, const cpo::uno::Reference< cpo::xml::dom::XNode >&  namespaceNode) override;
 
         virtual void registerExtension(const OUString& aName) override;
         virtual void registerExtensionInstance(const cpo::uno::Reference< cpo::xml::xpath::XXPathExtension>& aExtension) override;

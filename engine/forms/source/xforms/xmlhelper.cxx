@@ -22,13 +22,13 @@
 
 #include <rtl/ustring.hxx>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <comphelper/processfactory.hxx>
 
 using cpo::uno::Reference;
 using com::sun::star::container::XNameContainer;
-using com::sun::star::xml::dom::DocumentBuilder;
-using com::sun::star::xml::dom::XDocumentBuilder;
+using cpo::xml::dom::DocumentBuilder;
+using cpo::xml::dom::XDocumentBuilder;
 
 
 // determine valid XML name

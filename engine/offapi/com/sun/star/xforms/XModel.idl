@@ -113,11 +113,11 @@ interface XModel
 
     /** retrieves the instance with the given id
     */
-    com::sun::star::xml::dom::XDocument getInstanceDocument( [in] string id );
+    cpo::xml::dom::XDocument getInstanceDocument( [in] string id );
 
     /** get the default instance for this model
     */
-    com::sun::star::xml::dom::XDocument getDefaultInstance();
+    cpo::xml::dom::XDocument getDefaultInstance();
 
 
     // bindings

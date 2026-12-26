@@ -27,20 +27,20 @@
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <cpo/xml/xpath/XXPathExtension.hpp>
 #include <com/sun/star/xforms/XModel.hpp>
-#include <com/sun/star/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XNode.hpp>
 
 class CLibxml2XFormsExtension
     : public cppu::WeakImplHelper<cpo::xml::xpath::XXPathExtension, css::lang::XInitialization>
 {
 private:
     cpo::uno::Reference<css::xforms::XModel> m_aModel;
-    cpo::uno::Reference<css::xml::dom::XNode> m_aContextNode;
+    cpo::uno::Reference<cpo::xml::dom::XNode> m_aContextNode;
 
 public:
     CLibxml2XFormsExtension() {}
 
     const cpo::uno::Reference<css::xforms::XModel>& getModel() const { return m_aModel; }
-    const cpo::uno::Reference<css::xml::dom::XNode>& getContextNode() const
+    const cpo::uno::Reference<cpo::xml::dom::XNode>& getContextNode() const
     {
         return m_aContextNode;
     }

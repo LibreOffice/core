@@ -21,11 +21,11 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.xml.dom.DocumentBuilder"
     constructor="unoxml_CDocumentBuilder_get_implementation">
-    <service name="com.sun.star.xml.dom.DocumentBuilder"/>
+    <service name="cpo.xml.dom.DocumentBuilder"/>
   </implementation>
   <implementation name="com.sun.star.comp.xml.dom.SAXDocumentBuilder"
     constructor="unoxml_CSAXDocumentBuilder_get_implementation">
-    <service name="com.sun.star.xml.dom.SAXDocumentBuilder"/>
+    <service name="cpo.xml.dom.SAXDocumentBuilder"/>
   </implementation>
   <implementation name="com.sun.star.comp.xml.xpath.XPathAPI"
     constructor="unoxml_CXPathAPI_get_implementation">

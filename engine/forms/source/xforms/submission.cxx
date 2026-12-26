@@ -33,11 +33,11 @@
 #include <cpo/uno/Reference.hxx>
 #include <com/sun/star/xforms/XModel.hpp>
 #include <cpo/uno/RuntimeException.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/XDocumentFragment.hpp>
-#include <com/sun/star/xml/dom/NodeType.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/XDocumentFragment.hpp>
+#include <cpo/xml/dom/NodeType.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
 #include <cpo/task/XInteractionRequest.hpp>
 #include <cpo/task/XInteractionContinuation.hpp>
@@ -71,7 +71,7 @@ using xforms::MIP;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::lang;
-using namespace com::sun::star::xml::dom;
+using namespace ::cpo::xml::dom;
 
 Submission::Submission() :
     mbIndent(),

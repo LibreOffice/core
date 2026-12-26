@@ -27,13 +27,13 @@
 
 #include <osl/diagnose.h>
 
-#include <com/sun/star/xml/dom/DOMException.hpp>
-#include <com/sun/star/xml/dom/events/XDocumentEvent.hpp>
-#include <com/sun/star/xml/dom/events/XMutationEvent.hpp>
+#include <cpo/xml/dom/DOMException.hpp>
+#include <cpo/xml/dom/events/XDocumentEvent.hpp>
+#include <cpo/xml/dom/events/XMutationEvent.hpp>
 
 using namespace ::cpo::uno;
-using namespace css::xml::dom;
-using namespace css::xml::dom::events;
+using namespace cpo::xml::dom;
+using namespace cpo::xml::dom::events;
 
 namespace DOM
 {

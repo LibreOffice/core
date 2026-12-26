@@ -22,8 +22,8 @@
 #include <string_view>
 
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
-#include <com/sun/star/xml/dom/SAXDocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/XSAXDocumentBuilder2.hpp>
+#include <cpo/xml/dom/SAXDocumentBuilder.hpp>
+#include <cpo/xml/dom/XSAXDocumentBuilder2.hpp>
 #include <cpo/xml/xpath/XPathAPI.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
@@ -49,13 +49,13 @@ namespace {
 class XMLDocumentBuilderContext : public SvXMLImportContext
 {
 private:
-    cpo::uno::Reference< css::xml::dom::XSAXDocumentBuilder2> mxDocBuilder;
+    cpo::uno::Reference< cpo::xml::dom::XSAXDocumentBuilder2> mxDocBuilder;
     SvXMLMetaDocumentContext *const m_pTopLevel;
 
 public:
     XMLDocumentBuilderContext(SvXMLImport& rImport, sal_Int32 nElement,
         const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList,
-        cpo::uno::Reference<css::xml::dom::XSAXDocumentBuilder2> xDocBuilder,
+        cpo::uno::Reference<cpo::xml::dom::XSAXDocumentBuilder2> xDocBuilder,
         SvXMLMetaDocumentContext * pTopLevel);
 
     virtual void characters( const OUString& aChars ) override;
@@ -79,7 +79,7 @@ public:
 
 XMLDocumentBuilderContext::XMLDocumentBuilderContext(SvXMLImport& rImport,
         sal_Int32 /*nElement*/, const uno::Reference<css::xml::sax::XFastAttributeList>&,
-        uno::Reference<css::xml::dom::XSAXDocumentBuilder2> xDocBuilder,
+        uno::Reference<cpo::xml::dom::XSAXDocumentBuilder2> xDocBuilder,
         SvXMLMetaDocumentContext *const pTopLevel)
     : SvXMLImportContext(rImport)
     , mxDocBuilder(std::move(xDocBuilder))
@@ -129,7 +129,7 @@ uno::Reference< css::xml::sax::XFastContextHandler > XMLDocumentBuilderContext::
 
 static void
 lcl_initDocumentProperties(SvXMLImport & rImport,
-        uno::Reference<css::xml::dom::XSAXDocumentBuilder2> const& xDocBuilder,
+        uno::Reference<cpo::xml::dom::XSAXDocumentBuilder2> const& xDocBuilder,
         uno::Reference<document::XDocumentProperties> const& xDocProps)
 {
     uno::Reference< lang::XInitialization > const xInit(xDocProps,
@@ -157,9 +157,9 @@ lcl_initDocumentProperties(SvXMLImport & rImport,
 
 static void
 lcl_initGenerator(SvXMLImport & rImport,
-        uno::Reference<css::xml::dom::XSAXDocumentBuilder2> const& xDocBuilder)
+        uno::Reference<cpo::xml::dom::XSAXDocumentBuilder2> const& xDocBuilder)
 {
-    uno::Reference< css::xml::dom::XDocument > const xDoc(xDocBuilder->getDocument(),
+    uno::Reference< cpo::xml::dom::XDocument > const xDoc(xDocBuilder->getDocument(),
         uno::UNO_SET_THROW);
     try {
         uno::Reference< cpo::xml::xpath::XXPathAPI > const xPath = cpo::xml::xpath::XPathAPI::create(
@@ -187,7 +187,7 @@ SvXMLMetaDocumentContext::SvXMLMetaDocumentContext(SvXMLImport& rImport,
     SvXMLImportContext( rImport ),
     mxDocProps(std::move(xDocProps)),
     mxDocBuilder(
-        css::xml::dom::SAXDocumentBuilder::create(
+        cpo::xml::dom::SAXDocumentBuilder::create(
             comphelper::getProcessComponentContext()))
 {
 // #i103539#: must always read meta.xml for generator, xDocProps unwanted then

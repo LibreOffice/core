@@ -22,7 +22,7 @@
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/container/XContainerListener.hpp>
 #include <com/sun/star/frame/XFrameActionListener.hpp>
-#include <com/sun/star/xml/dom/events/XEventListener.hpp>
+#include <cpo/xml/dom/events/XEventListener.hpp>
 
 
 namespace svxform
@@ -34,7 +34,7 @@ namespace svxform
     typedef cppu::WeakImplHelper<
         css::container::XContainerListener,
         css::frame::XFrameActionListener,
-        css::xml::dom::events::XEventListener > DataListener_t;
+        cpo::xml::dom::events::XEventListener > DataListener_t;
 
     class DataListener final : public DataListener_t
     {
@@ -57,7 +57,7 @@ namespace svxform
         virtual void frameAction( const css::frame::FrameActionEvent& Action ) override;
 
         // xml::dom::events::XEventListener
-        virtual void handleEvent( const cpo::uno::Reference< css::xml::dom::events::XEvent >& evt ) override;
+        virtual void handleEvent( const cpo::uno::Reference< cpo::xml::dom::events::XEvent >& evt ) override;
 
         // lang::XEventListener
         virtual void disposing( const css::lang::EventObject& Source ) override;

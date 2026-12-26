@@ -220,12 +220,12 @@ Reference< XAnimationNode > implImportEffects( const Reference< XMultiServiceFac
         std::unique_ptr<SvStream> pIStm = ::utl::UcbStreamHelper::CreateStream( rPath, StreamMode::READ );
 
         // prepare ParserInputSource
-        xml::sax::InputSource aParserInput;
+        css::xml::sax::InputSource aParserInput;
         aParserInput.sSystemId = rPath;
         aParserInput.aInputStream.set(new utl::OInputStreamWrapper(std::move(pIStm)));
 
         // get filter
-        Reference< xml::sax::XFastParser > xFilter( xServiceFactory->createInstance(u"com.sun.star.comp.Xmloff.AnimationsImport"_ustr ), UNO_QUERY_THROW );
+        Reference< css::xml::sax::XFastParser > xFilter( xServiceFactory->createInstance(u"com.sun.star.comp.Xmloff.AnimationsImport"_ustr ), UNO_QUERY_THROW );
 
         xFilter->parseStream( aParserInput );
 

@@ -24,11 +24,11 @@
 #include <vector>
 
 // forward declarations
-namespace com::sun::star::xml::dom
+namespace cpo::xml::dom
 {
 class XNode;
 }
-namespace com::sun::star::xml::dom
+namespace cpo::xml::dom
 {
 class XNodeList;
 }
@@ -39,7 +39,7 @@ namespace xforms
 class PathExpression final : public ComputedExpression
 {
 public:
-    typedef std::vector<cpo::uno::Reference<css::xml::dom::XNode>> NodeVector_t;
+    typedef std::vector<cpo::uno::Reference<cpo::xml::dom::XNode>> NodeVector_t;
 
 private:
     /// the node-list result from the last bind (cached from mxResult)
@@ -61,9 +61,9 @@ public:
     void evaluate(const xforms::EvaluationContext& rContext);
 
     // get the result of this expression as node/node list/...
-    cpo::uno::Reference<css::xml::dom::XNode> getNode() const;
+    cpo::uno::Reference<cpo::xml::dom::XNode> getNode() const;
     const NodeVector_t& getNodeList() const { return maNodes; }
-    cpo::uno::Reference<css::xml::dom::XNodeList> getXNodeList() const;
+    cpo::uno::Reference<cpo::xml::dom::XNodeList> getXNodeList() const;
 };
 
 } // namespace xforms

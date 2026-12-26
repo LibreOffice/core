@@ -23,10 +23,10 @@
 #include <com/sun/star/io/SequenceInputStream.hpp>
 #include <com/sun/star/ucb/ContentCreationException.hpp>
 #include <com/sun/star/ucb/XSimpleFileAccess.hpp>
-#include <com/sun/star/xml/dom/NodeType.hpp>
-#include <com/sun/star/xml/dom/DOMException.hpp>
-#include <com/sun/star/xml/dom/XDocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/XSAXDocumentBuilder.hpp>
+#include <cpo/xml/dom/NodeType.hpp>
+#include <cpo/xml/dom/DOMException.hpp>
+#include <cpo/xml/dom/XDocumentBuilder.hpp>
+#include <cpo/xml/dom/XSAXDocumentBuilder.hpp>
 #include <com/sun/star/xml/sax/FastToken.hpp>
 #include <com/sun/star/xml/sax/XSAXSerializable.hpp>
 #include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
@@ -34,14 +34,14 @@
 #include <cpo/xml/xpath/XPathAPI.hpp>
 #include <cpo/xml/xpath/XPathException.hpp>
 #include <cpo/xml/xpath/XPathObjectType.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
 
 using namespace ::comphelper;
 using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace css::xml::sax;
-using namespace css::xml::dom;
+using namespace cpo::xml::dom;
 
 namespace
 {
@@ -218,57 +218,57 @@ public:
 
     // resolve uno inheritance problems...
     // --- delegation for XNode base.
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    appendChild(const ::cpo::uno::Reference<::css::xml::dom::XNode>& newChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    appendChild(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& newChild) override
     {
         return MockNode::appendChild(newChild);
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> cloneNode(bool deep) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> cloneNode(bool deep) override
     {
         return MockNode::cloneNode(deep);
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNamedNodeMap> getAttributes() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNamedNodeMap> getAttributes() override
     {
         return MockNode::getAttributes();
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNodeList> getChildNodes() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNodeList> getChildNodes() override
     {
         return MockNode::getChildNodes();
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getFirstChild() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getFirstChild() override
     {
         return MockNode::getFirstChild();
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getLastChild() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getLastChild() override
     {
         return MockNode::getLastChild();
     }
     virtual ::rtl::OUString getLocalName() override { return MockNode::getLocalName(); }
     virtual ::rtl::OUString getNamespaceURI() override { return MockNode::getNamespaceURI(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getNextSibling() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getNextSibling() override
     {
         return MockNode::getNextSibling();
     }
     virtual ::rtl::OUString getNodeName() override { return MockNode::getNodeName(); }
     virtual ::rtl::OUString getNodeValue() override { return MockNode::getNodeValue(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XDocument> getOwnerDocument() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XDocument> getOwnerDocument() override
     {
         return MockNode::getOwnerDocument();
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getParentNode() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getParentNode() override
     {
         return MockNode::getParentNode();
     }
     virtual ::rtl::OUString getPrefix() override { return MockNode::getPrefix(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getPreviousSibling() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getPreviousSibling() override
     {
         return MockNode::getPreviousSibling();
     }
     virtual bool hasAttributes() override { return MockNode::hasAttributes(); }
     virtual bool hasChildNodes() override { return MockNode::hasChildNodes(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    insertBefore(const ::cpo::uno::Reference<::css::xml::dom::XNode>& newChild,
-                 const ::cpo::uno::Reference<::css::xml::dom::XNode>& refChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    insertBefore(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& newChild,
+                 const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& refChild) override
     {
         return MockNode::insertBefore(newChild, refChild);
     }
@@ -277,14 +277,14 @@ public:
         return MockNode::isSupported(feature, ver);
     }
     virtual void normalize() override { return MockNode::normalize(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    removeChild(const ::cpo::uno::Reference<::css::xml::dom::XNode>& oldChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    removeChild(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& oldChild) override
     {
         return MockNode::removeChild(oldChild);
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    replaceChild(const ::cpo::uno::Reference<::css::xml::dom::XNode>& newChild,
-                 const ::cpo::uno::Reference<::css::xml::dom::XNode>& oldChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    replaceChild(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& newChild,
+                 const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& oldChild) override
     {
         return MockNode::replaceChild(newChild, oldChild);
     }
@@ -414,52 +414,52 @@ public:
 
     // resolve uno inheritance problems...
     // --- delegation for XNode base.
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    appendChild(const ::cpo::uno::Reference<::css::xml::dom::XNode>& newChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    appendChild(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& newChild) override
     {
         return MockNode::appendChild(newChild);
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> cloneNode(bool deep) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> cloneNode(bool deep) override
     {
         return MockNode::cloneNode(deep);
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNodeList> getChildNodes() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNodeList> getChildNodes() override
     {
         return MockNode::getChildNodes();
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getFirstChild() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getFirstChild() override
     {
         return MockNode::getFirstChild();
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getLastChild() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getLastChild() override
     {
         return MockNode::getLastChild();
     }
     virtual ::rtl::OUString getLocalName() override { return MockNode::getLocalName(); }
     virtual ::rtl::OUString getNamespaceURI() override { return MockNode::getNamespaceURI(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getNextSibling() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getNextSibling() override
     {
         return MockNode::getNextSibling();
     }
     virtual ::rtl::OUString getNodeName() override { return MockNode::getNodeName(); }
     virtual ::rtl::OUString getNodeValue() override { return MockNode::getNodeValue(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XDocument> getOwnerDocument() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XDocument> getOwnerDocument() override
     {
         return MockNode::getOwnerDocument();
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getParentNode() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getParentNode() override
     {
         return MockNode::getParentNode();
     }
     virtual ::rtl::OUString getPrefix() override { return MockNode::getPrefix(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getPreviousSibling() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getPreviousSibling() override
     {
         return MockNode::getPreviousSibling();
     }
     virtual bool hasChildNodes() override { return MockNode::hasChildNodes(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    insertBefore(const ::cpo::uno::Reference<::css::xml::dom::XNode>& newChild,
-                 const ::cpo::uno::Reference<::css::xml::dom::XNode>& refChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    insertBefore(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& newChild,
+                 const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& refChild) override
     {
         return MockNode::insertBefore(newChild, refChild);
     }
@@ -468,14 +468,14 @@ public:
         return MockNode::isSupported(feature, ver);
     }
     virtual void normalize() override { return MockNode::normalize(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    removeChild(const ::cpo::uno::Reference<::css::xml::dom::XNode>& oldChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    removeChild(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& oldChild) override
     {
         return MockNode::removeChild(oldChild);
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    replaceChild(const ::cpo::uno::Reference<::css::xml::dom::XNode>& newChild,
-                 const ::cpo::uno::Reference<::css::xml::dom::XNode>& oldChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    replaceChild(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& newChild,
+                 const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& oldChild) override
     {
         return MockNode::replaceChild(newChild, oldChild);
     }
@@ -512,57 +512,57 @@ public:
 
     // resolve uno inheritance problems...
     // --- delegation for XNode base.
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    appendChild(const ::cpo::uno::Reference<::css::xml::dom::XNode>& newChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    appendChild(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& newChild) override
     {
         return MockNode::appendChild(newChild);
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> cloneNode(bool deep) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> cloneNode(bool deep) override
     {
         return MockNode::cloneNode(deep);
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNamedNodeMap> getAttributes() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNamedNodeMap> getAttributes() override
     {
         return MockNode::getAttributes();
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNodeList> getChildNodes() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNodeList> getChildNodes() override
     {
         return MockNode::getChildNodes();
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getFirstChild() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getFirstChild() override
     {
         return MockNode::getFirstChild();
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getLastChild() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getLastChild() override
     {
         return MockNode::getLastChild();
     }
     virtual ::rtl::OUString getLocalName() override { return MockNode::getLocalName(); }
     virtual ::rtl::OUString getNamespaceURI() override { return MockNode::getNamespaceURI(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getNextSibling() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getNextSibling() override
     {
         return MockNode::getNextSibling();
     }
     virtual ::rtl::OUString getNodeName() override { return MockNode::getNodeName(); }
     virtual ::rtl::OUString getNodeValue() override { return MockNode::getNodeValue(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XDocument> getOwnerDocument() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XDocument> getOwnerDocument() override
     {
         return MockNode::getOwnerDocument();
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getParentNode() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getParentNode() override
     {
         return MockNode::getParentNode();
     }
     virtual ::rtl::OUString getPrefix() override { return MockNode::getPrefix(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode> getPreviousSibling() override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode> getPreviousSibling() override
     {
         return MockNode::getPreviousSibling();
     }
     virtual bool hasAttributes() override { return MockNode::hasAttributes(); }
     virtual bool hasChildNodes() override { return MockNode::hasChildNodes(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    insertBefore(const ::cpo::uno::Reference<::css::xml::dom::XNode>& newChild,
-                 const ::cpo::uno::Reference<::css::xml::dom::XNode>& refChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    insertBefore(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& newChild,
+                 const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& refChild) override
     {
         return MockNode::insertBefore(newChild, refChild);
     }
@@ -571,14 +571,14 @@ public:
         return MockNode::isSupported(feature, ver);
     }
     virtual void normalize() override { return MockNode::normalize(); }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    removeChild(const ::cpo::uno::Reference<::css::xml::dom::XNode>& oldChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    removeChild(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& oldChild) override
     {
         return MockNode::removeChild(oldChild);
     }
-    virtual ::cpo::uno::Reference<::css::xml::dom::XNode>
-    replaceChild(const ::cpo::uno::Reference<::css::xml::dom::XNode>& newChild,
-                 const ::cpo::uno::Reference<::css::xml::dom::XNode>& oldChild) override
+    virtual ::cpo::uno::Reference<::cpo::xml::dom::XNode>
+    replaceChild(const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& newChild,
+                 const ::cpo::uno::Reference<::cpo::xml::dom::XNode>& oldChild) override
     {
         return MockNode::replaceChild(newChild, oldChild);
     }
@@ -610,7 +610,7 @@ public:
         test::BootstrapFixture::setUp();
 
         uno::Reference<XDocumentBuilder> xDB(
-            getMultiServiceFactory()->createInstance(u"com.sun.star.xml.dom.DocumentBuilder"_ustr),
+            getMultiServiceFactory()->createInstance(u"cpo.xml.dom.DocumentBuilder"_ustr),
             uno::UNO_QUERY_THROW);
         mxDomBuilder.set(xDB);
     }
@@ -618,7 +618,7 @@ public:
     void testXSAXDocumentBuilder()
     {
         Reference<XSAXDocumentBuilder>(getMultiServiceFactory()->createInstance(
-                                           u"com.sun.star.xml.dom.SAXDocumentBuilder"_ustr),
+                                           u"cpo.xml.dom.SAXDocumentBuilder"_ustr),
                                        UNO_QUERY_THROW);
         //FIXME TODO
     }
@@ -626,7 +626,7 @@ public:
     void testXDocument()
     {
         Reference<XDocumentBuilder> xBuilder(
-            getMultiServiceFactory()->createInstance(u"com.sun.star.xml.dom.DocumentBuilder"_ustr),
+            getMultiServiceFactory()->createInstance(u"cpo.xml.dom.DocumentBuilder"_ustr),
             UNO_QUERY_THROW);
         Reference<XDocument> xDoc = xBuilder->newDocument();
 
@@ -1040,7 +1040,7 @@ public:
     void testXDocumentFragment()
     {
         Reference<XDocumentBuilder> xBuilder(
-            getMultiServiceFactory()->createInstance(u"com.sun.star.xml.dom.DocumentBuilder"_ustr),
+            getMultiServiceFactory()->createInstance(u"cpo.xml.dom.DocumentBuilder"_ustr),
             UNO_QUERY_THROW);
         Reference<XDocument> xDoc = xBuilder->newDocument();
 
@@ -1279,7 +1279,7 @@ public:
     void testXElement()
     {
         Reference<XDocumentBuilder> xBuilder(
-            getMultiServiceFactory()->createInstance(u"com.sun.star.xml.dom.DocumentBuilder"_ustr),
+            getMultiServiceFactory()->createInstance(u"cpo.xml.dom.DocumentBuilder"_ustr),
             UNO_QUERY_THROW);
         Reference<XDocument> xDoc = xBuilder->newDocument();
 
@@ -1686,7 +1686,7 @@ public:
     void testXAttr()
     {
         Reference<XDocumentBuilder> xBuilder(
-            getMultiServiceFactory()->createInstance(u"com.sun.star.xml.dom.DocumentBuilder"_ustr),
+            getMultiServiceFactory()->createInstance(u"cpo.xml.dom.DocumentBuilder"_ustr),
             UNO_QUERY_THROW);
         Reference<XDocument> xDoc = xBuilder->newDocument();
 
@@ -1930,7 +1930,7 @@ public:
     void testXCDataSection()
     {
         Reference<XDocumentBuilder> xBuilder(
-            getMultiServiceFactory()->createInstance(u"com.sun.star.xml.dom.DocumentBuilder"_ustr),
+            getMultiServiceFactory()->createInstance(u"cpo.xml.dom.DocumentBuilder"_ustr),
             UNO_QUERY_THROW);
         Reference<XDocument> xDoc = xBuilder->newDocument();
 
@@ -2140,7 +2140,7 @@ public:
     void testXComment()
     {
         Reference<XDocumentBuilder> xBuilder(
-            getMultiServiceFactory()->createInstance(u"com.sun.star.xml.dom.DocumentBuilder"_ustr),
+            getMultiServiceFactory()->createInstance(u"cpo.xml.dom.DocumentBuilder"_ustr),
             UNO_QUERY_THROW);
         Reference<XDocument> xDoc = xBuilder->newDocument();
 
@@ -2348,7 +2348,7 @@ public:
     void testXEntityReference()
     {
         Reference<XDocumentBuilder> xBuilder(
-            getMultiServiceFactory()->createInstance(u"com.sun.star.xml.dom.DocumentBuilder"_ustr),
+            getMultiServiceFactory()->createInstance(u"cpo.xml.dom.DocumentBuilder"_ustr),
             UNO_QUERY_THROW);
         Reference<XDocument> xDoc = xBuilder->newDocument();
 
@@ -2579,7 +2579,7 @@ public:
     void testXNodeList_ElementList()
     {
         Reference<XDocumentBuilder> xBuilder(
-            getMultiServiceFactory()->createInstance(u"com.sun.star.xml.dom.DocumentBuilder"_ustr),
+            getMultiServiceFactory()->createInstance(u"cpo.xml.dom.DocumentBuilder"_ustr),
             UNO_QUERY_THROW);
         Reference<XDocument> xDoc = xBuilder->newDocument();
 
@@ -2646,7 +2646,7 @@ public:
         memcpy(seqBytes.getArray(), TestString, strlen(TestString));
 
         Reference<XDocumentBuilder> xBuilder(
-            getMultiServiceFactory()->createInstance(u"com.sun.star.xml.dom.DocumentBuilder"_ustr),
+            getMultiServiceFactory()->createInstance(u"cpo.xml.dom.DocumentBuilder"_ustr),
             UNO_QUERY_THROW);
 
         Reference<css::io::XInputStream> xIn

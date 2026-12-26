@@ -22,7 +22,7 @@ import com.sun.star.beans.XPropertySet;
 import com.sun.star.uno.UnoRuntime;
 import com.sun.star.xforms.XFormsUIHelper1;
 import com.sun.star.xforms.XModel;
-import com.sun.star.xml.dom.XNode;
+import cpo.xml.dom.XNode;
 
 public class Model
 {

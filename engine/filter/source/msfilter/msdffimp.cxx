@@ -158,7 +158,7 @@
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/drawing/ProjectionMode.hpp>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <svx/EnhancedCustomShape2d.hxx>
 #include <rtl/ustring.hxx>
 #include <svtools/embedhlp.hxx>
@@ -7626,7 +7626,7 @@ rtl::Reference<SdrObject> SvxMSDffManager::getShapeForId( sal_Int32 nShapeId )
     return aIter != maShapeIdContainer.end() ? (*aIter).second.get() : nullptr;
 }
 
-cpo::uno::Reference<css::xml::dom::XDocument> SvxMSDffManager::ParseMetroBlobShapeXML(SvStream& rStream)
+cpo::uno::Reference<cpo::xml::dom::XDocument> SvxMSDffManager::ParseMetroBlobShapeXML(SvStream& rStream)
 {
     if (!pSecPropSet || !pSecPropSet->SeekToContent(DFF_Prop_metroBlob, rStream))
         return {};
@@ -7662,7 +7662,7 @@ cpo::uno::Reference<css::xml::dom::XDocument> SvxMSDffManager::ParseMetroBlobSha
         auto xInStr(xStream->getInputStream());
         if (!xInStr.is())
             return {};
-        auto xDocBuilder(css::xml::dom::DocumentBuilder::create(xContext));
+        auto xDocBuilder(cpo::xml::dom::DocumentBuilder::create(xContext));
         return xDocBuilder->parse(xInStr);
     }
     catch (cpo::uno::Exception&)

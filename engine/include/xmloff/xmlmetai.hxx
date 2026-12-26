@@ -27,7 +27,7 @@
 
 namespace com::sun::star::beans { class XPropertySet; }
 namespace com::sun::star::document { class XDocumentProperties; }
-namespace com::sun::star::xml::dom { class XSAXDocumentBuilder2; }
+namespace cpo::xml::dom { class XSAXDocumentBuilder2; }
 
 /// handles the top-level office:document-meta element of meta.xml documents
 // NB: virtual inheritance is needed so that the context that handles the
@@ -37,7 +37,7 @@ class XMLOFF_DLLPUBLIC SvXMLMetaDocumentContext
 {
 private:
     cpo::uno::Reference< css::document::XDocumentProperties> mxDocProps;
-    cpo::uno::Reference< css::xml::dom::XSAXDocumentBuilder2> mxDocBuilder;
+    cpo::uno::Reference< cpo::xml::dom::XSAXDocumentBuilder2> mxDocBuilder;
 
 public:
     SvXMLMetaDocumentContext(SvXMLImport& rImport,

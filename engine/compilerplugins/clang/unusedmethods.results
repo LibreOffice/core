@@ -1537,7 +1537,7 @@ oox/inc/drawingml/textparagraphproperties.hxx:98
 oox/source/drawingml/diagram/diagram.hxx:63
     oox::drawingml::SmartArtDiagram & oox::drawingml::DiagramLayout::getDiagram()
 oox/source/drawingml/diagram/diagram.hxx:161
-    cpo::uno::Reference<com::sun::star::xml::dom::XDocument> oox::drawingml::SmartArtDiagram::convertAndSet(std::basic_string_view<char16_t>,enum svx::diagram::DomMapFlag)
+    cpo::uno::Reference<cpo::xml::dom::XDocument> oox::drawingml::SmartArtDiagram::convertAndSet(std::basic_string_view<char16_t>,enum svx::diagram::DomMapFlag)
 oox/source/drawingml/diagram/diagramlayoutatoms.hxx:347
     const rtl::OUString & oox::drawingml::LayoutNode::getStyleLabel() const
 oox/source/drawingml/diagram/diagramlayoutatoms.hxx:355
@@ -2405,7 +2405,7 @@ ucb/source/inc/regexpmap.hxx:289
 ucb/source/ucp/gio/gio_mount.cxx:37
     void * ooo_mount_operation_get_instance_private(struct OOoMountOperation *)
 unoxml/inc/node.hxx:116
-    void DOM::CNode::checkNoParent(const cpo::uno::Reference<com::sun::star::xml::dom::XNode> &)
+    void DOM::CNode::checkNoParent(const cpo::uno::Reference<cpo::xml::dom::XNode> &)
 vcl/inc/bitmap/ScanlineTools.hxx:22
     void vcl::bitmap::ScanlineTransformer::skipPixel(unsigned int)
 vcl/inc/ControlCacheKey.hxx:34

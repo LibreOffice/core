@@ -18,10 +18,10 @@
 
 package org.openoffice.xforms;
 
-import com.sun.star.xml.dom.DOMException;
-import com.sun.star.xml.dom.XDocument;
-import com.sun.star.xml.dom.XNode;
-import com.sun.star.xml.dom.XNodeList;
+import cpo.xml.dom.DOMException;
+import cpo.xml.dom.XDocument;
+import cpo.xml.dom.XNode;
+import cpo.xml.dom.XNodeList;
 import java.util.NoSuchElementException;
 
 public class Instance

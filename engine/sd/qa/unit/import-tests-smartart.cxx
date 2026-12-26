@@ -20,7 +20,7 @@
 #include <com/sun/star/graphic/XGraphic.hpp>
 #include <com/sun/star/awt/Gradient2.hpp>
 #include <com/sun/star/awt/Rectangle.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <tools/color.hxx>
 
 #include <svx/svdoashp.hxx>
@@ -2537,10 +2537,10 @@ std::vector<uno::Reference<drawing::XShape>> topLevelShapes(const uno::Reference
     return aShapes;
 }
 
-uno::Reference<xml::dom::XDocument> domOf(const svx::diagram::DiagramHelper_svx& rHelper,
+uno::Reference<cpo::xml::dom::XDocument> domOf(const svx::diagram::DiagramHelper_svx& rHelper,
                                           svx::diagram::DomMapFlag eFlag)
 {
-    uno::Reference<xml::dom::XDocument> xDom;
+    uno::Reference<cpo::xml::dom::XDocument> xDom;
     rHelper.getOOXDomValue(eFlag) >>= xDom;
     return xDom;
 }
@@ -2561,9 +2561,9 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testUndoOfAnAddedNodeBringsBackTheLoa
     rModel.EnableUndo(true);
 
     const std::vector<uno::Reference<drawing::XShape>> aLoaded(topLevelShapes(xDiagram));
-    const uno::Reference<xml::dom::XDocument> xData(
+    const uno::Reference<cpo::xml::dom::XDocument> xData(
         domOf(*rHelper, svx::diagram::DomMapFlag::OOXData));
-    const uno::Reference<xml::dom::XDocument> xDrawing(
+    const uno::Reference<cpo::xml::dom::XDocument> xDrawing(
         domOf(*rHelper, svx::diagram::DomMapFlag::OOXDrawing));
     CPPUNIT_ASSERT(xData.is());
     CPPUNIT_ASSERT(xDrawing.is());
@@ -2669,9 +2669,9 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testUndoOfAColourBringsBackTheLoadedP
     SdrModel& rModel(pDiagram->getSdrModelFromSdrObject());
     rModel.EnableUndo(true);
 
-    const uno::Reference<xml::dom::XDocument> xData(
+    const uno::Reference<cpo::xml::dom::XDocument> xData(
         domOf(*rHelper, svx::diagram::DomMapFlag::OOXData));
-    const uno::Reference<xml::dom::XDocument> xDrawing(
+    const uno::Reference<cpo::xml::dom::XDocument> xDrawing(
         domOf(*rHelper, svx::diagram::DomMapFlag::OOXDrawing));
     CPPUNIT_ASSERT(xData.is());
     CPPUNIT_ASSERT(xDrawing.is());
@@ -2715,7 +2715,7 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testRegenerateIsOneUndoStep)
     SdrModel& rModel(pDiagram->getSdrModelFromSdrObject());
     SfxUndoManager* pUndoManager(getSdDocShell()->GetUndoManager());
     const std::vector<uno::Reference<drawing::XShape>> aLoaded(topLevelShapes(xDiagram));
-    const uno::Reference<xml::dom::XDocument> xDrawing(
+    const uno::Reference<cpo::xml::dom::XDocument> xDrawing(
         domOf(*rHelper, svx::diagram::DomMapFlag::OOXDrawing));
     CPPUNIT_ASSERT(xDrawing.is());
 

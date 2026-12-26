@@ -18,7 +18,7 @@
 #include <com/sun/star/table/ShadowFormat.hpp>
 #include <com/sun/star/text/GraphicCrop.hpp>
 #include <com/sun/star/text/WritingMode2.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/style/BreakType.hpp>
 
 #include <ftninfo.hxx>
@@ -233,7 +233,7 @@ CPPUNIT_TEST_FIXTURE(Test, testSecurityLabelReplace)
     // The second apply replaced the first: exactly one STANAG customXml part.
     uno::Reference<beans::XPropertySet> xProps(xModel, uno::UNO_QUERY);
     comphelper::SequenceAsHashMap aGrabBag(xProps->getPropertyValue(u"InteropGrabBag"_ustr));
-    cpo::uno::Sequence<uno::Reference<css::xml::dom::XDocument>> aParts;
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aParts;
     aGrabBag[u"OOXCustomXml"_ustr] >>= aParts;
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aParts.getLength());
 
@@ -322,7 +322,7 @@ CPPUNIT_TEST_FIXTURE(Test, testSecurityLabelRemove)
     CPPUNIT_ASSERT(!svx::seclabel::readLabel(xModel, aAfter));
     uno::Reference<beans::XPropertySet> xProps(xModel, uno::UNO_QUERY);
     comphelper::SequenceAsHashMap aGrabBag(xProps->getPropertyValue(u"InteropGrabBag"_ustr));
-    cpo::uno::Sequence<uno::Reference<css::xml::dom::XDocument>> aParts;
+    cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument>> aParts;
     aGrabBag[u"OOXCustomXml"_ustr] >>= aParts;
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0), aParts.getLength());
 
@@ -1015,7 +1015,7 @@ DECLARE_OOXMLEXPORT_TEST(testSmartart, "smartart.docx")
       if (prop.Name == "OOXTheme")
       {
         bTheme = true;
-        uno::Reference<xml::dom::XDocument> aThemeDom;
+        uno::Reference<cpo::xml::dom::XDocument> aThemeDom;
         CPPUNIT_ASSERT(prop.Value >>= aThemeDom); // PropertyValue of proper type
         CPPUNIT_ASSERT(aThemeDom); // Reference not empty
       }
@@ -1035,7 +1035,7 @@ DECLARE_OOXMLEXPORT_TEST(testSmartart, "smartart.docx")
     CPPUNIT_ASSERT(rIDiagramHelper);
 
     cpo::uno::Any aPropVal;
-    uno::Reference<xml::dom::XDocument> aDomTree;
+    uno::Reference<cpo::xml::dom::XDocument> aDomTree;
 
     aPropVal = rIDiagramHelper->getOOXDomValue(svx::diagram::DomMapFlag::OOXData);
     CPPUNIT_ASSERT(aPropVal.hasValue());
@@ -1115,8 +1115,8 @@ DECLARE_OOXMLEXPORT_TEST(testCustomXmlGrabBag, "customxml.docx")
         if (prop.Name == "OOXCustomXml" || prop.Name == "OOXCustomXmlProps")
         {
             CustomXml = true;
-            uno::Reference<xml::dom::XDocument> aCustomXmlDom;
-            cpo::uno::Sequence<uno::Reference<xml::dom::XDocument> > aCustomXmlDomList;
+            uno::Reference<cpo::xml::dom::XDocument> aCustomXmlDom;
+            cpo::uno::Sequence<uno::Reference<cpo::xml::dom::XDocument> > aCustomXmlDomList;
             CPPUNIT_ASSERT(prop.Value >>= aCustomXmlDomList); // PropertyValue of proper type
             sal_Int32 length = aCustomXmlDomList.getLength();
             CPPUNIT_ASSERT_EQUAL(sal_Int32(1), length);

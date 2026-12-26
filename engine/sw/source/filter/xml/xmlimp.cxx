@@ -178,8 +178,8 @@ SwXMLDocContext_Impl::SwXMLDocContext_Impl( SwXMLImport& rImport, sal_Int32 nEle
 {
 }
 
-uno::Reference< xml::sax::XFastContextHandler > SwXMLDocContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference< xml::sax::XFastAttributeList >& /*xAttrList*/ )
+uno::Reference< css::xml::sax::XFastContextHandler > SwXMLDocContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     switch (nElement)
     {
@@ -241,8 +241,8 @@ SwXMLOfficeDocContext_Impl::SwXMLOfficeDocContext_Impl(
 {
 }
 
-uno::Reference< xml::sax::XFastContextHandler > SwXMLOfficeDocContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference< xml::sax::XFastAttributeList >& xAttrList )
+uno::Reference< css::xml::sax::XFastContextHandler > SwXMLOfficeDocContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
 {
     // assign paragraph styles to list levels of outline style after all styles
     // are imported and finished. This is the case, when <office:body> starts
@@ -294,7 +294,7 @@ void SwXMLDocStylesContext_Impl::endFastElement(sal_Int32 )
 }
 
 SvXMLImportContext *SwXMLImport::CreateFastContext( sal_Int32 nElement,
-        const uno::Reference< xml::sax::XFastAttributeList >& /*xAttrList*/ )
+        const uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     SvXMLImportContext *pContext = nullptr;
 

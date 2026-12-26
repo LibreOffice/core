@@ -42,20 +42,20 @@
 #include <com/sun/star/form/binding/IncompatibleTypesException.hpp>
 #include <com/sun/star/form/binding/InvalidBindingStateException.hpp>
 #include <cpo/uno/Any.hxx>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/dom/XElement.hpp>
-#include <com/sun/star/xml/dom/NodeType.hpp>
-#include <com/sun/star/xml/dom/events/XEventTarget.hpp>
-#include <com/sun/star/xml/dom/events/XEventListener.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XElement.hpp>
+#include <cpo/xml/dom/NodeType.hpp>
+#include <cpo/xml/dom/events/XEventTarget.hpp>
+#include <cpo/xml/dom/events/XEventListener.hpp>
 #include <com/sun/star/lang/XUnoTunnel.hpp>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
 
 #include <comphelper/servicehelper.hxx>
 
-using namespace com::sun::star::xml::dom::events;
+using namespace cpo::xml::dom::events;
 
 using std::vector;
 using xforms::Binding;
@@ -80,12 +80,12 @@ using cpo::uno::XInterface;
 using cpo::uno::Exception;
 using com::sun::star::util::XModifyListener;
 using com::sun::star::xforms::XDataTypeRepository;
-using com::sun::star::xml::dom::NodeType_ATTRIBUTE_NODE;
-using com::sun::star::xml::dom::NodeType_TEXT_NODE;
-using com::sun::star::xml::dom::XNode;
-using com::sun::star::xml::dom::XNodeList;
-using com::sun::star::xml::dom::events::XEventListener;
-using com::sun::star::xml::dom::events::XEventTarget;
+using cpo::xml::dom::NodeType_ATTRIBUTE_NODE;
+using cpo::xml::dom::NodeType_TEXT_NODE;
+using cpo::xml::dom::XNode;
+using cpo::xml::dom::XNodeList;
+using cpo::xml::dom::events::XEventListener;
+using cpo::xml::dom::events::XEventTarget;
 using cpo::xsd::XDataType;
 
 #define HANDLE_BindingID 0
@@ -145,7 +145,7 @@ OUString Binding::getModelID() const
 }
 
 
-cpo::uno::Reference<css::xml::dom::XNodeList> Binding::getXNodeList()
+cpo::uno::Reference<cpo::xml::dom::XNodeList> Binding::getXNodeList()
 {
     // first make sure we are bound
     if( ! maBindingExpression.hasValue() )
@@ -665,18 +665,18 @@ void Binding::valueModified()
         distributeMIP( xNode->getFirstChild() );
 }
 
-void Binding::distributeMIP( const cpo::uno::Reference<css::xml::dom::XNode> & rxNode ) {
+void Binding::distributeMIP( const cpo::uno::Reference<cpo::xml::dom::XNode> & rxNode ) {
 
     rtl::Reference<css::xforms::XFormsEventConcrete> pEvent = new css::xforms::XFormsEventConcrete;
     pEvent->initXFormsEvent(u"xforms-generic"_ustr, true, false);
 
     // naive depth-first traversal
-    cpo::uno::Reference<css::xml::dom::XNode> xNode( rxNode );
+    cpo::uno::Reference<cpo::xml::dom::XNode> xNode( rxNode );
     while(xNode.is()) {
 
         // notifications should be triggered at the
         // leaf nodes first, bubbling upwards the hierarchy.
-        cpo::uno::Reference<css::xml::dom::XNode> child(xNode->getFirstChild());
+        cpo::uno::Reference<cpo::xml::dom::XNode> child(xNode->getFirstChild());
         if(child.is())
             distributeMIP(child);
 
@@ -973,7 +973,7 @@ void Binding::setValue( const cpo::uno::Any& aValue )
     if( !maBindingExpression.hasValue() )
         throw InvalidBindingStateException(u"no suitable node found"_ustr, static_cast<XValueBinding*>(this));
 
-    cpo::uno::Reference<css::xml::dom::XNode> xNode = maBindingExpression.getNode();
+    cpo::uno::Reference<cpo::xml::dom::XNode> xNode = maBindingExpression.getNode();
     if( !xNode.is() )
         throw InvalidBindingStateException(u"no suitable node found"_ustr, static_cast<XValueBinding*>(this));
 
@@ -1117,7 +1117,7 @@ void Binding::removeValidityConstraintListener(
 // xml::dom::event::XEventListener
 
 
-void Binding::handleEvent( const cpo::uno::Reference<css::xml::dom::events::XEvent>& xEvent )
+void Binding::handleEvent( const cpo::uno::Reference<cpo::xml::dom::events::XEvent>& xEvent )
 {
     OUString sType(xEvent->getType());
     //OUString sEventMIPChanged("xforms-generic");

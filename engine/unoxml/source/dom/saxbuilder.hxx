@@ -27,10 +27,10 @@
 #include <cpo/uno/Reference.h>
 #include <cpo/uno/Sequence.h>
 
-#include <com/sun/star/xml/dom/XSAXDocumentBuilder2.hpp>
-#include <com/sun/star/xml/dom/SAXDocumentBuilderState.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/dom/XDocumentFragment.hpp>
+#include <cpo/xml/dom/XSAXDocumentBuilder2.hpp>
+#include <cpo/xml/dom/SAXDocumentBuilderState.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocumentFragment.hpp>
 #include <com/sun/star/xml/sax/XLocator.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/XComponentContext.hpp>
@@ -38,23 +38,23 @@
 namespace DOM
 {
     class  CSAXDocumentBuilder
-        : public ::cppu::WeakImplHelper< css::xml::dom::XSAXDocumentBuilder2, css::lang::XServiceInfo >
+        : public ::cppu::WeakImplHelper< cpo::xml::dom::XSAXDocumentBuilder2, css::lang::XServiceInfo >
     {
 
     private:
         std::mutex m_Mutex;
         const cpo::uno::Reference< cpo::uno::XComponentContext> m_xContext;
 
-        css::xml::dom::SAXDocumentBuilderState m_aState;
-        std::stack< cpo::uno::Reference< css::xml::dom::XNode > > m_aNodeStack;
+        cpo::xml::dom::SAXDocumentBuilderState m_aState;
+        std::stack< cpo::uno::Reference< cpo::xml::dom::XNode > > m_aNodeStack;
 
-        cpo::uno::Reference< css::xml::dom::XDocument > m_aDocument;
-        cpo::uno::Reference< css::xml::dom::XDocumentFragment > m_aFragment;
+        cpo::uno::Reference< cpo::xml::dom::XDocument > m_aDocument;
+        cpo::uno::Reference< cpo::xml::dom::XDocumentFragment > m_aFragment;
 
 
     public:
         explicit CSAXDocumentBuilder(const cpo::uno::Reference< cpo::uno::XComponentContext >& );
-        static void setElementFastAttributes(const cpo::uno::Reference< css::xml::dom::XElement >& aElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttribs);
+        static void setElementFastAttributes(const cpo::uno::Reference< cpo::xml::dom::XElement >& aElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttribs);
 
 
         // XServiceInfo
@@ -78,11 +78,11 @@ namespace DOM
         virtual void characters( const OUString& aChars ) override;
 
         // XSAXDocumentBuilder
-        virtual css::xml::dom::SAXDocumentBuilderState getState() override;
+        virtual cpo::xml::dom::SAXDocumentBuilderState getState() override;
         virtual void reset() override;
-        virtual cpo::uno::Reference< css::xml::dom::XDocument > getDocument() override;
-        virtual cpo::uno::Reference< css::xml::dom::XDocumentFragment > getDocumentFragment() override;
-        virtual void startDocumentFragment(const cpo::uno::Reference< css::xml::dom::XDocument >& ownerDoc) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XDocument > getDocument() override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XDocumentFragment > getDocumentFragment() override;
+        virtual void startDocumentFragment(const cpo::uno::Reference< cpo::xml::dom::XDocument >& ownerDoc) override;
         virtual void endDocumentFragment() override;
 
 

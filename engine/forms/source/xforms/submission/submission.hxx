@@ -24,7 +24,7 @@
 #include <comphelper/processfactory.hxx>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/Any.hxx>
-#include <com/sun/star/xml/dom/XDocumentFragment.hpp>
+#include <cpo/xml/dom/XDocumentFragment.hpp>
 
 #include <com/sun/star/ucb/XCommandEnvironment.hpp>
 #include <com/sun/star/ucb/XProgressHandler.hpp>
@@ -96,7 +96,7 @@ class CSubmission
 
 protected:
     INetURLObject m_aURLObj;
-    cpo::uno::Reference< css::xml::dom::XDocumentFragment > m_aFragment;
+    cpo::uno::Reference< cpo::xml::dom::XDocumentFragment > m_aFragment;
     cpo::uno::Reference< css::io::XInputStream >            m_aResultStream;
     cpo::uno::Reference< cpo::uno::XComponentContext >      m_xContext;
 
@@ -109,7 +109,7 @@ public:
         UNKNOWN_ERROR
     };
 
-    CSubmission(std::u16string_view aURL, cpo::uno::Reference< css::xml::dom::XDocumentFragment > aFragment)
+    CSubmission(std::u16string_view aURL, cpo::uno::Reference< cpo::xml::dom::XDocumentFragment > aFragment)
         : m_aURLObj(aURL)
         , m_aFragment(std::move(aFragment))
         , m_xContext(::comphelper::getProcessComponentContext())
@@ -121,7 +121,7 @@ public:
 
     virtual SubmissionResult submit(const cpo::uno::Reference< cpo::task::XInteractionHandler >& ) = 0;
 
-    SubmissionResult replace(std::u16string_view, const cpo::uno::Reference< css::xml::dom::XDocument >&, const cpo::uno::Reference< css::frame::XFrame>&);
+    SubmissionResult replace(std::u16string_view, const cpo::uno::Reference< cpo::xml::dom::XDocument >&, const cpo::uno::Reference< css::frame::XFrame>&);
 
 };
 

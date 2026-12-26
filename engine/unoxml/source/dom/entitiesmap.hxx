@@ -22,15 +22,15 @@
 #include <sal/types.h>
 
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XNamedNodeMap.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XNamedNodeMap.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
 namespace DOM
 {
     class CEntitiesMap
-        : public cppu::WeakImplHelper< css::xml::dom::XNamedNodeMap >
+        : public cppu::WeakImplHelper< cpo::xml::dom::XNamedNodeMap >
     {
     public:
         CEntitiesMap();
@@ -43,44 +43,44 @@ namespace DOM
         /**
         Retrieves a node specified by local name
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode >
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode >
             getNamedItem(const OUString& name) override;
 
         /**
         Retrieves a node specified by local name and namespace URI.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode > getNamedItemNS(
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > getNamedItemNS(
                 OUString const& namespaceURI, OUString const& localName) override;
 
         /**
         Returns the indexth item in the map.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode >
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode >
             item(sal_Int32 index) override;
 
         /**
         Removes a node specified by name.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode >
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode >
             removeNamedItem(OUString const& name) override;
 
         /**
         // Removes a node specified by local name and namespace URI.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode > removeNamedItemNS(
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode > removeNamedItemNS(
                 OUString const& namespaceURI, OUString const& localName) override;
 
         /**
         // Adds a node using its nodeName attribute.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode >
-            setNamedItem(cpo::uno::Reference< css::xml::dom::XNode > const& arg) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode >
+            setNamedItem(cpo::uno::Reference< cpo::xml::dom::XNode > const& arg) override;
 
         /**
         Adds a node using its namespaceURI and localName.
         */
-        virtual cpo::uno::Reference< css::xml::dom::XNode >
-            setNamedItemNS(cpo::uno::Reference< css::xml::dom::XNode > const& arg) override;
+        virtual cpo::uno::Reference< cpo::xml::dom::XNode >
+            setNamedItemNS(cpo::uno::Reference< cpo::xml::dom::XNode > const& arg) override;
     };
 }
 

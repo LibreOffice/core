@@ -27,10 +27,10 @@
 #include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/xml/sax/XFastParser.hpp>
 #include <com/sun/star/xml/sax/XFastTokenHandler.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/drawing/XDrawPage.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/graphic/XGraphicMapper.hpp>
 #include <oox/shape/ShapeContextHandler.hxx>
 #include <oox/drawingml/theme.hxx>
@@ -128,15 +128,15 @@ class OOXMLDocument final : public writerfilter::Reference<Stream>
 
     cpo::uno::Reference<css::frame::XModel> mxModel;
     rtl::Reference<SwFmDrawPage> mxDrawPage;
-    cpo::uno::Reference<css::xml::dom::XDocument> mxGlossaryDocDom;
+    cpo::uno::Reference<cpo::xml::dom::XDocument> mxGlossaryDocDom;
     cpo::uno::Sequence < cpo::uno::Sequence< css::beans::NamedValue > > mxGlossaryDomList;
     /// Stack of shape contexts, 1 element for VML, 1 element / nesting level for drawingML.
     std::stack< rtl::Reference<oox::shape::ShapeContextHandler> > maShapeContexts;
-    cpo::uno::Reference<css::xml::dom::XDocument> mxThemeDom;
-    cpo::uno::Sequence<cpo::uno::Reference<css::xml::dom::XDocument> > mxCustomXmlDomList;
-    cpo::uno::Sequence<cpo::uno::Reference<css::xml::dom::XDocument> > mxCustomXmlDomPropsList;
-    cpo::uno::Reference<css::xml::dom::XDocument> mxCustomXmlProsDom;
-    cpo::uno::Reference<css::xml::dom::XDocument> mxWebSettingsDom;
+    cpo::uno::Reference<cpo::xml::dom::XDocument> mxThemeDom;
+    cpo::uno::Sequence<cpo::uno::Reference<cpo::xml::dom::XDocument> > mxCustomXmlDomList;
+    cpo::uno::Sequence<cpo::uno::Reference<cpo::xml::dom::XDocument> > mxCustomXmlDomPropsList;
+    cpo::uno::Reference<cpo::xml::dom::XDocument> mxCustomXmlProsDom;
+    cpo::uno::Reference<cpo::xml::dom::XDocument> mxWebSettingsDom;
     cpo::uno::Reference<css::io::XInputStream> mxEmbeddings;
     cpo::uno::Sequence < css::beans::PropertyValue > mxEmbeddingsList;
     std::vector<css::beans::PropertyValue> m_aEmbeddings;
@@ -177,7 +177,7 @@ private:
                                            const writerfilter::Reference<Stream>::Pointer_t& pStream,
                                            sal_uInt32 nId);
 
-    cpo::uno::Reference<css::xml::dom::XDocument> importSubStream(OOXMLStream::StreamType_t nType);
+    cpo::uno::Reference<cpo::xml::dom::XDocument> importSubStream(OOXMLStream::StreamType_t nType);
 
     void importSubStreamRelations(const OOXMLStream::Pointer_t& pStream, OOXMLStream::StreamType_t nType);
 
@@ -300,11 +300,11 @@ public:
     void pushShapeContext();
     /// Pop context of a previously pushed drawingML shape.
     void popShapeContext();
-    const cpo::uno::Reference<css::xml::dom::XDocument>& getThemeDom() const;
-    const cpo::uno::Sequence<cpo::uno::Reference<css::xml::dom::XDocument> >& getCustomXmlDomList() const;
-    const cpo::uno::Sequence<cpo::uno::Reference<css::xml::dom::XDocument> >& getCustomXmlDomPropsList() const;
-    const cpo::uno::Reference<css::xml::dom::XDocument>& getWebSettingsDom() const;
-    const cpo::uno::Reference<css::xml::dom::XDocument>& getGlossaryDocDom() const;
+    const cpo::uno::Reference<cpo::xml::dom::XDocument>& getThemeDom() const;
+    const cpo::uno::Sequence<cpo::uno::Reference<cpo::xml::dom::XDocument> >& getCustomXmlDomList() const;
+    const cpo::uno::Sequence<cpo::uno::Reference<cpo::xml::dom::XDocument> >& getCustomXmlDomPropsList() const;
+    const cpo::uno::Reference<cpo::xml::dom::XDocument>& getWebSettingsDom() const;
+    const cpo::uno::Reference<cpo::xml::dom::XDocument>& getGlossaryDocDom() const;
     const cpo::uno::Sequence<cpo::uno::Sequence< css::beans::NamedValue> >&  getGlossaryDomList() const;
     const cpo::uno::Sequence<css::beans::PropertyValue >&  getEmbeddingsList() const;
 

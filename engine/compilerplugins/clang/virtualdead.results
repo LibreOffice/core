@@ -68,7 +68,7 @@ slideshow/source/engine/animationfactory.cxx:617
     void slideshow::internal::(anonymous namespace)::GenericAnimation::prefetch()
     empty
 unoxml/inc/node.hxx:137
-    _Bool DOM::CNode::IsChildTypeAllowed(const enum com::sun::star::xml::dom::NodeType,const enum com::sun::star::xml::dom::NodeType *const,)
+    _Bool DOM::CNode::IsChildTypeAllowed(const enum cpo::xml::dom::NodeType,const enum cpo::xml::dom::NodeType *const,)
     0
 vcl/inc/font/LogicalFontInstance.hxx:126
     void LogicalFontInstance::ImplInitHbFont(struct hb_font_t *,)

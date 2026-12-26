@@ -32,13 +32,13 @@
 #include "document.hxx"
 
 using namespace ::cpo::uno;
-using namespace css::xml::dom;
-using namespace css::xml::dom::events;
+using namespace cpo::xml::dom;
+using namespace cpo::xml::dom::events;
 namespace DOM { class CElementListImpl; }
 
 namespace DOM
 {
-    class WeakEventListener : public ::cppu::WeakImplHelper<css::xml::dom::events::XEventListener>
+    class WeakEventListener : public ::cppu::WeakImplHelper<cpo::xml::dom::events::XEventListener>
     {
     private:
         unotools::WeakReference<DOM::CElementListImpl> mxOwner;
@@ -49,7 +49,7 @@ namespace DOM
         {
         }
 
-        virtual void handleEvent(const cpo::uno::Reference<css::xml::dom::events::XEvent>& rEvent) override
+        virtual void handleEvent(const cpo::uno::Reference<cpo::xml::dom::events::XEvent>& rEvent) override
         {
             rtl::Reference<DOM::CElementListImpl> xOwner(mxOwner);
             if (xOwner)

@@ -35,9 +35,9 @@ namespace com::sun::star {
     namespace document { class XDocumentProperties; }
     namespace drawing { class XShape; }
     namespace io { class XOutputStream; }
-    namespace xml::dom { class XDocument; }
     namespace xml::sax { class XFastSAXSerializable; }
 }
+namespace cpo::xml::dom { class XDocument; }
 namespace cpo::uno { class XComponentContext; }
 
 namespace oox {
@@ -122,7 +122,7 @@ public:
         @return a non-empty reference to the XDocument, if the
         fragment could be imported.
      */
-    cpo::uno::Reference< css::xml::dom::XDocument> importFragment( const OUString& rFragmentPath );
+    cpo::uno::Reference< cpo::xml::dom::XDocument> importFragment( const OUString& rFragmentPath );
 
     /** Imports a fragment from an xml::dom::XDocument using the
         passed fragment handler

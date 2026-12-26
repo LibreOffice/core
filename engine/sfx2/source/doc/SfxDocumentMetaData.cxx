@@ -50,11 +50,11 @@
 #include <com/sun/star/xml/sax/Writer.hpp>
 #include <com/sun/star/xml/sax/Parser.hpp>
 #include <com/sun/star/xml/sax/XFastParser.hpp>
-#include <com/sun/star/xml/dom/DOMException.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/dom/XElement.hpp>
-#include <com/sun/star/xml/dom/DocumentBuilder.hpp>
-#include <com/sun/star/xml/dom/NodeType.hpp>
+#include <cpo/xml/dom/DOMException.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XElement.hpp>
+#include <cpo/xml/dom/DocumentBuilder.hpp>
+#include <cpo/xml/dom/NodeType.hpp>
 #include <cpo/xml/xpath/XPathAPI.hpp>
 #include <com/sun/star/util/Date.hpp>
 #include <com/sun/star/util/Time.hpp>
@@ -263,15 +263,15 @@ protected:
     /// flag
     bool m_isModified;
     /// meta-data DOM tree
-    cpo::uno::Reference< css::xml::dom::XDocument > m_xDoc;
+    cpo::uno::Reference< cpo::xml::dom::XDocument > m_xDoc;
     /// meta-data super node in the meta-data DOM tree
-    cpo::uno::Reference< css::xml::dom::XNode> m_xParent;
+    cpo::uno::Reference< cpo::xml::dom::XNode> m_xParent;
     /// standard meta data (single occurrence)
-    std::map< OUString, cpo::uno::Reference<css::xml::dom::XNode> >
+    std::map< OUString, cpo::uno::Reference<cpo::xml::dom::XNode> >
         m_meta;
     /// standard meta data (multiple occurrences)
     std::map< OUString,
-        std::vector<cpo::uno::Reference<css::xml::dom::XNode> > > m_metaList;
+        std::vector<cpo::uno::Reference<cpo::xml::dom::XNode> > > m_metaList;
     /// user-defined meta data (meta:user-defined) @ATTENTION may be null!
     cpo::uno::Reference<css::beans::XPropertyContainer> m_xUserDefined;
     // now for some meta-data attributes; these are not updated directly in the
@@ -286,7 +286,7 @@ protected:
     /// check if we are initialized properly
     void checkInit(std::unique_lock<std::mutex>& rGuard) const;
     /// initialize state from given DOM tree
-    void init(std::unique_lock<std::mutex>& rGuard, const cpo::uno::Reference<css::xml::dom::XDocument>& i_xDom);
+    void init(std::unique_lock<std::mutex>& rGuard, const cpo::uno::Reference<cpo::xml::dom::XDocument>& i_xDom);
     /// update element in DOM tree
     void updateElement(std::unique_lock<std::mutex>& rGuard,
         const OUString & i_name,
@@ -294,7 +294,7 @@ protected:
     /// update user-defined meta data and attributes in DOM tree
     void updateUserDefinedAndAttributes(std::unique_lock<std::mutex>& rGuard);
     /// create empty DOM tree (XDocument)
-    cpo::uno::Reference<css::xml::dom::XDocument> createDOM() const;
+    cpo::uno::Reference<cpo::xml::dom::XDocument> createDOM() const;
     /// extract base URL (necessary for converting relative links)
     cpo::uno::Reference<css::beans::XPropertySet> getURLProperties(
         std::unique_lock<std::mutex>& rGuard,
@@ -648,17 +648,17 @@ SfxDocumentMetaData::getURLProperties(
 // node _below_ the given node
 /// @throws cpo::uno::RuntimeException
 OUString
-getNodeText(const cpo::uno::Reference<css::xml::dom::XNode>& i_xNode)
+getNodeText(const cpo::uno::Reference<cpo::xml::dom::XNode>& i_xNode)
 {
     if (!i_xNode.is())
         throw cpo::uno::RuntimeException(u"SfxDocumentMetaData::getNodeText: argument is null"_ustr, i_xNode);
-    for (cpo::uno::Reference<css::xml::dom::XNode> c = i_xNode->getFirstChild();
+    for (cpo::uno::Reference<cpo::xml::dom::XNode> c = i_xNode->getFirstChild();
             c.is();
             c = c->getNextSibling()) {
-        if (c->getNodeType() == css::xml::dom::NodeType_TEXT_NODE) {
+        if (c->getNodeType() == cpo::xml::dom::NodeType_TEXT_NODE) {
             try {
                 return c->getNodeValue();
-            } catch (const css::xml::dom::DOMException &) { // too big?
+            } catch (const cpo::xml::dom::DOMException &) { // too big?
                 return OUString();
             }
         }
@@ -674,7 +674,7 @@ SfxDocumentMetaData::getMetaText(std::unique_lock<std::mutex>& rGuard, const cha
 
     const OUString name( OUString::createFromAscii(i_name) );
     assert(m_meta.find(name) != m_meta.end());
-    cpo::uno::Reference<css::xml::dom::XNode> xNode = m_meta.find(name)->second;
+    cpo::uno::Reference<cpo::xml::dom::XNode> xNode = m_meta.find(name)->second;
     return (xNode.is()) ? getNodeText(xNode) : OUString();
 }
 
@@ -686,7 +686,7 @@ SfxDocumentMetaData::setMetaText(std::unique_lock<std::mutex>& rGuard, const OUS
     checkInit(rGuard);
 
     assert(m_meta.find(name) != m_meta.end());
-    cpo::uno::Reference<css::xml::dom::XNode> xNode = m_meta.find(name)->second;
+    cpo::uno::Reference<cpo::xml::dom::XNode> xNode = m_meta.find(name)->second;
 
     try {
         if (i_rValue.isEmpty()) {
@@ -700,11 +700,11 @@ SfxDocumentMetaData::setMetaText(std::unique_lock<std::mutex>& rGuard, const OUS
             }
         } else {
             if (xNode.is()) { // update
-                for (cpo::uno::Reference<css::xml::dom::XNode> c =
+                for (cpo::uno::Reference<cpo::xml::dom::XNode> c =
                             xNode->getFirstChild();
                         c.is();
                         c = c->getNextSibling()) {
-                    if (c->getNodeType() == css::xml::dom::NodeType_TEXT_NODE) {
+                    if (c->getNodeType() == cpo::xml::dom::NodeType_TEXT_NODE) {
                         if (c->getNodeValue() != i_rValue) {
                             c->setNodeValue(i_rValue);
                             return true;
@@ -719,12 +719,12 @@ SfxDocumentMetaData::setMetaText(std::unique_lock<std::mutex>& rGuard, const OUS
                 m_xParent->appendChild(xNode);
                 m_meta[name] = xNode;
             }
-            cpo::uno::Reference<css::xml::dom::XNode> xTextNode(
+            cpo::uno::Reference<cpo::xml::dom::XNode> xTextNode(
                 m_xDoc->createTextNode(i_rValue), cpo::uno::UNO_QUERY_THROW);
             xNode->appendChild(xTextNode);
             return true;
         }
-    } catch (const css::xml::dom::DOMException &) {
+    } catch (const cpo::xml::dom::DOMException &) {
         cpo::uno::Any anyEx = cppu::getCaughtException();
         throw css::lang::WrappedTargetRuntimeException(
                 u"SfxDocumentMetaData::setMetaText: DOM exception"_ustr,
@@ -749,9 +749,9 @@ SfxDocumentMetaData::getMetaAttr(std::unique_lock<std::mutex>& /*rGuard*/, const
 //        throw (cpo::uno::RuntimeException)
 {
     assert(m_meta.find(name) != m_meta.end());
-    cpo::uno::Reference<css::xml::dom::XNode> xNode = m_meta.find(name)->second;
+    cpo::uno::Reference<cpo::xml::dom::XNode> xNode = m_meta.find(name)->second;
     if (xNode.is()) {
-        cpo::uno::Reference<css::xml::dom::XElement> xElem(xNode,
+        cpo::uno::Reference<cpo::xml::dom::XElement> xElem(xNode,
             cpo::uno::UNO_QUERY_THROW);
         return xElem->getAttributeNS(getNameSpace(i_attr),
                     getQualifier(i_attr).second);
@@ -767,7 +767,7 @@ SfxDocumentMetaData::getMetaList(std::unique_lock<std::mutex>& rGuard, const cha
     checkInit(rGuard);
     OUString name = OUString::createFromAscii(i_name);
     assert(m_metaList.find(name) != m_metaList.end());
-    std::vector<cpo::uno::Reference<css::xml::dom::XNode> > const & vec =
+    std::vector<cpo::uno::Reference<cpo::xml::dom::XNode> > const & vec =
         m_metaList.find(name)->second;
     cpo::uno::Sequence< OUString> ret(vec.size());
     std::transform(vec.begin(), vec.end(), ret.getArray(),
@@ -787,7 +787,7 @@ SfxDocumentMetaData::setMetaList(std::unique_lock<std::mutex>& rGuard, const OUS
 
     try {
         assert(m_metaList.find(name) != m_metaList.end());
-        std::vector<cpo::uno::Reference<css::xml::dom::XNode> > & vec =
+        std::vector<cpo::uno::Reference<cpo::xml::dom::XNode> > & vec =
             m_metaList[name];
 
         // if nothing changed, do nothing
@@ -796,7 +796,7 @@ SfxDocumentMetaData::setMetaList(std::unique_lock<std::mutex>& rGuard, const OUS
             if (static_cast<size_t>(i_rValue.getLength()) == vec.size()) {
                 bool isEqual(true);
                 for (sal_Int32 i = 0; i < i_rValue.getLength(); ++i) {
-                    cpo::uno::Reference<css::xml::dom::XNode> xNode(vec.at(i));
+                    cpo::uno::Reference<cpo::xml::dom::XNode> xNode(vec.at(i));
                     if (xNode.is()) {
                         OUString val = getNodeText(xNode);
                         if (val != i_rValue[i]) {
@@ -811,7 +811,7 @@ SfxDocumentMetaData::setMetaList(std::unique_lock<std::mutex>& rGuard, const OUS
 
         // remove old meta data nodes
         {
-            std::vector<cpo::uno::Reference<css::xml::dom::XNode> >
+            std::vector<cpo::uno::Reference<cpo::xml::dom::XNode> >
                 ::reverse_iterator it(vec.rbegin());
             try {
                 for ( ;it != vec.rend(); ++it)
@@ -830,12 +830,12 @@ SfxDocumentMetaData::setMetaList(std::unique_lock<std::mutex>& rGuard, const OUS
 
         // insert new meta data nodes into DOM tree
         for (sal_Int32 i = 0; i < i_rValue.getLength(); ++i) {
-            cpo::uno::Reference<css::xml::dom::XElement> xElem(
+            cpo::uno::Reference<cpo::xml::dom::XElement> xElem(
                 m_xDoc->createElementNS(getNameSpace(name), name),
                 cpo::uno::UNO_SET_THROW);
-            cpo::uno::Reference<css::xml::dom::XNode> xNode(xElem,
+            cpo::uno::Reference<cpo::xml::dom::XNode> xNode(xElem,
                 cpo::uno::UNO_QUERY_THROW);
-            cpo::uno::Reference<css::xml::dom::XNode> xTextNode(
+            cpo::uno::Reference<cpo::xml::dom::XNode> xTextNode(
                 m_xDoc->createTextNode(i_rValue[i]), cpo::uno::UNO_QUERY_THROW);
             // set attributes
             if (i_pAttrs != nullptr) {
@@ -851,7 +851,7 @@ SfxDocumentMetaData::setMetaList(std::unique_lock<std::mutex>& rGuard, const OUS
         }
 
         return true;
-    } catch (const css::xml::dom::DOMException &) {
+    } catch (const cpo::xml::dom::DOMException &) {
         cpo::uno::Any anyEx = cppu::getCaughtException();
         throw css::lang::WrappedTargetRuntimeException(
                 u"SfxDocumentMetaData::setMetaList: DOM exception"_ustr,
@@ -968,7 +968,7 @@ SfxDocumentMetaData::updateElement(std::unique_lock<std::mutex>& /*rGuard*/, con
 {
     try {
         // remove old element
-        cpo::uno::Reference<css::xml::dom::XNode> xNode =
+        cpo::uno::Reference<cpo::xml::dom::XNode> xNode =
             m_meta.find(name)->second;
         if (xNode.is()) {
             m_xParent->removeChild(xNode);
@@ -976,7 +976,7 @@ SfxDocumentMetaData::updateElement(std::unique_lock<std::mutex>& /*rGuard*/, con
         }
         // add new element
         if (nullptr != i_pAttrs) {
-            cpo::uno::Reference<css::xml::dom::XElement> xElem(
+            cpo::uno::Reference<cpo::xml::dom::XElement> xElem(
                 m_xDoc->createElementNS(getNameSpace(name), name),
                     cpo::uno::UNO_SET_THROW);
             xNode.set(xElem, cpo::uno::UNO_QUERY_THROW);
@@ -989,7 +989,7 @@ SfxDocumentMetaData::updateElement(std::unique_lock<std::mutex>& /*rGuard*/, con
             m_xParent->appendChild(xNode);
         }
         m_meta[name] = std::move(xNode);
-    } catch (const css::xml::dom::DOMException &) {
+    } catch (const cpo::xml::dom::DOMException &) {
         cpo::uno::Any anyEx = cppu::getCaughtException();
         throw css::lang::WrappedTargetRuntimeException(
                 u"SfxDocumentMetaData::updateElement: DOM exception"_ustr,
@@ -1053,11 +1053,11 @@ void SfxDocumentMetaData::updateUserDefinedAndAttributes(std::unique_lock<std::m
 }
 
 // create empty DOM tree (XDocument)
-cpo::uno::Reference<css::xml::dom::XDocument>
+cpo::uno::Reference<cpo::xml::dom::XDocument>
 SfxDocumentMetaData::createDOM() const // throw (cpo::uno::RuntimeException)
 {
-    cpo::uno::Reference<css::xml::dom::XDocumentBuilder> xBuilder( css::xml::dom::DocumentBuilder::create(m_xContext) );
-    cpo::uno::Reference<css::xml::dom::XDocument> xDoc = xBuilder->newDocument();
+    cpo::uno::Reference<cpo::xml::dom::XDocumentBuilder> xBuilder( cpo::xml::dom::DocumentBuilder::create(m_xContext) );
+    cpo::uno::Reference<cpo::xml::dom::XDocument> xDoc = xBuilder->newDocument();
     if (!xDoc.is())
         throw cpo::uno::RuntimeException(
                 u"SfxDocumentMetaData::createDOM: cannot create new document"_ustr,
@@ -1094,11 +1094,11 @@ void extractTagAndNamespaceUri(std::u16string_view aChildNodeName,
 }
 
 
-cpo::uno::Reference<css::xml::dom::XElement> getChildNodeByName(
-                const cpo::uno::Reference<css::xml::dom::XNode>& xNode,
+cpo::uno::Reference<cpo::xml::dom::XElement> getChildNodeByName(
+                const cpo::uno::Reference<cpo::xml::dom::XNode>& xNode,
                 std::u16string_view aChildNodeName)
 {
-    cpo::uno::Reference< css::xml::dom::XNodeList > xList = xNode->getChildNodes();
+    cpo::uno::Reference< cpo::xml::dom::XNodeList > xList = xNode->getChildNodes();
     if (!xList)
         return nullptr;
     std::u16string_view aTagName, aNamespaceURI;
@@ -1107,7 +1107,7 @@ cpo::uno::Reference<css::xml::dom::XElement> getChildNodeByName(
     const sal_Int32 nLength(xList->getLength());
     for (sal_Int32 a(0); a < nLength; a++)
     {
-        const cpo::uno::Reference< css::xml::dom::XElement > xChild(xList->item(a), cpo::uno::UNO_QUERY);
+        const cpo::uno::Reference< cpo::xml::dom::XElement > xChild(xList->item(a), cpo::uno::UNO_QUERY);
         if (xChild && xChild->getNodeName() == aTagName && aNamespaceURI == xChild->getNamespaceURI())
             return xChild;
     }
@@ -1115,20 +1115,20 @@ cpo::uno::Reference<css::xml::dom::XElement> getChildNodeByName(
 }
 
 
-std::vector<cpo::uno::Reference<css::xml::dom::XNode> > getChildNodeListByName(
-                const cpo::uno::Reference<css::xml::dom::XNode>& xNode,
+std::vector<cpo::uno::Reference<cpo::xml::dom::XNode> > getChildNodeListByName(
+                const cpo::uno::Reference<cpo::xml::dom::XNode>& xNode,
                 std::u16string_view aChildNodeName)
 {
-    cpo::uno::Reference< css::xml::dom::XNodeList > xList = xNode->getChildNodes();
+    cpo::uno::Reference< cpo::xml::dom::XNodeList > xList = xNode->getChildNodes();
     if (!xList)
         return {};
     std::u16string_view aTagName, aNamespaceURI;
     extractTagAndNamespaceUri(aChildNodeName, aTagName, aNamespaceURI);
-    std::vector<cpo::uno::Reference<css::xml::dom::XNode>> aList;
+    std::vector<cpo::uno::Reference<cpo::xml::dom::XNode>> aList;
     const sal_Int32 nLength(xList->getLength());
     for (sal_Int32 a(0); a < nLength; a++)
     {
-        const cpo::uno::Reference< css::xml::dom::XElement > xChild(xList->item(a), cpo::uno::UNO_QUERY);
+        const cpo::uno::Reference< cpo::xml::dom::XElement > xChild(xList->item(a), cpo::uno::UNO_QUERY);
         if (xChild && xChild->getNodeName() == aTagName && aNamespaceURI == xChild->getNamespaceURI())
             aList.push_back(xChild);
     }
@@ -1138,7 +1138,7 @@ std::vector<cpo::uno::Reference<css::xml::dom::XNode> > getChildNodeListByName(
 // initialize state from DOM tree
 void SfxDocumentMetaData::init(
         std::unique_lock<std::mutex>& g,
-        const cpo::uno::Reference<css::xml::dom::XDocument>& i_xDoc)
+        const cpo::uno::Reference<cpo::xml::dom::XDocument>& i_xDoc)
 {
     if (!i_xDoc.is())
         throw cpo::uno::RuntimeException(u"SfxDocumentMetaData::init: no DOM tree given"_ustr, *this);
@@ -1150,11 +1150,11 @@ void SfxDocumentMetaData::init(
     // NB: we do not handle the single-XML-file ODF variant, which would
     //     have the root element office:document.
     //     The root of such documents must be converted in the importer!
-    cpo::uno::Reference<css::xml::dom::XNode> xDocNode(
+    cpo::uno::Reference<cpo::xml::dom::XNode> xDocNode(
         m_xDoc, cpo::uno::UNO_QUERY_THROW);
     m_xParent.clear();
     try {
-        cpo::uno::Reference<css::xml::dom::XNode> xChild = getChildNodeByName(xDocNode, u"office:document-meta");
+        cpo::uno::Reference<cpo::xml::dom::XNode> xChild = getChildNodeByName(xDocNode, u"office:document-meta");
         if (xChild)
             m_xParent = getChildNodeByName(xChild, u"office:meta");
     } catch (const cpo::uno::Exception &) {
@@ -1163,11 +1163,11 @@ void SfxDocumentMetaData::init(
     if (!m_xParent.is()) {
         // all this create/append stuff may throw DOMException
         try {
-            cpo::uno::Reference<css::xml::dom::XElement> xRElem;
-            cpo::uno::Reference<css::xml::dom::XNode> xNode(
+            cpo::uno::Reference<cpo::xml::dom::XElement> xRElem;
+            cpo::uno::Reference<cpo::xml::dom::XNode> xNode(
                 i_xDoc->getFirstChild());
             while (xNode.is()) {
-                if (css::xml::dom::NodeType_ELEMENT_NODE ==xNode->getNodeType())
+                if (cpo::xml::dom::NodeType_ELEMENT_NODE ==xNode->getNodeType())
                 {
                     if ( xNode->getNamespaceURI() == s_nsODF && xNode->getLocalName() == "document-meta" )
                     {
@@ -1189,18 +1189,18 @@ void SfxDocumentMetaData::init(
             if (!xRElem.is()) {
                 xRElem = i_xDoc->createElementNS(
                     s_nsODF, u"office:document-meta"_ustr);
-                cpo::uno::Reference<css::xml::dom::XNode> xRNode(xRElem,
+                cpo::uno::Reference<cpo::xml::dom::XNode> xRNode(xRElem,
                     cpo::uno::UNO_QUERY_THROW);
                 i_xDoc->appendChild(xRNode);
             }
             xRElem->setAttributeNS(s_nsODF, u"office:version"_ustr, u"1.0"_ustr);
             // does not exist, otherwise m_xParent would not be null
-            cpo::uno::Reference<css::xml::dom::XNode> xParent (
+            cpo::uno::Reference<cpo::xml::dom::XNode> xParent (
                 i_xDoc->createElementNS(s_nsODF, u"office:meta"_ustr),
                 cpo::uno::UNO_QUERY_THROW);
             xRElem->appendChild(xParent);
             m_xParent = std::move(xParent);
-        } catch (const css::xml::dom::DOMException &) {
+        } catch (const cpo::xml::dom::DOMException &) {
             cpo::uno::Any anyEx = cppu::getCaughtException();
             throw css::lang::WrappedTargetRuntimeException(
                     u"SfxDocumentMetaData::init: DOM exception"_ustr,
@@ -1243,7 +1243,7 @@ void SfxDocumentMetaData::init(
         getMetaAttr(g, u"meta:hyperlink-behaviour"_ustr, u"office:target-frame-name"_ustr);
 
 
-    std::vector<cpo::uno::Reference<css::xml::dom::XNode> > & vec =
+    std::vector<cpo::uno::Reference<cpo::xml::dom::XNode> > & vec =
         m_metaList[u"meta:user-defined"_ustr];
     m_xUserDefined.clear(); // #i105826#: reset (may be re-initialization)
     if ( !vec.empty() )
@@ -1254,7 +1254,7 @@ void SfxDocumentMetaData::init(
     // user-defined meta data: initialize PropertySet from DOM nodes
     for (auto const& elem : vec)
     {
-        cpo::uno::Reference<css::xml::dom::XElement> xElem(elem,
+        cpo::uno::Reference<cpo::xml::dom::XElement> xElem(elem,
             cpo::uno::UNO_QUERY_THROW);
         cpo::uno::Any any;
         OUString name = xElem->getAttributeNS(s_nsODFMeta, u"name"_ustr);
@@ -2139,7 +2139,7 @@ void SfxDocumentMetaData::initialize( const cpo::uno::Sequence< cpo::uno::Any > 
     // NB: links in document must be absolute
 
     std::unique_lock g(m_aMutex);
-    cpo::uno::Reference<css::xml::dom::XDocument> xDoc;
+    cpo::uno::Reference<cpo::xml::dom::XDocument> xDoc;
 
     for (sal_Int32 i = 0; i < aArguments.getLength(); ++i) {
         const cpo::uno::Any& any = aArguments[i];
@@ -2173,13 +2173,13 @@ SfxDocumentMetaData::createClone()
     rtl::Reference<SfxDocumentMetaData> pNew = createMe(m_xContext);
 
     // NB: do not copy the modification listeners, only DOM
-    cpo::uno::Reference<css::xml::dom::XDocument> xDoc = createDOM();
+    cpo::uno::Reference<cpo::xml::dom::XDocument> xDoc = createDOM();
     try {
         updateUserDefinedAndAttributes(g);
         // deep copy of root node
-        cpo::uno::Reference<css::xml::dom::XNode> xRoot(
+        cpo::uno::Reference<cpo::xml::dom::XNode> xRoot(
             m_xDoc->getDocumentElement(), cpo::uno::UNO_QUERY_THROW);
-        cpo::uno::Reference<css::xml::dom::XNode> xRootNew(
+        cpo::uno::Reference<cpo::xml::dom::XNode> xRootNew(
             xDoc->importNode(xRoot, true));
         xDoc->appendChild(xRootNew);
         g.unlock();

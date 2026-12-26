@@ -22,7 +22,7 @@
 #include <cppuhelper/implbase.hxx>
 #include <cpo/uno/Reference.h>
 #include <com/sun/star/xforms/XFormsEvent.hpp>
-#include <com/sun/star/xml/dom/events/XEventTarget.hpp>
+#include <cpo/xml/dom/events/XEventTarget.hpp>
 
 namespace com::sun::star::xforms {
 
@@ -37,9 +37,9 @@ class XFormsEventConcrete : public cppu::WeakImplHelper< XFormsEvent > {
         }
 
         virtual OUString getType() override;
-        virtual cpo::uno::Reference< css::xml::dom::events::XEventTarget > getTarget() override;
-        virtual cpo::uno::Reference< css::xml::dom::events::XEventTarget > getCurrentTarget() override;
-        virtual css::xml::dom::events::PhaseType getEventPhase() override;
+        virtual cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > getTarget() override;
+        virtual cpo::uno::Reference< cpo::xml::dom::events::XEventTarget > getCurrentTarget() override;
+        virtual cpo::xml::dom::events::PhaseType getEventPhase() override;
         virtual bool getBubbles() override;
         virtual bool getCancelable() override;
         virtual css::util::Time getTimeStamp() override;

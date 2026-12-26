@@ -44,8 +44,8 @@
 #include <com/sun/star/style/ParagraphAdjust.hpp>
 #include <com/sun/star/xforms/XFormsSupplier.hpp>
 #include <com/sun/star/xforms/XModel.hpp>
-#include <com/sun/star/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
 
 #include <comphelper/classids.hxx>
 #include <comphelper/configuration.hxx>
@@ -473,7 +473,7 @@ namespace
 /// The text of the name element in the default instance of an XForms model.
 OUString getInstanceName(const uno::Reference<xforms::XModel>& xModel)
 {
-    uno::Reference<xml::dom::XNodeList> xNames
+    uno::Reference<cpo::xml::dom::XNodeList> xNames
         = xModel->getDefaultInstance()->getElementsByTagName(u"name"_ustr);
     return xNames->item(0)->getFirstChild()->getNodeValue();
 }

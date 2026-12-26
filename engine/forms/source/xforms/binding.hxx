@@ -27,7 +27,7 @@
 #include <com/sun/star/form/validation/XValidator.hpp>
 #include <com/sun/star/util/XModifyBroadcaster.hpp>
 #include <com/sun/star/container/XNamed.hpp>
-#include <com/sun/star/xml/dom/events/XEventListener.hpp>
+#include <cpo/xml/dom/events/XEventListener.hpp>
 #include <com/sun/star/lang/XUnoTunnel.hpp>
 #include <com/sun/star/util/XCloneable.hpp>
 
@@ -45,15 +45,13 @@ namespace xforms
     class EvaluationContext;
 }
 namespace com::sun::star {
-    namespace xml {
-        namespace dom
-        {
-            class XNode;
-            class XNodeList;
-        }
-    }
     namespace container { class XNameContainer; }
     namespace xforms { class XModel; }
+}
+namespace cpo::xml::dom
+{
+    class XNode;
+    class XNodeList;
 }
 namespace cpo::xsd { class XDataType; }
 
@@ -78,7 +76,7 @@ typedef cppu::ImplInheritanceHelper<
     css::form::validation::XValidator,
     css::util::XModifyBroadcaster,
     css::container::XNamed,
-    css::xml::dom::events::XEventListener,
+    cpo::xml::dom::events::XEventListener,
     css::lang::XUnoTunnel,
     css::util::XCloneable
 > Binding_t;
@@ -136,7 +134,7 @@ private:
     XValidityConstraintListeners_t maValidityListeners;
 
     /// nodes on which we are listening for events
-    std::vector<cpo::uno::Reference<css::xml::dom::XNode> > maEventNodes;
+    std::vector<cpo::uno::Reference<cpo::xml::dom::XNode> > maEventNodes;
 
     /// the current MIP object for the first node we are bound to
     MIP maMIP;
@@ -228,7 +226,7 @@ public:
     std::vector<xforms::EvaluationContext> getMIPEvaluationContexts();
 
     /// get nodeset the bind is bound to
-    cpo::uno::Reference<css::xml::dom::XNodeList> getXNodeList();
+    cpo::uno::Reference<cpo::xml::dom::XNodeList> getXNodeList();
 
     /// heuristically determine whether this binding is simple binding
     /// (here: simple binding == does not depend on other parts of the
@@ -303,7 +301,7 @@ private:
     void clear();
 
     /// distribute MIPs from current node recursively to children
-    void distributeMIP( const cpo::uno::Reference<css::xml::dom::XNode> &rxNode );
+    void distributeMIP( const cpo::uno::Reference<cpo::xml::dom::XNode> &rxNode );
 
     /// implement get*Namespaces()
     cpo::uno::Reference<css::container::XNameContainer> _getNamespaces() const;
@@ -384,7 +382,7 @@ public:
 
 
     virtual void handleEvent(
-        const cpo::uno::Reference<css::xml::dom::events::XEvent>& xEvent ) override;
+        const cpo::uno::Reference<cpo::xml::dom::events::XEvent>& xEvent ) override;
 
 
     // XUnoTunnel

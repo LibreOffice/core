@@ -29,8 +29,8 @@
 
 #include <com/sun/star/ucb/ContentCreationException.hpp>
 #include <com/sun/star/ucb/XSimpleFileAccess.hpp>
-#include <com/sun/star/xml/dom/DOMException.hpp>
-#include <com/sun/star/xml/dom/XDocumentBuilder.hpp>
+#include <cpo/xml/dom/DOMException.hpp>
+#include <cpo/xml/dom/XDocumentBuilder.hpp>
 #include <com/sun/star/xml/sax/FastToken.hpp>
 #include <com/sun/star/xml/sax/XSAXSerializable.hpp>
 #include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
@@ -38,7 +38,7 @@
 #include <cpo/xml/xpath/XPathAPI.hpp>
 #include <cpo/xml/xpath/XPathException.hpp>
 #include <cpo/xml/xpath/XPathObjectType.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
 
 using namespace ::comphelper;
 using namespace ::com::sun::star;
@@ -46,7 +46,7 @@ using namespace ::com::sun::star::xml;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::cpo::xml;
-using com::sun::star::xml::dom::XDocumentBuilder;
+using cpo::xml::dom::XDocumentBuilder;
 
 namespace
 {
@@ -218,7 +218,7 @@ public:
         test::BootstrapFixture::setUp();
 
         mxErrHandler.set( new ErrorHandler() );
-        uno::Reference<XDocumentBuilder> xDB( getMultiServiceFactory()->createInstance(u"com.sun.star.xml.dom.DocumentBuilder"_ustr), uno::UNO_QUERY_THROW );
+        uno::Reference<XDocumentBuilder> xDB( getMultiServiceFactory()->createInstance(u"cpo.xml.dom.DocumentBuilder"_ustr), uno::UNO_QUERY_THROW );
         mxDomBuilder.set( xDB );
         mxValidInStream.set( new SequenceInputStream(cpo::uno::Sequence<sal_Int8>(reinterpret_cast<sal_Int8 const *>(validTestFile), std::size(validTestFile) - 1)) );
         mxWarningInStream.set( new SequenceInputStream(cpo::uno::Sequence<sal_Int8>(reinterpret_cast<sal_Int8 const *>(warningTestFile), std::size(warningTestFile) - 1)) );

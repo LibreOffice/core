@@ -20,8 +20,8 @@
 #include <mouseevent.hxx>
 
 using namespace ::cpo::uno;
-using namespace css::xml::dom::events;
-using namespace css::xml::dom::views;
+using namespace cpo::xml::dom::events;
+using namespace cpo::xml::dom::views;
 
 namespace DOM::events
 {

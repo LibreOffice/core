@@ -47,8 +47,8 @@
 #include <unotools/streamwrap.hxx>
 #include <com/sun/star/xml/sax/XSAXSerializable.hpp>
 #include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/dom/XElement.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/XElement.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
 #include <comphelper/diagnose_ex.hxx>
 #include <officecfg/Office/Common.hxx>
 #include <set>
@@ -1163,7 +1163,7 @@ const std::shared_ptr<::oox::drawingml::Theme>& DiagramHelper_oox::getOrCreateTh
     if (hasDiagramData() && (ForceThemePtrRecreation() || !mpDiagramThemePtr))
     {
         // get the originally imported dom::XDocument
-        const uno::Reference<xml::dom::XDocument>& xThemeDocument(
+        const uno::Reference<cpo::xml::dom::XDocument>& xThemeDocument(
             mpDiagramPtr->getData()->getThemeDocument());
 
         if (xThemeDocument)
@@ -1178,7 +1178,7 @@ const std::shared_ptr<::oox::drawingml::Theme>& DiagramHelper_oox::getOrCreateTh
             // import Theme ModelData
             rxFilter->importFragment(
                 new ThemeFragmentHandler(*rxFilter, OUString(), *mpDiagramThemePtr, *pTheme),
-                uno::Reference<xml::sax::XFastSAXSerializable>(xThemeDocument,
+                uno::Reference<css::xml::sax::XFastSAXSerializable>(xThemeDocument,
                                                                uno::UNO_QUERY_THROW));
         }
     }
@@ -1263,15 +1263,15 @@ bool DiagramHelper_oox::isTextNodeModelID(const OUString& rModelID) const
 namespace
 {
 // the DomTree written to a string, as it goes into an ODF document
-OUString serializeDomTree(const uno::Reference<xml::dom::XDocument>& rDomTree)
+OUString serializeDomTree(const uno::Reference<cpo::xml::dom::XDocument>& rDomTree)
 {
     SvMemoryStream aStream(1024, 1024);
     rtl::Reference<utl::OStreamWrapper> pStreamWrapper = new utl::OStreamWrapper(aStream);
-    uno::Reference<xml::sax::XSAXSerializable> serializer(rDomTree, uno::UNO_QUERY);
-    uno::Reference<xml::sax::XWriter> writer
-        = xml::sax::Writer::create(comphelper::getProcessComponentContext());
+    uno::Reference<css::xml::sax::XSAXSerializable> serializer(rDomTree, uno::UNO_QUERY);
+    uno::Reference<css::xml::sax::XWriter> writer
+        = css::xml::sax::Writer::create(comphelper::getProcessComponentContext());
     writer->setOutputStream(pStreamWrapper->getOutputStream());
-    serializer->serialize(uno::Reference<xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
+    serializer->serialize(uno::Reference<css::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
                           cpo::uno::Sequence<beans::StringPair>());
     return OUString(static_cast<const char*>(aStream.GetData()), aStream.TellEnd(),
                     RTL_TEXTENCODING_UTF8);
@@ -1279,17 +1279,17 @@ OUString serializeDomTree(const uno::Reference<xml::dom::XDocument>& rDomTree)
 
 // The style labels a Diagram may use: those its layout gives a layout node, in every branch so
 // that a node added later finds its label, and those the presentation points of its data name.
-std::set<OUString> usedStyleLabels(const uno::Reference<xml::dom::XDocument>& rLayout,
+std::set<OUString> usedStyleLabels(const uno::Reference<cpo::xml::dom::XDocument>& rLayout,
                                    const svx::diagram::DiagramData_svx& rData)
 {
     std::set<OUString> aLabels;
     if (rLayout)
     {
-        const uno::Reference<xml::dom::XNodeList> xNodes(
+        const uno::Reference<cpo::xml::dom::XNodeList> xNodes(
             rLayout->getElementsByTagNameNS(u"*"_ustr, u"layoutNode"_ustr));
         for (sal_Int32 n = 0; xNodes && n < xNodes->getLength(); ++n)
         {
-            const uno::Reference<xml::dom::XElement> xNode(xNodes->item(n), uno::UNO_QUERY);
+            const uno::Reference<cpo::xml::dom::XElement> xNode(xNodes->item(n), uno::UNO_QUERY);
             if (xNode && xNode->hasAttribute(u"styleLbl"_ustr))
                 aLabels.insert(xNode->getAttribute(u"styleLbl"_ustr));
         }
@@ -1302,27 +1302,27 @@ std::set<OUString> usedStyleLabels(const uno::Reference<xml::dom::XDocument>& rL
 
 // rDomTree, a colour list or a quick style, written with only the style labels in rLabels and
 // the rest of it as it is; the whole of it where the copy cannot be made
-OUString keepStyleLabels(const uno::Reference<xml::dom::XDocument>& rDomTree,
+OUString keepStyleLabels(const uno::Reference<cpo::xml::dom::XDocument>& rDomTree,
                          const std::set<OUString>& rLabels)
 {
     try
     {
-        const uno::Reference<xml::dom::XDocument> xCopy(rDomTree->cloneNode(true),
+        const uno::Reference<cpo::xml::dom::XDocument> xCopy(rDomTree->cloneNode(true),
                                                         uno::UNO_QUERY);
-        const uno::Reference<xml::dom::XElement> xRoot(
-            xCopy ? xCopy->getDocumentElement() : uno::Reference<xml::dom::XElement>());
+        const uno::Reference<cpo::xml::dom::XElement> xRoot(
+            xCopy ? xCopy->getDocumentElement() : uno::Reference<cpo::xml::dom::XElement>());
         if (xRoot)
         {
-            std::vector<uno::Reference<xml::dom::XNode>> aUnused;
-            for (uno::Reference<xml::dom::XNode> xChild(xRoot->getFirstChild()); xChild;
+            std::vector<uno::Reference<cpo::xml::dom::XNode>> aUnused;
+            for (uno::Reference<cpo::xml::dom::XNode> xChild(xRoot->getFirstChild()); xChild;
                  xChild = xChild->getNextSibling())
             {
-                const uno::Reference<xml::dom::XElement> xLabel(xChild, uno::UNO_QUERY);
+                const uno::Reference<cpo::xml::dom::XElement> xLabel(xChild, uno::UNO_QUERY);
                 if (xLabel && xLabel->getLocalName() == "styleLbl"
                     && !rLabels.count(xLabel->getAttribute(u"name"_ustr)))
                     aUnused.push_back(xChild);
             }
-            for (const uno::Reference<xml::dom::XNode>& rUnused : aUnused)
+            for (const uno::Reference<cpo::xml::dom::XNode>& rUnused : aUnused)
                 xRoot->removeChild(rUnused);
             return serializeDomTree(xCopy);
         }
@@ -1376,7 +1376,7 @@ OUString DiagramHelper_oox::getDiagramModelData(svx::diagram::DomMapFlag aId) co
     }
 
     // get DomTree
-    uno::Reference<xml::dom::XDocument> aDomTree;
+    uno::Reference<cpo::xml::dom::XDocument> aDomTree;
     getOOXDomValue(aId) >>= aDomTree;
 
     if (aDomTree)
@@ -1387,7 +1387,7 @@ OUString DiagramHelper_oox::getDiagramModelData(svx::diagram::DomMapFlag aId) co
              || svx::diagram::DomMapFlag::OOXStyle == aId)
             && officecfg::Office::Common::Save::ODF::ReduceDiagramStyleData::get())
         {
-            uno::Reference<xml::dom::XDocument> aLayout;
+            uno::Reference<cpo::xml::dom::XDocument> aLayout;
             getOOXDomValue(svx::diagram::DomMapFlag::OOXLayout) >>= aLayout;
             const std::set<OUString> aLabels(usedStyleLabels(aLayout, *mpDiagramPtr->getData()));
             if (!aLabels.empty())

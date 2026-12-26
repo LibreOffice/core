@@ -26,7 +26,7 @@
 
 #include <cpo/uno/Reference.hxx>
 #include <oox/core/filterbase.hxx>
-#include <com/sun/star/xml/dom/XDocument.hpp>
+#include <cpo/xml/dom/XDocument.hpp>
 #include <oox/core/xmlfilterbase.hxx>
 #include <oox/drawingml/drawingmltypes.hxx>
 #include <oox/ppt/slidepersist.hxx>
@@ -86,7 +86,7 @@ private:
     /** Keeps a part of the document as it was read, under the given name in the document grab bag.
         The part is kept when its root element is in the transitional namespace with the given id. */
     void keepFragmentInGrabBag(const OUString& rGrabBagKey,
-                               const cpo::uno::Reference<css::xml::dom::XDocument>& xDocument,
+                               const cpo::uno::Reference<cpo::xml::dom::XDocument>& xDocument,
                                sal_Int32 nNamespaceId);
 
     /** Keeps the view settings part of the document without the slide list of the outline view.

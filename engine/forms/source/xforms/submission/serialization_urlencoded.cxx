@@ -20,10 +20,10 @@
 
 #include <com/sun/star/io/Pipe.hpp>
 #include <cpo/xml/xpath/XPathObjectType.hpp>
-#include <com/sun/star/xml/dom/XNode.hpp>
-#include <com/sun/star/xml/dom/XText.hpp>
-#include <com/sun/star/xml/dom/XNodeList.hpp>
-#include <com/sun/star/xml/dom/NodeType.hpp>
+#include <cpo/xml/dom/XNode.hpp>
+#include <cpo/xml/dom/XText.hpp>
+#include <cpo/xml/dom/XNodeList.hpp>
+#include <cpo/xml/dom/NodeType.hpp>
 #include <rtl/character.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <rtl/strbuf.hxx>
@@ -35,7 +35,7 @@
 
 using namespace ::cpo::uno;
 using namespace css::io;
-using namespace css::xml::dom;
+using namespace cpo::xml::dom;
 using namespace ::cpo::uno;
 
 CSerializationURLEncoded::CSerializationURLEncoded()
@@ -163,7 +163,7 @@ void CSerializationURLEncoded::serialize()
 
     // output stream to the pipe buffer
 
-    cpo::uno::Reference< css::xml::dom::XNode > cur = m_aFragment->getFirstChild();
+    cpo::uno::Reference< cpo::xml::dom::XNode > cur = m_aFragment->getFirstChild();
     while (cur.is())
     {
         serialize_node(cur);
