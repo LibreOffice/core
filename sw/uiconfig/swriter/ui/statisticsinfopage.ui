@@ -126,7 +126,7 @@
         <property name="visible">True</property>
         <property name="can-focus">False</property>
         <property name="halign">end</property>
-        <property name="label" translatable="yes" context="statisticsinfopage|lineft">Lines:</property>
+        <property name="label" translatable="yes" context="statisticsinfopage|lineft">Lines of text:</property>
         <property name="use-underline">True</property>
         <property name="mnemonic-widget">nolines</property>
       </object>
