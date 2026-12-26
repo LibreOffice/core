@@ -14,6 +14,8 @@
 
 #include "sdmodeltestbase.hxx"
 #include <tools/color.hxx>
+#include <tools/hostfilter.hxx>
+#include <tools/urlobj.hxx>
 
 #include <editeng/eeitem.hxx>
 #include <editeng/editobj.hxx>
@@ -44,6 +46,7 @@
 #include <svx/svdoutl.hxx>
 #include <svx/sdrhittesthelper.hxx>
 #include <svx/svdpage.hxx>
+#include <osl/file.hxx>
 #include <sot/exchange.hxx>
 #include <animations/animationnodehelper.hxx>
 
@@ -90,6 +93,7 @@
 #include <comphelper/graphicmimetype.hxx>
 #include <comphelper/compbase.hxx>
 #include <comphelper/processfactory.hxx>
+#include <comphelper/scopeguard.hxx>
 #include <sfx2/linkmgr.hxx>
 #include <vcl/BitmapReadAccess.hxx>
 #include <vcl/dibtools.hxx>
@@ -3334,6 +3338,46 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testSvgLinkedPictureWaitsForLinkUpdates)
     // Once link updates are allowed, the picture is shown.
     getSdDocShell()->getEmbeddedObjectContainer().setUserAllowsLinkUpdate(true);
     pLinkManager->UpdateAllLinks(false, OUString());
+    assertXPath(dumpSvgShape(*getSvgShape(*pDoc)), "//bitmap", 1);
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTest2, testSvgLinkedPictureInJailHasNoLink)
+{
+    // Given a server that keeps the documents in a jail:
+    comphelper::ScopeGuard aReset([] { HostFilter::resetAllowedExtRefPaths(); });
+    HostFilter::setAllowedExtRefPaths("");
+
+    // When opening an SVG that refers to a picture beside it:
+    createSdDrawDoc("svg/linked-picture.svg");
+    SdDrawDocument* pDoc = getSdDocShell()->GetDoc();
+
+    // Then the picture is not offered as a link, and is not shown when link updates are allowed:
+    CPPUNIT_ASSERT(pDoc->GetLinkManager()->GetLinks().empty());
+    getSdDocShell()->AllowLinkUpdate();
+    assertXPath(dumpSvgShape(*getSvgShape(*pDoc)), "//bitmap", 0);
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTest2, testSvgLinkedPictureOfWorkingCopy)
+{
+    // Given an SVG loaded from a working copy somewhere else, as an app with an active Kit does:
+    comphelper::COKit::setActive(true);
+    const OUString aOriginalURL = createFileURL(u"svg/linked-picture.svg");
+    utl::TempFileNamed aCopy(u"", true, u".svg"); // the extension makes it open in Draw
+    aCopy.EnableKillingFile();
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None, osl::File::copy(aOriginalURL, aCopy.GetURL()));
+    const OUString aWorkingURL
+        = INetURLObject(aCopy.GetURL()).GetMainURL(INetURLObject::DecodeMechanism::NONE);
+    comphelper::ScopeGuard aClear(
+        [&aWorkingURL] { comphelper::COKit::clearOriginalDocumentUrl(aWorkingURL); });
+    comphelper::COKit::setOriginalDocumentUrl(aWorkingURL, aOriginalURL);
+
+    // When opening the copy:
+    loadFromURL(aCopy.GetURL());
+    SdDrawDocument* pDoc = getSdDocShell()->GetDoc();
+
+    // Then the picture beside the original is offered, and is shown when link updates are allowed:
+    CPPUNIT_ASSERT_EQUAL(size_t(1), pDoc->GetLinkManager()->GetLinks().size());
+    getSdDocShell()->AllowLinkUpdate();
     assertXPath(dumpSvgShape(*getSvgShape(*pDoc)), "//bitmap", 1);
 }
 

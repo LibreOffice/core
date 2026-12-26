@@ -13,6 +13,7 @@
 #include <test/bootstrapfixture.hxx>
 #include <test/xmltesttools.hxx>
 
+#include <comphelper/scopeguard.hxx>
 #include <comphelper/seqstream.hxx>
 #include <comphelper/string.hxx>
 
@@ -22,6 +23,8 @@
 #include <drawinglayer/primitive2d/Tools.hxx>
 #include <drawinglayer/tools/primitive2dxmldump.hxx>
 #include <drawinglayer/primitive2d/Primitive2DContainer.hxx>
+
+#include <tools/hostfilter.hxx>
 
 #include <memory>
 #include <string_view>
@@ -435,6 +438,53 @@ CPPUNIT_TEST_FIXTURE(Test, testOutsidePicturesListedWithoutOpening)
         sal_Int32(0),
         xSvgParser->getExternalImageUrls(new comphelper::SequenceInputStream(aData), OUString())
             .getLength());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testForbiddenExternalImageUrls)
+{
+    // Given a server that allows one host, and no files:
+    comphelper::ScopeGuard aReset([] {
+        HostFilter::setAllowedHosts(nullptr);
+        HostFilter::resetAllowedExtRefPaths();
+    });
+    HostFilter::setAllowedHosts("allowed\\.example");
+    HostFilter::setAllowedExtRefPaths("");
+
+    // When listing the outside pictures of an SVG:
+    static constexpr OString aSvg
+        = "<svg xmlns=\"http://www.w3.org/2000/svg\""
+          " xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"200\" height=\"200\">"
+          "<image width=\"10\" height=\"10\" xlink:href=\"beside.png\"/>"
+          "<image width=\"10\" height=\"10\" xlink:href=\"https://other.example/a.png\"/>"
+          "<image width=\"10\" height=\"10\" xlink:href=\"https://allowed.example/a.png\"/>"
+          "</svg>"_ostr;
+    const Reference<XSvgParser> xSvgParser = SvgTools::create(m_xContext);
+    Sequence<sal_Int8> aData(reinterpret_cast<const sal_Int8*>(aSvg.getStr()), aSvg.getLength());
+    const Sequence<OUString> aUrls = xSvgParser->getExternalImageUrls(
+        new comphelper::SequenceInputStream(aData), u"file:///tmp/picture.svg"_ustr);
+
+    // Then only the picture on the allowed host is listed:
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aUrls.getLength());
+    CPPUNIT_ASSERT_EQUAL(u"https://allowed.example/a.png"_ustr, aUrls[0]);
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testForbiddenExternalImageIsNotDrawn)
+{
+    // Given an SVG with a location, and a picture beside it:
+    const OUString aLocation = m_directories.getURLFromSrc(u"/svgio/qa/cppunit/data/");
+    static constexpr OString aSvg
+        = "<svg xmlns=\"http://www.w3.org/2000/svg\""
+          " xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"200\" height=\"200\">"
+          "<rect width=\"200\" height=\"200\" fill=\"#00cc00\"/>"
+          "<image width=\"10\" height=\"10\" xlink:href=\"externalImage.png\"/></svg>"_ostr;
+    assertXPath(dumpAndParseSvgText(aSvg, aLocation), "//bitmap", 1);
+
+    // When no files are allowed:
+    comphelper::ScopeGuard aReset([] { HostFilter::resetAllowedExtRefPaths(); });
+    HostFilter::setAllowedExtRefPaths("");
+
+    // Then the picture is not drawn:
+    assertXPath(dumpAndParseSvgText(aSvg, aLocation), "//bitmap", 0);
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf87309)

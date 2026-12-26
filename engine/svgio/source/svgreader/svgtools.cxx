@@ -21,8 +21,8 @@
 #include <sal/log.hxx>
 #include <rtl/uri.hxx>
 #include <tools/color.hxx>
+#include <tools/hostfilter.hxx>
 #include <rtl/character.hxx>
-#include <tools/urlobj.hxx>
 #include <unotools/securityoptions.hxx>
 #include <rtl/math.hxx>
 #include <o3tl/numeric.hxx>
@@ -1386,9 +1386,9 @@ namespace svgio::svgreader
             if (aAbsoluteUrl.isEmpty() || aAbsoluteUrl == rDocumentPath)
                 return OUString();
 
-            if (INetURLObject(aAbsoluteUrl).IsExoticProtocol())
+            if (HostFilter::isUrlForbidden(aAbsoluteUrl))
             {
-                SAL_WARN("svg", "ignore exotic protocol: " << rUrl);
+                SAL_WARN("svg", "ignore forbidden URL: " << rUrl);
                 return OUString();
             }
 

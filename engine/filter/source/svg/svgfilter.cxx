@@ -410,11 +410,10 @@ bool SVGFilter::filterImpressOrDraw( const Sequence< PropertyValue >& rDescripto
                     aGraphicSize));
 
             // An SVG opened as a document of its own gets its location, and so the pictures outside
-            // it that it refers to, once the user allows link updates. Under the kit the document
-            // is a copy in the jail, so the files beside it are not the user's.
+            // it that it refers to, once the user allows link updates.
             const OUString aSvgLocation(aMediaDescriptor.getUnpackedValueOrDefault(
-                utl::MediaDescriptor::PROP_URL, OUString()));
-            if (!aSvgLocation.isEmpty() && !comphelper::COKit::isActive() && rVectorGraphicData
+                utl::MediaDescriptor::PROP_DOCUMENTBASEURL, OUString()));
+            if (!aSvgLocation.isEmpty() && rVectorGraphicData
                 && VectorGraphicDataType::Svg == rVectorGraphicData->getType())
             {
                 const uno::Reference<graphic::XSvgParser> xSvgParser
