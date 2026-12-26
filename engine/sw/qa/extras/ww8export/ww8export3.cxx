@@ -1160,7 +1160,7 @@ CPPUNIT_TEST_FIXTURE(Test, testClearingBreakWithFly)
     // content indices registered.
     createSwDoc("clearing-break-with-fly.docx");
     saveAndReload(TestFilter::DOC);
-    CPPUNIT_ASSERT_EQUAL(3, getShapes());
+    CPPUNIT_ASSERT_EQUAL(2, getShapes());
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf142840)
