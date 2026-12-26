@@ -18,6 +18,7 @@
 #include <rtl/ustring.hxx>
 #include <sal/types.h>
 #include <optional>
+#include <string_view>
 
 namespace oox
 {
@@ -47,6 +48,8 @@ class EmbeddedFontListContext final : public ::oox::core::FragmentHandler2
     EmbeddedFontsManager maEmbeddedFontManager;
     bool mbEmbedTrueType = false;
     css::uno::Reference<css::beans::XPropertySet> mxDocSettings;
+
+    void importFontStyle(const OUString& rRelId, std::u16string_view aStyle);
 
 public:
     EmbeddedFontListContext(oox::core::FragmentHandler2 const& rParent, bool bEmbedTrueType,
