@@ -1260,7 +1260,8 @@ void SwDocTest::testTableAutoFormats()
     CPPUNIT_ASSERT_EQUAL( size_t(2),  aLoadTAFT.size() );
 
     //assert the values
-    SwTableAutoFormat* pLoadAF = aLoadTAFT.FindAutoFormat( TableStyleName(u"TestItemStyle"_ustr) );
+    const SwTableAutoFormat* pLoadAF
+        = aLoadTAFT.FindAutoFormat(TableStyleName(u"TestItemStyle"_ustr));
     CPPUNIT_ASSERT( pLoadAF );
     const SwAutoFormatProps& rLoadFP = pLoadAF->GetBoxFormat(0).GetProps();
     //GetFont

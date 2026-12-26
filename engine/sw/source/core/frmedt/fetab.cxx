@@ -1397,7 +1397,7 @@ bool SwFEShell::IsAdjustCellWidthAllowed( bool bBalance ) const
 void SwFEShell::SetTableStyle(const TableStyleName& rStyleName)
 {
     // make sure SwDoc has the style
-    SwTableAutoFormat *pTableFormat = GetDoc()->GetTableStyles().FindAutoFormat(rStyleName);
+    const SwTableAutoFormat* pTableFormat = GetDoc()->GetTableStyles().FindAutoFormat(rStyleName);
     if (!pTableFormat)
         return;
 

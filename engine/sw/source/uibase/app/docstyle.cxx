@@ -490,10 +490,11 @@ static const SwNumRule* lcl_FindNumRule(   SwDoc&  rDoc,
 /// catalog style differs from the name in the model. Find the style by either.
 static SwTableAutoFormat* lcl_FindTableStyleByAnyName(SwDoc& rDoc, const OUString& rName)
 {
-    SwTableAutoFormat* pFormat = rDoc.GetTableStyles().FindAutoFormat(TableStyleName(rName));
-    if (!pFormat)
-        pFormat = rDoc.GetTableStyles().FindAutoFormatByUIName(UIName(rName));
-    return pFormat;
+    SwTableAutoFormatTable& rStyles = rDoc.GetTableStyles();
+    if (SwTableAutoFormat* pFormat = rStyles.FindEditableAutoFormat(TableStyleName(rName)))
+        return pFormat;
+    const SwTableAutoFormat* pFormat = rStyles.FindAutoFormatByUIName(UIName(rName));
+    return pFormat ? rStyles.FindEditableAutoFormat(pFormat->GetName()) : nullptr;
 }
 
 static SwTableAutoFormat* lcl_FindTableStyle(SwDoc& rDoc, const TableStyleName& rName, SwDocStyleSheet *pStyle = nullptr, bool bCreate = true)
@@ -2446,7 +2447,8 @@ void SwDocStyleSheet::Create()
             if (!m_pTableFormat)
             {
                 m_rDoc.MakeTableStyle(TableStyleName(aName));
-                m_pTableFormat = m_rDoc.GetTableStyles().FindAutoFormat(TableStyleName(aName));
+                m_pTableFormat
+                    = m_rDoc.GetTableStyles().FindEditableAutoFormat(TableStyleName(aName));
                 SAL_WARN_IF(!m_pTableFormat, "sw.ui", "Recently added auto format not found");
             }
             break;

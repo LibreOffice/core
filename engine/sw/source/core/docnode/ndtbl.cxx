@@ -3944,7 +3944,7 @@ bool SwDoc::ApplyTableStyleLive(SwTableNode& rTableNode, bool bResetCellFormatti
     SwTable& rTable = rTableNode.GetTable();
     const TableStyleName& rStyleName = rTable.GetTableStyleName();
     const SwTableStyleSettings& rSettings = rTable.GetTableStyleSettings();
-    SwTableAutoFormat* pStyle
+    const SwTableAutoFormat* pStyle
         = rStyleName.isEmpty() ? nullptr : GetTableStyles().FindAutoFormat(rStyleName);
 
     // A cached role format or collection is only valid for the exact style, settings and
@@ -4992,7 +4992,7 @@ SwTableAutoFormat* SwDoc::MakeTableStyle(const TableStyleName& rName)
 {
     SwTableAutoFormat aTableFormat(rName);
     GetTableStyles().AddAutoFormat(aTableFormat);
-    SwTableAutoFormat* pTableFormat = GetTableStyles().FindAutoFormat(rName);
+    SwTableAutoFormat* pTableFormat = GetTableStyles().FindEditableAutoFormat(rName);
 
     getIDocumentState().SetModified();
 
@@ -5048,7 +5048,7 @@ std::unique_ptr<SwTableAutoFormat> SwDoc::DelTableStyle(const TableStyleName& rN
 
 void SwDoc::ChgTableStyle(const TableStyleName& rName, const SwTableAutoFormat& rNewFormat)
 {
-    SwTableAutoFormat* pFormat = GetTableStyles().FindAutoFormat(rName);
+    SwTableAutoFormat* pFormat = GetTableStyles().FindEditableAutoFormat(rName);
     if (!pFormat)
         return;
 

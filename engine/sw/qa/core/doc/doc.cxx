@@ -5343,6 +5343,55 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsTablesOffDeletedAroundTa
     CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCellStyleChangeStaysInItsDocument)
+{
+    // Given a new document, which shares its table styles with the other documents:
+    createSwDoc();
+    const uno::Reference<style::XStyle> xStyle
+        = getStyles(u"CellStyles"_ustr)->getStyleByName(u"Default Style.1"_ustr);
+
+    // When changing one of its cell styles:
+    const Color aOriginal = getProperty<Color>(xStyle, u"BackColor"_ustr);
+    CPPUNIT_ASSERT(aOriginal != COL_LIGHTRED);
+    xStyle->setPropertyValue(u"BackColor"_ustr, uno::Any(COL_LIGHTRED));
+    CPPUNIT_ASSERT_EQUAL(COL_LIGHTRED, getProperty<Color>(xStyle, u"BackColor"_ustr));
+
+    // Then the same style of another new document does not change:
+    mxComponent2 = loadFromDesktop(u"private:factory/swriter"_ustr);
+    const uno::Reference<style::XStyle> xOther
+        = mxComponent2.queryThrow<style::XStyleFamiliesSupplier>()
+              ->getStyleFamilies()
+              ->getStyleFamilyByName(u"CellStyles"_ustr)
+              ->getStyleByName(u"Default Style.1"_ustr);
+    // Without the fix in place, this was the red of the first document
+    CPPUNIT_ASSERT_EQUAL(aOriginal, getProperty<Color>(xOther, u"BackColor"_ustr));
+    CPPUNIT_ASSERT(!xOther->isUserDefined());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testTableStyleUpdateStaysInItsDocument)
+{
+    // Given a new document, which shares its table styles with the other documents:
+    createSwDoc();
+    const TableStyleName aName(u"Plain Table 1"_ustr);
+
+    // When updating one of its table styles:
+    SwTableAutoFormat aChanged(aName);
+    const SvxBrushItem aRed(COL_LIGHTRED, RES_BACKGROUND);
+    aChanged.GetBoxFormat(0).GetProps().SetBackground(aRed);
+    getSwDoc()->ChgTableStyle(aName, aChanged);
+    auto getBackground = [&aName](SwDoc& rDoc) {
+        const SwTableAutoFormat* pStyle = rDoc.GetTableStyles().FindAutoFormat(aName);
+        CPPUNIT_ASSERT(pStyle);
+        return pStyle->GetBoxFormat(0).GetProps().GetBackground().GetColor();
+    };
+    CPPUNIT_ASSERT_EQUAL(COL_LIGHTRED, getBackground(*getSwDoc()));
+
+    // Then the same style of another new document does not change:
+    mxComponent2 = loadFromDesktop(u"private:factory/swriter"_ustr);
+    SwDoc* pOther = dynamic_cast<SwXTextDocument&>(*mxComponent2).GetDocShell()->GetDoc();
+    CPPUNIT_ASSERT(getBackground(*pOther) != COL_LIGHTRED);
+}
+
 CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsTablesOffDeletedAroundTableAtEnd)
 {
     // Given the setting to compare tables turned off:

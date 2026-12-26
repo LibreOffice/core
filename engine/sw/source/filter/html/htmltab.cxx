@@ -1484,7 +1484,7 @@ void HTMLTable::FixFrameFormat( SwTableBox *pBox,
             // table autoformat on them, so imported and UI-created tables look
             // the same.
             SwTableAutoFormatTable& rTable = m_pParser->GetDoc()->GetTableStyles();
-            SwTableAutoFormat* pTableFormat = rTable.FindAutoFormat(
+            const SwTableAutoFormat* pTableFormat = rTable.FindAutoFormat(
                 TableStyleName(SwStyleNameMapper::GetUIName(SwPoolFormatId::TABLESTYLE_DEFAULT, ProgName()).toString()));
             if (pTableFormat)
             {

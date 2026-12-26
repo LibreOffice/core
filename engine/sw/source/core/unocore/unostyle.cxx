@@ -4901,7 +4901,8 @@ SwBoxAutoFormat* SwXTextCellStyle::GetBoxAutoFormat(SwDoc& rDoc, const UIName& s
 
         UIName sParentUIName;
         SwStyleNameMapper::FillUIName(ProgName(sParentProgName), sParentUIName, SwGetPoolIdFromName::TableStyle);
-        SwTableAutoFormat* pTableAutoFormat = rDoc.GetTableStyles().FindAutoFormat(TableStyleName(sParentUIName.toString()));
+        SwTableAutoFormat* pTableAutoFormat = rDoc.GetTableStyles().FindEditableAutoFormat(
+            TableStyleName(sParentUIName.toString()));
         if (!pTableAutoFormat)
             return nullptr;
 
@@ -4949,10 +4950,8 @@ bool SwXTextCellStyle::isUserDefined()
 {
     SolarMutexGuard aGuard;
     // if this cell belong to first table style then its default style
-    if (&m_pDocShell->GetDoc()->GetTableStyles()[0] == m_pDocShell->GetDoc()->GetTableStyles().FindAutoFormat(m_sTableStyleUIName))
-        return false;
-
-    return true;
+    const SwTableAutoFormatTable& rTableStyles = m_pDocShell->GetDoc()->GetTableStyles();
+    return &rTableStyles[0] != rTableStyles.FindAutoFormat(m_sTableStyleUIName);
 }
 
 bool SwXTextCellStyle::isInUse()
@@ -5002,7 +5001,8 @@ OUString SwXTextCellStyle::getName()
     // if style is physical then we request a name from doc
     if (m_bPhysical)
     {
-        SwTableAutoFormat* pTableFormat = m_pDocShell->GetDoc()->GetTableStyles().FindAutoFormat(m_sTableStyleUIName);
+        const SwTableAutoFormat* pTableFormat
+            = m_pDocShell->GetDoc()->GetTableStyles().FindAutoFormat(m_sTableStyleUIName);
         if (!pTableFormat)
         {
             // if auto format is not found as a child of table formats, look in SwDoc cellstyles

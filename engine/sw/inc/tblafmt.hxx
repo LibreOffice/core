@@ -371,10 +371,12 @@ public:
     std::unique_ptr<SwTableAutoFormat> ReleaseAutoFormat(const TableStyleName& rName);
 
     /// Find table style with the provided name, return nullptr when not found.
-    SwTableAutoFormat* FindAutoFormat(const TableStyleName& rName) const;
+    const SwTableAutoFormat* FindAutoFormat(const TableStyleName& rName) const;
+    /// The same for a style to be changed: ends the sharing of the styles with other tables.
+    SwTableAutoFormat* FindEditableAutoFormat(const TableStyleName& rName);
     /// Find the table style whose name in the UI language is rUIName, return nullptr when
     /// not found.
-    SwTableAutoFormat* FindAutoFormatByUIName(const UIName& rUIName) const;
+    const SwTableAutoFormat* FindAutoFormatByUIName(const UIName& rUIName) const;
 
     bool Save() const;
 };

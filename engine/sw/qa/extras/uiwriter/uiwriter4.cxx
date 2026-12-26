@@ -1197,9 +1197,11 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest4, testTableStyleUndo)
     sw::UndoManager& rUndoManager = pDoc->GetUndoManager();
 
     sal_Int32 nStyleCount = pDoc->GetTableStyles().size();
-    SwTableAutoFormat* pStyle = pDoc->MakeTableStyle(TableStyleName(u"Test Style"_ustr));
     SvxBrushItem aBackground(COL_LIGHTMAGENTA, RES_BACKGROUND);
-    pStyle->GetBoxFormat(0).GetProps().SetBackground(aBackground);
+    pDoc->MakeTableStyle(TableStyleName(u"Test Style"_ustr))
+        ->GetBoxFormat(0)
+        .GetProps()
+        .SetBackground(aBackground);
 
     CPPUNIT_ASSERT_EQUAL(sal_Int32(pDoc->GetTableStyles().size()), nStyleCount + 1);
     rUndoManager.Undo();
@@ -1207,7 +1209,8 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest4, testTableStyleUndo)
     rUndoManager.Redo();
     CPPUNIT_ASSERT_EQUAL(sal_Int32(pDoc->GetTableStyles().size()), nStyleCount + 1);
     // check if attributes are preserved
-    pStyle = pDoc->GetTableStyles().FindAutoFormat(TableStyleName(u"Test Style"_ustr));
+    const SwTableAutoFormat* pStyle
+        = pDoc->GetTableStyles().FindAutoFormat(TableStyleName(u"Test Style"_ustr));
     CPPUNIT_ASSERT(pStyle);
     CPPUNIT_ASSERT(bool(pStyle->GetBoxFormat(0).GetProps().GetBackground() == aBackground));
 

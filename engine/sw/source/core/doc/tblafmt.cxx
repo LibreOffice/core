@@ -1099,7 +1099,7 @@ std::unique_ptr<SwTableAutoFormat> SwTableAutoFormatTable::ReleaseAutoFormat(con
     return pRet;
 }
 
-SwTableAutoFormat* SwTableAutoFormatTable::FindAutoFormat(const TableStyleName& rName) const
+const SwTableAutoFormat* SwTableAutoFormatTable::FindAutoFormat(const TableStyleName& rName) const
 {
     for (const auto &rFormat : m_pImpl->m_AutoFormats)
     {
@@ -1110,7 +1110,20 @@ SwTableAutoFormat* SwTableAutoFormatTable::FindAutoFormat(const TableStyleName& 
     return nullptr;
 }
 
-SwTableAutoFormat* SwTableAutoFormatTable::FindAutoFormatByUIName(const UIName& rUIName) const
+SwTableAutoFormat* SwTableAutoFormatTable::FindEditableAutoFormat(const TableStyleName& rName)
+{
+    // Search without write access: the styles are copied only when the name is found
+    const auto& rFormats = std::as_const(m_pImpl)->m_AutoFormats;
+    for (size_t i = 0; i < rFormats.size(); ++i)
+    {
+        if (rFormats[i]->GetName() == rName)
+            return &(*this)[i]; // non-const operator[] ends the sharing
+    }
+
+    return nullptr;
+}
+
+const SwTableAutoFormat* SwTableAutoFormatTable::FindAutoFormatByUIName(const UIName& rUIName) const
 {
     for (const auto &rFormat : m_pImpl->m_AutoFormats)
     {
