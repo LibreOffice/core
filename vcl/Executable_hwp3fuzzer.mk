@@ -10,36 +10,36 @@
 
 include $(SRCDIR)/vcl/commonfuzzer.mk
 
-$(eval $(call gb_Executable_Executable,hwpfuzzer))
+$(eval $(call gb_Executable_Executable,hwp3fuzzer))
 
-$(eval $(call gb_Executable_use_api,hwpfuzzer,\
+$(eval $(call gb_Executable_use_api,hwp3fuzzer,\
     offapi \
     udkapi \
 ))
 
-$(eval $(call gb_Executable_use_externals,hwpfuzzer,\
+$(eval $(call gb_Executable_use_externals,hwp3fuzzer,\
 	$(fuzzer_externals) \
 ))
 
-$(eval $(call gb_Executable_set_include,hwpfuzzer,\
+$(eval $(call gb_Executable_set_include,hwp3fuzzer,\
     $$(INCLUDE) \
     -I$(SRCDIR)/vcl/inc \
 ))
 
-$(eval $(call gb_Executable_use_libraries,hwpfuzzer,\
-    hwp \
+$(eval $(call gb_Executable_use_libraries,hwp3fuzzer,\
+    hwp3 \
     $(fuzzer_core_libraries) \
 ))
 
-$(eval $(call gb_Executable_use_static_libraries,hwpfuzzer,\
+$(eval $(call gb_Executable_use_static_libraries,hwp3fuzzer,\
     $(fuzzer_statics) \
 ))
 
-$(eval $(call gb_Executable_add_exception_objects,hwpfuzzer,\
-	vcl/workben/hwpfuzzer \
+$(eval $(call gb_Executable_add_exception_objects,hwp3fuzzer,\
+    vcl/workben/hwp3fuzzer \
 ))
 
-$(eval $(call gb_Executable_add_libs,hwpfuzzer,\
+$(eval $(call gb_Executable_add_libs,hwp3fuzzer,\
 	$(LIB_FUZZING_ENGINE) \
 ))
 

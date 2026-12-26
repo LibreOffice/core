@@ -72,7 +72,7 @@ for d in definitionSet:
         or srcLoc.startswith("vcl/inc/unx/gtk/gloactiongroup.h")
         or srcLoc.startswith("include/svl/svdde.hxx")
         or srcLoc.startswith("lotuswordpro/source/filter/lwpsdwdrawheader.hxx")
-        or srcLoc.startswith("hwpfilter/")
+        or srcLoc.startswith("filter/source/hwp/hwp3/")
         or srcLoc.startswith("embeddedobj/source/inc/")
         or srcLoc.startswith("svtools/source/dialogs/insdlg.cxx")
         or srcLoc.startswith("bridges/")):
@@ -114,7 +114,7 @@ for d in definitionSet:
         or srcLoc.startswith("vcl/inc/unx/gtk/gloactiongroup.h")
         or srcLoc.startswith("include/svl/svdde.hxx")
         or srcLoc.startswith("lotuswordpro/source/filter/lwpsdwdrawheader.hxx")
-        or srcLoc.startswith("hwpfilter/")
+        or srcLoc.startswith("filter/source/hwp/hwp3/")
         or srcLoc.startswith("embeddedobj/source/inc/")
         or srcLoc.startswith("svtools/source/dialogs/insdlg.cxx")
         or srcLoc.startswith("bridges/")):
@@ -175,7 +175,7 @@ for d in definitionSet:
         continue
     # these are just all model classes
     if (srcLoc.startswith("lotuswordpro/")
-        or srcLoc.startswith("hwpfilter/")):
+        or srcLoc.startswith("filter/source/hwp/hwp3/")):
         continue
     if "(lambda at " in d[0]:
         continue
@@ -206,7 +206,7 @@ for d in definitionSet:
         or srcLoc.startswith("include/svl/svdde.hxx")):
         continue
     # I really don't care about these ancient file formats
-    if (srcLoc.startswith("hwpfilter/")
+    if (srcLoc.startswith("filter/source/hwp/hwp3/")
         or srcLoc.startswith("lotuswordpro/")):
         continue
     if "(lambda at " in d[0]:

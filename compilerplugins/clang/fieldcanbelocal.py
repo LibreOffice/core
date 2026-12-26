@@ -79,7 +79,7 @@ for d in definitionSet:
     if srcLoc.startswith("include/cppuhelper/"):
         continue
     # on-disk structures
-    if srcLoc.startswith("hwpfilter/"):
+    if srcLoc.startswith("filter/source/hwp/hwp3/"):
         continue
     if srcLoc.startswith("include/osl/"):
         continue

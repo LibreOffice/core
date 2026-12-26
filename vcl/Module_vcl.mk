@@ -184,7 +184,7 @@ $(eval $(call gb_Module_add_targets,vcl,\
     Executable_rasfuzzer \
     Executable_tgafuzzer \
     Executable_tiffuzzer \
-    Executable_hwpfuzzer \
+    Executable_hwp3fuzzer \
     Executable_602fuzzer \
     Executable_lwpfuzzer \
     Executable_olefuzzer \

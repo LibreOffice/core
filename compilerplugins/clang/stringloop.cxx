@@ -85,8 +85,6 @@ void StringLoop::run()
         return;
     if (loplugin::hasPathnamePrefix(fn, SRCDIR "/filter/"))
         return;
-    if (loplugin::hasPathnamePrefix(fn, SRCDIR "/hwpfilter/"))
-        return;
     if (loplugin::hasPathnamePrefix(fn, SRCDIR "/cui/"))
         return;
     if (loplugin::hasPathnamePrefix(fn, SRCDIR "/dbaccess/"))

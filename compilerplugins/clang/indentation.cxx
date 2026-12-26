@@ -47,7 +47,7 @@ public:
         if (fn == SRCDIR "/sc/source/core/tool/compiler.cxx")
             return false;
         // looks like lex/yacc output
-        if (fn == SRCDIR "/hwpfilter/source/grammar.cxx")
+        if (fn == SRCDIR "/filter/source/hwp/hwp3/grammar.cxx")
             return false;
         // the QEMIT macros
         if (loplugin::hasPathnamePrefix(fn, SRCDIR "/avmedia/source/qt6/")

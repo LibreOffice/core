@@ -19,8 +19,8 @@
 
 <component loader="com.sun.star.loader.SharedLibrary" environment="@CPPU_ENV@"
     xmlns="http://openoffice.org/2010/uno-components">
-  <implementation name="com.sun.comp.hwpimport.HwpImportFilter"
-    constructor="hwpfilter_HwpImportFilter_get_implementation">
+  <implementation name="com.sun.comp.hwp3.Hwp3ImportFilter"
+    constructor="hwp3_Hwp3ImportFilter_get_implementation">
     <service name="com.sun.star.document.ImportFilter"/>
     <service name="com.sun.star.document.ExtendedTypeDetection"/>
   </implementation>

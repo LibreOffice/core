@@ -59,7 +59,7 @@ def is_ignore(srcLoc):
          "filter/source/t602/t602filter.hxx",
          "include/filter/msfilter/escherex.hxx",
          "include/filter/msfilter/svdfppt.hxx",
-         "hwpfilter/",
+         "filter/source/hwp/hwp3/",
          "include/registry/types.hxx",
          "lotuswordpro/",
          "include/sot/formats.hxx",

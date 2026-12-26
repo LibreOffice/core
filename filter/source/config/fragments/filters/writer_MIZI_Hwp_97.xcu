@@ -18,7 +18,7 @@
     <node oor:name="writer_MIZI_Hwp_97" oor:op="replace">
         <prop oor:name="Flags"><value>IMPORT ALIEN 3RDPARTYFILTER EXOTIC</value></prop>
         <prop oor:name="UIComponent"/>
-        <prop oor:name="FilterService"><value>com.sun.comp.hwpimport.HwpImportFilter</value></prop>
+        <prop oor:name="FilterService"><value>com.sun.comp.hwp3.Hwp3ImportFilter</value></prop>
         <prop oor:name="UserData"><value></value></prop>
         <prop oor:name="UIName">
             <value xml:lang="en-US">Hangul WP 97</value>

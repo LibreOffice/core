@@ -5181,15 +5181,15 @@ void HwpReader::chars(const OUString& s)
 
 namespace
 {
-constexpr OUStringLiteral IMPLEMENTATION_NAME = u"com.sun.comp.hwpimport.HwpImportFilter";
+constexpr OUStringLiteral IMPLEMENTATION_NAME = u"com.sun.comp.hwp3.Hwp3ImportFilter";
 constexpr OUString SERVICE_NAME1 = u"com.sun.star.document.ImportFilter"_ustr;
 constexpr OUString SERVICE_NAME2 = u"com.sun.star.document.ExtendedTypeDetection"_ustr;
 
-class HwpImportFilter
+class Hwp3ImportFilter
     : public WeakImplHelper<XFilter, XImporter, XServiceInfo, XExtendedFilterDetection>
 {
 public:
-    explicit HwpImportFilter(const Reference<XComponentContext>&);
+    explicit Hwp3ImportFilter(const Reference<XComponentContext>&);
 
 public:
     // XFilter
@@ -5213,7 +5213,7 @@ private:
     Reference<XImporter> rImporter;
 };
 
-HwpImportFilter::HwpImportFilter(const Reference<XComponentContext>& rxContext)
+Hwp3ImportFilter::Hwp3ImportFilter(const Reference<XComponentContext>& rxContext)
 {
     Reference<XDocumentHandler> xHandler(
         rxContext->getServiceManager()->createInstanceWithContext(WRITER_IMPORTER_NAME, rxContext),
@@ -5225,29 +5225,29 @@ HwpImportFilter::HwpImportFilter(const Reference<XComponentContext>& rxContext)
     rImporter.set(xHandler, UNO_QUERY);
 }
 
-sal_Bool HwpImportFilter::filter(const Sequence<PropertyValue>& aDescriptor)
+sal_Bool Hwp3ImportFilter::filter(const Sequence<PropertyValue>& aDescriptor)
 {
     // delegate to IchitaroImporter
     return rFilter->filter(aDescriptor);
 }
 
-void HwpImportFilter::cancel() { rFilter->cancel(); }
+void Hwp3ImportFilter::cancel() { rFilter->cancel(); }
 
-void HwpImportFilter::setTargetDocument(const Reference<XComponent>& xDoc)
+void Hwp3ImportFilter::setTargetDocument(const Reference<XComponent>& xDoc)
 {
     // delegate
     rImporter->setTargetDocument(xDoc);
 }
 
-OUString HwpImportFilter::getImplementationName() { return IMPLEMENTATION_NAME; }
+OUString Hwp3ImportFilter::getImplementationName() { return IMPLEMENTATION_NAME; }
 
-sal_Bool HwpImportFilter::supportsService(const OUString& ServiceName)
+sal_Bool Hwp3ImportFilter::supportsService(const OUString& ServiceName)
 {
     return cppu::supportsService(this, ServiceName);
 }
 
 //XExtendedFilterDetection
-OUString HwpImportFilter::detect(css::uno::Sequence<css::beans::PropertyValue>& rDescriptor)
+OUString Hwp3ImportFilter::detect(css::uno::Sequence<css::beans::PropertyValue>& rDescriptor)
 {
     OUString sTypeName;
 
@@ -5271,17 +5271,17 @@ OUString HwpImportFilter::detect(css::uno::Sequence<css::beans::PropertyValue>& 
     return sTypeName;
 }
 
-Sequence<OUString> HwpImportFilter::getSupportedServiceNames()
+Sequence<OUString> Hwp3ImportFilter::getSupportedServiceNames()
 {
     return { SERVICE_NAME1, SERVICE_NAME2 };
 }
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT css::uno::XInterface*
-hwpfilter_HwpImportFilter_get_implementation(css::uno::XComponentContext* context,
+hwp3_Hwp3ImportFilter_get_implementation(css::uno::XComponentContext* context,
                                              css::uno::Sequence<css::uno::Any> const&)
 {
-    return cppu::acquire(new HwpImportFilter(context));
+    return cppu::acquire(new Hwp3ImportFilter(context));
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

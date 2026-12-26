@@ -128,7 +128,6 @@
 		29F88FF12A554D7900C77A3F /* extras */ = {isa = PBXFileReference; lastKnownFileType = folder; name = extras; path = ../extras; sourceTree = "<group>"; };
 		29F88FF22A554D7900C77A3F /* forms */ = {isa = PBXFileReference; lastKnownFileType = folder; name = forms; path = ../forms; sourceTree = "<group>"; };
 		29F88FF32A554D7900C77A3F /* ios */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ios; path = ../ios; sourceTree = "<group>"; };
-		29F88FF42A554D7900C77A3F /* hwpfilter */ = {isa = PBXFileReference; lastKnownFileType = folder; name = hwpfilter; path = ../hwpfilter; sourceTree = "<group>"; };
 		29F88FF52A554D7A00C77A3F /* sd */ = {isa = PBXFileReference; lastKnownFileType = folder; name = sd; path = ../sd; sourceTree = "<group>"; };
 		29F88FF62A554D7A00C77A3F /* scp2 */ = {isa = PBXFileReference; lastKnownFileType = folder; name = scp2; path = ../scp2; sourceTree = "<group>"; };
 		29F88FF72A554D7A00C77A3F /* eventattacher */ = {isa = PBXFileReference; lastKnownFileType = folder; name = eventattacher; path = ../eventattacher; sourceTree = "<group>"; };
@@ -191,7 +190,6 @@
 				29F88FDD2A554D7500C77A3F /* framework */,
 				29F88F812A554D6C00C77A3F /* helpcompiler */,
 				29F88FE62A554D7700C77A3F /* helpcontent2 */,
-				29F88FF42A554D7900C77A3F /* hwpfilter */,
 				29F88F8A2A554D6C00C77A3F /* i18nlangtag */,
 				29F88FFD2A554D7D00C77A3F /* i18npool */,
 				29F88F842A554D6C00C77A3F /* i18nutil */,

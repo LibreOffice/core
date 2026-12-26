@@ -281,7 +281,6 @@ class Parser:
             "fpicker" : 1,
             "framework" : 1,
             "helpcompiler" : 1,
-            "hwpfilter" : 1,
             "i18npool" : 1,
             "i18nlangtag" : 1,
             "i18nutil" : 1,

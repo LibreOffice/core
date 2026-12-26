@@ -552,7 +552,7 @@ bool CStyleCast::rewriteArithmeticCast(CStyleCastExpr const * expr, char const *
         //
         //  #define YY_SC_TO_UI(c) ((unsigned int) (unsigned char) c)
         //
-        // (in hwpfilter/source/lexer.cxx):
+        // (in filter/source/hwp/hwp3/lexer.cxx):
         if (!fourth.isMacroID()) {
             while (compiler.getSourceManager().isMacroBodyExpansion(third)
                    && compiler.getSourceManager().isAtStartOfImmediateMacroExpansion(third, &third))

@@ -20,7 +20,7 @@ using namespace ::com::sun::star;
 
 namespace
 {
-    class HwpFilterTest
+    class Hwp3FilterTest
         : public test::FiltersTest
         , public test::BootstrapFixture
     {
@@ -32,28 +32,28 @@ namespace
 
         void test();
 
-        CPPUNIT_TEST_SUITE(HwpFilterTest);
+        CPPUNIT_TEST_SUITE(Hwp3FilterTest);
         CPPUNIT_TEST(test);
         CPPUNIT_TEST_SUITE_END();
     };
 
-    bool HwpFilterTest::load(const OUString &,
+    bool Hwp3FilterTest::load(const OUString &,
         const OUString &rURL, const OUString &,
         SfxFilterFlags, SotClipboardFormatId, unsigned int)
     {
-        uno::Reference<document::XFilter> xFilter(m_xSFactory->createInstance(u"com.sun.comp.hwpimport.HwpImportFilter"_ustr),
+        uno::Reference<document::XFilter> xFilter(m_xSFactory->createInstance(u"com.sun.comp.hwp3.Hwp3ImportFilter"_ustr),
                                                   uno::UNO_QUERY_THROW);
 
         return xFilter->filter({ comphelper::makePropertyValue(u"URL"_ustr, rURL) });
     }
 
-    void HwpFilterTest::test()
+    void Hwp3FilterTest::test()
     {
         testDir(OUString(),
-            m_directories.getURLFromSrc(u"/hwpfilter/qa/cppunit/data/"));
+            m_directories.getURLFromSrc(u"/filter/qa/cppunit/hwp3/data/"));
     }
 
-    CPPUNIT_TEST_SUITE_REGISTRATION(HwpFilterTest);
+    CPPUNIT_TEST_SUITE_REGISTRATION(Hwp3FilterTest);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

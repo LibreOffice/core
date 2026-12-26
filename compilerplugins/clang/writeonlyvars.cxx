@@ -214,7 +214,7 @@ void WriteOnlyVars::run()
             return;
         if (loplugin::isSamePathname(fn, SRCDIR "/package/source/zippackage/ZipPackage.cxx"))
             return;
-        if (loplugin::isSamePathname(fn, SRCDIR "/hwpfilter/source/hwpreader.cxx"))
+        if (loplugin::isSamePathname(fn, SRCDIR "/filter/source/hwp/hwp3/hwpreader.cxx"))
             return;
         if (loplugin::isSamePathname(fn, SRCDIR "/vcl/source/treelist/transfer.cxx"))
             return;

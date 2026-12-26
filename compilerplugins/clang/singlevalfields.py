@@ -74,7 +74,7 @@ for fieldInfo, assignValues in fieldAssignDict.items():
             "sw::WW8FFData", "FFDataHeader", "INetURLHistory_Impl::head_entry", "ImplPPTParaPropSet", "SvxSwAutoFormatFlags",
             "T602ImportFilter::T602ImportFilter::format602struct", "DataNode"]:
         continue
-    if v2.startswith("hwpfilter/source"):
+    if v2.startswith("filter/source/hwp/hwp3/"):
         continue
     # ignore things which are representations of structures from external code
     if v2.startswith("desktop/unx/source/splashx.c"):

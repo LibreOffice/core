@@ -28,7 +28,7 @@ enum
     MAXSTYLENAME = 20
 };
 
-namespace hwpfilter
+namespace hwp3
 {
 struct StyleData
 {
@@ -125,7 +125,7 @@ void HWPStyle::Read(HWPFile& hwpf)
     hwpf.Read2b(&nstyles, 1);
     if (nstyles <= 0)
         return;
-    style = new (std::nothrow) hwpfilter::StyleData[nstyles];
+    style = new (std::nothrow) hwp3::StyleData[nstyles];
     if (!style)
         return;
 

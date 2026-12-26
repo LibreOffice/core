@@ -865,9 +865,9 @@ void UseUniquePtr::CheckCXXForRangeStmt(const FunctionDecl* functionDecl, const 
         if (fn == SRCDIR "/sfx2/source/doc/doctemplates.cxx")
             return;
         // lex/yacc
-        if (fn == SRCDIR "/hwpfilter/source/grammar.cxx")
+        if (fn == SRCDIR "/filter/source/hwp/hwp3/grammar.cxx")
             return;
-        if (fn == SRCDIR "/hwpfilter/source/formula.cxx")
+        if (fn == SRCDIR "/filter/source/hwp/hwp3/formula.cxx")
             return;
         // no idea why, but ui tests crash afterwards in weird ways
         if (fn == SRCDIR "/svtools/source/control/roadmap.cxx")
@@ -931,7 +931,7 @@ void UseUniquePtr::CheckMemberDeleteExpr(const FunctionDecl* functionDecl, const
     if (fn == SRCDIR "/sot/source/sdstor/stgdir.hxx")
         return;
     // something platform-specific
-    if (fn == SRCDIR "/hwpfilter/source/htags.h")
+    if (fn == SRCDIR "/filter/source/hwp/hwp3/htags.h")
         return;
     // passes pointers to member fields
     if (fn == SRCDIR "/sd/inc/sdpptwrp.hxx")

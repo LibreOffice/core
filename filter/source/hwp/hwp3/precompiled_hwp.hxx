@@ -14,10 +14,10 @@
  also fixes all possible problems, so it's usually better to use it).
 
  Generated on 2021-03-08 13:13:58 using:
- ./bin/update_pch hwpfilter hwp --cutoff=3 --exclude:system --include:module --include:local
+ ./bin/update_pch hwp3 hwp3 --cutoff=3 --exclude:system --include:module --include:local
 
  If after updating build fails, use the following command to locate conflicting headers:
- ./bin/update_pch_bisect ./hwpfilter/inc/pch/precompiled_hwp.hxx "make hwpfilter.build" --find-conflicts
+ ./bin/update_pch_bisect ./filter/source/hwp/hwp3/precompiled_hwp.hxx "make filter.build" --find-conflicts
 */
 
 #include <sal/config.h>

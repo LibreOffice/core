@@ -25,7 +25,7 @@
 #include "hwplib.h"
 #include "hinfo.h"
 
-namespace hwpfilter { struct StyleData; }
+namespace hwp3 { struct StyleData; }
 
 /**
  * @short Used for global style objects like "Standard"
@@ -33,7 +33,7 @@ namespace hwpfilter { struct StyleData; }
 class DLLEXPORT HWPStyle
 {
     short nstyles;
-    hwpfilter::StyleData *style;
+    hwp3::StyleData *style;
     public:
         HWPStyle( void );
         ~HWPStyle( void );
