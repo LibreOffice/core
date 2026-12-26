@@ -99,6 +99,23 @@ run_command ()
     --spec=${paths}"
 }
 
+# Give the next cypress process a browser debugging port of its own, locked until
+# this script ends. Cypress would pick a free port but open it only seconds
+# later, so two runs could pick the same one.
+take_debugging_port ()
+{
+    local port=
+    local lock=
+    for port in {23000..23999}; do
+        exec {lock}> /tmp/cypress-debugging-port-${port} || continue
+        if flock -n ${lock}; then
+            export CYPRESS_REMOTE_DEBUGGING_PORT=${port}
+            return
+        fi
+        exec {lock}>&-
+    done
+}
+
 # Run the specs in one cypress process, appending the output to the log and
 # leaving ${TEST_ERROR} behind when the process failed.
 run_specs ()
@@ -106,6 +123,7 @@ run_specs ()
     local command=
     command=$(run_command "$@")
     rm -rf ${TEST_ERROR}
+    take_debugging_port
     { echo ${command}; ${command} || touch ${TEST_ERROR}; } >> ${TEST_LOG}
 }
 
