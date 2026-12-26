@@ -2765,7 +2765,9 @@ bool SwWW8ImplReader::ProcessSpecial(bool &rbReSync, WW8_CP nStartCp)
 
         // Then look if we are in an Apo
 
-        ApoTestResults aApo = TestApo(nCellLevel, bTableRowEnd, pTabPos);
+        // pTabPos belongs to the next table to open, which can be outside the one at nCellLevel.
+        ApoTestResults aApo = TestApo(std::min<int>(nCellLevel, m_nInTable + 1), bTableRowEnd,
+                                      pTabPos);
 
         // Look to see if we are in a Table, but Table in foot/end note not allowed
         bool bStartTab = (m_nInTable < nCellLevel) && !m_bFootnoteEdn;
