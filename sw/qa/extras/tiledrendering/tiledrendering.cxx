@@ -2941,6 +2941,19 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testFieldmark)
     createDoc("fieldmark.docx");
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testFormProtectedContentControlAlias)
+{
+    // Given a form-protected document, whose first form field is in a content control with an alias,
+    // when loading that document:
+    // Without the fix in place, this test would have crashed here.
+    createDoc("form-protected-content-control-alias.fodt");
+
+    // Then the cursor is in the form field:
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    CPPUNIT_ASSERT(pWrtShell->IsFormProtected());
+    CPPUNIT_ASSERT(pWrtShell->GetCurrentFieldmark());
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testDropDownFormFieldButton)
 {
     SwXTextDocument* pXTextDocument = createDoc("drop_down_form_field.odt");
