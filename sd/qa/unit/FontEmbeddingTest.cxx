@@ -158,6 +158,16 @@ CPPUNIT_TEST_FIXTURE(FontEmbeddingTest, testTdf167214)
     verify();
 }
 
+CPPUNIT_TEST_FIXTURE(FontEmbeddingTest, testEmbeddedFontWithoutData)
+{
+    // Given a presentation that lists an embedded font whose four styles have no data behind them,
+    // then it loads all the same:
+    createSdImpressDoc("pptx/embedded-font-without-data.pptx");
+
+    uno::Reference<drawing::XDrawPagesSupplier> xSupplier(mxComponent, uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xSupplier->getDrawPages()->getCount());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -14,6 +14,7 @@
 #include <oox/token/tokens.hxx>
 #include <oox/helper/binaryinputstream.hxx>
 #include <oox/core/xmlfilterbase.hxx>
+#include <sal/log.hxx>
 #include <sax/fshelper.hxx>
 
 using namespace css;
@@ -80,6 +81,23 @@ EmbeddedFontListContext::onCreateContext(sal_Int32 aElementToken, const Attribut
     return this;
 }
 
+void EmbeddedFontListContext::importFontStyle(const OUString& rRelId, std::u16string_view aStyle)
+{
+    if (rRelId.isEmpty())
+        return;
+
+    uno::Reference<io::XInputStream> xInputStream
+        = getFilter().openInputStream(getFragmentPathFromRelId(rRelId));
+    if (!xInputStream)
+    {
+        SAL_WARN("oox", "no data for embedded font " << moCurrentFont->aTypeface);
+        return;
+    }
+
+    maEmbeddedFontManager.addEmbeddedFont(xInputStream, moCurrentFont->aTypeface, aStyle,
+                                          std::vector<unsigned char>(), true, false);
+}
+
 void EmbeddedFontListContext::onEndElement()
 {
     if (!isCurrentElement(PPT_TOKEN(embeddedFont)))
@@ -94,37 +112,10 @@ void EmbeddedFontListContext::onEndElement()
         mxDocSettings->setPropertyValue(u"EmbedOnlyUsedFonts"_ustr, uno::Any(true));
     }
 
-    if (!moCurrentFont->aRegularID.isEmpty())
-    {
-        OUString aFragmentPath = getFragmentPathFromRelId(moCurrentFont->aRegularID);
-        uno::Reference<io::XInputStream> xInputStream = getFilter().openInputStream(aFragmentPath);
-        maEmbeddedFontManager.addEmbeddedFont(xInputStream, moCurrentFont->aTypeface, u"",
-                                              std::vector<unsigned char>(), true, false);
-    }
-
-    if (!moCurrentFont->aBoldID.isEmpty())
-    {
-        OUString aFragmentPath = getFragmentPathFromRelId(moCurrentFont->aBoldID);
-        uno::Reference<io::XInputStream> xInputStream = getFilter().openInputStream(aFragmentPath);
-        maEmbeddedFontManager.addEmbeddedFont(xInputStream, moCurrentFont->aTypeface, u"b",
-                                              std::vector<unsigned char>(), true, false);
-    }
-
-    if (!moCurrentFont->aItalicID.isEmpty())
-    {
-        OUString aFragmentPath = getFragmentPathFromRelId(moCurrentFont->aItalicID);
-        uno::Reference<io::XInputStream> xInputStream = getFilter().openInputStream(aFragmentPath);
-        maEmbeddedFontManager.addEmbeddedFont(xInputStream, moCurrentFont->aTypeface, u"i",
-                                              std::vector<unsigned char>(), true, false);
-    }
-
-    if (!moCurrentFont->aBoldItalicID.isEmpty())
-    {
-        OUString aFragmentPath = getFragmentPathFromRelId(moCurrentFont->aBoldItalicID);
-        uno::Reference<io::XInputStream> xInputStream = getFilter().openInputStream(aFragmentPath);
-        maEmbeddedFontManager.addEmbeddedFont(xInputStream, moCurrentFont->aTypeface, u"bi",
-                                              std::vector<unsigned char>(), true, false);
-    }
+    importFontStyle(moCurrentFont->aRegularID, u"");
+    importFontStyle(moCurrentFont->aBoldID, u"b");
+    importFontStyle(moCurrentFont->aItalicID, u"i");
+    importFontStyle(moCurrentFont->aBoldItalicID, u"bi");
 
     moCurrentFont = std::nullopt;
 }
