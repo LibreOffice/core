@@ -2201,7 +2201,11 @@ void OOXMLFastContextHandlerWrapper::endFastElement(::sal_Int32 Element)
                         sal_Int32 nElement = callDataIt->getElement();
                         cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> rAttrs
                             = callDataIt->getAttributes();
-                        uno::Reference< cpo::xml::sax::XFastContextHandler > newContext = aLocalHandlers.back()->createFastChildContext(nElement, rAttrs);
+                        // An element without a handler is ignored with all its children.
+                        auto xHandler = aLocalHandlers.back();
+                        uno::Reference< cpo::xml::sax::XFastContextHandler > newContext;
+                        if (xHandler)
+                            newContext = xHandler->createFastChildContext(nElement, rAttrs);
                         if (nElement == Token_t(NMSP_vml | XML_textbox))
                         {
                             if (OOXMLFastContextHandlerWrapper* pWrapper = dynamic_cast<OOXMLFastContextHandlerWrapper*>(newContext.get()))
@@ -2216,7 +2220,10 @@ void OOXMLFastContextHandlerWrapper::endFastElement(::sal_Int32 Element)
                         const ::rtl::OUString& rElement = callDataIt->getUnknownElement();
                         cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> rAttrs
                             = callDataIt->getAttributes();
-                        uno::Reference< cpo::xml::sax::XFastContextHandler > newContext = aLocalHandlers.back()->createUnknownChildContext(rNameSpace, rElement, rAttrs);
+                        auto xHandler = aLocalHandlers.back();
+                        uno::Reference< cpo::xml::sax::XFastContextHandler > newContext;
+                        if (xHandler)
+                            newContext = xHandler->createUnknownChildContext(rNameSpace, rElement, rAttrs);
                         aLocalHandlers.push_back(newContext);
                     }
                     break;
