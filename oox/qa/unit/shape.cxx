@@ -1238,6 +1238,21 @@ CPPUNIT_TEST_FIXTURE(OoxShapeTest, testReflectionImport)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(-100000), aAttributes[u"sy"_ustr].get<sal_Int32>());
 }
 
+CPPUNIT_TEST_FIXTURE(OoxShapeTest, testGroupPlaceholder)
+{
+    // A group that fills the subtitle placeholder of the slide keeps its text box and its line.
+    loadFromFile(u"group-placeholder.pptx");
+    uno::Reference<drawing::XDrawPagesSupplier> xDrawPagesSupplier(mxComponent, uno::UNO_QUERY);
+    uno::Reference<drawing::XDrawPage> xDrawPage(xDrawPagesSupplier->getDrawPages()->getByIndex(0),
+                                                 uno::UNO_QUERY);
+    uno::Reference<drawing::XShape> xGroup(xDrawPage->getByIndex(0), uno::UNO_QUERY);
+
+    uno::Reference<text::XTextRange> xText(getChildShape(xGroup, 0), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(u"Text in the group"_ustr, xText->getString());
+    CPPUNIT_ASSERT_EQUAL(u"com.sun.star.drawing.ConnectorShape"_ustr,
+                         getChildShape(xGroup, 1)->getShapeType());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
