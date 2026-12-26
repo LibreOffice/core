@@ -139,6 +139,6 @@ published service GraphicDescriptor
     [optional, property] string OriginURL;
 };
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

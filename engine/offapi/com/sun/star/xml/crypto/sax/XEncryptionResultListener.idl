@@ -40,7 +40,7 @@ interface XEncryptionResultListener : cpo::uno::XInterface
         [in] com::sun::star::xml::crypto::SecurityOperationStatus encryptionResult);
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

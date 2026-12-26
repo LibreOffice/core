@@ -31,8 +31,8 @@ published exception LdapGenericException : ::cpo::uno::Exception
       list of possible values and their meaning.
      */
     long ErrorCode ;
-} ;
+};
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

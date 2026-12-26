@@ -107,7 +107,7 @@ constants CertificateValidity
      * The certificate chain is incomplete.
      */
     const long CHAIN_INCOMPLETE = 0x00020000 ;
-} ;
+};
 
 }; };
 

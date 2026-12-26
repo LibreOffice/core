@@ -42,9 +42,9 @@ interface XFormattedString
     interface com::sun::star::beans::XPropertySet;
 };
 
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

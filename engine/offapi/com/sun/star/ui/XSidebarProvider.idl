@@ -49,8 +49,8 @@ interface XSidebarProvider: cpo::uno::XInterface
      * Returns the sidebar object
      */
     com::sun::star::ui::XSidebar getSidebar();
-} ;
+};
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

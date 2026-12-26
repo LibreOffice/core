@@ -39,6 +39,6 @@ interface XCertificateCreator : cpo::uno::XInterface
                 [in] sequence<byte> aPrivateKey) raises (cpo::uno::SecurityException);
 };
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

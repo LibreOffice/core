@@ -46,8 +46,8 @@ published interface XTimeStamped : ::cpo::uno::XInterface
       */
     string getTimestamp() ;
 
-} ;
+};
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

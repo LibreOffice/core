@@ -47,10 +47,10 @@ interface XRangeHighlighter : ::cpo::uno::XInterface
     void removeSelectionChangeListener( [in] com::sun::star::view::XSelectionChangeListener xListener );
 };
 
-} ; // data
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // data
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

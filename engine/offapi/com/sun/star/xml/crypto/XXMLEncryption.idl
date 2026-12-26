@@ -53,8 +53,8 @@ interface XXMLEncryption : cpo::uno::XInterface
         [in] com::sun::star::xml::crypto::XXMLSecurityContext aContext
     ) raises( com::sun::star::xml::crypto::XMLEncryptionException ,
         cpo::uno::SecurityException ) ;
-} ;
+};
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

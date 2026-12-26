@@ -50,6 +50,6 @@ interface XDecryptionResultBroadcaster : cpo::uno::XInterface
     void removeDecryptionResultListener([in] XDecryptionResultListener listener);
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -50,6 +50,6 @@ interface XEncryptionResultBroadcaster : cpo::uno::XInterface
     void removeEncryptionResultListener([in] XEncryptionResultListener listener);
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

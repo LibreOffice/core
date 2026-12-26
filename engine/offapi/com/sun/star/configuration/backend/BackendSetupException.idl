@@ -34,9 +34,9 @@ published exception BackendSetupException : ::com::sun::star::configuration::Can
         </p>
      */
     any BackendException;
-} ;
+};
 
-} ;
-} ; } ; } ; } ;
+};
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

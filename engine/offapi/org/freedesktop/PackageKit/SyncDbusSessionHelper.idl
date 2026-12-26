@@ -13,8 +13,8 @@ module PackageKit {
 
 service SyncDbusSessionHelper : XSyncDbusSessionHelper;
 
-} ; // PackageKit
-} ; // freedesktop
-} ; // org
+}; // PackageKit
+}; // freedesktop
+}; // org
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

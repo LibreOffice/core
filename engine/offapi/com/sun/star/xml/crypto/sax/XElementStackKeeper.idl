@@ -45,6 +45,6 @@ interface XElementStackKeeper : cpo::uno::XInterface
     void retrieve( [in] com::sun::star::xml::sax::XDocumentHandler handler, [in] boolean includingTheLastEvent);
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -36,10 +36,10 @@ service ChartTypeTemplate
     interface ::com::sun::star::chart2::XChartTypeTemplate;
 };
 
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 #endif
 

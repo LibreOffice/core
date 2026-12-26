@@ -39,10 +39,10 @@ service ChartType
     [optional] interface com::sun::star::beans::XPropertySet;
 };
 
-} ; // chart2
-} ; // star
-} ; // sun
-} ; // com
+}; // chart2
+}; // star
+}; // sun
+}; // com
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

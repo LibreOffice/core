@@ -59,6 +59,6 @@ service GraphicRendererVCL
     [optional, property] any RenderData;
 };
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

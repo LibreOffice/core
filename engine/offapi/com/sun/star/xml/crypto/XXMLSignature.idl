@@ -62,6 +62,6 @@ interface XXMLSignature : cpo::uno::XInterface
     */
 };
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

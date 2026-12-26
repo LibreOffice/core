@@ -109,6 +109,6 @@ published service MediaProperties
     [optional, property] boolean LoadAsLink;
 };
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -49,11 +49,11 @@ interface XRangeXMLConversion : ::cpo::uno::XInterface
         raises( com::sun::star::lang::IllegalArgumentException );
 };
 
-} ; // data
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // data
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

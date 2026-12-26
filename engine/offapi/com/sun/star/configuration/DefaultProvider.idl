@@ -56,9 +56,9 @@ published service DefaultProvider
 
     [optional,property] boolean EnableAsync;
 
-} ;
+};
 
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -33,11 +33,11 @@ module data
   */
 service LabeledDataSequence : XLabeledDataSequence2;
 
-} ; // data
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // data
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

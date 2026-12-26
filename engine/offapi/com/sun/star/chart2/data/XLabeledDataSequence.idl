@@ -56,11 +56,11 @@ interface XLabeledDataSequence : ::cpo::uno::XInterface
     void setLabel( [in] XDataSequence xSequence );
 };
 
-} ; // data
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // data
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -40,6 +40,6 @@ struct ElementStackItem
     com::sun::star::xml::sax::XAttributeList xAttributes;
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

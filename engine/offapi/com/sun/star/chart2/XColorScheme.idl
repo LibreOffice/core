@@ -46,9 +46,9 @@ interface XColorScheme : ::cpo::uno::XInterface
     ::com::sun::star::util::Color  getColorByIndex( [in] long nIndex );
 };
 
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

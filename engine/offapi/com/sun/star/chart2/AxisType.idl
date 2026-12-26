@@ -45,9 +45,9 @@ constants AxisType
     const long DATE = 4;
 };
 
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

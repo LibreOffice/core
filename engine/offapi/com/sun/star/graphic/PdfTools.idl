@@ -15,6 +15,6 @@ module com { module sun { module star { module graphic
 
 service PdfTools : XPdfDecomposer;
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

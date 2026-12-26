@@ -72,9 +72,9 @@ published interface XCompositeLayer : XLayer
                 com::sun::star::lang::WrappedTargetException,
                 MalformedDataException) ;
 
-} ;
+};
 
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

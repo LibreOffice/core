@@ -45,10 +45,10 @@ service PropertyPool
     interface  ::com::sun::star::style::XDefaultsSupplier;
 };
 
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

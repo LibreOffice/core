@@ -67,10 +67,10 @@ interface XCoordinateSystem : ::cpo::uno::XInterface
         raises( com::sun::star::lang::IndexOutOfBoundsException );
 };
 
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

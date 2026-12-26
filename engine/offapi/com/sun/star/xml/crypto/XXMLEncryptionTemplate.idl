@@ -65,8 +65,8 @@ interface XXMLEncryptionTemplate : XXMLSecurityTemplate
      */
     cpo::xml::wrapper::XXMLElementWrapper getTarget(
     ) ;
-} ;
+};
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

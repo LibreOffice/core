@@ -38,6 +38,6 @@ interface XDecryptionResultListener : cpo::uno::XInterface
         [in] com::sun::star::xml::crypto::SecurityOperationStatus decryptionResult);
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -55,11 +55,11 @@ interface XLabeledDataSequence2
     interface ::com::sun::star::util::XCloneable;
 };
 
-} ; // data
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // data
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

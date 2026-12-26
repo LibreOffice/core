@@ -159,11 +159,11 @@ interface XDataProvider  : ::cpo::uno::XInterface
     com::sun::star::sheet::XRangeSelection getRangeSelection();
 };
 
-} ; // data
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // data
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

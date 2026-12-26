@@ -51,6 +51,6 @@ interface XSignatureVerifyResultBroadcaster : cpo::uno::XInterface
         [in] XSignatureVerifyResultListener listener);
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

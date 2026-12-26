@@ -53,9 +53,9 @@ enum ChartLegendExpansion
     CUSTOM
 };
 
-} ; // chart
-} ; // com
-} ; // sun
-} ; // star
+}; // chart
+}; // com
+}; // sun
+}; // star
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

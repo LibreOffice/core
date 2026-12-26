@@ -25,8 +25,8 @@ module com { module sun { module star { module xml { module crypto {
 service XMLSignature {
     interface com::sun::star::xml::crypto::XXMLSignature ;
     interface com::sun::star::lang::XInitialization ;
-} ;
+};
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

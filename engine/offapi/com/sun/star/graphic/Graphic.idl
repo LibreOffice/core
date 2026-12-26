@@ -43,6 +43,6 @@ published service Graphic
     service ::com::sun::star::graphic::GraphicDescriptor;
 };
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

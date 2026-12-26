@@ -32,6 +32,6 @@ module com { module sun { module star { module graphic
 */
 published service GraphicProvider : XGraphicProvider;
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

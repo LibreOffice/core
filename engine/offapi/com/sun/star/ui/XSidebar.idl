@@ -28,8 +28,8 @@ interface XSidebar
         late initialization or different content after a context change.
     */
     void requestLayout ();
-} ;
+};
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

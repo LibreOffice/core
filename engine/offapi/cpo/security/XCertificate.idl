@@ -118,7 +118,7 @@ interface XCertificate : cpo::uno::XInterface
      * Win32 and KU_DATA_ENCIPHERMENT in NSS, both with value 0x10.
      */
     long getCertificateUsage();
-} ;
+};
 
 }; };
 

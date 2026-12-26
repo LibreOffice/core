@@ -46,10 +46,10 @@ interface XStyleSupplier : ::cpo::uno::XInterface
         raises( com::sun::star::lang::IllegalArgumentException );
 };
 
-} ; // style
-} ; // com
-} ; // sun
-} ; // star
+}; // style
+}; // com
+}; // sun
+}; // star
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

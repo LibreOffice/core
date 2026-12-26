@@ -35,6 +35,6 @@ interface XGraphicObject : ::cpo::uno::XInterface
     [attribute] XGraphic Graphic;
 };
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

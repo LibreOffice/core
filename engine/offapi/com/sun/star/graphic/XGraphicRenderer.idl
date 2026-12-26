@@ -35,6 +35,6 @@ interface XGraphicRenderer : ::cpo::uno::XInterface
     void render( [in] ::com::sun::star::graphic::XGraphic Graphic );
 };
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

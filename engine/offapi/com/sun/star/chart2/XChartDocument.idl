@@ -122,9 +122,9 @@ interface XChartDocument : ::com::sun::star::frame::XModel
     XChartColorStyle getColorStyles();
 };
 
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

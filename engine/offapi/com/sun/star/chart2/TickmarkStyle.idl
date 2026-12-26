@@ -43,9 +43,9 @@ constants TickmarkStyle
     // note: to get both, add INNER and OUTER
 };
 
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

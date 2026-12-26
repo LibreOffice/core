@@ -23,8 +23,8 @@ interface XContextChangeEventListener : ::com::sun::star::lang::XEventListener
 {
     void notifyContextChangeEvent (
         [in] com::sun::star::ui::ContextChangeEventObject event);
-} ;
+};
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

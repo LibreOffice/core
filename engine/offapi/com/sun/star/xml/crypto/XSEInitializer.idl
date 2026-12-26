@@ -44,7 +44,7 @@ interface XSEInitializer : cpo::uno::XInterface
     void freeSecurityContext([in] com::sun::star::xml::crypto::XXMLSecurityContext securityContext);
 };
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

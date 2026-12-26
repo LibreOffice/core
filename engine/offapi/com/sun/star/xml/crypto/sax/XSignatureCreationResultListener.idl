@@ -38,6 +38,6 @@ interface XSignatureCreationResultListener : cpo::uno::XInterface
         [in] com::sun::star::xml::crypto::SecurityOperationStatus creationResult);
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

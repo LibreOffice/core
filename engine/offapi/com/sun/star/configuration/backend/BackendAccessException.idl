@@ -26,9 +26,9 @@ module backend {
   <p>Wraps an exception that originates in the underlying access layer.</p>
   */
 published exception BackendAccessException : ::com::sun::star::lang::WrappedTargetException {
-} ;
+};
 
-} ;
-} ; } ; } ; } ;
+};
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

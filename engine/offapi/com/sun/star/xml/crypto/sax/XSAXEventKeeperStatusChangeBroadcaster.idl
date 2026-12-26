@@ -51,6 +51,6 @@ interface XSAXEventKeeperStatusChangeBroadcaster : cpo::uno::XInterface
         [in] XSAXEventKeeperStatusChangeListener listener);
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

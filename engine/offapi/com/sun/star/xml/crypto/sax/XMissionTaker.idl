@@ -35,6 +35,6 @@ interface XMissionTaker : cpo::uno::XInterface
     boolean endMission();
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

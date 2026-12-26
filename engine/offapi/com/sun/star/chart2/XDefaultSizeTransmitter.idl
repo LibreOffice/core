@@ -37,10 +37,10 @@ interface XDefaultSizeTransmitter : ::cpo::uno::XInterface
     void setDefaultSize( [in] ::com::sun::star::awt::Size aSize100ThMm );
 };
 
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

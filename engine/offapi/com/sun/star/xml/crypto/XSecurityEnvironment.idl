@@ -94,8 +94,8 @@ interface XSecurityEnvironment : cpo::uno::XInterface
      */
     sequence< cpo::security::XCertificate > getAllCertificates() raises( cpo::uno::SecurityException ) ;
 
-} ;
+};
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

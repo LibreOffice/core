@@ -17,8 +17,8 @@ interface XSyncDbusSessionHelper
     interface XQuery;
 };
 
-} ; // PackageKit
-} ; // freedesktop
-} ; // org
+}; // PackageKit
+}; // freedesktop
+}; // org
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

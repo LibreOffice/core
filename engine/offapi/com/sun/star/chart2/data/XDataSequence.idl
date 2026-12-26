@@ -113,11 +113,11 @@ interface XDataSequence : ::com::sun::star::beans::XPropertySet
         raises( ::com::sun::star::lang::IndexOutOfBoundsException );
 };
 
-} ; // data
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // data
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

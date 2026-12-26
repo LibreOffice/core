@@ -118,6 +118,6 @@ interface XSAXEventKeeper : cpo::uno::XInterface
     cpo::xml::wrapper::XXMLElementWrapper getCurrentBlockingNode();
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

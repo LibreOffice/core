@@ -46,7 +46,7 @@ published interface XGraphic : ::cpo::uno::XInterface
     byte getType();
 };
 
-} ; } ; } ; } ;
+}; }; }; };
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

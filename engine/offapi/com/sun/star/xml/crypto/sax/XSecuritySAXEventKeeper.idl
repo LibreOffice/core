@@ -51,6 +51,6 @@ interface XSecuritySAXEventKeeper : XSAXEventKeeper
     void setSecurityId([in] long id, [in] long securityId);
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -53,6 +53,6 @@ interface XSAXEventKeeperStatusChangeListener : cpo::uno::XInterface
     void bufferStatusChanged([in] boolean isBufferEmpty);
 };
 
-} ; } ; } ; } ; } ; } ;
+}; }; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

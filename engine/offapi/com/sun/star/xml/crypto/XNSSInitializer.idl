@@ -45,7 +45,7 @@ interface XNSSInitializer {
     sequence<NSSProfile> getNSSProfiles();
 };
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

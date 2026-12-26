@@ -43,10 +43,10 @@ service CoordinateSystem
     [optional, property] boolean    SwapXAndYAxis;
 };
 
-} ; // chart2
-} ; // star
-} ; // sun
-} ; // com
+}; // chart2
+}; // star
+}; // sun
+}; // com
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

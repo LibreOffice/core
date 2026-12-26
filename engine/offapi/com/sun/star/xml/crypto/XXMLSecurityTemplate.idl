@@ -58,8 +58,8 @@ interface XXMLSecurityTemplate : cpo::uno::XInterface
      * Get the template status
      */
     SecurityOperationStatus getStatus( ) ;
-} ;
+};
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

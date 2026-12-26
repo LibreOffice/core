@@ -35,7 +35,7 @@ constants CertificateCharacters
      * A private key binding with the certificate is in user's profile.
      */
     const long HAS_PRIVATE_KEY = 0x00000004 ;
-} ;
+};
 
 }; };
 

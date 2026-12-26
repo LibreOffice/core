@@ -52,8 +52,8 @@ interface XXMLSignatureTemplate : XXMLSecurityTemplate
      * Get the dynamic URI binding
      */
     com::sun::star::xml::crypto::XUriBinding getBinding( ) ;
-} ;
+};
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

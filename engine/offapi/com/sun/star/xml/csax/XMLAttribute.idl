@@ -35,6 +35,6 @@ struct XMLAttribute
     string sValue;
 };
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -84,10 +84,10 @@ interface XDataReceiver : ::cpo::uno::XInterface
     com::sun::star::awt::XRequestCallback getPopupRequest();
 };
 
-} ; // data
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // data
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

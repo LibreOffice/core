@@ -178,10 +178,10 @@ service DataSeries
     [optional, property] boolean                    ShowCustomLeaderLines;
 };
 
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

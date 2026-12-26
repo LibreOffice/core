@@ -59,8 +59,8 @@ interface XXMLSecurityContext : cpo::uno::XInterface
      */
     void setDefaultSecurityEnvironmentIndex([in] long index ) ;
 
-} ;
+};
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

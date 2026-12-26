@@ -83,10 +83,10 @@ interface XChartTypeTemplate : ::cpo::uno::XInterface
 
 };
 
-} ; // chart2
-} ; // com
-} ; // sun
-} ; // star
+}; // chart2
+}; // com
+}; // sun
+}; // star
 
 #endif
 

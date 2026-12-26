@@ -27,6 +27,6 @@ module com { module sun { module star { module graphic
 
 service EmfTools : XEmfParser;
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

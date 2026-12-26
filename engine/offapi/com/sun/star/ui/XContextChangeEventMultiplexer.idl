@@ -100,8 +100,8 @@ interface XContextChangeEventMultiplexer : ::cpo::uno::XInterface
     void broadcastContextChangeEvent (
         [in] com::sun::star::ui::ContextChangeEventObject aEvent,
         [in] cpo::uno::XInterface xEventFocus);
-} ;
+};
 
-} ; } ; } ; } ;
+}; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

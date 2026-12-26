@@ -73,9 +73,9 @@ published service Layer
       */
     [property,optional,readonly] string URL ;
 
-} ;
+};
 
 
-} ; } ; } ; } ; } ;
+}; }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
