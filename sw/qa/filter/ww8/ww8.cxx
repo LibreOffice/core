@@ -517,6 +517,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFloattableStartsWithNestedTable)
     // Then the nested table still doesn't float:
     xmlDocUniquePtr pXmlDoc = parseLayoutDump();
     assertXPath(pXmlDoc, "//tab//fly//tab", 0);
+    // And the outer table still floats:
+    assertXPath(pXmlDoc, "/root/page/body/txt/anchored/fly/tab/row/cell/tab", 1);
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testFloattableFootnote)
