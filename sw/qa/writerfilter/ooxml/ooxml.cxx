@@ -224,6 +224,15 @@ CPPUNIT_TEST_FIXTURE(Test, testCommentInFootnoteAndHeader)
     CPPUNIT_ASSERT_EQUAL(1, nInFootnote);
     CPPUNIT_ASSERT_EQUAL(1, nInHeader);
 }
+
+CPPUNIT_TEST_FIXTURE(Test, testTextBoxUnsupportedChoice)
+{
+    // A VML text box holds an unsupported mc:Choice with nested elements, and an mc:Fallback:
+    createSwDoc("textbox-unsupported-choice.docx");
+
+    uno::Reference<text::XTextRange> xTextBox(getShape(1), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(u"fallback"_ustr, xTextBox->getString());
+}
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
