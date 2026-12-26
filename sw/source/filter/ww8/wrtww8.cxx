@@ -2324,6 +2324,15 @@ void WW8AttributeOutput::TableOrientation(const ww8::WW8TableNodeInfoInner::Poin
     }
 }
 
+/// The format of the frame that floats this table itself, not a table that it is nested in.
+static const SwFrameFormat* lcl_GetFloatingTableFormat(const SwTable& rTable)
+{
+    const SwTableNode* pTableNode = rTable.GetTableNode();
+    if (pTableNode->StartOfSectionNode()->FindTableNode())
+        return nullptr;
+    return pTableNode->GetFlyFormat();
+}
+
 void WW8AttributeOutput::TableSpacing(const ww8::WW8TableNodeInfoInner::Pointer_t& pTableTextNodeInfoInner)
 {
     const SwTable * pTable = pTableTextNodeInfoInner->getTable();
@@ -2332,7 +2341,7 @@ void WW8AttributeOutput::TableSpacing(const ww8::WW8TableNodeInfoInner::Pointer_
 
     // Writing these SPRM's will make the table a floating one, so only write
     // them in case the table is already inside a frame.
-    if (!(pTableFormat != nullptr && pTable->GetTableNode()->GetFlyFormat()))
+    if (!(pTableFormat != nullptr && lcl_GetFloatingTableFormat(*pTable)))
         return;
 
     const SvxULSpaceItem & rUL = pTableFormat->GetULSpace();
@@ -2610,7 +2619,7 @@ void WW8AttributeOutput::TableDefinition(const ww8::WW8TableNodeInfoInner::Point
     }
 
     // Write table positioning properties in case this is a floating table.
-    TablePositioning(pTable->GetTableNode()->GetFlyFormat());
+    TablePositioning(lcl_GetFloatingTableFormat(*pTable));
 }
 
 ww8::GridColsPtr AttributeOutputBase::GetGridCols( ww8::WW8TableNodeInfoInner::Pointer_t const & pTableTextNodeInfoInner )

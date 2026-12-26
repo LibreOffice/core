@@ -506,6 +506,19 @@ CPPUNIT_TEST_FIXTURE(Test, testFloattableOverlapNeverDOCImport)
     CPPUNIT_ASSERT(!pFly->GetAttrSet().GetWrapInfluenceOnObjPos().GetAllowOverlap());
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testFloattableStartsWithNestedTable)
+{
+    // Given a floating table, its first cell starts with a nested table that doesn't float:
+    createSwDoc("floattable-starts-with-nested-table.docx");
+
+    // When saving to DOC and loading that:
+    saveAndReload(TestFilter::DOC);
+
+    // Then the nested table still doesn't float:
+    xmlDocUniquePtr pXmlDoc = parseLayoutDump();
+    assertXPath(pXmlDoc, "//tab//fly//tab", 0);
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testFloattableFootnote)
 {
     // Given a document with a floating table and a footnote inside:
