@@ -494,6 +494,10 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		if (datePicker && datePicker.contains(ev.target))
 			return;
 
+		// the loading overlay, focused while the document loads
+		if (this._map._progressBar.hasFocus())
+			return;
+
 		// the close buttons of the compare view, which the browser presses on Enter and Space
 		if (ev.target.closest && ev.target.closest('.compare-changes-close'))
 			return;

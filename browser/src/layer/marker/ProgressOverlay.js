@@ -38,6 +38,7 @@ L.ProgressOverlay = window.L.Layer.extend({
 
 
 		this._label = window.L.DomUtil.create('div', 'leaflet-progress-label', this._container);
+		this._label.id = 'leaflet-progress-label';
 		this._progress = window.L.DomUtil.create('div', 'leaflet-progress', this._container);
 		this._bar = window.L.DomUtil.create('span', '', this._progress);
 		this._value = window.L.DomUtil.create('span', '', this._bar);
@@ -62,22 +63,72 @@ L.ProgressOverlay = window.L.Layer.extend({
 	},
 
 	showSpinner: function() {
-		window.L.DomUtil.get('document-container').appendChild(this._container);
+		this._container.style.opacity = '';
+		this._container.style.pointerEvents = '';
+		const documentContainer = window.L.DomUtil.get('document-container');
+		if (this._container.parentNode !== documentContainer) // a move drops the focus
+			documentContainer.appendChild(this._container);
 		this._spinnerInterval = app.LOUtil.startSpinner(this._spinnerCanvas, this.options.spinnerSpeed);
 	},
 
-	hideSpinner: function() {
-		if (this._container)
-			$(this._container).remove();
+	hasFocus: function() {
+		return this._container.contains(document.activeElement);
 	},
 
-	// Show the progress bar, but only if things seem slow
+	hideSpinner: function() {
+		if (!this._container)
+			return;
+		if (!this.hasFocus()) {
+			$(this._container).remove();
+			return;
+		}
+		// the overlay stays until the focus moves
+		this._container.style.opacity = '0';
+		this._container.style.pointerEvents = 'none';
+		const deadline = Date.now() + 5000;
+		this.intervalTimer = setInterval(() => { // no focus events in a background tab
+			const map = this._focusMap;
+			const ready = map && map._docLoaded && !map.uiManager.isAnyDialogOpen();
+			if (this.hasFocus() && ready)
+				map.focus(); // to the document, also in view mode
+			if (this.hasFocus() && Date.now() < deadline)
+				return;
+			this.shutdownTimer();
+			$(this._container).remove();
+		}, 100);
+	},
+
+	// with the focus here at load, a screen reader skips reading out the page
+	_holdFocus: function() {
+		if (!window.enableAccessibility || !window.prefs.getBoolean('accessibilityState')
+			|| !this._isFocusFree())
+			return false;
+		this._container.setAttribute('role', 'progressbar');
+		this._container.setAttribute('aria-labelledby', this._label.id);
+		this._container.tabIndex = -1;
+		this.showSpinner();
+		// after main.js sets app.idleHandler.map, before the load event
+		queueMicrotask(() => {
+			if (this._isFocusFree())
+				this._container.focus({ preventScroll: true });
+		});
+		return true;
+	},
+
+	_isFocusFree: function() {
+		const active = document.activeElement;
+		return !active || active === document.body || this.hasFocus();
+	},
+
+	// Show the progress bar, but only if things seem slow, or at once with screen reading on
 	delayedStart: function(map, label, bar) {
 		this.setLabel(label);
 		this.setBar(false);
 		this.setValue(0);
 
 		this.shutdownTimer();
+		this._focusMap = map;
+		const shown = this._holdFocus();
 
 		var self = this;
 		self.state = 0;
@@ -87,7 +138,8 @@ L.ProgressOverlay = window.L.Layer.extend({
 				switch (self.state) {
 				// 0.5s -> start the spinner
 				case 1:
-					self.showSpinner();
+					if (!shown)
+						self.showSpinner();
 					break;
 				// 2s -> enable the progress bar if we have one & it's low
 				case 4:

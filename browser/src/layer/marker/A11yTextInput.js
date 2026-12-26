@@ -58,6 +58,8 @@ class A11yTextInput extends window.L.TextInput {
 		// {pos, key, held} of the last arrow: the caret after it, whether it stayed
 		this._lastArrow = null;
 		this._pendingFocusedParagraph = null;
+		this._holdsFirstFocus = true;
+		this._focusHeld = false;
 		this._lineNavigation = false;
 		this._caretLeapt = false; // by line or page, a click or a jump
 
@@ -102,6 +104,7 @@ class A11yTextInput extends window.L.TextInput {
 
 	onRemove() {
 		this._cancelCaretDescription();
+		clearTimeout(this._heldFocusTimer);
 		clearTimeout(this._commentRegionsTimer);
 		clearTimeout(this._headingJump);
 		this._commentRegionsTimer = null;
@@ -847,6 +850,34 @@ class A11yTextInput extends window.L.TextInput {
 		super._onKeyDown(ev);
 	}
 
+	// the focus waits for the paragraph report; an on-screen keyboard opens only within a tap
+	focus(acceptInput) {
+		if (!this._holdsFirstFocus || !this._map.isEditMode() || !this._isFocusFree()
+			|| window.keyboard.guessOnscreenKeyboard()) {
+			super.focus(acceptInput);
+			return;
+		}
+		if (this._focusHeld)
+			return;
+		this._focusHeld = true;
+		this._requestFocusedParagraph();
+		this._heldFocusTimer = setTimeout(this._releaseHeldFocus.bind(this), 2000);
+	}
+
+	_isFocusFree() {
+		const active = document.activeElement;
+		return !active || active === document.body || this._map._progressBar.hasFocus();
+	}
+
+	_releaseHeldFocus() {
+		clearTimeout(this._heldFocusTimer);
+		this._holdsFirstFocus = false;
+		const held = this._focusHeld;
+		this._focusHeld = false;
+		if (held && this._isFocusFree())
+			super.focus();
+	}
+
 	_updateFocusedParagraph() {
 		this._log('_updateFocusedParagraph');
 		if (this._remoteContent !== undefined) {
@@ -1023,6 +1054,7 @@ class A11yTextInput extends window.L.TextInput {
 		} else {
 			this._setFocusedParagraph(content, pos, start, end, elements.paragraph);
 		}
+		this._releaseHeldFocus();
 	}
 
 	// elements: cool.ParagraphInlineElements
@@ -1052,6 +1084,7 @@ class A11yTextInput extends window.L.TextInput {
 		this._setContextList(list);
 		this._setContextTable(table);
 		this._requestHeadings();
+		this._releaseHeldFocus();
 	}
 
 	// getPlainTextContent() reads the whole editable, and every caret offset is
