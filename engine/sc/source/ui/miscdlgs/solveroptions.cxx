@@ -240,6 +240,10 @@ void ScSolverOptionsDialog::ReadFromComponent()
 
 void ScSolverOptionsDialog::EditOption()
 {
+    // In Kit, a second click can arrive before the client shows the dialog
+    if (m_xIntDialog || m_xValDialog)
+        return;
+
     int nEntry = m_xLbSettings->get_selected_index();
     if (nEntry == -1)
         return;

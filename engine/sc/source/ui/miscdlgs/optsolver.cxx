@@ -634,6 +634,10 @@ IMPL_LINK(ScOptSolverDlg, BtnHdl, weld::Button&, rBtn, void)
     }
     else if (&rBtn == m_xBtnOpt.get())
     {
+        // In Kit, a second click can arrive before the client shows the dialog
+        if (m_xOptDlg)
+            return;
+
         //! move options dialog to UI lib?
         m_xOptDlg = std::make_shared<ScSolverOptionsDialog>(m_xDialog.get(), maImplNames, maDescriptions, maEngine, maProperties);
         weld::DialogController::runAsync(m_xOptDlg, [this](sal_Int32 nResult){

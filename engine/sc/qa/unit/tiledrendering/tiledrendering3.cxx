@@ -5037,9 +5037,10 @@ void lcl_selectRange(const cpo::uno::Reference<css::lang::XComponent>& xComponen
                                          { comphelper::makePropertyValue(u"ToPoint"_ustr, rRange) });
 }
 
-/// The Kit id of the dialog that is open, or an empty string. The dialog with the id rExceptId
-/// is not counted.
-OUString lcl_getOpenDialogId(std::u16string_view rExceptId = {})
+/// The Kit id of the dialog that is open, or an empty string. The dialogs with the ids rExceptId
+/// and rExceptId2 are not counted.
+OUString lcl_getOpenDialogId(std::u16string_view rExceptId = {},
+                             std::u16string_view rExceptId2 = {})
 {
     OUString sDialogId;
     for (vcl::Window* pWindow = Application::GetFirstTopLevelWindow(); pWindow;
@@ -5049,7 +5050,7 @@ OUString lcl_getOpenDialogId(std::u16string_view rExceptId = {})
         if (!pDialog || !pDialog->IsDialog())
             continue;
         OUString sId = OUString::number(static_cast<sal_uInt64>(pDialog->GetKitWindowId()));
-        if (sId != rExceptId)
+        if (sId != rExceptId && sId != rExceptId2)
             sDialogId = sId;
     }
     return sDialogId;
@@ -5105,6 +5106,57 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPasteBeyondSelectionAsksAsync)
     CPPUNIT_ASSERT_EQUAL(u"b"_ustr, pDoc->GetString(ScAddress(1, 2, 0)));
     CPPUNIT_ASSERT_EQUAL(u"c"_ustr, pDoc->GetString(ScAddress(2, 2, 0)));
     CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
+}
+
+// Two clicks on a button of the Solver can arrive before the client shows the dialog that the first
+// one opened.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSolverButtonsClickedTwice)
+{
+    createDoc("empty.ods");
+    ScTestViewCallback aView;
+    dispatchCommand(mxComponent, u".uno:SolverDialog"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    const OUString sSolverId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sSolverId.isEmpty());
+
+    // When Options is clicked twice,
+    StringMap aClick{ { u"type"_ustr, u"pushbutton"_ustr }, { u"cmd"_ustr, u"click"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sSolverId, u"options"_ustr, aClick));
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sSolverId, u"options"_ustr, aClick));
+    Scheduler::ProcessEventsToIdle();
+    const OUString sOptionsId = lcl_getOpenDialogId(sSolverId);
+    CPPUNIT_ASSERT(!sOptionsId.isEmpty());
+
+    // and then Edit is clicked twice for the first option that has a number,
+    OUString sEditId;
+    for (int nRow = 0; nRow < 10 && sEditId.isEmpty(); ++nRow)
+    {
+        StringMap aSelect{ { u"type"_ustr, u"treeview"_ustr },
+                           { u"cmd"_ustr, u"select"_ustr },
+                           { u"data"_ustr, OUString::number(nRow) } };
+        CPPUNIT_ASSERT(jsdialog::ExecuteAction(sOptionsId, u"settings"_ustr, aSelect));
+        CPPUNIT_ASSERT(jsdialog::ExecuteAction(sOptionsId, u"edit"_ustr, aClick));
+        CPPUNIT_ASSERT(jsdialog::ExecuteAction(sOptionsId, u"edit"_ustr, aClick));
+        Scheduler::ProcessEventsToIdle();
+        sEditId = lcl_getOpenDialogId(sSolverId, sOptionsId);
+    }
+    CPPUNIT_ASSERT(!sEditId.isEmpty());
+
+    // then only one dialog of each kind opens. Without the accompanying fix in place, there were
+    // two, and OK in the second one to be closed crashed.
+    StringMap aOk{ { u"type"_ustr, u"responsebutton"_ustr },
+                   { u"cmd"_ustr, u"click"_ustr },
+                   { u"data"_ustr, OUString::number(RET_OK) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sEditId, u"ok"_ustr, aOk));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(OUString(), lcl_getOpenDialogId(sSolverId, sOptionsId));
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sOptionsId, u"ok"_ustr, aOk));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(OUString(), lcl_getOpenDialogId(sSolverId));
+
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sSolverId, u"close"_ustr, aClick));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(OUString(), lcl_getOpenDialogId());
 }
 
 // A paste that asks whether to paste beyond the selection pastes nothing after a No.
