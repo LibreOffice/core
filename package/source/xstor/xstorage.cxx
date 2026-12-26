@@ -1738,6 +1738,7 @@ OStorage::OStorage( uno::Reference< io::XInputStream > const & xInputStream,
 , m_xSharedMutex( m_pImpl->m_xMutex )
 , m_aListenersContainer( m_pImpl->m_xMutex->GetMutex() )
 , m_nStorageType( m_pImpl->m_nStorageType )
+, m_bIsRoot( m_pImpl->m_bIsRoot )
 , m_bReadOnlyWrap( false )
 {
     m_pImpl->m_pAntiImpl = this;
@@ -1752,6 +1753,7 @@ OStorage::OStorage( uno::Reference< io::XStream > const & xStream,
 , m_xSharedMutex( m_pImpl->m_xMutex )
 , m_aListenersContainer( m_pImpl->m_xMutex->GetMutex() )
 , m_nStorageType( m_pImpl->m_nStorageType )
+, m_bIsRoot( m_pImpl->m_bIsRoot )
 , m_bReadOnlyWrap( false )
 {
     m_pImpl->m_pAntiImpl = this;
@@ -1762,6 +1764,7 @@ OStorage::OStorage( OStorage_Impl* pImpl, bool bReadOnlyWrap )
 , m_xSharedMutex( m_pImpl->m_xMutex )
 , m_aListenersContainer( m_pImpl->m_xMutex->GetMutex() )
 , m_nStorageType( m_pImpl->m_nStorageType )
+, m_bIsRoot( m_pImpl->m_bIsRoot )
 , m_bReadOnlyWrap( bReadOnlyWrap )
 {
     // this call can be done only from OStorage_Impl implementation to create child storage
@@ -2040,7 +2043,7 @@ uno::Any SAL_CALL OStorage::queryInterface( const uno::Type& rType )
 
     if ( m_nStorageType == embed::StorageFormats::PACKAGE )
     {
-        if ( m_pImpl->m_bIsRoot )
+        if ( m_bIsRoot )
         {
             aReturn = ::cppu::queryInterface
                         (   rType
@@ -2090,7 +2093,7 @@ uno::Sequence< uno::Type > SAL_CALL OStorage::getTypes()
         {
             if ( m_nStorageType == embed::StorageFormats::PACKAGE )
             {
-                if ( m_pImpl->m_bIsRoot )
+                if ( m_bIsRoot )
                 {
                     m_oTypeCollection.emplace(
                                         cppu::UnoType<lang::XTypeProvider>::get()
