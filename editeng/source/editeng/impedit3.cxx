@@ -1594,7 +1594,7 @@ bool ImpEditEngine::CreateLines( sal_Int32 nPara, sal_uInt32 nStartPosY )
             tools::Long n = nMaxLineWidth - aTextSize.Width();
             TextPortion& rTP = rParaPortion.GetTextPortions()[pLine->GetEndPortion()];
             sal_Int32 nPosInArray = pLine->GetEnd()-1-pLine->GetStart();
-            tools::Long nNewValue = ( nPosInArray ? pLine->GetCharPosArray()[ nPosInArray-1 ] : 0 ) + n;
+            tools::Long nNewValue = ( nPosInArray && rTP.GetLen() > 1 ? pLine->GetCharPosArray()[ nPosInArray-1 ] : 0 ) + n;
             if (o3tl::make_unsigned(nPosInArray) < pLine->GetCharPosArray().size())
             {
                 pLine->GetCharPosArray()[ nPosInArray ] = nNewValue;
@@ -2212,6 +2212,13 @@ void ImpEditEngine::ImpBreakLine(ParaPortion& rParaPortion, EditLine& rLine, Tex
 
     // the dickey portion is the end portion
     rLine.SetEnd( nBreakPos );
+
+    // The last character, such as hanging punctuation, can be in the next portion, which is not
+    // measured yet.
+    KernArray& rArray = rLine.GetCharPosArray();
+    const size_t nLineLen = rLine.GetLen();
+    if (rArray.size() < nLineLen)
+        rArray.resize(nLineLen, 0);
 
     sal_Int32 nEndPortion = SplitTextPortion(rParaPortion, nBreakPos, &rLine);
 
