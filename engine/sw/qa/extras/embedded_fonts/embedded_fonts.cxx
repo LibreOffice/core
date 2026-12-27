@@ -702,6 +702,19 @@ CPPUNIT_TEST_FIXTURE(Test, testFontEmbeddingDOCX)
     assertXPath(pXml, "/w:fonts/w:font[@w:name='Liberation Sans']/w:embedBoldItalic", 0);
 }
 
+#if !defined(MACOSX)
+CPPUNIT_TEST_FIXTURE(Test, testEmbeddedFontNamesDifferInCase)
+{
+    // The document embeds the fonts CaseTest and Casetest.
+    createSwDoc("font_names_differ_in_case.fodt");
+    saveAndReload(TestFilter::ODT);
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
+    assertXPath(pXmlDoc, "//style:font-face[@style:name='CaseTest']//svg:font-face-uri", 1);
+    assertXPath(pXmlDoc, "//style:font-face[@style:name='Casetest']//svg:font-face-uri", 1);
+}
+#endif
+
 } // end of anonymous namespace
 CPPUNIT_PLUGIN_IMPLEMENT();
 

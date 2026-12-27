@@ -575,6 +575,17 @@ void XMLFontAutoStylePool::addModelFonts(const uno::Reference<css::beans::XPrope
     }
 }
 
+static bool hasNameIgnoringCase(uno::Reference<embed::XStorage> const & rxStorage, std::u16string_view aName)
+{
+    for (const OUString& rElementName : rxStorage->getElementNames())
+    {
+        if (rElementName.equalsIgnoreAsciiCase(aName))
+            return true;
+    }
+    return false;
+}
+
+// The zip reader refuses a package with two entries whose names differ only in case.
 static OUString getFreeFontName(uno::Reference<embed::XStorage> const & rxStorage, OUString const & rFamilyName)
 {
     OUString sName;
@@ -585,7 +596,7 @@ static OUString getFreeFontName(uno::Reference<embed::XStorage> const & rxStorag
                 rFamilyName.replaceAll(" ", "_") + "_" +
                 OUString::number(nIndex) + ".ttf";
         nIndex++;
-    } while (rxStorage->hasByName(sName));
+    } while (hasNameIgnoringCase(rxStorage, sName));
 
     return sName;
 }

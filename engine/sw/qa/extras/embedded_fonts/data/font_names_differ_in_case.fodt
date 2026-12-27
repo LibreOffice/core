@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:loext="urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
+ <office:settings>
+  <config:config-item-set config:name="ooo:configuration-settings">
+   <config:config-item config:name="EmbedFonts" config:type="boolean">true</config:config-item>
+  </config:config-item-set>
+ </office:settings>
+ <office:font-face-decls>
+  <style:font-face style:name="CaseTest" svg:font-family="CaseTest">
+   <svg:font-face-src>
+    <svg:font-face-uri loext:font-style="normal" loext:font-weight="normal">
+     <office:binary-data>AAEAAAAKAIAAAwAgT1MvMkUdRT0AAAEoAAAAYGNtYXAADACUAAABkAAAADRnbHlmJDMypAAAAcwA
+AAAYaGVhZC9UjZQAAACsAAAANmhoZWEEsgPqAAAA5AAAACRobXR4AyAAAAAAAYgAAAAGbG9jYQAM
+AAAAAAHEAAAABm1heHAABAAGAAABCAAAACBuYW1lhl5hDgAAAeQAAAE4cG9zdAAoAAAAAAMcAAAA
+JgABAAAAAQAAV2XFJV8PPPUAAwPoAAAAAOdXJZIAAAAA51clkgAAAAABkAGQAAAAAwACAAAAAAAA
+AAEAAAMg/zgAAAMgAAABkAGQAAEAAAAAAAAAAAAAAAAAAAABAAEAAAACAAQAAQAAAAAAAgAAAAAA
+AAAAAAAAAAAAAAAAAwMgAZAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB
+AAAAAAAAAAAAAAAAPz8/PwBAAEEAQQMg/zgAAAMgAMgAAAAAAAAAAAAAAAAAAAAgAAADIAAAAAAA
+AAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAAAAQf//AAAAQf///8AAAQAAAAAAAAAA
+AAwAAAABAAAAAAGQAZAAAwAAMREhEQGQAZD+cAAAAAoAfgABAAAAAAABAAgAAAABAAAAAAACAAcA
+CAABAAAAAAADAA8ADwABAAAAAAAEABAAHgABAAAAAAAGABAALgADAAEECQABABAAPgADAAEECQAC
+AA4ATgADAAEECQADAB4AXAADAAEECQAEACAAegADAAEECQAGACAAmkNhc2VUZXN0UmVndWxhckNh
+c2VUZXN0UmVndWxhckNhc2VUZXN0IFJlZ3VsYXJDYXNlVGVzdC1SZWd1bGFyAEMAYQBzAGUAVABl
+AHMAdABSAGUAZwB1AGwAYQByAEMAYQBzAGUAVABlAHMAdABSAGUAZwB1AGwAYQByAEMAYQBzAGUA
+VABlAHMAdAAgAFIAZQBnAHUAbABhAHIAQwBhAHMAZQBUAGUAcwB0AC0AUgBlAGcAdQBsAGEAcgAC
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAkAAA=</office:binary-data>
+     <svg:font-face-format svg:string="truetype"/>
+    </svg:font-face-uri>
+   </svg:font-face-src>
+  </style:font-face>
+  <style:font-face style:name="Casetest" svg:font-family="Casetest">
+   <svg:font-face-src>
+    <svg:font-face-uri loext:font-style="normal" loext:font-weight="bold">
+     <office:binary-data>AAEAAAAKAIAAAwAgT1MvMkZJRR0AAAEoAAAAYGNtYXAADACUAAABkAAAADRnbHlmJosz0AAAAcwA
+AAAYaGVhZDCBjsAAAACsAAAANmhoZWEF3gK+AAAA5AAAACRobXR4AyAAAAAAAYgAAAAGbG9jYQAM
+AAAAAAHEAAAABm1heHAABAAGAAABCAAAACBuYW1lEhuVaQAAAeQAAAEUcG9zdAAoAAAAAAL4AAAA
+JgABAAAAAQAANDFan18PPPUAAwPoAAAAAOdXJZIAAAAA51clkgAAAAACvAK8AAEAAwACAAAAAAAA
+AAEAAAMg/zgAAAMgAAAAZAK8AAEAAAAAAAAAAAAAAAAAAAABAAEAAAACAAQAAQAAAAAAAgAAAAAA
+AAAAAAAAAAAAAAAAAwMgArwABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB
+AAAAAAAAAAAAAAAAPz8/PwAgAEEAQQMg/zgAAAMgAMgAAAAAAAAAAAAAAAAAAAAgAAADIAAAAAAA
+AAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAAAAQf//AAAAQf///8AAAQAAAAAAAAAA
+AAwAAAABAAAAAAK8ArwAAwAAMREhEQK8Arz9RAAAAAoAfgABAAAAAAABAAgAAAABAAAAAAACAAQA
+CAABAAAAAAADAAwADAABAAAAAAAEAA0AGAABAAAAAAAGAA0AJQADAAEECQABABAAMgADAAEECQAC
+AAgAQgADAAEECQADABgASgADAAEECQAEABoAYgADAAEECQAGABoAfENhc2V0ZXN0Qm9sZENhc2V0
+ZXN0Qm9sZENhc2V0ZXN0IEJvbGRDYXNldGVzdC1Cb2xkAEMAYQBzAGUAdABlAHMAdABCAG8AbABk
+AEMAYQBzAGUAdABlAHMAdABCAG8AbABkAEMAYQBzAGUAdABlAHMAdAAgAEIAbwBsAGQAQwBhAHMA
+ZQB0AGUAcwB0AC0AQgBvAGwAZAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAk
+AAA=</office:binary-data>
+     <svg:font-face-format svg:string="truetype"/>
+    </svg:font-face-uri>
+   </svg:font-face-src>
+  </style:font-face>
+ </office:font-face-decls>
+ <office:automatic-styles>
+  <style:style style:name="P1" style:family="paragraph">
+   <style:text-properties style:font-name="CaseTest"/>
+  </style:style>
+  <style:style style:name="P2" style:family="paragraph">
+   <style:text-properties style:font-name="Casetest" fo:font-weight="bold"/>
+  </style:style>
+ </office:automatic-styles>
+ <office:body>
+  <office:text>
+   <text:p text:style-name="P1">A</text:p>
+   <text:p text:style-name="P2">A</text:p>
+  </office:text>
+ </office:body>
+</office:document>
