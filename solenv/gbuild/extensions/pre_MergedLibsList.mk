@@ -152,7 +152,7 @@ gb_MERGE_LIBRARY_LIST += \
 		fps_aqua \
 	) \
 	graphicfilter \
-	hwp \
+	hwp3 \
 	log \
 	$(if $(ENABLE_LWP),lwpft) \
 	$(if $(filter $(OS),MACOSX), \
