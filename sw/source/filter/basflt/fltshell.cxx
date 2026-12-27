@@ -29,6 +29,7 @@
 
 #include <svl/cintitem.hxx>
 #include <svl/stritem.hxx>
+#include <svx/xdef.hxx>
 #include <fmtanchr.hxx>
 #include <fmtcntnt.hxx>
 #include <fmtfld.hxx>
@@ -336,7 +337,8 @@ SwFltStackEntry* SwFltControlStack::SetAttr(const SwPosition& rPos,
 
     OSL_ENSURE(!nAttrId ||
         (POOLATTR_BEGIN <= nAttrId && POOLATTR_END > nAttrId) ||
-        (RES_FLTRATTR_BEGIN <= nAttrId && RES_FLTRATTR_END > nAttrId),
+        (RES_FLTRATTR_BEGIN <= nAttrId && RES_FLTRATTR_END > nAttrId) ||
+        (XATTR_START <= nAttrId && XATTR_END > nAttrId),
         "Wrong id for attribute");
 
     auto aI = m_Entries.begin();
