@@ -9563,6 +9563,7 @@ void DocxAttributeOutput::FootnotesEndnotes( bool bFootnotes )
         m_rExport.WriteSpecialText( pIndex->GetIndex() + 1,
                 pIndex->GetNode().EndOfSectionIndex(),
                 bFootnotes? TXT_FTN: TXT_EDN );
+        EndParaSdtBlock();
 
         m_pSerializer->endElementNS( XML_w, nItem );
         ++nIndex;
