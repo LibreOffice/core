@@ -32,7 +32,6 @@
 #include <comphelper/propertyvalue.hxx>
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::beans;
 using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::ui;

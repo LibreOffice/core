@@ -28,7 +28,6 @@
 
 using ::cpo::uno::Sequence;
 using ::cpo::uno::Reference;
-using namespace com::sun::star;
 using namespace ::xmloff::token;
 
 namespace {

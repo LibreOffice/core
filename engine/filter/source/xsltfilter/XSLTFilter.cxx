@@ -75,14 +75,12 @@ using namespace ::osl;
 using namespace ::sax;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::io;
-using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo::xml;
 using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::util;
 using namespace ::cpo::task;
-using namespace ::cpo::xml;
 
 namespace XSLT
 {

@@ -27,9 +27,6 @@
 
 namespace cpo::xml::wrapper { class XXMLElementWrapper; }
 
-using namespace ::cpo::uno;
-using namespace cpo::uno;
-
 SignatureCreatorImpl::SignatureCreatorImpl()
     :  m_nIdOfBlocker(-1)
 {

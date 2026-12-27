@@ -32,7 +32,6 @@
 #include <cpo/uno/Any.hxx>
 #include <tools/fontenum.hxx>
 
-using namespace ::com::sun::star;
 using namespace ::xmloff::token;
 
 static const SvXMLEnumMapEntry<FontFamily>* lcl_getFontFamilyGenericMapping()

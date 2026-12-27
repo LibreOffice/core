@@ -34,7 +34,6 @@
 #include <comphelper/diagnose_ex.hxx>
 #include <ZipFile.hxx>
 
-using namespace ::com::sun::star;
 using namespace com::sun::star::packages::zip::ZipConstants;
 using namespace com::sun::star::io;
 using namespace ::cpo;

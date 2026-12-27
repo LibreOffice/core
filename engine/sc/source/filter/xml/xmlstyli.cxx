@@ -60,7 +60,6 @@ using namespace ::com::sun::star;
 using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::style;
 using namespace ::com::sun::star::beans;
-using namespace ::com::sun::star::container;
 using namespace ::cpo;
 using namespace xmloff::token;
 using namespace ::formula;

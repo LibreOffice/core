@@ -33,7 +33,6 @@
 namespace dbaxml
 {
     using namespace ::cpo::uno;
-using namespace cpo::uno;
     using namespace ::cpo::xml::sax;
     using namespace xmloff::token;
 

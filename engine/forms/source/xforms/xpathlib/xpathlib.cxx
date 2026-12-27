@@ -50,7 +50,6 @@ using namespace ::cpo::uno;
 using namespace ::cpo::xml::dom;
 using namespace ::cpo::xforms;
 using namespace com::sun::star::lang;
-using namespace ::cpo::uno;
 
 xmlXPathFunction xforms_lookupFunc(void *, const xmlChar *xname, const xmlChar *)
 {

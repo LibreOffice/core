@@ -35,7 +35,6 @@
 
 using namespace ::com::sun::star;
 using namespace ::cpo;
-using namespace ::cpo::uno;
 using namespace ::xmloff::token;
 
 void SwXMLBrushItemImportContext::ProcessAttrs(

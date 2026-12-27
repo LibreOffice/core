@@ -19,7 +19,6 @@
 #include <xmloff/XMLComplexColorContext.hxx>
 #include <docmodel/uno/UnoComplexColor.hxx>
 
-using namespace css;
 using namespace ::cpo;
 using namespace xmloff::token;
 

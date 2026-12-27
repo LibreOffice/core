@@ -36,11 +36,8 @@
 
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::drawing;
-using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::text;
-using namespace ::com::sun::star::container;
 using namespace ::cpo::xml::sax;
 using namespace ::xmloff::token;
 

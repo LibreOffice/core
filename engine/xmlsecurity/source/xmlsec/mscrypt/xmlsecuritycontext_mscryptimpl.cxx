@@ -28,9 +28,6 @@
 
 #include <cppuhelper/supportsservice.hxx>
 
-using namespace ::com::sun::star;
-using namespace ::com::sun::star::lang ;
-
 using ::cpo::xml::crypto::XSecurityEnvironment ;
 using ::cpo::xml::crypto::XXMLSecurityContext ;
 

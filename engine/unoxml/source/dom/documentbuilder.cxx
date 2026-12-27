@@ -44,10 +44,8 @@
 #include "document.hxx"
 
 using namespace css::io;
-using namespace css::lang;
 using namespace css::ucb;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace cpo::xml::dom;
 using namespace cpo::xml::sax;
 using namespace ucbhelper;

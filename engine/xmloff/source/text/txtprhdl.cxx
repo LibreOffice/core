@@ -66,7 +66,6 @@ using namespace ::cpo::uno;
 using namespace ::com::sun::star::style;
 using namespace ::com::sun::star::text;
 using namespace ::xmloff::token;
-using namespace ::com::sun::star::drawing;
 
 SvXMLEnumMapEntry<sal_uInt16> const pXML_HoriPos_Enum[] =
 {

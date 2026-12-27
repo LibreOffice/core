@@ -40,9 +40,6 @@
 using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::cpo::xml::sax;
-using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::awt;
 using namespace ::xmloff::token;
 
 

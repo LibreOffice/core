@@ -32,7 +32,6 @@
 #define stricmp strcasecmp
 #endif
 
-using namespace com::sun::star;
 using namespace ::cpo;
 
 #define STRXMLNS "xmlns"

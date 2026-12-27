@@ -21,7 +21,6 @@
 
 #include <string.h>
 
-using namespace ::cpo::uno;
 using namespace cpo::xml::dom;
 
 namespace DOM

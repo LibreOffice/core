@@ -53,10 +53,8 @@
 
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::datatransfer;
 using namespace ::com::sun::star::frame;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::cpo::xml::dom::events;
 using namespace ::svx;
 

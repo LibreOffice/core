@@ -50,7 +50,6 @@ using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::style;
 using namespace ::com::sun::star::text;
 using namespace ::com::sun::star::graphic;
-using namespace ::cpo::uno;
 
 namespace oox::drawingml {
 namespace {

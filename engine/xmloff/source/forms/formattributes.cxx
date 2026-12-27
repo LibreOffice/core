@@ -28,8 +28,6 @@ using namespace xmloff::token;
 namespace xmloff
 {
 
-    using namespace ::cpo::uno;
-
     //= OAttributeMetaData
     OUString OAttributeMetaData::getCommonControlAttributeName(CCAFlags _nId)
     {

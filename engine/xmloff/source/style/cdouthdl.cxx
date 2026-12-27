@@ -28,7 +28,6 @@
 #include <cpo/uno/Any.hxx>
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::awt;
 using namespace ::xmloff::token;
 
 SvXMLEnumMapEntry<sal_uInt16> const pXML_CrossedoutType_Enum[] =

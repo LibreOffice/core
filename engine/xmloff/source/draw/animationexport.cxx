@@ -70,12 +70,10 @@
 #include <animations.hxx>
 #include <xmloff/animationexport.hxx>
 
-using namespace css;
 using namespace ::cpo;
 using namespace ::cppu;
 using namespace ::com::sun::star::animations;
 using namespace ::com::sun::star::presentation;
-using namespace ::com::sun::star::drawing;
 using namespace ::com::sun::star::beans;
 using namespace ::xmloff::token;
 

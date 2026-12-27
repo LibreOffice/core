@@ -61,7 +61,6 @@ using com::sun::star::ucb::SimpleFileAccess;
 using com::sun::star::io::XInputStream;
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::cpo::xml::dom;
 using namespace xforms;
 

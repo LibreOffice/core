@@ -26,7 +26,6 @@
 #include "entitiesmap.hxx"
 #include "notationsmap.hxx"
 
-using namespace ::cpo::uno;
 using namespace cpo::xml::dom;
 
 namespace DOM

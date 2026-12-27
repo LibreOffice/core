@@ -46,8 +46,6 @@ ScXMLExternalRefTabSourceContext::ScXMLExternalRefTabSourceContext(
     ScXMLImportContext( rImport ),
     mrExternalRefInfo(rRefInfo)
 {
-    using namespace ::xmloff::token;
-
     if ( !rAttrList.is() )
         return;
 
@@ -226,8 +224,6 @@ ScXMLExternalRefCellContext::ScXMLExternalRefCellContext(
     mbIsNumeric(false),
     mbIsEmpty(true)
 {
-    using namespace ::xmloff::token;
-
     for (auto &it : *rAttrList)
     {
         switch ( it.getToken() )

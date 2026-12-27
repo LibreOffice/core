@@ -32,7 +32,6 @@
 #include <xsecctl.hxx>
 
 using namespace com::sun::star;
-using namespace cpo::xml::sax;
 using namespace ::cpo;
 
 struct OOXMLSecExporter::Impl

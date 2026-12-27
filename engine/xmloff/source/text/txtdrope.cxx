@@ -25,10 +25,8 @@
 #include <xmloff/xmlnamespace.hxx>
 #include "txtdrope.hxx"
 
-using namespace ::com::sun::star;
 using namespace ::com::sun::star::style;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 using namespace ::xmloff::token;
 

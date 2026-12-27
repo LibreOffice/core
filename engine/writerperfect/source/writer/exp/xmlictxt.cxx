@@ -11,8 +11,6 @@
 
 #include "xmlimp.hxx"
 
-using namespace com::sun::star;
-
 namespace writerperfect::exp
 {
 XMLImportContext::XMLImportContext(XMLImport& rImport)

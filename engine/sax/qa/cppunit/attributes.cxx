@@ -16,7 +16,6 @@
 #include <rtl/ref.hxx>
 #include <sax/fastattribs.hxx>
 
-using namespace css;
 using namespace cpo::xml;
 
 namespace {

@@ -45,7 +45,6 @@ using namespace ::com::sun::star;
 using namespace ::cpo::xml;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::cpo::xml;
 using cpo::xml::dom::XDocumentBuilder;
 
 namespace

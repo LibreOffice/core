@@ -46,11 +46,8 @@
 #include <unomodel.hxx>
 
 using namespace com::sun::star;
-using namespace com::sun::star::container;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace com::sun::star::lang;
-using namespace cpo::xml::sax;
 using namespace cppu;
 
 class SvxEditEngineSourceImpl : public salhelper::SimpleReferenceObject

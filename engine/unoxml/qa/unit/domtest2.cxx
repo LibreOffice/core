@@ -37,7 +37,6 @@
 #include <cpo/xml/dom/XNodeList.hpp>
 
 using namespace ::comphelper;
-using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace cpo::xml::sax;

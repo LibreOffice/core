@@ -25,9 +25,7 @@
 #include <sax/fastattribs.hxx>
 #include <xmloff/xmlimp.hxx>
 
-using namespace css::lang;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace cpo::xml::dom;
 using namespace cpo::xml::sax;
 

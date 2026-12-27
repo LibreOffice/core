@@ -40,15 +40,11 @@
 #include <o3tl/string_view.hxx>
 #include <utility>
 
-using namespace ::com::sun::star;
-
 namespace oox::core {
 
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::io;
-using namespace ::com::sun::star::lang;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::cpo::xml::sax;
 using namespace ::cpo::uri;
 

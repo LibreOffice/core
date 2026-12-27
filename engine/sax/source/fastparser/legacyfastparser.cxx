@@ -34,7 +34,6 @@ using namespace ::cppu;
 using namespace css;
 using namespace lang;
 using namespace ::cpo::xml::sax;
-using namespace io;
 using namespace ::cpo;
 using namespace cpo::uno;
 

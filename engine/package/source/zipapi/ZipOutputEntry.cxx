@@ -35,7 +35,6 @@
 #include <utility>
 
 using namespace com::sun::star;
-using namespace com::sun::star::io;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace com::sun::star::packages::zip::ZipConstants;

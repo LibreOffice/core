@@ -43,7 +43,6 @@ using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::beans;
-using namespace ::com::sun::star::drawing;
 using namespace ::xmloff::token;
 
 

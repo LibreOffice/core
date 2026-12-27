@@ -34,7 +34,6 @@
 #include <comphelper/sequence.hxx>
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::xmloff::token;
 
 using ::cpo::xml::sax::XFastAttributeList;

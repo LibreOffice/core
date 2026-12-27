@@ -57,12 +57,9 @@
 
 using namespace ::com::sun::star;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
-using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::style;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::container;
 using namespace ::xmloff::token;
 
 const SvXMLEnumMapEntry<sal_uInt16> aCategoryMap[] =

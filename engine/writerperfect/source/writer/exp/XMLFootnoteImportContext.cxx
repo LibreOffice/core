@@ -14,8 +14,6 @@
 
 #include <sal/log.hxx>
 
-using namespace com::sun::star;
-
 namespace writerperfect::exp
 {
 namespace

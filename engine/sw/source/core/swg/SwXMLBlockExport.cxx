@@ -26,7 +26,6 @@
 #include <o3tl/string_view.hxx>
 
 using namespace ::cpo;
-using namespace ::cpo::uno;
 using namespace ::com::sun::star;
 using namespace ::xmloff::token;
 

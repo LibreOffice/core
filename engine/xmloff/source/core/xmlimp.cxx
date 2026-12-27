@@ -99,10 +99,8 @@ using ::com::sun::star::beans::XPropertySetInfo;
 using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::document;
 using namespace ::xmloff::token;
 
 rtl::Reference<FastTokenHandler> SvXMLImport::xTokenHandler(new FastTokenHandler);

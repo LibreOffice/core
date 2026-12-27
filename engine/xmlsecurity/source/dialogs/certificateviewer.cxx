@@ -43,8 +43,6 @@
 #include <vcl/svapp.hxx>
 
 using namespace comphelper;
-using namespace ::com::sun::star;
-using namespace ::cpo::uno;
 using namespace ::cpo::uno;
 
 CertificateViewer::CertificateViewer(weld::Window* _pParent,

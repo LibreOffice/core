@@ -26,7 +26,6 @@
 #include <rtl/ustrbuf.hxx>
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::cpo::xml::sax;
 
 #define ELEMENT_IMAGECONTAINER      "imagescontainer"

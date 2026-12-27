@@ -34,11 +34,8 @@
 #include <XMLStringBufferImportContext.hxx>
 
 using namespace ::xmloff::token;
-using namespace ::com::sun::star;
-using namespace ::cpo::xml;
 using namespace ::cpo::xml::sax;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::drawing;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::container;

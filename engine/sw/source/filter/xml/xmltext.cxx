@@ -19,10 +19,6 @@
 
 #include "xmlimp.hxx"
 
-using namespace ::com::sun::star;
-using namespace ::cpo::uno;
-using namespace ::com::sun::star::text;
-
 namespace {
 
 class SwXMLBodyContentContext_Impl : public SvXMLImportContext

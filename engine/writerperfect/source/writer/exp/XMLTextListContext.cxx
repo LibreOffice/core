@@ -11,8 +11,6 @@
 
 #include "XMLTextListItemContext.hxx"
 
-using namespace com::sun::star;
-
 namespace writerperfect::exp
 {
 XMLTextListContext::XMLTextListContext(XMLImport& rImport)

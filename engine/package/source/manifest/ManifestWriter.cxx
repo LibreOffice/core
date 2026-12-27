@@ -28,13 +28,9 @@
 
 #include <sal/log.hxx>
 
-using namespace ::com::sun::star;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::io;
-using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::packages;
 using namespace ::cpo::xml::sax;
 
 ManifestWriter::ManifestWriter( const Reference < XComponentContext > & xContext )

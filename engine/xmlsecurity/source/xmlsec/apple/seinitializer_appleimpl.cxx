@@ -16,7 +16,6 @@
 
 #include <cert.h>
 
-using namespace css;
 using namespace ::cpo;
 
 SEInitializer_AppleImpl::SEInitializer_AppleImpl(

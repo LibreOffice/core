@@ -26,7 +26,6 @@
 #include "XMLConverter.hxx"
 #include <rangeutl.hxx>
 
-using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace xmloff::token;
 

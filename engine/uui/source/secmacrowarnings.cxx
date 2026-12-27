@@ -35,7 +35,6 @@
 
 #include <strings.hrc>
 
-using namespace ::cpo::security;
 using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace comphelper;

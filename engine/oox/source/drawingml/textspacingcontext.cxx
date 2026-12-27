@@ -25,7 +25,6 @@
 #include "textspacingcontext.hxx"
 
 using namespace ::oox::core;
-using namespace ::cpo::xml::sax;
 
 namespace oox::drawingml {
 

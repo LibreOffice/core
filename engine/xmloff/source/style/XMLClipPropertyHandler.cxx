@@ -25,9 +25,7 @@
 #include <xmloff/xmluconv.hxx>
 #include <xmloff/xmltoken.hxx>
 
-using namespace ::com::sun::star;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::text;
 using namespace ::xmloff::token;
 

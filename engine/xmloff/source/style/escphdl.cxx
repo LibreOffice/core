@@ -26,7 +26,6 @@
 #include <rtl/ustrbuf.hxx>
 #include <cpo/uno/Any.hxx>
 
-using namespace ::com::sun::star;
 using namespace ::xmloff::token;
 
 

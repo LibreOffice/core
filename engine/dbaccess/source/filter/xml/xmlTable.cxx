@@ -34,7 +34,6 @@
 
 namespace dbaxml
 {
-    using namespace ::com::sun::star;
     using namespace ::com::sun::star::beans;
     using namespace ::com::sun::star::container;
     using namespace ::cpo;

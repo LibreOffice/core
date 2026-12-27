@@ -33,7 +33,6 @@
 
 #include "impastpl.hxx"
 
-using namespace ::com::sun::star;
 using namespace ::xmloff::token;
 
 // Class XMLAutoStyleFamily

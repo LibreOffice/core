@@ -33,7 +33,6 @@ using namespace com::sun::star;
 using namespace ::cpo::uno;
 using namespace com::sun::star::frame;
 using namespace com::sun::star::document;
-using namespace cpo::xml::sax;
 using namespace ::xmloff::token;
 
 // XMLScriptChildContext: context for <office:script> element

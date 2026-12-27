@@ -27,7 +27,6 @@
 #include <xmloff/xmlimppr.hxx>
 #include <xmloff/xmlprmap.hxx>
 
-using namespace ::com::sun::star;
 using namespace ::cpo;
 
 XMLChartPropertyContext::XMLChartPropertyContext(

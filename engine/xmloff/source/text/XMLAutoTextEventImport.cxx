@@ -27,8 +27,6 @@
 #include <xmloff/xmltoken.hxx>
 #include <tools/debug.hxx>
 
-using namespace ::com::sun::star;
-
 using ::cpo::uno::Any;
 using ::cpo::uno::Reference;
 using ::cpo::uno::Sequence;

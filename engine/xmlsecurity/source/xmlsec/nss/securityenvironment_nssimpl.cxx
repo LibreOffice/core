@@ -59,8 +59,6 @@
 #include <cpo/xml/crypto/NSSInitializer.hpp>
 
 using namespace ::cpo::security;
-using namespace com::sun::star;
-using namespace ::com::sun::star::lang ;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 

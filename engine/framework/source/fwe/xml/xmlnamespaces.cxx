@@ -23,7 +23,6 @@
 
 using namespace ::cpo::xml::sax;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 namespace framework
 {

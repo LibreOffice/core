@@ -71,12 +71,10 @@ constexpr OUString ITEM_DESCRIPTOR_STYLE = u"Style"_ustr;
 //  using namespaces
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
 using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::ui;
 
 namespace framework
 {

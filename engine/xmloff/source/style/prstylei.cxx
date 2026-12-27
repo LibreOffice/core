@@ -46,12 +46,9 @@
 #include <com/sun/star/drawing/FillStyle.hpp>
 #include "StylePropertiesContext.hxx"
 
-using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::style;
-using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::lang;
 using namespace ::xmloff::token;

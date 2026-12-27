@@ -22,7 +22,6 @@
 
 namespace writerfilter::ooxml
 {
-using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace oox;
 using namespace ::cpo::xml::sax;

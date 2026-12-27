@@ -55,7 +55,6 @@
 #include <memory>
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::beans;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::xmloff::token;

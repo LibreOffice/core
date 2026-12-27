@@ -29,7 +29,6 @@
 #include <com/sun/star/awt/FontWeight.hpp>
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::xmloff::token;
 
 namespace {

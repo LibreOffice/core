@@ -27,8 +27,6 @@
 #include <xmloff/xmltoken.hxx>
 
 
-using namespace ::cpo::uno;
-
 using ::xmloff::token::XML_INCREMENT;
 
 

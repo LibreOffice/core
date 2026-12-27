@@ -34,7 +34,6 @@ using ::cpo::uno::Reference;
 using ::cpo::xml::sax::XFastAttributeList;
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::xmloff::token;
 
 XMLSectionSourceDDEImportContext::XMLSectionSourceDDEImportContext(

@@ -34,7 +34,6 @@
 #include <algorithm>
 
 using namespace oox::core;
-using namespace ::com::sun::star;
 using namespace ::cpo::xml::sax;
 
 namespace oox::drawingml {

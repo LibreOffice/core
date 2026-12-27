@@ -28,7 +28,6 @@
 #include <xmlsec/xmlsec.h>
 #include <xmlsec/xmltree.h>
 
-using namespace css;
 using namespace cpo;
 using cpo::xml::wrapper::XXMLElementWrapper;
 using cpo::xml::crypto::XSecurityEnvironment;

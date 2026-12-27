@@ -30,7 +30,6 @@
 
 using ::cpo::uno::Reference;
 
-using namespace ::com::sun::star;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::drawing;
 using namespace ::com::sun::star::beans;

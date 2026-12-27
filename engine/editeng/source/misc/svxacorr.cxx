@@ -79,7 +79,6 @@
 using namespace ::com::sun::star::ucb;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star;
 using namespace ::xmloff::token;
 using namespace ::utl;

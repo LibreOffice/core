@@ -36,8 +36,6 @@
 #include <utility>
 
 using namespace oox::core;
-using namespace ::com::sun::star;
-using namespace ::cpo::uno;
 
 namespace oox::drawingml {
 

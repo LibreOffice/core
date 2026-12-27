@@ -33,7 +33,6 @@ namespace dbaxml
 {
     using namespace ::xmloff::token;
     using namespace ::cpo::uno;
-using namespace cpo::uno;
     using namespace ::com::sun::star::beans;
 
 OXMLTableFilterList::OXMLTableFilterList( SvXMLImport& rImport)

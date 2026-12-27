@@ -25,7 +25,6 @@
 #include <utility>
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::cpo::xml;
 using namespace ::cpo::xml::sax;
 namespace sax_fastparser

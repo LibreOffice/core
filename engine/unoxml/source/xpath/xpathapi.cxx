@@ -42,7 +42,6 @@
 #include <cppuhelper/supportsservice.hxx>
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace cpo::xml::dom;
 using namespace cpo::xml::xpath;
 

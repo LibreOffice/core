@@ -27,7 +27,6 @@
 
 
 using namespace ::cpo::uno;
-using namespace ::cpo::uno;
 using namespace ::xmloff::token;
 
 using ::com::sun::star::beans::PropertyValue;

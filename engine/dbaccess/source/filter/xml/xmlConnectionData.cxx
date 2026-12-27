@@ -29,7 +29,6 @@
 
 namespace dbaxml
 {
-    using namespace ::cpo::uno;
     using namespace xmloff::token;
 
 OXMLConnectionData::OXMLConnectionData( ODBFilter& rImport) :

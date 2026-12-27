@@ -24,7 +24,6 @@
 #include <cppuhelper/supportsservice.hxx>
 
 using namespace ::cpo::uno ;
-using namespace ::cpo::uno;
 using ::com::sun::star::lang::XMultiServiceFactory ;
 
 using ::cpo::xml::wrapper::XXMLElementWrapper ;

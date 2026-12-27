@@ -106,7 +106,6 @@ using namespace ::cpo::uno;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::drawing;
 using namespace ::com::sun::star::presentation;
-using namespace ::cpo::xml::sax;
 
 namespace oox::ppt
 {

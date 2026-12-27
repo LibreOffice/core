@@ -26,7 +26,6 @@
 #include "PagePropertySetContext.hxx"
 #include <sal/log.hxx>
 
-using namespace com::sun::star;
 using ::xmloff::token::XML_HEADER_FOOTER_PROPERTIES;
 
 PageHeaderFooterContext::PageHeaderFooterContext( SvXMLImport& rImport,

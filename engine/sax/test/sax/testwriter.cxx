@@ -37,7 +37,6 @@
 using namespace ::std;
 using namespace ::cppu;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::test;
 using namespace ::cpo::registry;

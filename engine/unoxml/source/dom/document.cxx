@@ -53,7 +53,6 @@ using namespace ::cpo::uno;
 using namespace cpo::xml::dom;
 using namespace cpo::xml::dom::events;
 using namespace cpo::xml::sax;
-using namespace ::cpo::uno;
 
 namespace DOM
 {

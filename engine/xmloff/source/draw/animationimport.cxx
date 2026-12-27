@@ -73,13 +73,11 @@
 #include <animationimport.hxx>
 
 using namespace ::cppu;
-using namespace ::com::sun::star;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::animations;
 using namespace ::com::sun::star::presentation;
 using namespace ::com::sun::star::drawing;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::xmloff::token;
 
 using ::cpo::xml::sax::XFastAttributeList;

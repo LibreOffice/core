@@ -62,7 +62,6 @@ using namespace com::sun::star::document;
 using namespace com::sun::star::frame;
 using namespace ::cpo::task;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace com::sun::star::io;
 using namespace com::sun::star::system;
 using namespace ::cpo::xml;

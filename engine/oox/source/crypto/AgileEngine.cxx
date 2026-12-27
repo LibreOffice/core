@@ -36,9 +36,6 @@
 #include <cpo/xml/sax/FastToken.hpp>
 
 using namespace css;
-using namespace css::beans;
-using namespace css::io;
-using namespace css::lang;
 using namespace cpo::xml::sax;
 using namespace cpo::xml;
 using namespace ::cpo;

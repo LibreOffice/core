@@ -56,13 +56,10 @@
 #include <memory>
 
 using namespace com::sun::star;
-using namespace com::sun::star::container;
 using namespace com::sun::star::document;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace com::sun::star::awt;
-using namespace com::sun::star::lang;
-using namespace cpo::xml::sax;
 using namespace ::xmloff::token;
 using namespace cppu;
 

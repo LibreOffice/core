@@ -44,10 +44,8 @@
 #include <tools/time.hxx>
 #include <svl/sigstruct.hxx>
 
-using namespace com::sun::star;
 using namespace ::cpo::uno ;
 using namespace ::cpo::security ;
-using namespace ::cpo::uno;
 
 using ::cpo::security::XCertificate ;
 using ::com::sun::star::util::DateTime ;

@@ -42,7 +42,6 @@
 
 using com::sun::star::util::XUpdatable;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace xmloff::token;
 
 

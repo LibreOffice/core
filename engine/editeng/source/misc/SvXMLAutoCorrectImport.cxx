@@ -22,7 +22,6 @@
 #include "SvXMLAutoCorrectImport.hxx"
 #include "SvXMLAutoCorrectTokenHandler.hxx"
 
-using namespace css;
 using namespace cpo::xml::sax;
 using namespace ::cpo;
 

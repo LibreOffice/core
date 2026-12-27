@@ -37,10 +37,8 @@
 #include <cpo/task/InteractionHandler.hpp>
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace com::sun::star::ucb;
 using namespace com::sun::star::frame;
-using namespace com::sun::star::lang;
 using namespace com::sun::star::beans;
 using namespace ::cpo::task;
 using namespace ::cpo::xml::dom;

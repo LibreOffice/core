@@ -34,7 +34,6 @@
 using cpo::xforms::XModel;
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace xmloff::token;
 
 

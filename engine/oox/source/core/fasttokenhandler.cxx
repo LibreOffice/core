@@ -23,12 +23,9 @@
 #include <oox/token/tokenmap.hxx>
 #include <cppuhelper/supportsservice.hxx>
 
-using namespace ::com::sun::star;
-
 namespace oox::core {
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 // XServiceInfo
 OUString FastTokenHandler::getImplementationName()

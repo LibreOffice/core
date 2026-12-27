@@ -26,8 +26,6 @@
 #include <cpo/uno/XInterface.hpp>
 #include <cppuhelper/supportsservice.hxx>
 
-using namespace ::com::sun::star;
-
 namespace {
 
 class Implementation:

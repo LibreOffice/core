@@ -32,7 +32,6 @@
 
 namespace oox::shape {
 
-using namespace ::com::sun::star;
 using namespace ::cpo;
 
 ShapeFilterBase::ShapeFilterBase( const uno::Reference< cpo::uno::XComponentContext >& rxContext ) :

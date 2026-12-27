@@ -11,8 +11,6 @@
 
 #include "xmlfmt.hxx"
 
-using namespace com::sun::star;
-
 namespace writerperfect::exp
 {
 namespace

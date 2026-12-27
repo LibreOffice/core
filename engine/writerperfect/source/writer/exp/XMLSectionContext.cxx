@@ -12,8 +12,6 @@
 #include "xmlimp.hxx"
 #include "xmltext.hxx"
 
-using namespace com::sun::star;
-
 namespace writerperfect::exp
 {
 XMLSectionContext::XMLSectionContext(XMLImport& rImport)

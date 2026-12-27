@@ -28,7 +28,6 @@
 #include <com/sun/star/awt/FontUnderline.hpp>
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::awt;
 using namespace ::xmloff::token;
 
 SvXMLEnumMapEntry<sal_uInt16> const pXML_UnderlineType_Enum[] =

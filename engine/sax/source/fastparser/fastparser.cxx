@@ -62,7 +62,6 @@ using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo::xml::sax;
-using namespace ::com::sun::star::io;
 using namespace com::sun::star;
 using namespace sax_fastparser;
 

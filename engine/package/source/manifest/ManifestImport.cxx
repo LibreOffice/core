@@ -31,7 +31,6 @@
 #include <comphelper/sequence.hxx>
 
 using namespace com::sun::star::beans;
-using namespace com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 

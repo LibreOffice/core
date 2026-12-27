@@ -41,8 +41,6 @@
 
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star;
-using namespace cpo::xml::sax;
 using namespace xmloff::token;
 
 class SwXMLBlockListImport;

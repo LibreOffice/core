@@ -25,7 +25,6 @@
 #include "xmlbrshi.hxx"
 #include <hintids.hxx>
 
-using namespace ::com::sun::star;
 using namespace ::cpo;
 
 SwXMLItemSetContext::SwXMLItemSetContext( SvXMLImport& rImp, sal_Int32 /*nElement*/,

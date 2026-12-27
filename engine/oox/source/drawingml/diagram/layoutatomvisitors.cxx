@@ -23,9 +23,6 @@
 
 #include <sal/log.hxx>
 
-using namespace ::com::sun::star;
-using namespace ::cpo::xml::sax;
-
 namespace oox::drawingml
 {
 void ShapeCreationVisitor::visit(ConstraintAtom& /*rAtom*/)

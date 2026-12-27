@@ -41,7 +41,6 @@
 #include <basegfx/polygon/b2dpolygontools.hxx>
 
 using namespace ::com::sun::star;
-using namespace ::cpo;
 using namespace ::xmloff::token;
 
 using ::cpo::uno::Any;

@@ -81,8 +81,6 @@ using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::text;
-using namespace ::com::sun::star::table;
-using namespace ::cpo::xml::sax;
 using namespace ::xmloff::token;
 
 class SwXMLTableCell_Impl

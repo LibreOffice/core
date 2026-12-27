@@ -24,7 +24,6 @@
 #include <utility>
 
 using namespace ::oox::core;
-using namespace ::cpo::xml::sax;
 
 namespace oox::ppt {
 

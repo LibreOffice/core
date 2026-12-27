@@ -28,7 +28,6 @@
 
 #include <sax/tools/converter.hxx>
 
-using namespace com::sun::star;
 using namespace xmloff::token;
 
 ScXMLTableScenarioContext::ScXMLTableScenarioContext(

@@ -127,9 +127,6 @@ namespace com::sun::star::linguistic2 { class XHyphenator; }
 
 using namespace ::com::sun::star;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
-using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::style;
 using namespace ::com::sun::star::linguistic2;
 using namespace ::sd;
 

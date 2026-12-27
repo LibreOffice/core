@@ -38,7 +38,6 @@
 
 using namespace ::com::sun::star::document;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::style;
 using namespace ::com::sun::star::beans;

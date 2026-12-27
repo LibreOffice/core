@@ -1277,8 +1277,6 @@ public:
 
     void operator() (const ScMyNamedExpression& p) const
     {
-        using namespace formula;
-
         const OUString& aType = p.sRangeType;
         sal_uInt32 nUnoType = ScXMLImport::GetRangeType(aType);
 

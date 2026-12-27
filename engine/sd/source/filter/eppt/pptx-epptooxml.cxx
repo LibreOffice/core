@@ -142,7 +142,6 @@
 
 using namespace sax_fastparser;
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::animations;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::drawing;
@@ -152,7 +151,6 @@ using namespace ::com::sun::star::office;
 using namespace ::com::sun::star::text;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::util;
 using namespace ::ppt;
 using ::com::sun::star::beans::XPropertySet;
 using ::com::sun::star::beans::XPropertySetInfo;

@@ -171,7 +171,6 @@
 using namespace ::css;
 using namespace ::css::beans;
 using namespace ::css::drawing;
-using namespace ::css::i18n;
 using namespace ::css::style;
 using namespace ::css::text;
 using namespace ::cpo;

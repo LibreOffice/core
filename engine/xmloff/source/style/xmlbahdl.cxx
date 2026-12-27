@@ -33,7 +33,6 @@
 #include <limits.h>
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::xmloff::token;
 
 static void lcl_xmloff_setAny( Any& rValue, sal_Int32 nValue, sal_Int8 nBytes )

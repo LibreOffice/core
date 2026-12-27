@@ -41,10 +41,7 @@
 
 namespace cpo::uno { class XComponentContext; }
 
-using namespace ::com::sun::star;
 using namespace ::cpo::uno ;
-using namespace ::com::sun::star::lang ;
-using namespace ::cpo::uno;
 
 using ::cpo::xml::wrapper::XXMLElementWrapper ;
 using ::cpo::xml::crypto::XSecurityEnvironment ;

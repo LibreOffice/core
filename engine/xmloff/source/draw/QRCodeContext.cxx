@@ -23,7 +23,6 @@
 using namespace css;
 using namespace cpo::xml::sax;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace css::drawing;
 using namespace xmloff::token;
 

@@ -37,12 +37,9 @@
 #include <XMLShapePropertySetContext.hxx>
 #include <algorithm>
 
-using namespace ::com::sun::star;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
-using namespace ::cpo::xml::sax;
 
 using ::xmloff::token::XML_TEXT_PROPERTIES;
 using ::xmloff::token::XML_GRAPHIC_PROPERTIES;

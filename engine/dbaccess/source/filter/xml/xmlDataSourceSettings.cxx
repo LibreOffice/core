@@ -26,7 +26,6 @@
 
 namespace dbaxml
 {
-    using namespace ::cpo::uno;
     using namespace xmloff::token;
 
 OXMLDataSourceSettings::OXMLDataSourceSettings( ODBFilter& rImport ) :

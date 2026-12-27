@@ -33,7 +33,6 @@ using ::com::sun::star::beans::XPropertySetInfo;
 using ::cpo::uno::Reference;
 
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::text;
 using namespace ::xmloff::token;
 

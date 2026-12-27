@@ -101,8 +101,6 @@ bool lcl_convertEnum(
 
 } // anonymous namespace
 
-using namespace com::sun::star;
-
 XMLSymbolTypePropertyHdl::XMLSymbolTypePropertyHdl( bool bIsNamedSymbol )
         : m_bIsNamedSymbol( bIsNamedSymbol )
 {}

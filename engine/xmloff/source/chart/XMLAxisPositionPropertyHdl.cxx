@@ -32,8 +32,6 @@
 
 using namespace ::xmloff::token;
 
-using namespace com::sun::star;
-
 XMLAxisPositionPropertyHdl::XMLAxisPositionPropertyHdl( bool bCrossingValue )
         : m_bCrossingValue( bCrossingValue )
 {}

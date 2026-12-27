@@ -28,7 +28,6 @@
 #include <oox/token/tokens.hxx>
 
 using namespace oox::core;
-using namespace ::com::sun::star;
 
 namespace oox::drawingml {
 

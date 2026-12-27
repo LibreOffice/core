@@ -24,8 +24,6 @@
 
 namespace cpo::xml::wrapper { class XXMLElementWrapper; }
 
-using namespace ::cpo::uno;
-
 SignatureEngine::SignatureEngine()
     : m_nTotalReferenceNumber(-1)
 {

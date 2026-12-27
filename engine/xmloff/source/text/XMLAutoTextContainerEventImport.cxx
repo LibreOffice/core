@@ -27,8 +27,6 @@
 #include <sal/log.hxx>
 
 
-using namespace ::com::sun::star;
-
 using ::cpo::uno::Reference;
 using ::com::sun::star::container::XNameReplace;
 using ::xmloff::token::XML_EVENT_LISTENERS;

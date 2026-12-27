@@ -61,8 +61,6 @@ using namespace ::com::sun::star::document;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star;
-using namespace ::xmloff::token;
 
 // SmMLExportWrapper
 /*************************************************************************************************/

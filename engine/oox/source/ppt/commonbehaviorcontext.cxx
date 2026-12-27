@@ -32,8 +32,6 @@
 #include <string.h>
 
 using namespace ::oox::core;
-using namespace ::cpo::uno;
-using namespace ::cpo::xml::sax;
 
 namespace oox::ppt {
 

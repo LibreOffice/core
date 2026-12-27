@@ -36,7 +36,6 @@
 using namespace ::cpo::uno;
 using namespace css::io;
 using namespace cpo::xml::dom;
-using namespace ::cpo::uno;
 
 CSerializationURLEncoded::CSerializationURLEncoded()
     : m_aPipe(Pipe::create(comphelper::getProcessComponentContext()))

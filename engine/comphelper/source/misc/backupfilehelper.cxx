@@ -42,10 +42,6 @@
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <cppuhelper/exc_hlp.hxx>
 
-using namespace comphelper;
-using namespace css;
-using namespace ::cpo;
-
 const sal_uInt32 BACKUP_FILE_HELPER_BLOCK_SIZE = 16384;
 
 namespace

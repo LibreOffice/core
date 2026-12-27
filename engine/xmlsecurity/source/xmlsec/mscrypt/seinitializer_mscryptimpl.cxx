@@ -30,7 +30,6 @@
 #include <o3tl/char16_t2wchar_t.hxx>
 #include <svl/cryptosign.hxx>
 
-using namespace com::sun::star;
 using namespace ::cpo;
 namespace cssl = com::sun::star::lang;
 namespace cssxc = cpo::xml::crypto;

@@ -62,7 +62,6 @@ using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::util;
 using namespace ::com::sun::star;
-using namespace cpo::uno;
 using namespace xmloff::token;
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

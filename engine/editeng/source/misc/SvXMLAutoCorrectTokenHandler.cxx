@@ -26,7 +26,6 @@
 #endif
 
 using namespace ::cpo::uno;
-using namespace ::cpo::uno;
 using namespace ::xmloff::token;
 
 SvXMLAutoCorrectTokenHandler::SvXMLAutoCorrectTokenHandler()

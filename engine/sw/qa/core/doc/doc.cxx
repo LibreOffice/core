@@ -131,7 +131,6 @@
 
 using namespace css;
 using namespace ::cpo;
-using namespace ::cpo::uno;
 
 namespace
 {

@@ -11,8 +11,6 @@
 
 #include <comphelper/base64.hxx>
 
-using namespace com::sun::star;
-
 namespace writerperfect::exp
 {
 XMLBase64ImportContext::XMLBase64ImportContext(XMLImport& rImport)

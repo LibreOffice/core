@@ -24,7 +24,6 @@
 #include <string.h>
 #include <libxml/entities.h>
 
-using namespace ::cpo::uno;
 using namespace cpo::xml::dom;
 
 namespace DOM

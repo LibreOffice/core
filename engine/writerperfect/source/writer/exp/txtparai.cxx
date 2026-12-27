@@ -19,8 +19,6 @@
 
 #include <sal/log.hxx>
 
-using namespace com::sun::star;
-
 namespace
 {
 /// Looks for rName in rStyles and fills rPropertyList based on that

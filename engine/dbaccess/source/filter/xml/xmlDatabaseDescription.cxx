@@ -29,8 +29,6 @@ using namespace xmloff::token;
 
 namespace dbaxml
 {
-    using namespace ::cpo::uno;
-
 OXMLDatabaseDescription::OXMLDatabaseDescription( ODBFilter& rImport ) :
     SvXMLImportContext( rImport )
     ,m_bFoundOne(false)

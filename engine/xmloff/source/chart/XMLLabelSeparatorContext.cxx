@@ -25,8 +25,6 @@
 #include <xmloff/xmlimp.hxx>
 
 
-using namespace ::com::sun::star;
-
 XMLLabelSeparatorContext::XMLLabelSeparatorContext(
     SvXMLImport& rImport, sal_Int32 nElement,
     const XMLPropertyState& rProp,

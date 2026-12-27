@@ -34,8 +34,6 @@
 #include <comphelper/sequence.hxx>
 #include <cppuhelper/supportsservice.hxx>
 
-using namespace ::com::sun::star;
-
 namespace oox::docprop {
 
 using namespace ::com::sun::star::beans;
@@ -44,7 +42,6 @@ using namespace ::com::sun::star::embed;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::cpo::xml::sax;
 
 namespace {

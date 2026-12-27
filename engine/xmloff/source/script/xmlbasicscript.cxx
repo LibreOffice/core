@@ -31,7 +31,6 @@
 #include <comphelper/diagnose_ex.hxx>
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::lang;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::cpo::xml::sax;

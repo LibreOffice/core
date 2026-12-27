@@ -21,9 +21,6 @@
 #include "TransformerBase.hxx"
 
 
-using namespace ::cpo::uno;
-using namespace ::cpo::xml::sax;
-
 XMLPersTextContentTContext::XMLPersTextContentTContext(
         XMLTransformerBase& rImp,
         const OUString& rQName ) :
