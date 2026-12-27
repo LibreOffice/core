@@ -4135,6 +4135,11 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		oldSize.x *= app.dpiScale;
 		oldSize.y *= app.dpiScale;
 
+		// Only a frame with an area gets a fitted zoom. The frame has none while the document
+		// container is hidden, and the resize that shows it again fits the document.
+		if (newSize.x <= 0 || newSize.y <= 0)
+			return;
+
 		let bringCommentsIntoView = false;
 		let changeZoom = false;
 
