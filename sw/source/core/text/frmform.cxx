@@ -2076,7 +2076,7 @@ void SwTextFrame::Format_( SwTextFormatter &rLine, SwTextFormatInfo &rInf,
             // We can also have superfluous lines with redlining in case the current line is shorter
             // than the text length, but the total length of lines is still more than expected.
             // Truncate in this case as well.
-            TextFrameIndex nLen(0);
+            TextFrameIndex nLen(GetOffset());
             for (const SwLineLayout* pLine = pPara; pLine; pLine = pLine->GetNext())
             {
                 nLen += pLine->GetLen();
