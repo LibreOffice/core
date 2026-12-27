@@ -516,6 +516,19 @@ CPPUNIT_TEST_FIXTURE(Test, testEquationFontSize)
     assertXPath(pXmlDoc, "//w:p[3]/m:oMath/m:f/m:fPr/m:ctrlPr/w:rPr/w:sz", "val", u"40");
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testTextBoxInTextFrame)
+{
+    // A text frame with a padding of 0.2 inches holds a picture, then a shape that has a text box.
+    createSwDoc("text-box-in-text-frame.fodt");
+    save(TestFilter::DOCX);
+
+    // The shape is written beside the frame, because a text box cannot hold another one.
+    xmlDocUniquePtr pXmlDoc = parseExport(u"word/document.xml"_ustr);
+    assertXPath(pXmlDoc, "//wps:wsp", 2);
+    assertXPath(pXmlDoc, "//wps:wsp//wps:wsp", 0);
+    assertXPath(pXmlDoc, "//wps:wsp[wps:txbx//pic:pic]/wps:bodyPr", "lIns", u"182880");
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testContentControlAroundNote)
 {
     // Each footnote and endnote has its whole text in a content control.
