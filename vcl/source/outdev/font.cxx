@@ -32,6 +32,7 @@
 #include <vcl/fontcharmap.hxx>
 #include <vcl/fntstyle.hxx>
 #include <vcl/glyphitem.hxx>
+#include <vcl/glyphitemcache.hxx>
 #include <vcl/metaact.hxx>
 #include <vcl/metric.hxx>
 #include <vcl/print.hxx>
@@ -459,6 +460,9 @@ void OutputDevice::ImplClearAllFontData(bool bNewFontLists)
 
     // clear global font lists to have them updated
     pSVData->maGDIData.mxScreenFontCache->Invalidate();
+    // The glyph cache keys hold the font by name, and that name can now mean another font file.
+    if (SalLayoutGlyphsCache* pCache = SalLayoutGlyphsCache::self())
+        pCache->clear();
     if ( !bNewFontLists )
         return;
 
