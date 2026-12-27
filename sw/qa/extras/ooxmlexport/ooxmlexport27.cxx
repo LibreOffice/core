@@ -516,6 +516,22 @@ CPPUNIT_TEST_FIXTURE(Test, testEquationFontSize)
     assertXPath(pXmlDoc, "//w:p[3]/m:oMath/m:f/m:fPr/m:ctrlPr/w:rPr/w:sz", "val", u"40");
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testContentControlAroundNote)
+{
+    // Each footnote and endnote has its whole text in a content control.
+    createSwDoc("content-control-around-note.docx");
+    saveAndReload(TestFilter::DOCX);
+
+    // The first two notes are the separators.
+    xmlDocUniquePtr pFootnotes = parseExport(u"word/footnotes.xml"_ustr);
+    assertXPath(pFootnotes, "/w:footnotes/w:footnote[3]/w:sdt/w:sdtContent/w:p", 1);
+    assertXPath(pFootnotes, "/w:footnotes/w:footnote[4]/w:sdt/w:sdtContent/w:p", 1);
+
+    xmlDocUniquePtr pEndnotes = parseExport(u"word/endnotes.xml"_ustr);
+    assertXPath(pEndnotes, "/w:endnotes/w:endnote[3]/w:sdt/w:sdtContent/w:p", 1);
+    assertXPath(pEndnotes, "/w:endnotes/w:endnote[4]/w:sdt/w:sdtContent/w:p", 1);
+}
+
 } // end of anonymous namespace
 CPPUNIT_PLUGIN_IMPLEMENT();
 
