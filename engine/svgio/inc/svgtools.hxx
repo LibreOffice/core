@@ -26,9 +26,11 @@
 #include "svgpaint.hxx"
 #include "SvgNumber.hxx"
 
+#include <memory>
 #include <string_view>
 #include <vector>
 
+class SvStream;
 
 namespace svgio::svgreader
     {
@@ -137,6 +139,12 @@ namespace svgio::svgreader
         */
         OUString resolveExternalImageUrl(const OUString& rDocumentPath, const OUString& rUrl,
                                          std::u16string_view rData);
+
+        /** Open a picture outside the SVG, which may be on a web server.
+
+            Never asks the user anything, for example a password. Returns null on failure.
+        */
+        std::unique_ptr<SvStream> openExternalImage(const OUString& rAbsoluteUrl);
 
         OUString consolidateContiguousSpace(const OUString& rCandidate);
 

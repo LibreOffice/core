@@ -84,6 +84,8 @@
 #include <com/sun/star/text/GraphicCrop.hpp>
 #include <com/sun/star/text/WritingMode2.hpp>
 #include <com/sun/star/text/XTextColumns.hpp>
+#include <com/sun/star/ucb/UniversalContentBroker.hpp>
+#include <com/sun/star/ucb/XContentProvider.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/datatransfer/XTransferable.hpp>
 #include <com/sun/star/datatransfer/clipboard/XClipboard.hpp>
@@ -95,6 +97,7 @@
 #include <comphelper/processfactory.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <sfx2/linkmgr.hxx>
+#include <unotest/mockhttpserver.hxx>
 #include <vcl/BitmapReadAccess.hxx>
 #include <vcl/dibtools.hxx>
 #include <sdresid.hxx>
@@ -3379,6 +3382,58 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testSvgLinkedPictureOfWorkingCopy)
     CPPUNIT_ASSERT_EQUAL(size_t(1), pDoc->GetLinkManager()->GetLinks().size());
     getSdDocShell()->AllowLinkUpdate();
     assertXPath(dumpSvgShape(*getSvgShape(*pDoc)), "//bitmap", 1);
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTest2, testSvgPicturesOnWebServer)
+{
+    // Given a web server with a picture, and an SVG that shows it directly and in a filter:
+    std::string aPicture;
+    {
+        SvFileStream aStream(createFileURL(u"svg/linked-picture.png"), StreamMode::READ);
+        aPicture.resize(aStream.remainingSize());
+        aStream.ReadBytes(aPicture.data(), aPicture.size());
+    }
+    CPPUNIT_ASSERT(!aPicture.empty());
+    test::MockHttpServer aServer(2153, [&aPicture](const test::MockHttpServer::Request&) {
+        return test::MockHttpServer::Response{ .aContentType = "image/png", .aBody = aPicture };
+    });
+    CPPUNIT_ASSERT(aServer.start());
+
+    // The UCB of the test does not have the HTTP content provider on its own:
+    uno::Reference<ucb::XContentProvider> xProvider
+        = m_xContext->getServiceManager()
+              ->createInstanceWithContext(u"com.sun.star.ucb.WebDAVContentProvider"_ustr,
+                                          m_xContext)
+              .queryThrow<ucb::XContentProvider>();
+    ucb::UniversalContentBroker::create(m_xContext)
+        ->registerContentProvider(xProvider, u"http"_ustr, true);
+    comphelper::ScopeGuard aRestore([this, &xProvider] {
+        ucb::UniversalContentBroker::create(m_xContext)
+            ->deregisterContentProvider(xProvider, u"http"_ustr);
+    });
+
+    const OString aSource
+        = "<svg xmlns=\"http://www.w3.org/2000/svg\""
+          " xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"200\" height=\"200\">"
+          "<filter id=\"f\"><feImage xlink:href=\""
+          + aServer.getUrl(u"/filter.png").toUtf8()
+          + "\"/></filter><rect width=\"200\" height=\"200\" filter=\"url(#f)\"/>"
+            "<image width=\"100\" height=\"100\" xlink:href=\""
+          + aServer.getUrl(u"/image.png").toUtf8() + "\"/></svg>";
+    utl::TempFileNamed aSvg(u"", true, u".svg"); // the extension makes it open in Draw
+    aSvg.EnableKillingFile();
+    aSvg.GetStream(StreamMode::WRITE)->WriteOString(aSource);
+    aSvg.CloseStream();
+
+    // When opening the SVG, then nothing is requested from the server:
+    loadFromURL(aSvg.GetURL());
+    SdDrawDocument* pDoc = getSdDocShell()->GetDoc();
+    assertXPath(dumpSvgShape(*getSvgShape(*pDoc)), "//bitmap", 0);
+    CPPUNIT_ASSERT(aServer.getRequests().empty());
+
+    // When link updates are allowed, then both pictures are shown:
+    getSdDocShell()->AllowLinkUpdate();
+    assertXPath(dumpSvgShape(*getSvgShape(*pDoc)), "//bitmap", 2);
 }
 
 CPPUNIT_TEST_FIXTURE(SdImportTest2, testSvgWithDataPictureHasNoLink)
