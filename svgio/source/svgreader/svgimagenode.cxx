@@ -236,13 +236,13 @@ namespace svgio::svgreader
 
                 if (!aAbsUrl.isEmpty())
                 {
-                    SvFileStream aStream(aAbsUrl, StreamMode::STD_READ);
+                    std::unique_ptr<SvStream> pStream = openExternalImage(aAbsUrl);
                     Graphic aGraphic;
 
-                    if(ERRCODE_NONE == GraphicFilter::GetGraphicFilter().ImportGraphic(
-                           aGraphic,
-                           aAbsUrl,
-                           aStream))
+                    if (pStream
+                        && GraphicFilter::GetGraphicFilter().ImportGraphic(aGraphic, aAbsUrl,
+                                                                           *pStream)
+                               == ERRCODE_NONE)
                     {
                         extractFromGraphic(aGraphic, aNewTarget, aViewBox, aBitmap);
                     }
