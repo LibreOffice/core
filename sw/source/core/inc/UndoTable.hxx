@@ -24,6 +24,7 @@
 #include <tools/solar.h>
 #include <ndarr.hxx>
 #include <undobj.hxx>
+#include <map>
 #include <set>
 #include <itabenum.hxx>
 #include <tblenum.hxx>
@@ -222,6 +223,7 @@ class SwUndoTableMerge final : public SwUndo, private SwUndRng
     SwNodeOffset m_nTableNode;
     std::unique_ptr<SaveTable> m_pSaveTable;
     std::set<SwNodeOffset> m_Boxes;
+    std::map<SwNodeOffset, SwNodeOffset> m_BoxNodeCounts;
     std::vector<SwNodeOffset> m_aNewStartNodes;
     std::vector<std::unique_ptr<SwUndoMove>> m_vMoves;
     std::unique_ptr<SwHistory> m_pHistory;
