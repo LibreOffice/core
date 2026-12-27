@@ -5711,7 +5711,7 @@ Ctrl+Shift+u aka U_SHIFT_MOD1 under GTK/IBUS is for unicode key input
           </prop>
         </node>
       </node>
-      <node oor:name="com.sun.star.xforms.XMLFormDocument" oor:op="replace">
+      <node oor:name="cpo.xforms.XMLFormDocument" oor:op="replace">
         <node oor:name="0_MOD1" oor:op="replace">
           <prop oor:name="Command">
             <value xml:lang="x-no-translate">L10N SHORTCUTS - NO TRANSLATE</value>
@@ -7058,7 +7058,7 @@ Ctrl+Shift+u aka U_SHIFT_MOD1 under GTK/IBUS is for unicode key input
           </prop>
         </node>
       </node>
-      <node oor:name="com.sun.star.xforms.XMLFormDocument" oor:op="replace">
+      <node oor:name="cpo.xforms.XMLFormDocument" oor:op="replace">
         <node oor:name="BACKSPACE_MOD2" oor:op="replace">
           <prop oor:name="Command">
             <value xml:lang="x-no-translate">L10N SHORTCUTS - NO TRANSLATE</value>

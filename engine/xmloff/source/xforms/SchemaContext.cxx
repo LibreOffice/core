@@ -27,11 +27,11 @@
 #include <xmloff/xmlimp.hxx>
 #include <sal/log.hxx>
 
-#include <com/sun/star/xforms/XDataTypeRepository.hpp>
+#include <cpo/xforms/XDataTypeRepository.hpp>
 
 using cpo::uno::Reference;
 using cpo::xml::sax::XFastAttributeList;
-using com::sun::star::xforms::XDataTypeRepository;
+using cpo::xforms::XDataTypeRepository;
 using namespace xmloff::token;
 
 

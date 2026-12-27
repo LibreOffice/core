@@ -43,7 +43,7 @@ class Implementation:
 
     cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.xforms.XForms"_ustr};
+        return {u"cpo.xforms.XForms"_ustr};
     }
 };
 

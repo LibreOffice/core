@@ -80,7 +80,7 @@
                  com.sun.star.text.TextDocument
                  com.sun.star.text.GlobalDocument
                  com.sun.star.text.WebDocument
-                 com.sun.star.xforms.XMLFormDocument
+                 cpo.xforms.XMLFormDocument
                  com.sun.star.sheet.SpreadsheetDocument
                  com.sun.star.presentation.PresentationDocument
                  com.sun.star.drawing.DrawingDocument

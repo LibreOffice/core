@@ -27,11 +27,11 @@
 
 #include <sax/tools/converter.hxx>
 
-#include <com/sun/star/xforms/XModel.hpp>
+#include <cpo/xforms/XModel.hpp>
 
 #include <sal/log.hxx>
 
-using com::sun::star::xforms::XModel;
+using cpo::xforms::XModel;
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;

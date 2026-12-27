@@ -22,7 +22,7 @@
 
 #include <com/sun/star/container/XChild.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/xforms/XFormsSupplier.hpp>
+#include <cpo/xforms/XFormsSupplier.hpp>
 #include <com/sun/star/frame/XModule.hpp>
 
 #include <o3tl/string_view.hxx>
@@ -91,7 +91,7 @@ namespace svxform
                 { "com.sun.star.sheet.SpreadsheetDocument", eSpreadsheetDocument },
                 { "com.sun.star.drawing.DrawingDocument", eDrawingDocument },
                 { "com.sun.star.presentation.PresentationDocument", ePresentationDocument },
-                { "com.sun.star.xforms.XMLFormDocument", eEnhancedForm },
+                { "cpo.xforms.XMLFormDocument", eEnhancedForm },
                 { "com.sun.star.text.GlobalDocument", eTextDocument },
                 { nullptr, eUnknownDocumentType }
             };

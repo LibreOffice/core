@@ -19,7 +19,7 @@
 
 
 
-module com {  module sun {  module star {  module xforms {
+module cpo { module xforms {
 
 
 /** provide several helper methods for the UI
@@ -65,7 +65,7 @@ interface XFormsUIHelper1
 
 
     // handle models
-    com::sun::star::xforms::XModel newModel( [in] com::sun::star::frame::XModel xModel,
+    cpo::xforms::XModel newModel( [in] com::sun::star::frame::XModel xModel,
                    [in] string sName );
     void renameModel( [in] com::sun::star::frame::XModel xModel,
                       [in] string sFrom, [in] string sTo );
@@ -108,6 +108,6 @@ interface XFormsUIHelper1
 };
 
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

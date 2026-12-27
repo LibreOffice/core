@@ -5321,7 +5321,7 @@
             presentation documents</desc>
           </info>
         </node-ref>
-        <node-ref oor:name="com.sun.star.xforms.XMLFormDocument" oor:node-type="ApplicationControlLayout">
+        <node-ref oor:name="cpo.xforms.XMLFormDocument" oor:node-type="ApplicationControlLayout">
           <info>
             <desc>specifies certain default layout settings for form controls in
             XML form documents</desc>

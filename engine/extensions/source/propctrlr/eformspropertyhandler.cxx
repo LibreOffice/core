@@ -38,11 +38,11 @@ namespace pcr
 
 
     using namespace ::com::sun::star;
-    using namespace ::cpo::uno;
-using namespace cpo::uno;
+    using namespace ::cpo;
+    using namespace cpo::uno;
     using namespace ::com::sun::star::lang;
     using namespace ::com::sun::star::beans;
-    using namespace ::com::sun::star::xforms;
+    using namespace ::cpo::xforms;
     using namespace ::com::sun::star::ui::dialogs;
     using namespace ::com::sun::star::form::binding;
     using namespace ::com::sun::star::inspection;
@@ -484,7 +484,7 @@ using namespace cpo::uno;
         try
         {
             Reference< XExecutableDialog > xDialog;
-            xDialog.set( m_xContext->getServiceManager()->createInstanceWithContext( u"com.sun.star.xforms.ui.dialogs.AddCondition"_ustr, m_xContext ), UNO_QUERY );
+            xDialog.set( m_xContext->getServiceManager()->createInstanceWithContext( u"cpo.xforms.ui.dialogs.AddCondition"_ustr, m_xContext ), UNO_QUERY );
             Reference< XPropertySet > xDialogProps( xDialog, UNO_QUERY_THROW );
 
             // the model for the dialog to work with

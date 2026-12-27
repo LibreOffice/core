@@ -20,7 +20,7 @@
 
 #include "xformsevent.hxx"
 
-namespace com::sun::star::xforms {
+namespace cpo::xforms {
 
 void XFormsEventConcrete::initXFormsEvent(const OUString& typeArg,
     bool canBubbleArg, bool cancelableArg)

@@ -37,7 +37,7 @@ namespace svxform
     using namespace ::cpo::uno;
     using namespace ::com::sun::star::lang;
     using namespace ::com::sun::star::beans;
-    using namespace ::com::sun::star::xforms;
+    using namespace ::cpo::xforms;
     using namespace ::cpo::uno;
 
 
@@ -52,7 +52,7 @@ namespace svxform
 
     Sequence< OUString > OAddConditionDialog_GetSupportedServiceNames()
     {
-        return { u"com.sun.star.xforms.ui.dialogs.AddCondition"_ustr };
+        return { u"cpo.xforms.ui.dialogs.AddCondition"_ustr };
     }
 
 

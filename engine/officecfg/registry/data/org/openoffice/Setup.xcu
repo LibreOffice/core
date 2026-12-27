@@ -302,7 +302,7 @@
           <value>GenericCategories</value>
         </prop>
       </node>
-      <node oor:name="com.sun.star.xforms.XMLFormDocument" oor:op="replace" install:module="writer">
+      <node oor:name="cpo.xforms.XMLFormDocument" oor:op="replace" install:module="writer">
         <prop oor:name="ooSetupFactoryDocumentService" oor:finalized="true">
           <value>com.sun.star.text.TextDocument</value>
         </prop>

@@ -29,7 +29,7 @@
 #include <xmloff/namespacemap.hxx>
 
 #include <com/sun/star/container/XNameContainer.hpp>
-#include <com/sun/star/xforms/XModel.hpp>
+#include <cpo/xforms/XModel.hpp>
 
 #include <sal/log.hxx>
 
@@ -38,7 +38,7 @@ using cpo::uno::Any;
 using cpo::uno::UNO_QUERY;
 using com::sun::star::container::XNameContainer;
 using cpo::xml::sax::XFastAttributeList;
-using com::sun::star::xforms::XModel;
+using cpo::xforms::XModel;
 using namespace xmloff::token;
 
 // helper function; see below

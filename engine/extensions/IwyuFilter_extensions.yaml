@@ -61,7 +61,7 @@ excludelist:
     - com/sun/star/beans/XPropertySet.hpp
     extensions/source/propctrlr/xsdvalidationhelper.cxx:
     # Actually used
-    - com/sun/star/xforms/XDataTypeRepository.hpp
+    - cpo/xforms/XDataTypeRepository.hpp
     extensions/source/propctrlr/xsdvalidationpropertyhandler.cxx:
     # Actually used
     - com/sun/star/inspection/XObjectInspectorUI.hpp

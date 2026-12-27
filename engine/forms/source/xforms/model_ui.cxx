@@ -47,8 +47,8 @@
 #include <com/sun/star/container/XEnumeration.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/xforms/XFormsSupplier.hpp>
-#include <com/sun/star/xforms/XDataTypeRepository.hpp>
+#include <cpo/xforms/XFormsSupplier.hpp>
+#include <cpo/xforms/XDataTypeRepository.hpp>
 #include <cpo/xsd/XDataType.hpp>
 #include <cpo/xsd/DataTypeClass.hpp>
 
@@ -58,7 +58,7 @@ using com::sun::star::io::TextInputStream;
 using com::sun::star::io::XTextInputStream2;
 using com::sun::star::container::XEnumeration;
 using com::sun::star::container::XNameContainer;
-using com::sun::star::xforms::XFormsSupplier;
+using cpo::xforms::XFormsSupplier;
 
 using namespace xforms;
 using namespace ::cpo::uno;
@@ -495,10 +495,10 @@ static Reference<XNameContainer> lcl_getModels(
     return xRet;
 }
 
-cpo::uno::Reference<css::xforms::XModel> Model::newModel( const Reference<css::frame::XModel>& xCmp,
+cpo::uno::Reference<cpo::xforms::XModel> Model::newModel( const Reference<css::frame::XModel>& xCmp,
                                  const OUString& sName )
 {
-    cpo::uno::Reference<css::xforms::XModel> xModel;
+    cpo::uno::Reference<cpo::xforms::XModel> xModel;
     Reference<XNameContainer> xModels = lcl_getModels( xCmp );
     if( xModels.is()
         && ! xModels->hasByName( sName ) )

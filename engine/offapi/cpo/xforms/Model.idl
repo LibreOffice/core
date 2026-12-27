@@ -18,11 +18,11 @@
  */
 
 
-module com {  module sun {  module star {  module xforms {
+module cpo { module xforms {
 
 service Model : XModel;
 
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

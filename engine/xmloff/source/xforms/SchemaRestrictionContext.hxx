@@ -24,22 +24,22 @@
 
 namespace com::sun::star {
     namespace beans { class XPropertySet; }
-    namespace xforms { class XDataTypeRepository; }
 }
+namespace cpo::xforms { class XDataTypeRepository; }
 
 class SvXMLImport;
 
 /** import the xsd:restriction element */
 class SchemaRestrictionContext : public TokenContext
 {
-    cpo::uno::Reference<css::xforms::XDataTypeRepository> mxRepository;
+    cpo::uno::Reference<cpo::xforms::XDataTypeRepository> mxRepository;
     cpo::uno::Reference<css::beans::XPropertySet> mxDataType;
     OUString const msTypeName;
     OUString msBaseName;
 
 public:
     SchemaRestrictionContext( SvXMLImport& rImport,
-                              cpo::uno::Reference<css::xforms::XDataTypeRepository> const & rRepository,
+                              cpo::uno::Reference<cpo::xforms::XDataTypeRepository> const & rRepository,
                               OUString sTypeName );
 
 private:

@@ -47,7 +47,7 @@
 #include <com/sun/star/container/XSet.hpp>
 #include <com/sun/star/frame/XController.hpp>
 #include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/xforms/XFormsSupplier.hpp>
+#include <cpo/xforms/XFormsSupplier.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
 #include <comphelper/string.hxx>
 
@@ -268,8 +268,8 @@ namespace svxform
 
         // GetServiceNameForNode() requires a datatype repository which
         // will be automatically build if requested???
-        Reference< css::xforms::XModel > xModel( GetXFormsHelper(), UNO_QUERY );
-        Reference< css::xforms::XDataTypeRepository > xDataTypes =
+        Reference< cpo::xforms::XModel > xModel( GetXFormsHelper(), UNO_QUERY );
+        Reference< cpo::xforms::XDataTypeRepository > xDataTypes =
             xModel->getDataTypeRepository();
         if(!xDataTypes.is())
             return;
@@ -395,7 +395,7 @@ namespace svxform
         if (rToolBoxID == u"additem" || rToolBoxID == u"addelement" || rToolBoxID == u"addattribute")
         {
             bHandled = true;
-            Reference< css::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
+            Reference< cpo::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
             DBG_ASSERT( xModel.is(), "XFormsPage::DoToolBoxAction(): Action without model" );
             if ( DGTSubmission == m_eGroup )
             {
@@ -404,7 +404,7 @@ namespace svxform
                 {
                     try
                     {
-                        const Reference< css::xforms::XSubmission >& xNewSubmission = aDlg.GetNewSubmission();
+                        const Reference< cpo::xforms::XSubmission >& xNewSubmission = aDlg.GetNewSubmission();
                         Reference< XSet > xSubmissions = xModel->getSubmissions();
                         xSubmissions->insert( Any( xNewSubmission ) );
                         AddEntry(xNewSubmission, m_xScratchIter.get());
@@ -876,7 +876,7 @@ namespace svxform
         if ( bEntry &&
              ( DGTInstance != m_eGroup || m_xItemList->get_iter_depth(*xEntry) ) )
         {
-            Reference< css::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
+            Reference< cpo::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
             DBG_ASSERT( xModel.is(), "XFormsPage::RemoveEntry(): no model" );
             ItemNode* pNode = weld::fromId<ItemNode*>(m_xItemList->get_id(*xEntry));
             assert(pNode && "XFormsPage::RemoveEntry(): no node");
@@ -979,7 +979,7 @@ namespace svxform
         return bHandled;
     }
 
-    OUString XFormsPage::SetModel( const Reference< css::xforms::XModel >& _xModel, int _nPagePos )
+    OUString XFormsPage::SetModel( const Reference< cpo::xforms::XModel >& _xModel, int _nPagePos )
     {
         DBG_ASSERT( _xModel.is(), "XFormsPage::SetModel(): invalid model" );
 
@@ -1377,10 +1377,10 @@ namespace svxform
     IMPL_LINK(DataNavigatorWindow, MenuSelectHdl, const OUString&, rIdent, void)
     {
         bool bIsDocModified = false;
-        Reference< css::xforms::XFormsUIHelper1 > xUIHelper;
+        Reference< cpo::xforms::XFormsUIHelper1 > xUIHelper;
         sal_Int32 nSelectedPos = m_xModelsBox->get_active();
         OUString sSelectedModel(m_xModelsBox->get_text(nSelectedPos));
-        Reference< css::xforms::XModel > xModel;
+        Reference< cpo::xforms::XModel > xModel;
         try
         {
             Any aAny = m_xDataContainer->getByName( sSelectedModel );
@@ -1422,7 +1422,7 @@ namespace svxform
                         try
                         {
                             // add new model to frame model
-                            Reference< css::xforms::XModel > xNewModel(
+                            Reference< cpo::xforms::XModel > xNewModel(
                                 xUIHelper->newModel( m_xFrameModel, sNewName ), UNO_SET_THROW );
 
                             Reference< XPropertySet > xModelProps( xNewModel, UNO_QUERY_THROW );
@@ -1449,7 +1449,7 @@ namespace svxform
             bool bDocumentData( false );
             try
             {
-                Reference< css::xforms::XFormsSupplier > xFormsSupp( m_xFrameModel, UNO_QUERY_THROW );
+                Reference< cpo::xforms::XFormsSupplier > xFormsSupp( m_xFrameModel, UNO_QUERY_THROW );
                 Reference< XNameContainer > xXForms( xFormsSupp->getXForms(), UNO_SET_THROW );
                 Reference< XPropertySet > xModelProps( xXForms->getByName( sSelectedModel ), UNO_QUERY_THROW );
                 bool bExternalData = false;
@@ -1469,7 +1469,7 @@ namespace svxform
                     bDocumentData = aDlg.GetModifyDoc();
                     try
                     {
-                        Reference< css::xforms::XFormsSupplier > xFormsSupp( m_xFrameModel, UNO_QUERY_THROW );
+                        Reference< cpo::xforms::XFormsSupplier > xFormsSupp( m_xFrameModel, UNO_QUERY_THROW );
                         Reference< XNameContainer > xXForms( xFormsSupp->getXForms(), UNO_SET_THROW );
                         Reference< XPropertySet > xModelProps( xXForms->getByName( sSelectedModel ), UNO_QUERY_THROW );
                         xModelProps->setPropertyValue( u"ExternalData"_ustr, Any( !bDocumentData ) );
@@ -1770,7 +1770,7 @@ namespace svxform
         {
             try
             {
-                Reference< css::xforms::XFormsSupplier > xFormsSupp( m_xFrameModel, UNO_QUERY );
+                Reference< cpo::xforms::XFormsSupplier > xFormsSupp( m_xFrameModel, UNO_QUERY );
                 if ( xFormsSupp.is() )
                 {
                     Reference< XNameContainer > xContainer = xFormsSupp->getXForms();
@@ -1781,7 +1781,7 @@ namespace svxform
                         for ( const OUString& rName : aNameList )
                         {
                             Any aAny = m_xDataContainer->getByName( rName );
-                            Reference< css::xforms::XModel > xFormsModel;
+                            Reference< cpo::xforms::XModel > xFormsModel;
                             if ( aAny >>= xFormsModel )
                                 m_xModelsBox->append_text(xFormsModel->getID());
                         }
@@ -1807,7 +1807,7 @@ namespace svxform
         try
         {
             Any aAny = m_xDataContainer->getByName( sModel );
-            Reference< css::xforms::XModel > xFormsModel;
+            Reference< cpo::xforms::XModel > xFormsModel;
             if ( aAny >>= xFormsModel )
             {
                 int nPagePos = -1;
@@ -1841,7 +1841,7 @@ namespace svxform
         try
         {
             Any aAny = m_xDataContainer->getByName( sModel );
-            Reference< css::xforms::XModel > xModel;
+            Reference< cpo::xforms::XModel > xModel;
             if ( aAny >>= xModel )
             {
                 Reference< XEnumerationAccess > xNumAccess = xModel->getInstances();
@@ -2075,7 +2075,7 @@ namespace svxform
     }
 
     AddDataItemDialog::AddDataItemDialog(weld::Window* pParent, ItemNode* _pNode,
-        const Reference< css::xforms::XFormsUIHelper1 >& _rUIHelper)
+        const Reference< cpo::xforms::XFormsUIHelper1 >& _rUIHelper)
         : GenericDialogController(pParent, u"svx/ui/adddataitemdialog.ui"_ustr, u"AddDataItemDialog"_ustr)
         , m_xUIHelper(_rUIHelper)
         , m_pItemNode(_pNode)
@@ -2114,7 +2114,7 @@ namespace svxform
     {
         if ( m_xTempBinding.is() )
         {
-            Reference< css::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
+            Reference< cpo::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
             if ( xModel.is() )
             {
                 try
@@ -2368,7 +2368,7 @@ namespace svxform
                     m_xBinding = m_xUIHelper->getBindingForNode( xNode, true );
                     if ( m_xBinding.is() )
                     {
-                        Reference< css::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
+                        Reference< cpo::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
                         if ( xModel.is() )
                         {
                             m_xTempBinding = m_xUIHelper->cloneBindingAsGhost( m_xBinding );
@@ -2393,7 +2393,7 @@ namespace svxform
             else if ( m_pItemNode->m_xPropSet.is() )
             {
                 m_eItemType = DITBinding;
-                Reference< css::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
+                Reference< cpo::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
                 if ( xModel.is() )
                 {
                     try
@@ -2474,13 +2474,13 @@ namespace svxform
         if ( m_eItemType == DITText )
             return;
 
-        Reference< css::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
+        Reference< cpo::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
         if ( !xModel.is() )
             return;
 
         try
         {
-            Reference< css::xforms::XDataTypeRepository > xDataTypes =
+            Reference< cpo::xforms::XDataTypeRepository > xDataTypes =
                 xModel->getDataTypeRepository();
             if ( xDataTypes.is() )
             {
@@ -2579,7 +2579,7 @@ namespace svxform
                     m_xConditionED->set_text( TRUE_VALUE );
                 }
 
-                Reference< css::xforms::XModel > xModel;
+                Reference< cpo::xforms::XModel > xModel;
                 if ( ( m_xBinding->getPropertyValue( u"Model"_ustr ) >>= xModel ) && xModel.is() )
                     m_xUIHelper.set( xModel, UNO_QUERY );
             }
@@ -2835,7 +2835,7 @@ namespace svxform
 
     AddSubmissionDialog::AddSubmissionDialog(
         weld::Window* pParent, ItemNode* _pNode,
-        const Reference< css::xforms::XFormsUIHelper1 >& _rUIHelper)
+        const Reference< cpo::xforms::XFormsUIHelper1 >& _rUIHelper)
         : GenericDialogController(pParent, u"svx/ui/addsubmissiondialog.ui"_ustr, u"AddSubmissionDialog"_ustr)
         , m_pItemNode(_pNode)
         , m_xUIHelper(_rUIHelper)
@@ -2887,7 +2887,7 @@ namespace svxform
                 "AddSubmissionDialog::OKHdl(): new submission already exists" );
 
             // add a new submission
-            Reference< css::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
+            Reference< cpo::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
             if ( xModel.is() )
             {
                 try
@@ -2941,7 +2941,7 @@ namespace svxform
         m_xMethodLB->set_active(0);
 
         // binding box
-        Reference< css::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
+        Reference< cpo::xforms::XModel > xModel( m_xUIHelper, UNO_QUERY );
         if ( xModel.is() )
         {
             try

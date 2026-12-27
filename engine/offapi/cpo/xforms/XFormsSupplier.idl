@@ -19,7 +19,7 @@
 
 
 
-module com {  module sun {  module star {  module xforms {
+module cpo { module xforms {
 
 
 /** provides access to the XForms models contained in the component
@@ -35,6 +35,6 @@ interface XFormsSupplier: cpo::uno::XInterface
 };
 
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

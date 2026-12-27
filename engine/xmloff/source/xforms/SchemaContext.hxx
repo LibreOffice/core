@@ -22,20 +22,18 @@
 #include "TokenContext.hxx"
 #include <cpo/uno/Reference.hxx>
 
-namespace com::sun::star {
-    namespace xforms { class XDataTypeRepository; }
-}
+namespace cpo::xforms { class XDataTypeRepository; }
 
 class SvXMLImport;
 
 /** import the data type declarations from an xsd:schema element */
 class SchemaContext : public TokenContext
 {
-    cpo::uno::Reference<css::xforms::XDataTypeRepository> mxRepository;
+    cpo::uno::Reference<cpo::xforms::XDataTypeRepository> mxRepository;
 
 public:
     SchemaContext( SvXMLImport& rImport,
-                   const cpo::uno::Reference<css::xforms::XDataTypeRepository>& rRepository );
+                   const cpo::uno::Reference<cpo::xforms::XDataTypeRepository>& rRepository );
 
     // implement TokenContext methods:
 

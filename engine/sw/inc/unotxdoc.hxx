@@ -54,7 +54,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/beans/XPropertyState.hpp>
-#include <com/sun/star/xforms/XFormsSupplier.hpp>
+#include <cpo/xforms/XFormsSupplier.hpp>
 #include <com/sun/star/text/XFlatParagraphIteratorProvider.hpp>
 #include <com/sun/star/document/XDocumentLanguages.hpp>
 #include <com/sun/star/util/XCloneable.hpp>
@@ -167,7 +167,7 @@ typedef cppu::ImplInheritanceHelper
     css::util::XRefreshable,
     css::util::XLinkUpdate,
     css::view::XRenderable,
-    css::xforms::XFormsSupplier,
+    cpo::xforms::XFormsSupplier,
     css::text::XFlatParagraphIteratorProvider,
     css::document::XDocumentLanguages,
     css::util::XCloneable,
@@ -423,7 +423,7 @@ public:
     virtual cpo::uno::Sequence< css::beans::PropertyValue > getRenderer( sal_Int32 nRenderer, const cpo::uno::Any& aSelection, const cpo::uno::Sequence< css::beans::PropertyValue >& xOptions ) override;
     virtual void render( sal_Int32 nRenderer, const cpo::uno::Any& aSelection, const cpo::uno::Sequence< css::beans::PropertyValue >& xOptions ) override;
 
-    // css::xforms::XFormsSupplier
+    // cpo::xforms::XFormsSupplier
     virtual cpo::uno::Reference< css::container::XNameContainer > getXForms(  ) override;
 
     // css::document::XDocumentLanguages

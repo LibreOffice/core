@@ -479,7 +479,7 @@ void Model::submit( const OUString& sID )
     submitWithInteraction( sID, nullptr );
 }
 
-cpo::uno::Reference<css::xforms::XDataTypeRepository> Model::getDataTypeRepository(  )
+cpo::uno::Reference<cpo::xforms::XDataTypeRepository> Model::getDataTypeRepository(  )
 {
     if ( !mxDataTypes.is() )
         mxDataTypes = new ODataTypeRepository;
@@ -550,25 +550,25 @@ cpo::uno::Reference<css::container::XSet> Model::getBindings()
 // submission management
 
 
-cpo::uno::Reference<css::xforms::XSubmission> Model::createSubmission()
+cpo::uno::Reference<cpo::xforms::XSubmission> Model::createSubmission()
 {
     DBG_INVARIANT();
     return new Submission();
 }
 
-cpo::uno::Reference<css::xforms::XSubmission> Model::cloneSubmission(const cpo::uno::Reference<css::beans::XPropertySet>& xSubmission)
+cpo::uno::Reference<cpo::xforms::XSubmission> Model::cloneSubmission(const cpo::uno::Reference<css::beans::XPropertySet>& xSubmission)
 {
     DBG_INVARIANT();
-    cpo::uno::Reference<css::xforms::XSubmission> xNewSubmission = createSubmission();
+    cpo::uno::Reference<cpo::xforms::XSubmission> xNewSubmission = createSubmission();
     XPropertySet_t xAsPropertySet( xNewSubmission );
     copy( xSubmission, xAsPropertySet );
     return xNewSubmission;
 }
 
-cpo::uno::Reference<css::xforms::XSubmission> Model::getSubmission( const OUString& sId )
+cpo::uno::Reference<cpo::xforms::XSubmission> Model::getSubmission( const OUString& sId )
 {
     DBG_INVARIANT();
-    cpo::uno::Reference<css::xforms::XSubmission> xSubmission;
+    cpo::uno::Reference<cpo::xforms::XSubmission> xSubmission;
     if ( mxSubmissions->hasItem( sId ) )
         xSubmission.set(mxSubmissions->getItem( sId ), cpo::uno::UNO_QUERY);
     return xSubmission;
@@ -634,7 +634,7 @@ bool Model::supportsService(OUString const & ServiceName)
 
 cpo::uno::Sequence<OUString> Model::getSupportedServiceNames()
 {
-    return {u"com.sun.star.xforms.Model"_ustr};
+    return {u"cpo.xforms.Model"_ustr};
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

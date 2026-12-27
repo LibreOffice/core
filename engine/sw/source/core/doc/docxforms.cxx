@@ -21,9 +21,9 @@
 #include <docsh.hxx>
 #include <cpo/uno/Reference.hxx>
 #include <com/sun/star/frame/XModule.hpp>
-#include <com/sun/star/xforms/Model.hpp>
-#include <com/sun/star/xforms/XFormsUIHelper1.hpp>
-#include <com/sun/star/xforms/XForms.hpp>
+#include <cpo/xforms/Model.hpp>
+#include <cpo/xforms/XFormsUIHelper1.hpp>
+#include <cpo/xforms/XForms.hpp>
 #include <comphelper/processfactory.hxx>
 #include <osl/diagnose.h>
 #include <com/sun/star/container/XIndexAccess.hpp>
@@ -62,7 +62,7 @@ void SwDoc::initXForms( bool bCreateDefaultModel )
             xModule.set(pShell->GetModel(), cpo::uno::UNO_QUERY);
         OSL_ENSURE( xModule.is(), "SwDoc::initXForms: no XModule at the document!" );
         if ( xModule.is() )
-            xModule->setIdentifier( u"com.sun.star.xforms.XMLFormDocument"_ustr );
+            xModule->setIdentifier( u"cpo.xforms.XMLFormDocument"_ustr );
 
         // create default model
         if( bCreateDefaultModel && mxXForms.is() )

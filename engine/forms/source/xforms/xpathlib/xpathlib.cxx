@@ -34,7 +34,7 @@
 
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/Sequence.hxx>
-#include <com/sun/star/xforms/XModel.hpp>
+#include <cpo/xforms/XModel.hpp>
 #include <cpo/xml/dom/XNode.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/lang/XUnoTunnel.hpp>
@@ -48,7 +48,7 @@
 
 using namespace ::cpo::uno;
 using namespace ::cpo::xml::dom;
-using namespace com::sun::star::xforms;
+using namespace ::cpo::xforms;
 using namespace com::sun::star::lang;
 using namespace ::cpo::uno;
 

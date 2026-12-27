@@ -21,14 +21,14 @@
 
 #include "TokenContext.hxx"
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/xforms/XModel.hpp>
+#include <cpo/xforms/XModel.hpp>
 
 class SvXMLImport;
 
 /** import the xforms:model element */
 class XFormsModelContext : public TokenContext
 {
-    cpo::uno::Reference<css::xforms::XModel> mxModel;
+    cpo::uno::Reference<cpo::xforms::XModel> mxModel;
 
 public:
     XFormsModelContext( SvXMLImport& rImport );

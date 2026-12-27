@@ -22,9 +22,7 @@
 #include "TokenContext.hxx"
 #include <cpo/uno/Reference.hxx>
 
-namespace com::sun::star {
-    namespace xforms { class XModel; }
-}
+namespace cpo::xforms { class XModel; }
 namespace cpo::xml::dom { class XDocument; }
 
 class SvXMLImport;
@@ -32,14 +30,14 @@ class SvXMLImport;
 /** import the xforms:instance element */
 class XFormsInstanceContext : public TokenContext
 {
-    cpo::uno::Reference<css::xforms::XModel> mxModel;
+    cpo::uno::Reference<cpo::xforms::XModel> mxModel;
     cpo::uno::Reference<cpo::xml::dom::XDocument> mxInstance;
     OUString msId;
     OUString msURL;
 
 public:
     XFormsInstanceContext( SvXMLImport& rImport,
-                           const cpo::uno::Reference<css::xforms::XModel> & xModel );
+                           const cpo::uno::Reference<cpo::xforms::XModel> & xModel );
 
     // implement SvXMLImportContext & TokenContext methods:
     // We override CreateChildContext, because we want to read

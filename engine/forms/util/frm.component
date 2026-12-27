@@ -94,7 +94,7 @@
   </implementation>
   <implementation name="com.sun.star.form.Model"
       constructor="com_sun_star_form_Model_get_implementation">
-    <service name="com.sun.star.xforms.Model"/>
+    <service name="cpo.xforms.Model"/>
   </implementation>
   <implementation name="com.sun.star.form.OButtonControl"
       constructor="com_sun_star_form_OButtonControl_get_implementation">
@@ -290,6 +290,6 @@
   </implementation>
   <implementation name="com.sun.star.form.XForms"
       constructor="com_sun_star_form_XForms_get_implementation">
-    <service name="com.sun.star.xforms.XForms"/>
+    <service name="cpo.xforms.XForms"/>
   </implementation>
 </component>

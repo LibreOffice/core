@@ -28,7 +28,7 @@
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/form/FormComponentType.hpp>
-#include <com/sun/star/xforms/XFormsUIHelper1.hpp>
+#include <cpo/xforms/XFormsUIHelper1.hpp>
 #include <cpo/xsd/DataTypeClass.hpp>
 #include <com/sun/star/form/binding/XListEntrySink.hpp>
 #include <comphelper/diagnose_ex.hxx>
@@ -41,8 +41,8 @@ namespace pcr
 
 
     using namespace ::com::sun::star;
+    using namespace ::cpo;
     using namespace ::cpo::uno;
-using namespace cpo::uno;
     using namespace ::com::sun::star::beans;
     using namespace ::com::sun::star::container;
     using namespace ::com::sun::star::form::binding;

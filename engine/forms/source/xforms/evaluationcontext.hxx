@@ -21,7 +21,7 @@
 
 #include <cpo/xml/dom/XNode.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
-#include <com/sun/star/xforms/XModel.hpp>
+#include <cpo/xforms/XModel.hpp>
 #include <utility>
 
 namespace xforms
@@ -40,7 +40,7 @@ public:
 
     EvaluationContext(
         cpo::uno::Reference<cpo::xml::dom::XNode> xContextNode,
-        cpo::uno::Reference<css::xforms::XModel> xModel,
+        cpo::uno::Reference<cpo::xforms::XModel> xModel,
         cpo::uno::Reference<css::container::XNameContainer> xNamespaces )
         : mxContextNode(std::move( xContextNode )),
           mxModel(std::move( xModel )),
@@ -48,7 +48,7 @@ public:
     { }
 
     cpo::uno::Reference<cpo::xml::dom::XNode> mxContextNode;
-    cpo::uno::Reference<css::xforms::XModel> mxModel;
+    cpo::uno::Reference<cpo::xforms::XModel> mxModel;
     cpo::uno::Reference<css::container::XNameContainer> mxNamespaces;
 };
 

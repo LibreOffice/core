@@ -21,10 +21,10 @@
 #include <sal/types.h>
 #include <cppuhelper/implbase.hxx>
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/xforms/XFormsEvent.hpp>
+#include <cpo/xforms/XFormsEvent.hpp>
 #include <cpo/xml/dom/events/XEventTarget.hpp>
 
-namespace com::sun::star::xforms {
+namespace cpo::xforms {
 
 class XFormsEventConcrete : public cppu::WeakImplHelper< XFormsEvent > {
 

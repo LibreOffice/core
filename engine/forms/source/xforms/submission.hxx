@@ -24,16 +24,14 @@
 #include <cpo/xml/dom/XDocument.hpp>
 #include <cpo/xml/dom/XDocumentFragment.hpp>
 #include <cpo/xml/xpath/XXPathObject.hpp>
-#include <com/sun/star/xforms/XSubmission.hpp>
+#include <cpo/xforms/XSubmission.hpp>
 
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/Sequence.hxx>
 #include "computedexpression.hxx"
 
 // forward declarations
-namespace com::sun::star {
-    namespace xforms { class XModel; }
-}
+namespace cpo::xforms { class XModel; }
 namespace xforms { class Model; }
 
 
@@ -46,7 +44,7 @@ namespace xforms
  */
 typedef cppu::ImplInheritanceHelper<
     PropertySetBase,
-    css::xforms::XSubmission
+    cpo::xforms::XSubmission
 > Submission_t;
 
 class Submission : public Submission_t
@@ -89,14 +87,14 @@ public:
 
 
     /// get XForms model
-    cpo::uno::Reference<css::xforms::XModel> getModel() const;
+    cpo::uno::Reference<cpo::xforms::XModel> getModel() const;
 
     /// get the model implementation
     xforms::Model* getModelImpl() const { return mxModel.get(); }
 
     /// set XForms model
     void setModel(
-        const cpo::uno::Reference<css::xforms::XModel>& );
+        const cpo::uno::Reference<cpo::xforms::XModel>& );
 
     OUString getID() const { return msID;}         /// get ID for this submission
     void setID( const OUString& );  /// set ID for this submission

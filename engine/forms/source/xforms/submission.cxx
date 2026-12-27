@@ -31,7 +31,7 @@
 #include <com/sun/star/lang/NoSupportException.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/xforms/XModel.hpp>
+#include <cpo/xforms/XModel.hpp>
 #include <cpo/uno/RuntimeException.hpp>
 #include <cpo/xml/dom/XNodeList.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
@@ -41,7 +41,7 @@
 #include <cpo/task/XInteractionHandler.hpp>
 #include <cpo/task/XInteractionRequest.hpp>
 #include <cpo/task/XInteractionContinuation.hpp>
-#include <com/sun/star/xforms/InvalidDataOnSubmitException.hpp>
+#include <cpo/xforms/InvalidDataOnSubmitException.hpp>
 #include <com/sun/star/form/runtime/XFormController.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
 #include <cppuhelper/exc_hlp.hxx>
@@ -60,8 +60,8 @@ using com::sun::star::form::submission::XSubmissionVetoListener;
 using com::sun::star::lang::WrappedTargetException;
 using com::sun::star::lang::NoSupportException;
 using cpo::task::XInteractionHandler;
-using com::sun::star::xforms::XModel;
-using com::sun::star::xforms::InvalidDataOnSubmitException;
+using cpo::xforms::XModel;
+using cpo::xforms::InvalidDataOnSubmitException;
 using cpo::xml::xpath::XXPathObject;
 using com::sun::star::frame::XFrame;
 using xforms::Submission;

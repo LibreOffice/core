@@ -29,15 +29,15 @@ namespace com::sun::star {
     namespace beans { class XPropertySet; }
     namespace frame { class XModel; }
     namespace uno { template<class A> class Reference; }
-    namespace xforms { class XDataTypeRepository; class XModel; }
 }
+namespace cpo::xforms { class XDataTypeRepository; class XModel; }
 class SvXMLNamespaceMap;
 
-cpo::uno::Reference<css::xforms::XModel> xforms_createXFormsModel();
+cpo::uno::Reference<cpo::xforms::XModel> xforms_createXFormsModel();
 
 void xforms_addXFormsModel(
     const cpo::uno::Reference<css::frame::XModel>& xDocument,
-    const cpo::uno::Reference<css::xforms::XModel>& xModel );
+    const cpo::uno::Reference<cpo::xforms::XModel>& xModel );
 
 cpo::uno::Reference<css::beans::XPropertySet> xforms_findXFormsBinding( cpo::uno::Reference<css::frame::XModel> const &, const OUString& );
 
@@ -66,17 +66,17 @@ inline void xforms_setValue(
 }
 
 sal_uInt16 xforms_getTypeClass(
-    const cpo::uno::Reference<css::xforms::XDataTypeRepository>& xRepository,
+    const cpo::uno::Reference<cpo::xforms::XDataTypeRepository>& xRepository,
     const SvXMLNamespaceMap& rNamespaceMap,
     const OUString& rXMLName );
 
 OUString xforms_getTypeName(
-    const cpo::uno::Reference<css::xforms::XDataTypeRepository>& xRepository,
+    const cpo::uno::Reference<cpo::xforms::XDataTypeRepository>& xRepository,
     const SvXMLNamespaceMap& rNamespaceMap,
     const OUString& rXMLName );
 
 OUString xforms_getBasicTypeName(
-    const cpo::uno::Reference<css::xforms::XDataTypeRepository>& xRepository,
+    const cpo::uno::Reference<cpo::xforms::XDataTypeRepository>& xRepository,
     const SvXMLNamespaceMap& rNamespaceMap,
     const OUString& rXMLName );
 

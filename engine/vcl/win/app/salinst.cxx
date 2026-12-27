@@ -758,7 +758,7 @@ void WinSalInstance::AddToRecentDocumentList(const OUString& rFileUrl, const OUS
             if ( rDocumentService == "com.sun.star.text.TextDocument" ||
                  rDocumentService == "com.sun.star.text.GlobalDocument" ||
                  rDocumentService == "com.sun.star.text.WebDocument" ||
-                 rDocumentService == "com.sun.star.xforms.XMLFormDocument" )
+                 rDocumentService == "cpo.xforms.XMLFormDocument" )
                 sApplicationName = u"Writer"_ustr;
             else if ( rDocumentService == "com.sun.star.sheet.SpreadsheetDocument" ||
                  rDocumentService == "com.sun.star.chart2.ChartDocument" )

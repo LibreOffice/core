@@ -20,8 +20,8 @@ package org.openoffice.xforms;
 
 import com.sun.star.beans.XPropertySet;
 import com.sun.star.uno.UnoRuntime;
-import com.sun.star.xforms.XFormsUIHelper1;
-import com.sun.star.xforms.XModel;
+import cpo.xforms.XFormsUIHelper1;
+import cpo.xforms.XModel;
 import cpo.xml.dom.XNode;
 
 public class Model

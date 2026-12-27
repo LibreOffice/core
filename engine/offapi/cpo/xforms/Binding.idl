@@ -18,7 +18,7 @@
  */
 
 
-module com {  module sun {  module star {  module xforms {
+module cpo { module xforms {
 
 interface XSubmission;
 
@@ -69,6 +69,6 @@ service Binding
 };
 
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

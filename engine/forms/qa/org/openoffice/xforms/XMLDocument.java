@@ -25,9 +25,9 @@ import com.sun.star.lang.XComponent;
 import com.sun.star.lang.XMultiServiceFactory;
 import cpo.uno.Exception;
 import com.sun.star.uno.UnoRuntime;
-import com.sun.star.xforms.XFormsSupplier;
-import com.sun.star.xforms.XFormsUIHelper1;
-import com.sun.star.xforms.XModel;
+import cpo.xforms.XFormsSupplier;
+import cpo.xforms.XFormsUIHelper1;
+import cpo.xforms.XModel;
 import integration.forms.DocumentType;
 
 public class XMLDocument extends integration.forms.DocumentHelper
@@ -79,7 +79,7 @@ public class XMLDocument extends integration.forms.DocumentHelper
         try
         {
             newModel = UnoRuntime.queryInterface( XModel.class,
-                getOrb().createInstance( "com.sun.star.xforms.Model" ) );
+                getOrb().createInstance( "cpo.xforms.Model" ) );
             newModel.setID(_modelName);
             XFormsUIHelper1 modelHelper = UnoRuntime.queryInterface(
                 XFormsUIHelper1.class, newModel );

@@ -27,7 +27,7 @@ namespace cpo::uno { class XComponentContext; }
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace com::sun::star::xforms;
+using namespace ::cpo::xforms;
 using namespace ::cpo::xml::xpath;
 using namespace com::sun::star::beans;
 

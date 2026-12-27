@@ -37,9 +37,9 @@
 #include <com/sun/star/container/XContainer.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
-#include <com/sun/star/xforms/XFormsUIHelper1.hpp>
-#include <com/sun/star/xforms/XModel.hpp>
-#include <com/sun/star/xforms/XSubmission.hpp>
+#include <cpo/xforms/XFormsUIHelper1.hpp>
+#include <cpo/xforms/XModel.hpp>
+#include <cpo/xforms/XSubmission.hpp>
 #include <cpo/xml/dom/XNode.hpp>
 #include <cpo/xml/dom/events/XEventTarget.hpp>
 
@@ -189,7 +189,7 @@ namespace svxform
 
         DataTreeDropTarget m_aDropHelper;
 
-        cpo::uno::Reference< css::xforms::XFormsUIHelper1 >
+        cpo::uno::Reference< cpo::xforms::XFormsUIHelper1 >
                                     m_xUIHelper;
 
         DataNavigatorWindow*        m_pNaviWin;
@@ -227,7 +227,7 @@ namespace svxform
         virtual ~XFormsPage() override;
 
         bool                 HasModel() const { return m_bHasModel; }
-        OUString             SetModel( const cpo::uno::Reference< css::xforms::XModel > & _xModel, int _nPagePos );
+        OUString             SetModel( const cpo::uno::Reference< cpo::xforms::XModel > & _xModel, int _nPagePos );
         void                 ClearModel();
         OUString             LoadInstance(const cpo::uno::Sequence< css::beans::PropertyValue >& _xPropSeq);
 
@@ -245,7 +245,7 @@ namespace svxform
         cpo::uno::Reference<css::beans::XPropertySet>
                              GetBindingForNode( const cpo::uno::Reference<cpo::xml::dom::XNode> &xNode ) { return m_xUIHelper->getBindingForNode(xNode,true); }
         OUString             GetServiceNameForNode( const cpo::uno::Reference<cpo::xml::dom::XNode> &xNode ) { return m_xUIHelper->getDefaultServiceNameForNode(xNode); }
-        const cpo::uno::Reference< css::xforms::XFormsUIHelper1 >&
+        const cpo::uno::Reference< cpo::xforms::XFormsUIHelper1 >&
                              GetXFormsHelper() const { return m_xUIHelper; }
     };
 
@@ -346,7 +346,7 @@ namespace svxform
     class AddDataItemDialog final : public weld::GenericDialogController
     {
     private:
-        cpo::uno::Reference< css::xforms::XFormsUIHelper1 >
+        cpo::uno::Reference< cpo::xforms::XFormsUIHelper1 >
                             m_xUIHelper;
         cpo::uno::Reference< css::beans::XPropertySet >
                             m_xBinding;
@@ -392,7 +392,7 @@ namespace svxform
     public:
         AddDataItemDialog(
             weld::Window* pParent, ItemNode* _pNode,
-            const cpo::uno::Reference< css::xforms::XFormsUIHelper1 >& _rUIHelper );
+            const cpo::uno::Reference< cpo::xforms::XFormsUIHelper1 >& _rUIHelper );
         virtual ~AddDataItemDialog() override;
 
         void                InitText( DataItemType _eType );
@@ -404,7 +404,7 @@ namespace svxform
         Idle                           m_aResultIdle;
         OUString                       m_sPropertyName;
 
-        cpo::uno::Reference< css::xforms::XFormsUIHelper1 >
+        cpo::uno::Reference< cpo::xforms::XFormsUIHelper1 >
                                        m_xUIHelper;
         cpo::uno::Reference< css::beans::XPropertySet >
                                        m_xBinding;
@@ -424,7 +424,7 @@ namespace svxform
             OUString _aPropertyName, const cpo::uno::Reference< css::beans::XPropertySet >& _rBinding);
         virtual ~AddConditionDialog() override;
 
-        const cpo::uno::Reference< css::xforms::XFormsUIHelper1 >& GetUIHelper() const { return m_xUIHelper; }
+        const cpo::uno::Reference< cpo::xforms::XFormsUIHelper1 >& GetUIHelper() const { return m_xUIHelper; }
         OUString GetCondition() const { return m_xConditionED->get_text(); }
         void SetCondition(const OUString& _rCondition)
         {
@@ -492,9 +492,9 @@ namespace svxform
 
         ItemNode*            m_pItemNode;
 
-        cpo::uno::Reference< css::xforms::XFormsUIHelper1 >
+        cpo::uno::Reference< cpo::xforms::XFormsUIHelper1 >
                             m_xUIHelper;
-        cpo::uno::Reference< css::xforms::XSubmission >
+        cpo::uno::Reference< cpo::xforms::XSubmission >
                             m_xNewSubmission;
         cpo::uno::Reference< css::beans::XPropertySet >
                             m_xSubmission;
@@ -519,10 +519,10 @@ namespace svxform
 
     public:
         AddSubmissionDialog(weld::Window* pParent, ItemNode* pNode,
-            const cpo::uno::Reference< css::xforms::XFormsUIHelper1 >& rUIHelper);
+            const cpo::uno::Reference< cpo::xforms::XFormsUIHelper1 >& rUIHelper);
         virtual ~AddSubmissionDialog() override;
 
-        const cpo::uno::Reference< css::xforms::XSubmission >& GetNewSubmission() const { return m_xNewSubmission; }
+        const cpo::uno::Reference< cpo::xforms::XSubmission >& GetNewSubmission() const { return m_xNewSubmission; }
     };
 
     class AddModelDialog final : public weld::GenericDialogController

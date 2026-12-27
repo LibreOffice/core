@@ -42,8 +42,8 @@
 #include <com/sun/star/sdb/CommandType.hpp>
 #include <com/sun/star/style/DropCapFormat.hpp>
 #include <com/sun/star/style/ParagraphAdjust.hpp>
-#include <com/sun/star/xforms/XFormsSupplier.hpp>
-#include <com/sun/star/xforms/XModel.hpp>
+#include <cpo/xforms/XFormsSupplier.hpp>
+#include <cpo/xforms/XModel.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
 #include <cpo/xml/dom/XNodeList.hpp>
 

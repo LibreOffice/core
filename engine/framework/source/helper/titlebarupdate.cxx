@@ -127,7 +127,7 @@ void TitleBarUpdate::impl_updateApplicationID(const cpo::uno::Reference< css::fr
 
         OUString sDesktopName;
         OUString aModuleId = xModuleManager->identify(xFrame);
-        if ( aModuleId.startsWith("com.sun.star.text.") || aModuleId.startsWith("com.sun.star.xforms.") )
+        if ( aModuleId.startsWith("com.sun.star.text.") || aModuleId.startsWith("cpo.xforms.") )
             sDesktopName = u"Writer"_ustr;
         else if ( aModuleId.startsWith("com.sun.star.sheet.") )
             sDesktopName = u"Calc"_ustr;

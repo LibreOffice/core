@@ -21,7 +21,7 @@
 #define INCLUDED_SVX_SOURCE_INC_XFM_ADDCONDITION_HXX
 
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/xforms/XModel.hpp>
+#include <cpo/xforms/XModel.hpp>
 #include <svtools/genericunodialog.hxx>
 #include <comphelper/proparrhlp.hxx>
 
@@ -63,7 +63,7 @@ namespace svxform
                                 m_xBinding;
         OUString                m_sFacetName;
         OUString                m_sConditionValue;
-        cpo::uno::Reference< css::xforms::XModel >
+        cpo::uno::Reference< cpo::xforms::XModel >
                                 m_xWorkModel;
     };
 

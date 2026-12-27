@@ -24,9 +24,9 @@
 #include <cpo/uno/Reference.hxx>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
-#include <com/sun/star/xforms/XFormsSupplier.hpp>
-#include <com/sun/star/xforms/XDataTypeRepository.hpp>
-#include <com/sun/star/xforms/Model.hpp>
+#include <cpo/xforms/XFormsSupplier.hpp>
+#include <cpo/xforms/XDataTypeRepository.hpp>
+#include <cpo/xforms/Model.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <cpo/xsd/DataTypeClass.hpp>
 
@@ -45,15 +45,16 @@ using cpo::uno::UNO_QUERY;
 using cpo::uno::UNO_QUERY_THROW;
 using com::sun::star::beans::XPropertySet;
 using com::sun::star::container::XNameAccess;
-using com::sun::star::xforms::XFormsSupplier;
-using com::sun::star::xforms::XDataTypeRepository;
-using com::sun::star::xforms::Model;
-using com::sun::star::xforms::XModel;
+using cpo::xforms::XFormsSupplier;
+using cpo::xforms::XDataTypeRepository;
+using cpo::xforms::Model;
+using cpo::xforms::XModel;
 using com::sun::star::container::XNameContainer;
 using cpo::uno::Any;
 using cpo::uno::Exception;
 
 using namespace com::sun::star;
+using namespace cpo;
 using namespace xmloff::token;
 
 Reference<XModel> xforms_createXFormsModel()

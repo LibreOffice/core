@@ -26,7 +26,7 @@
 #include <com/sun/star/util/NumberFormat.hpp>
 #include <com/sun/star/util/XNumberFormatTypes.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
-#include <com/sun/star/xforms/XDataTypeRepository.hpp>
+#include <cpo/xforms/XDataTypeRepository.hpp>
 #include <unotools/syslocale.hxx>
 #include <i18nlangtag/languagetag.hxx>
 #include <comphelper/diagnose_ex.hxx>
@@ -37,13 +37,13 @@ namespace pcr
 
 
     using namespace ::com::sun::star;
+    using namespace ::cpo;
     using namespace ::cpo::uno;
-using namespace cpo::uno;
     using namespace ::com::sun::star::beans;
     using namespace ::cpo::xsd;
     using namespace ::com::sun::star::util;
     using namespace ::com::sun::star::lang;
-    using namespace ::com::sun::star::xforms;
+    using namespace ::cpo::xforms;
 
     namespace NumberFormat = ::com::sun::star::util::NumberFormat;
 

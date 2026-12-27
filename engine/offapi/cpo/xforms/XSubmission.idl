@@ -17,15 +17,33 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com {  module sun {  module star {  module xforms {
+module cpo { module xforms {
 
-interface XFormsEvent : cpo::xml::dom::events::XEvent {
+/** specifies a submission object, associated with an XModel
+*/
+interface XSubmission
+{
+    /** allows access to the submission's properties
+    */
+    interface com::sun::star::beans::XPropertySet;
 
-    void initXFormsEvent([in] string typeArg,
-                         [in] boolean canBubbleArg,
-                         [in] boolean cancelableArg);
+    /** allows access to the name of the submission
+
+        <p>Note that the name of the submission always equals it's the value of its ID
+        property./p>
+    */
+    interface com::sun::star::container::XNamed;
+
+    /** allows the submission to be associated with certain form controls
+
+        <p>Calling the com::sun::star::form::submission::XSubmission::submit()
+        yields exactly the same result as calling XModel::submit() of the model which
+        the submission belongs to, passing the ID of the submission.</p>
+    */
+    interface com::sun::star::form::submission::XSubmission;
 };
 
-}; }; }; };
+
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

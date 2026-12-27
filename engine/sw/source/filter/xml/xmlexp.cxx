@@ -21,7 +21,7 @@
 #include <com/sun/star/drawing/XDrawPageSupplier.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XIndexContainer.hpp>
-#include <com/sun/star/xforms/XFormsSupplier.hpp>
+#include <cpo/xforms/XFormsSupplier.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 
 #include <comphelper/indexedpropertyvalues.hxx>
@@ -77,7 +77,7 @@ using namespace ::com::sun::star::text;
 using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::drawing;
 using namespace ::com::sun::star::beans;
-using namespace ::com::sun::star::xforms;
+using namespace ::cpo::xforms;
 using namespace ::xmloff::token;
 
 SwXMLExport::SwXMLExport(

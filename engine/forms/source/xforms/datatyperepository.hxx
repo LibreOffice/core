@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xforms/XDataTypeRepository.hpp>
+#include <cpo/xforms/XDataTypeRepository.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
 
@@ -31,7 +31,7 @@ namespace xforms
 
     class OXSDDataType;
 
-    typedef ::cppu::WeakImplHelper <   css::xforms::XDataTypeRepository
+    typedef ::cppu::WeakImplHelper <   cpo::xforms::XDataTypeRepository
                                     >   ODataTypeRepository_Base;
     class ODataTypeRepository : public ODataTypeRepository_Base
     {

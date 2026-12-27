@@ -18,7 +18,7 @@
  */
 
 
-module com {  module sun {  module star {  module xforms {
+module cpo { module xforms {
 
 /** specifies a repository of XSD data types
 
@@ -80,6 +80,6 @@ interface XDataTypeRepository
 };
 
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

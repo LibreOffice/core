@@ -24,7 +24,7 @@ module cpo { module xml {
 
     <p>Each namespace is accessed with its prefix and the URL is stored as a string.
 
-    @see com::sun::star::xforms::Binding
+    @see cpo::xforms::Binding
 */
 published service NamespaceContainer
 {

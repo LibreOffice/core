@@ -159,7 +159,7 @@
 #include <com/sun/star/util/XCloneable.hpp>
 #include <com/sun/star/util/XModifyBroadcaster.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
-#include <com/sun/star/xforms/XModel.hpp>
+#include <cpo/xforms/XModel.hpp>
 #include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <cpo/xml/dom/NodeType.hpp>
 #include <cpo/xml/dom/XDocument.hpp>

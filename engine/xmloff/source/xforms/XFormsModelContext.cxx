@@ -98,7 +98,7 @@ SvXMLImportContext* XFormsModelContext::HandleChild(
     return pContext;
 }
 
-static bool lcl_hasInstanceURL(const Reference<css::xforms::XModel>& xModel)
+static bool lcl_hasInstanceURL(const Reference<cpo::xforms::XModel>& xModel)
 {
     Reference<css::container::XSet> xInstances = xModel->getInstances();
     if (!xInstances.is())

@@ -79,7 +79,7 @@ using cpo::uno::UNO_QUERY_THROW;
 using cpo::uno::XInterface;
 using cpo::uno::Exception;
 using com::sun::star::util::XModifyListener;
-using com::sun::star::xforms::XDataTypeRepository;
+using cpo::xforms::XDataTypeRepository;
 using cpo::xml::dom::NodeType_ATTRIBUTE_NODE;
 using cpo::xml::dom::NodeType_TEXT_NODE;
 using cpo::xml::dom::XNode;
@@ -667,7 +667,7 @@ void Binding::valueModified()
 
 void Binding::distributeMIP( const cpo::uno::Reference<cpo::xml::dom::XNode> & rxNode ) {
 
-    rtl::Reference<css::xforms::XFormsEventConcrete> pEvent = new css::xforms::XFormsEventConcrete;
+    rtl::Reference<cpo::xforms::XFormsEventConcrete> pEvent = new cpo::xforms::XFormsEventConcrete;
     pEvent->initXFormsEvent(u"xforms-generic"_ustr, true, false);
 
     // naive depth-first traversal
@@ -1171,7 +1171,7 @@ cpo::uno::Reference<css::util::XCloneable> Binding::createClone()
     return cpo::uno::Reference<css::util::XCloneable>( xClone, UNO_QUERY );
 }
 
-cpo::uno::Reference<css::xforms::XModel> Binding::getModel() const
+cpo::uno::Reference<cpo::xforms::XModel> Binding::getModel() const
 {
     return mxModel;
 }
@@ -1186,8 +1186,8 @@ void Binding::initializePropertySet()
     registerProperty( css::beans::Property(u"BindingExpression"_ustr, HANDLE_BindingExpression, cppu::UnoType<OUString>::get(), css::beans::PropertyAttribute::BOUND ),
     new DirectPropertyAccessor< Binding, OUString >(this, &Binding::setBindingExpression, &Binding::getBindingExpression));
 
-    registerProperty( css::beans::Property(u"Model"_ustr, HANDLE_Model, cppu::UnoType<cpo::uno::Reference<css::xforms::XModel>>::get(), css::beans::PropertyAttribute::BOUND | css::beans::PropertyAttribute::READONLY ),
-    new DirectPropertyAccessor< Binding, cpo::uno::Reference<css::xforms::XModel> >(this, nullptr, &Binding::getModel));
+    registerProperty( css::beans::Property(u"Model"_ustr, HANDLE_Model, cppu::UnoType<cpo::uno::Reference<cpo::xforms::XModel>>::get(), css::beans::PropertyAttribute::BOUND | css::beans::PropertyAttribute::READONLY ),
+    new DirectPropertyAccessor< Binding, cpo::uno::Reference<cpo::xforms::XModel> >(this, nullptr, &Binding::getModel));
 
     registerProperty( css::beans::Property(u"BindingNamespaces"_ustr, HANDLE_BindingNamespaces, cppu::UnoType<cpo::uno::Reference<css::container::XNameContainer>>::get(), css::beans::PropertyAttribute::BOUND ),
     new DirectPropertyAccessor< Binding, cpo::uno::Reference<css::container::XNameContainer> >(this, &Binding::setBindingNamespaces, &Binding::getBindingNamespaces));

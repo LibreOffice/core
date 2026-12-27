@@ -21,8 +21,8 @@
 
 #include <cppuhelper/implbase.hxx>
 #include "propertysetbase.hxx"
-#include <com/sun/star/xforms/XModel.hpp>
-#include <com/sun/star/xforms/XFormsUIHelper1.hpp>
+#include <cpo/xforms/XModel.hpp>
+#include <cpo/xforms/XFormsUIHelper1.hpp>
 #include <com/sun/star/util/XUpdatable.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/Reference.hxx>
@@ -62,8 +62,8 @@ namespace xforms
  */
 typedef cppu::ImplInheritanceHelper<
     PropertySetBase,
-    css::xforms::XModel,
-    css::xforms::XFormsUIHelper1,
+    cpo::xforms::XModel,
+    cpo::xforms::XFormsUIHelper1,
     css::util::XUpdatable,
     css::lang::XServiceInfo
 > Model_t;
@@ -191,7 +191,7 @@ public:
 
     virtual void submitWithInteraction( const OUString& id, const cpo::uno::Reference<cpo::task::XInteractionHandler>& _rxHandler ) override;
 
-    virtual cpo::uno::Reference<css::xforms::XDataTypeRepository> getDataTypeRepository(  ) override;
+    virtual cpo::uno::Reference<cpo::xforms::XDataTypeRepository> getDataTypeRepository(  ) override;
 
 
     // XModel: instance management
@@ -216,11 +216,11 @@ public:
 
     // XModel: submission management
 
-    virtual cpo::uno::Reference<css::xforms::XSubmission> createSubmission() override;
+    virtual cpo::uno::Reference<cpo::xforms::XSubmission> createSubmission() override;
 
-    virtual cpo::uno::Reference<css::xforms::XSubmission> cloneSubmission( const cpo::uno::Reference<css::beans::XPropertySet>& ) override;
+    virtual cpo::uno::Reference<cpo::xforms::XSubmission> cloneSubmission( const cpo::uno::Reference<css::beans::XPropertySet>& ) override;
 
-    virtual cpo::uno::Reference<css::xforms::XSubmission> getSubmission( const OUString& ) override;
+    virtual cpo::uno::Reference<cpo::xforms::XSubmission> getSubmission( const OUString& ) override;
 
     virtual cpo::uno::Reference<css::container::XSet> getSubmissions() override;
 
@@ -293,7 +293,7 @@ public:
     virtual void removeInstance( const OUString& sName ) override;
 
 
-    virtual cpo::uno::Reference<css::xforms::XModel> newModel( const cpo::uno::Reference<css::frame::XModel>& xComponent,
+    virtual cpo::uno::Reference<cpo::xforms::XModel> newModel( const cpo::uno::Reference<css::frame::XModel>& xComponent,
                                         const OUString& sName ) override;
     virtual void renameModel( const cpo::uno::Reference<css::frame::XModel>& xComponent,
                                        const OUString& sFrom,

@@ -108,12 +108,12 @@ namespace pcr
     private:
         /** retrieves the data type repository associated with the current model
         */
-        cpo::uno::Reference< css::xforms::XDataTypeRepository >
+        cpo::uno::Reference< cpo::xforms::XDataTypeRepository >
                 getDataTypeRepository() const;
 
         /** retrieves the data type repository associated with any model
         */
-        cpo::uno::Reference< css::xforms::XDataTypeRepository >
+        cpo::uno::Reference< cpo::xforms::XDataTypeRepository >
                 getDataTypeRepository( const OUString& _rModelName ) const;
 
         /** retrieves the data type object for the given name
@@ -126,7 +126,7 @@ namespace pcr
         static OUString
                 getBasicTypeNameForClass(
                     sal_Int16 _nClass,
-                    const cpo::uno::Reference< css::xforms::XDataTypeRepository >& _rxRepository
+                    const cpo::uno::Reference< cpo::xforms::XDataTypeRepository >& _rxRepository
                 );
     };
 

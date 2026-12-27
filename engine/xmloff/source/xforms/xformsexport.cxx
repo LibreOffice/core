@@ -43,9 +43,9 @@
 #include <com/sun/star/form/binding/XBindableValue.hpp>
 #include <com/sun/star/form/binding/XListEntrySink.hpp>
 #include <com/sun/star/form/submission/XSubmissionSupplier.hpp>
-#include <com/sun/star/xforms/XModel.hpp>
-#include <com/sun/star/xforms/XDataTypeRepository.hpp>
-#include <com/sun/star/xforms/XFormsSupplier.hpp>
+#include <cpo/xforms/XModel.hpp>
+#include <cpo/xforms/XDataTypeRepository.hpp>
+#include <cpo/xforms/XFormsSupplier.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/container/XEnumerationAccess.hpp>
 #include <com/sun/star/container/XEnumeration.hpp>
@@ -74,8 +74,8 @@ using com::sun::star::form::binding::XBindableValue;
 using com::sun::star::form::binding::XListEntrySink;
 using com::sun::star::form::submission::XSubmissionSupplier;
 using com::sun::star::beans::PropertyValue;
-using com::sun::star::xforms::XDataTypeRepository;
-using com::sun::star::xforms::XFormsSupplier;
+using cpo::xforms::XDataTypeRepository;
+using cpo::xforms::XFormsSupplier;
 using com::sun::star::util::Duration;
 
 void exportXForms( SvXMLExport& rExport )
@@ -102,7 +102,7 @@ void exportXForms( SvXMLExport& rExport )
 static void exportXFormsInstance( SvXMLExport&, const Sequence<PropertyValue>& );
 static void exportXFormsBinding( SvXMLExport&, const Reference<XPropertySet>& );
 static void exportXFormsSubmission( SvXMLExport&, const Reference<XPropertySet>& );
-static void exportXFormsSchemas( SvXMLExport&, const Reference<css::xforms::XModel>& );
+static void exportXFormsSchemas( SvXMLExport&, const Reference<cpo::xforms::XModel>& );
 
 
 typedef OUString (*convert_t)( const Any& );
@@ -165,7 +165,7 @@ void exportXFormsModel( SvXMLExport& rExport,
                         const Reference<XPropertySet>& xModelPropSet )
 {
     // no model -> don't do anything!
-    Reference<css::xforms::XModel> xModel( xModelPropSet, UNO_QUERY );
+    Reference<cpo::xforms::XModel> xModel( xModelPropSet, UNO_QUERY );
     if( ! xModel.is() || ! xModelPropSet.is() )
         return;
 
@@ -294,7 +294,7 @@ void exportXFormsBinding( SvXMLExport& rExport,
         {
             // now get type, and determine whether it's a standard type. If
             // so, export the XSD name
-            Reference<css::xforms::XModel> xModel(
+            Reference<cpo::xforms::XModel> xModel(
                 xBinding->getPropertyValue( u"Model"_ustr ),
                 UNO_QUERY );
             Reference<XDataTypeRepository> xRepository(
@@ -555,7 +555,7 @@ static void lcl_exportDataType( SvXMLExport& rExport,
 }
 
 void exportXFormsSchemas( SvXMLExport& rExport,
-                          const Reference<css::xforms::XModel>& xModel )
+                          const Reference<cpo::xforms::XModel>& xModel )
 {
     // TODO: for now, we'll fake this...
     {

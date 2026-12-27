@@ -46,8 +46,8 @@ namespace xforms
 }
 namespace com::sun::star {
     namespace container { class XNameContainer; }
-    namespace xforms { class XModel; }
 }
+namespace cpo::xforms { class XModel; }
 namespace cpo::xml::dom
 {
     class XNode;
@@ -161,7 +161,7 @@ public:
 
 
     /// get the model implementation
-    cpo::uno::Reference<css::xforms::XModel> getModel() const;   /// get XForms model
+    cpo::uno::Reference<cpo::xforms::XModel> getModel() const;   /// get XForms model
     void _setModel( const rtl::Reference<Model>& ); /// set XForms model (only called by Model)
 
 

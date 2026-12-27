@@ -32,7 +32,7 @@
 #include <com/sun/star/util/Time.hpp>
 #include <com/sun/star/util/DateTime.hpp>
 #include <com/sun/star/util/Duration.hpp>
-#include <com/sun/star/xforms/XDataTypeRepository.hpp>
+#include <cpo/xforms/XDataTypeRepository.hpp>
 #include <cpo/xsd/DataTypeClass.hpp>
 #include <cpo/xsd/WhiteSpaceTreatment.hpp>
 
@@ -47,13 +47,13 @@ using cpo::uno::Any;
 using namespace com::sun::star;
 using com::sun::star::util::Duration;
 using cpo::xml::sax::XFastAttributeList;
-using com::sun::star::xforms::XDataTypeRepository;
+using cpo::xforms::XDataTypeRepository;
 using namespace xmloff::token;
 
 
 SchemaRestrictionContext::SchemaRestrictionContext(
     SvXMLImport& rImport,
-    Reference<css::xforms::XDataTypeRepository> const & rRepository,
+    Reference<cpo::xforms::XDataTypeRepository> const & rRepository,
     OUString sTypeName ) :
         TokenContext( rImport ),
         mxRepository( rRepository ),

@@ -54,7 +54,7 @@
 #include <com/sun/star/ucb/UnsupportedNameClashException.hpp>
 #include <com/sun/star/ucb/XInteractionReplaceExistingData.hpp>
 #include <com/sun/star/ucb/XInteractionSupplyName.hpp>
-#include <com/sun/star/xforms/InvalidDataOnSubmitException.hpp>
+#include <cpo/xforms/InvalidDataOnSubmitException.hpp>
 #include <cpo/loader/CannotActivateFactoryException.hpp>
 
 #include <sal/log.hxx>

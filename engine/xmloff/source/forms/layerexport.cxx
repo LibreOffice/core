@@ -33,7 +33,7 @@
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/form/XFormsSupplier.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/xforms/XFormsSupplier.hpp>
+#include <cpo/xforms/XFormsSupplier.hpp>
 #include <com/sun/star/form/FormComponentType.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/script/XEventAttacherManager.hpp>
@@ -286,7 +286,7 @@ using namespace cpo::uno;
 
     bool OFormLayerXMLExport_Impl::documentContainsXForms() const
     {
-        Reference< css::xforms::XFormsSupplier > xXFormSupp( m_rContext.GetModel(), UNO_QUERY );
+        Reference< cpo::xforms::XFormsSupplier > xXFormSupp( m_rContext.GetModel(), UNO_QUERY );
         Reference< XNameContainer > xForms;
         if ( xXFormSupp.is() )
             xForms = xXFormSupp->getXForms();

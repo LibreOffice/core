@@ -57,7 +57,7 @@ excludelist:
     - cpo/uno/Reference.hxx
     forms/source/xforms/submission.cxx:
     # Actually used
-    - com/sun/star/xforms/XModel.hpp
+    - cpo/xforms/XModel.hpp
     - cpo/xml/dom/XDocumentFragment.hpp
     - cpo/task/XInteractionHandler.hpp
     forms/source/xforms/unohelper.cxx:

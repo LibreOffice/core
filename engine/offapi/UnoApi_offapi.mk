@@ -406,7 +406,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/util,\
 	URLTransformer \
 	thePathSettings \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/xforms,\
+$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,cpo/xforms,\
 	Model \
 	XForms \
 ))
@@ -1440,7 +1440,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/view,\
 	RenderOptions \
 	ViewSettings \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/xforms,\
+$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,cpo/xforms,\
 	Binding \
 ))
 $(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,cpo/xml,\
@@ -3850,7 +3850,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/view,\
 	XViewCursor \
 	XViewSettingsSupplier \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xforms,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/xforms,\
 	InvalidDataOnSubmitException \
 	XDataTypeRepository \
 	XFormsEvent \

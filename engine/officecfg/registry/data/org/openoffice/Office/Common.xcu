@@ -220,7 +220,7 @@
   </node>
   <node oor:name="Forms">
     <node oor:name="ControlLayout">
-      <node oor:name="com.sun.star.xforms.XMLFormDocument">
+      <node oor:name="cpo.xforms.XMLFormDocument">
         <prop oor:name="VisualEffect" oor:type="xs:string">
           <value>flat</value>
         </prop>

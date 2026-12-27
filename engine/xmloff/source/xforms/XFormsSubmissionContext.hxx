@@ -24,8 +24,8 @@
 
 namespace com::sun::star {
     namespace beans { class XPropertySet; }
-    namespace xforms { class XModel; }
 }
+namespace cpo::xforms { class XModel; }
 
 class SvXMLImport;
 
@@ -36,7 +36,7 @@ class XFormsSubmissionContext : public TokenContext
 
 public:
     XFormsSubmissionContext( SvXMLImport& rImport,
-                             const cpo::uno::Reference<css::xforms::XModel>& xModel );
+                             const cpo::uno::Reference<cpo::xforms::XModel>& xModel );
 
     // implement TokenContext methods:
 

@@ -23,8 +23,8 @@
 
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/xforms/XModel.hpp>
-#include <com/sun/star/xforms/XFormsSupplier.hpp>
+#include <cpo/xforms/XModel.hpp>
+#include <cpo/xforms/XFormsSupplier.hpp>
 #include <com/sun/star/form/binding/XBindableValue.hpp>
 #include <com/sun/star/form/binding/XListEntrySource.hpp>
 #include <osl/mutex.hxx>
@@ -52,7 +52,7 @@ namespace pcr
                         m_xControlModel;
         cpo::uno::Reference< css::form::binding::XBindableValue >
                         m_xBindableControl;
-        cpo::uno::Reference< css::xforms::XFormsSupplier >
+        cpo::uno::Reference< cpo::xforms::XFormsSupplier >
                         m_xDocument;
         PropertyChangeListeners
                         m_aPropertyListeners;
@@ -123,12 +123,12 @@ namespace pcr
         void    getBindingNames( const OUString& _rModelName, std::vector< OUString >& /* [out] */ _rBindingNames ) const;
 
         /// retrieves the XForms model (within the control model's document) with the given name
-        cpo::uno::Reference< css::xforms::XModel >
+        cpo::uno::Reference< cpo::xforms::XModel >
                 getFormModelByName( const OUString& _rModelName ) const;
 
         /** retrieves the model which the active binding of the control model belongs to
         */
-        cpo::uno::Reference< css::xforms::XModel >
+        cpo::uno::Reference< cpo::xforms::XModel >
                 getCurrentFormModel() const;
 
         /** retrieves the name of the model which the active binding of the control model belongs to
