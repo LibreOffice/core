@@ -231,7 +231,12 @@ bool SalLayoutGlyphsImpl::IsValid() const
     return true;
 }
 
-void SalLayoutGlyphsCache::clear() { mCachedGlyphs.clear(); }
+void SalLayoutGlyphsCache::clear()
+{
+    mCachedGlyphs.clear();
+    mLastSubstringKey.reset();
+    mLastTemporaryKey.reset();
+}
 
 void SalLayoutGlyphsCache::evictText(const OUString& rText)
 {
