@@ -1939,6 +1939,13 @@ void SwUndoTableMerge::UndoImpl(::sw::UndoRedoContext & rContext)
         aIdx = rBox;
         SwStartNode* pSttNd = rDoc.GetNodes().MakeTextSection( aIdx.GetNode(),
                                             SwTableBoxStartNode, pColl );
+        const auto it = m_BoxNodeCounts.find(rBox);
+        if (it != m_BoxNodeCounts.end())
+        {
+            for (SwNodeOffset n(1); n < it->second; ++n)
+                rDoc.GetNodes().MakeTextNode(*pSttNd->EndOfSectionNode(), pColl);
+        }
+
         pBox = new SwTableBox( pCpyBox->GetFrameFormat(), *pSttNd,
                                 pCpyBox->GetUpper() );
         rLnBoxes.push_back( pBox );
@@ -2078,6 +2085,19 @@ void SwUndoTableMerge::SetSelBoxes( const SwSelBoxes& rBoxes )
     for (size_t n = 0; n < rBoxes.size(); ++n)
     {
         m_Boxes.insert(rBoxes[n]->GetSttIdx());
+        const SwTableBox& rBox = *rBoxes[n];
+        const SwNodeOffset nStart = rBox.GetSttIdx();
+        m_Boxes.insert(nStart);
+
+        if (m_pSaveTable->IsNewModel())
+        {
+            if (const SwStartNode* pSttNd = rBox.GetSttNd())
+            {
+                const SwNodeOffset nNodeCount
+                    = pSttNd->EndOfSectionIndex() - nStart - SwNodeOffset(1);
+                m_BoxNodeCounts.emplace(nStart, nNodeCount);
+            }
+        }
     }
 
     // as separator for inserts of new boxes after shifting
