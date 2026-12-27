@@ -15,6 +15,7 @@
 
 #include <common/FileUtil.hpp>
 #include <common/Log.hpp>
+#include <common/Util.hpp>
 
 #include <Poco/Path.h>
 
@@ -224,8 +225,29 @@ std::vector<std::string> leftovers()
 
 bool contains(const std::string& path)
 {
+    // No folder, no drafts: before initialize(), every path would start with the empty folder.
+    if (Directory.empty())
+        return false;
+
+#ifdef _WIN32
+    // A path here comes with either kind of slash, and with letters of either case. The part of
+    // it that exists is replaced by the name that the file system has for it.
+    const auto canonical = [](const std::string& utf8)
+    {
+        const std::filesystem::path given(Util::string_to_wide_string(utf8));
+        std::error_code ec;
+        const std::filesystem::path result = std::filesystem::weakly_canonical(given, ec);
+        return ec ? given.lexically_normal() : result;
+    };
+    const std::filesystem::path folder = canonical(Directory);
+    const std::filesystem::path target = canonical(path);
+    const auto [folderEnd, targetRest] =
+        std::mismatch(folder.begin(), folder.end(), target.begin(), target.end());
+    return folderEnd == folder.end() && targetRest != target.end();
+#else
     const std::string folder = FileUtil::hostPath(Directory) + '/';
     return FileUtil::hostPathOfTarget(path).starts_with(folder);
+#endif
 }
 } // namespace drafts
 

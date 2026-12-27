@@ -16,7 +16,10 @@
 #include <iostream>
 
 #include <direct.h>
+#include <fcntl.h>
 #include <io.h>
+#include <share.h>
+#include <sys/stat.h>
 
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
@@ -156,6 +159,23 @@ namespace FileUtil
     int closeFD(int fd)
     {
         return _close(fd);
+    }
+
+    // The file is opened with no sharing, so a second open of it fails while the first one is
+    // there, in this process or another. The system closes the files of a process that ends.
+    FileLock::FileLock(const std::string& path)
+        : _fd(-1)
+    {
+        if (_wsopen_s(&_fd, Util::string_to_wide_string(path).c_str(),
+                      _O_RDWR | _O_CREAT | _O_BINARY | _O_NOINHERIT, _SH_DENYRW,
+                      _S_IREAD | _S_IWRITE) != 0)
+            _fd = -1;
+    }
+
+    FileLock::~FileLock()
+    {
+        if (_fd >= 0)
+            _close(_fd);
     }
 
     void openFileToIFStream(const std::string& file, std::ifstream& stream, std::ios_base::openmode mode)

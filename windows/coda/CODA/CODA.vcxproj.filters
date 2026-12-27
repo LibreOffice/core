@@ -23,6 +23,9 @@
     <ClCompile Include="..\..\..\common\Crypto-stub.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\common\DraftStore.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\common\FileUtil-windows.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
