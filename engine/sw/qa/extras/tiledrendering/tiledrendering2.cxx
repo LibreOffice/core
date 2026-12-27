@@ -71,6 +71,7 @@
 #include <osl/file.hxx>
 #include <vcl/graph.hxx>
 #include <osl/thread.hxx>
+#include <rtl/strbuf.hxx>
 #include <vcl/virdev.hxx>
 #include <vcl/transfer.hxx>
 #include <unotxdoc.hxx>
@@ -255,6 +256,16 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testStatusBarPageInView)
     CPPUNIT_ASSERT_EQUAL(u"Page 2 of 2"_ustr, pItem->GetList()[0]);
 }
 
+// Shows which areas were repainted when an assertion about rPage fails.
+std::string dumpInvalidations(const std::vector<tools::Rectangle>& rInvalidations,
+                              const SwFrame& rPage)
+{
+    OStringBuffer aBuffer("page: " + rPage.getFrameArea().SVRect().toString() + "; repainted:");
+    for (const tools::Rectangle& rInvalidation : rInvalidations)
+        aBuffer.append(" [" + rInvalidation.toString() + "]");
+    return std::string(aBuffer.makeStringAndClear());
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteInvalidateNumRules)
 {
     // Given a document with 3 pages: first page is ~empty, then page break, then pages 2 & 3 have
@@ -268,6 +279,7 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteInvalidateNumRules)
     pWrtShell->Left(SwCursorSkipMode::Chars, /*bSelect=*/true, 4, /*bBasicCall=*/false);
     dispatchCommand(mxComponent, u".uno:Cut"_ustr, {});
     m_aInvalidations = tools::Rectangle();
+    m_aInvalidationList.clear();
     m_bFullInvalidateSeen = false;
 
     // When pasting at the end of page 1:
@@ -281,9 +293,11 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteInvalidateNumRules)
     SwFrame* pPage2 = pPage1->GetNext();
     // Without the accompanying fix in place, this test would have failed, we invalidated page 2 and
     // page 3 as well.
-    CPPUNIT_ASSERT(!m_aInvalidations.Overlaps(pPage2->getFrameArea().SVRect()));
+    CPPUNIT_ASSERT_MESSAGE(dumpInvalidations(m_aInvalidationList, *pPage2),
+                           !m_aInvalidations.Overlaps(pPage2->getFrameArea().SVRect()));
     SwFrame* pPage3 = pPage2->GetNext();
-    CPPUNIT_ASSERT(!m_aInvalidations.Overlaps(pPage3->getFrameArea().SVRect()));
+    CPPUNIT_ASSERT_MESSAGE(dumpInvalidations(m_aInvalidationList, *pPage3),
+                           !m_aInvalidations.Overlaps(pPage3->getFrameArea().SVRect()));
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteInvalidateNumRulesBullet)
@@ -300,6 +314,7 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteInvalidateNumRulesBullet)
     dispatchCommand(mxComponent, u".uno:Cut"_ustr, {});
     dispatchCommand(mxComponent, u".uno:DefaultBullet"_ustr, {});
     m_aInvalidations = tools::Rectangle();
+    m_aInvalidationList.clear();
     m_bFullInvalidateSeen = false;
 
     // When pasting at the end of page 1, in a paragraph that is a bullet (a list, but not a
@@ -314,9 +329,11 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteInvalidateNumRulesBullet)
     SwFrame* pPage2 = pPage1->GetNext();
     // Without the accompanying fix in place, this test would have failed, we invalidated page 2 and
     // page 3 as well.
-    CPPUNIT_ASSERT(!m_aInvalidations.Overlaps(pPage2->getFrameArea().SVRect()));
+    CPPUNIT_ASSERT_MESSAGE(dumpInvalidations(m_aInvalidationList, *pPage2),
+                           !m_aInvalidations.Overlaps(pPage2->getFrameArea().SVRect()));
     SwFrame* pPage3 = pPage2->GetNext();
-    CPPUNIT_ASSERT(!m_aInvalidations.Overlaps(pPage3->getFrameArea().SVRect()));
+    CPPUNIT_ASSERT_MESSAGE(dumpInvalidations(m_aInvalidationList, *pPage3),
+                           !m_aInvalidations.Overlaps(pPage3->getFrameArea().SVRect()));
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testAsyncLayout)
