@@ -26,9 +26,9 @@
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
-#include <com/sun/star/xml/sax/XFastContextHandler.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/XFastContextHandler.hpp>
 #include <comphelper/unomap.hxx>
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/supportsservice.hxx>
@@ -61,7 +61,7 @@ using namespace ::cppu;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::io;
 using namespace com::sun::star;
 using namespace sax_fastparser;
@@ -125,10 +125,10 @@ struct SaxContext
 
 struct ParserData
 {
-    cpo::uno::Reference< css::xml::sax::XFastDocumentHandler > mxDocumentHandler;
+    cpo::uno::Reference< cpo::xml::sax::XFastDocumentHandler > mxDocumentHandler;
     rtl::Reference<FastTokenHandlerBase>                       mxTokenHandler;
-    cpo::uno::Reference< css::xml::sax::XErrorHandler >        mxErrorHandler;
-    cpo::uno::Reference< css::xml::sax::XFastNamespaceHandler >mxNamespaceHandler;
+    cpo::uno::Reference< cpo::xml::sax::XErrorHandler >        mxErrorHandler;
+    cpo::uno::Reference< cpo::xml::sax::XFastNamespaceHandler >mxNamespaceHandler;
 
     ParserData();
 };
@@ -170,7 +170,7 @@ struct Entity : public ParserData
 
     // Allow to disable threading for small documents:
     bool                                    mbEnableThreads;
-    css::xml::sax::InputSource              maStructSource;
+    cpo::xml::sax::InputSource              maStructSource;
     xmlParserCtxtPtr                        mpParser;
     ::sax_expatwrap::XMLFile2UTFConverter   maConverter;
 
@@ -237,14 +237,14 @@ private:
 
 public:
     // XFastParser
-    /// @throws css::xml::sax::SAXException
+    /// @throws cpo::xml::sax::SAXException
     /// @throws css::io::IOException
     /// @throws cpo::uno::RuntimeException
-    void parseStream( const css::xml::sax::InputSource& aInputSource );
+    void parseStream( const cpo::xml::sax::InputSource& aInputSource );
     /// @throws cpo::uno::RuntimeException
-    void setFastDocumentHandler( const cpo::uno::Reference< css::xml::sax::XFastDocumentHandler >& Handler );
+    void setFastDocumentHandler( const cpo::uno::Reference< cpo::xml::sax::XFastDocumentHandler >& Handler );
     /// @throws cpo::uno::RuntimeException
-    void setTokenHandler( const cpo::uno::Reference< css::xml::sax::XFastTokenHandler >& Handler );
+    void setTokenHandler( const cpo::uno::Reference< cpo::xml::sax::XFastTokenHandler >& Handler );
     /// @throws css::lang::IllegalArgumentException
     /// @throws cpo::uno::RuntimeException
     void registerNamespace( const OUString& NamespaceURL, sal_Int32 NamespaceToken );
@@ -252,9 +252,9 @@ public:
     /// @throws cpo::uno::RuntimeException
     OUString const & getNamespaceURL( std::u16string_view rPrefix );
     /// @throws cpo::uno::RuntimeException
-    void setErrorHandler( const cpo::uno::Reference< css::xml::sax::XErrorHandler >& Handler );
+    void setErrorHandler( const cpo::uno::Reference< cpo::xml::sax::XErrorHandler >& Handler );
     /// @throws cpo::uno::RuntimeException
-    void setNamespaceHandler( const cpo::uno::Reference< css::xml::sax::XFastNamespaceHandler >& Handler);
+    void setNamespaceHandler( const cpo::uno::Reference< cpo::xml::sax::XFastNamespaceHandler >& Handler);
     // Fake DTD file
     void setCustomEntityNames(
        const ::cpo::uno::Sequence<::css::beans::Pair<::rtl::OUString, ::rtl::OUString>>& replacements);
@@ -283,9 +283,9 @@ private:
     void addUnknownElementWithPrefix(const xmlChar **attributes, int i, rtl::Reference< FastAttributeList > const & xAttributes);
 
     sal_Int32 GetToken( const xmlChar* pName );
-    /// @throws css::xml::sax::SAXException
+    /// @throws cpo::xml::sax::SAXException
     sal_Int32 GetTokenWithPrefix( std::string_view sPrefix, const xmlChar* pName );
-    /// @throws css::xml::sax::SAXException
+    /// @throws cpo::xml::sax::SAXException
     OUString const & GetNamespaceURL( std::string_view rPrefix );
     sal_Int32 GetNamespaceToken( const OUString& rNamespaceURL );
     sal_Int32 GetTokenWithContextNamespace( sal_Int32 nNamespaceToken, const xmlChar* pName );
@@ -1537,7 +1537,7 @@ void FastSaxParser::setLocale( const lang::Locale& )
     // not implemented
 }
 
-void FastSaxParser::setNamespaceHandler( const uno::Reference< css::xml::sax::XFastNamespaceHandler >& Handler)
+void FastSaxParser::setNamespaceHandler( const uno::Reference< cpo::xml::sax::XFastNamespaceHandler >& Handler)
 {
     mpImpl->setNamespaceHandler(Handler);
 }
@@ -1560,7 +1560,7 @@ bool FastSaxParser::supportsService( const OUString& ServiceName )
 
 cpo::uno::Sequence<OUString> FastSaxParser::getSupportedServiceNames()
 {
-    return { u"com.sun.star.xml.sax.FastParser"_ustr };
+    return { u"cpo.xml.sax.FastParser"_ustr };
 }
 
 } // namespace sax_fastparser

@@ -15,7 +15,7 @@
 
 #include <librevenge/librevenge.h>
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
@@ -51,7 +51,7 @@ enum class PopupState
 };
 
 /// ODT export feeds this class to make librevenge calls.
-class XMLImport : public cppu::WeakImplHelper<css::xml::sax::XDocumentHandler>
+class XMLImport : public cppu::WeakImplHelper<cpo::xml::sax::XDocumentHandler>
 {
     librevenge::RVNGTextInterface& mrGenerator;
     std::stack<rtl::Reference<XMLImportContext>> maContexts;
@@ -89,7 +89,7 @@ public:
 
     rtl::Reference<XMLImportContext>
     CreateContext(std::u16string_view rName,
-                  const cpo::uno::Reference<css::xml::sax::XAttributeList>& xAttribs);
+                  const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& xAttribs);
 
     librevenge::RVNGTextInterface& GetGenerator() const;
     std::map<OUString, librevenge::RVNGPropertyList>& GetAutomaticTextStyles();
@@ -122,13 +122,13 @@ public:
     void endDocument() override;
     void
     startElement(const OUString& rName,
-                 const cpo::uno::Reference<css::xml::sax::XAttributeList>& xAttribs) override;
+                 const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& xAttribs) override;
     void endElement(const OUString& rName) override;
     void characters(const OUString& rChars) override;
     void ignorableWhitespace(const OUString& rWhitespaces) override;
     void processingInstruction(const OUString& rTarget, const OUString& rData) override;
     void
-    setDocumentLocator(const cpo::uno::Reference<css::xml::sax::XLocator>& xLocator) override;
+    setDocumentLocator(const cpo::uno::Reference<cpo::xml::sax::XLocator>& xLocator) override;
 };
 
 /// The default media folder of a document: a folder beside it, named after it. Empty for a

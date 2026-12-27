@@ -32,12 +32,12 @@
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/util/DateTime.hpp>
 #include <com/sun/star/util/MeasureUnit.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <cppuhelper/supportsservice.hxx>
 
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star;
@@ -114,7 +114,7 @@ XMLVersionListImport::~XMLVersionListImport() noexcept
 {}
 
 SvXMLImportContext *XMLVersionListImport::CreateFastContext( sal_Int32 nElement,
-        const ::cpo::uno::Reference< ::css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+        const ::cpo::uno::Reference< ::cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     SvXMLImportContext *pContext = nullptr;
 
@@ -134,9 +134,9 @@ XMLVersionListContext::XMLVersionListContext( XMLVersionListImport& rImport)
 XMLVersionListContext::~XMLVersionListContext()
 {}
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler >
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >
 XMLVersionListContext::createFastChildContext(sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList)
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList)
 {
     SvXMLImportContext *pContext = nullptr;
 

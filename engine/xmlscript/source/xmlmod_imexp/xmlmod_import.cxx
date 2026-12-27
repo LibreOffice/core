@@ -20,16 +20,15 @@
 #include <sal/config.h>
 
 #include <xmlscript/xmlns.h>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <sal/log.hxx>
 
 #include "imp_share.hxx"
 #include <utility>
 #include <xml_import.hxx>
 
-using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 namespace xmlscript
 {

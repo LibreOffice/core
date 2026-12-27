@@ -28,13 +28,13 @@
 #include <comphelper/processfactory.hxx>
 #include <comphelper/kit.hxx>
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
 #include <com/sun/star/io/IOException.hpp>
-#include <com/sun/star/xml/sax/FastParser.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/FastParser.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <com/sun/star/document/XStorageBasedDocument.hpp>
 #include <doc.hxx>
 #include <docsh.hxx>
@@ -52,7 +52,7 @@ using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::container;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 using namespace xmloff::token;
 
 using ::xmloff::token::XML_BLOCK_LIST;
@@ -223,26 +223,26 @@ ErrCode SwXMLTextBlocks::GetMacroTable( sal_uInt16 nIdx,
         // parse the stream
         try
         {
-            Reference<css::xml::sax::XFastParser> xFastParser(xFilterInt, UNO_QUERY);
-            Reference<css::xml::sax::XFastDocumentHandler> xFastDocHandler(xFilterInt, UNO_QUERY);
+            Reference<cpo::xml::sax::XFastParser> xFastParser(xFilterInt, UNO_QUERY);
+            Reference<cpo::xml::sax::XFastDocumentHandler> xFastDocHandler(xFilterInt, UNO_QUERY);
             if (xFastParser)
             {
                 xFastParser->parseStream(aParserInput);
             }
             else if (xFastDocHandler)
             {
-                Reference<css::xml::sax::XFastParser> xParser
-                    = css::xml::sax::FastParser::create(xContext);
+                Reference<cpo::xml::sax::XFastParser> xParser
+                    = cpo::xml::sax::FastParser::create(xContext);
                 xParser->setFastDocumentHandler(xFastDocHandler);
                 xParser->parseStream(aParserInput);
             }
             else
             {
-                Reference<css::xml::sax::XDocumentHandler> xDocHandler(xFilterInt, UNO_QUERY);
+                Reference<cpo::xml::sax::XDocumentHandler> xDocHandler(xFilterInt, UNO_QUERY);
                 OSL_ENSURE( xDocHandler.is(), "can't instantiate autotext-events filter");
                 if ( !xDocHandler.is() )
                     return ERR_SWG_READ_ERROR;
-                Reference<css::xml::sax::XParser> xParser = css::xml::sax::Parser::create(xContext);
+                Reference<cpo::xml::sax::XParser> xParser = cpo::xml::sax::Parser::create(xContext);
                 xParser->setDocumentHandler(xDocHandler);
                 xParser->parseStream(aParserInput);
             }

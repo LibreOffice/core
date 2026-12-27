@@ -49,7 +49,7 @@
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/text/XTextField.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
+#include <cpo/xml/sax/XFastSAXSerializable.hpp>
 #include <com/sun/star/presentation/XPresentationPage.hpp>
 #include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/presentation/XCustomPresentationSupplier.hpp>
@@ -106,7 +106,7 @@ using namespace ::cpo::uno;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::drawing;
 using namespace ::com::sun::star::presentation;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 namespace oox::ppt
 {

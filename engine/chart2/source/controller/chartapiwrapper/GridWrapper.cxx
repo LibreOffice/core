@@ -160,7 +160,7 @@ cpo::uno::Sequence< OUString > GridWrapper::getSupportedServiceNames()
 {
     return {
         u"com.sun.star.chart.ChartGrid"_ustr,
-        u"com.sun.star.xml.UserDefinedAttributesSupplier"_ustr,
+        u"cpo.xml.UserDefinedAttributesSupplier"_ustr,
         u"com.sun.star.drawing.LineProperties"_ustr,
         u"com.sun.star.beans.PropertySet"_ustr
     };

@@ -57,7 +57,7 @@ interface XDocumentBuilder : cpo::uno::XInterface
     return a new DOM Document object.
     */
     XDocument parse([in] com::sun::star::io::XInputStream is)
-            raises( com::sun::star::xml::sax::SAXException,
+            raises( cpo::xml::sax::SAXException,
                     com::sun::star::io::IOException );
 
     /**
@@ -65,20 +65,20 @@ interface XDocumentBuilder : cpo::uno::XInterface
     a new DOM Document object.
     */
     XDocument parseURI([in] string uri)
-            raises( com::sun::star::xml::sax::SAXException,
+            raises( cpo::xml::sax::SAXException,
                     com::sun::star::io::IOException );
 
     /**
     Specify the EntityResolver to be used to resolve entities present
     in the XML document to be parsed.
     */
-    void setEntityResolver([in] com::sun::star::xml::sax::XEntityResolver er);
+    void setEntityResolver([in] cpo::xml::sax::XEntityResolver er);
 
     /**
     Specify the ErrorHandler to be used to report errors present in
     the XML document to be parsed.
     */
-    void setErrorHandler([in] com::sun::star::xml::sax::XErrorHandler eh);
+    void setErrorHandler([in] cpo::xml::sax::XErrorHandler eh);
 
 };
 

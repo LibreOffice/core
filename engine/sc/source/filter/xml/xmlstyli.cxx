@@ -57,7 +57,7 @@
 #define XML_LINE_BLTR 1
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::style;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::container;
@@ -278,9 +278,9 @@ class XMLTableCellPropsContext : public SvXMLPropertySetContext
              SvXMLImportPropertyMapper* pMap);
 
     using SvXMLPropertySetContext::createFastChildContext;
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
         ::std::vector< XMLPropertyState > &rProperties,
         const XMLPropertyState& rProp ) override;
 };
@@ -298,9 +298,9 @@ XMLTableCellPropsContext::XMLTableCellPropsContext(
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLTableCellPropsContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLTableCellPropsContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
     ::std::vector< XMLPropertyState > &rProperties,
     const XMLPropertyState& rProperty)
 {
@@ -445,11 +445,11 @@ XMLTableStyleContext::~XMLTableStyleContext()
         delete mpCondFormat;
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLTableStyleContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLTableStyleContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > xContext;
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > xContext;
 
     if( nElement == XML_ELEMENT(STYLE, XML_MAP) )
     {
@@ -963,7 +963,7 @@ ScMasterPageContext::~ScMasterPageContext()
 
 SvXMLImportContext *ScMasterPageContext::CreateHeaderFooterContext(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
             const bool bFooter,
             const bool bLeft,
             const bool bFirst )

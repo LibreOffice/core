@@ -20,7 +20,7 @@
 
 #include <xsecctl.hxx>
 
-#include <com/sun/star/xml/crypto/sax/ElementMarkPriority.hpp>
+#include <cpo/xml/crypto/sax/ElementMarkPriority.hpp>
 #include <com/sun/star/embed/StorageFormats.hpp>
 #include <rtl/uuid.h>
 #include <sal/log.hxx>
@@ -53,7 +53,7 @@ OUString XSecController::createId()
     return OUString::createFromAscii(str);
 }
 
-cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > XSecController::prepareSignatureToWrite(
+cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener > XSecController::prepareSignatureToWrite(
     InternalSignatureInformation& internalSignatureInfor,
     sal_Int32 nStorageFormat,
     bool bXAdESCompliantIfODF)
@@ -64,7 +64,7 @@ cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > XSecCon
     sal_Int32 nIdOfSignatureElementCollector;
 
     nIdOfSignatureElementCollector =
-        m_xSAXEventKeeper->addSecurityElementCollector( css::xml::crypto::sax::ElementMarkPriority_AFTERMODIFY, true );
+        m_xSAXEventKeeper->addSecurityElementCollector( cpo::xml::crypto::sax::ElementMarkPriority_AFTERMODIFY, true );
 
     m_xSAXEventKeeper->setSecurityId(nIdOfSignatureElementCollector, nSecurityId);
 
@@ -73,7 +73,7 @@ cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > XSecCon
     cpo::uno::Sequence<cpo::uno::Any> args
     {
         Any(OUString::number(nSecurityId)),
-        Any(uno::Reference<css::xml::crypto::sax::XSecuritySAXEventKeeper>(m_xSAXEventKeeper)),
+        Any(uno::Reference<cpo::xml::crypto::sax::XSecuritySAXEventKeeper>(m_xSAXEventKeeper)),
         Any(OUString::number(nIdOfSignatureElementCollector)),
 
         //for nss, the internal module is used for signing, which needs to be improved later
@@ -127,7 +127,7 @@ cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > XSecCon
 
     // use sha512 for gpg signing unconditionally
     const sal_Int32 digestID = !internalSignatureInfor.signatureInfor.ouGpgCertificate.isEmpty()?
-        css::xml::crypto::DigestID::SHA512 : (bXAdESCompliantIfODF ? css::xml::crypto::DigestID::SHA256 : css::xml::crypto::DigestID::SHA1);
+        cpo::xml::crypto::DigestID::SHA512 : (bXAdESCompliantIfODF ? cpo::xml::crypto::DigestID::SHA256 : cpo::xml::crypto::DigestID::SHA1);
 
     if (nStorageFormat != embed::StorageFormats::OFOPXML)
     {
@@ -182,7 +182,7 @@ cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > XSecCon
 void XSecController::signAStream( sal_Int32 securityId, const OUString& uri, bool isBinary, bool bXAdESCompliantIfODF)
 {
     const SignatureReferenceType type = isBinary ? SignatureReferenceType::BINARYSTREAM : SignatureReferenceType::XMLSTREAM;
-    sal_Int32 digestID = bXAdESCompliantIfODF ? css::xml::crypto::DigestID::SHA256 : css::xml::crypto::DigestID::SHA1;
+    sal_Int32 digestID = bXAdESCompliantIfODF ? cpo::xml::crypto::DigestID::SHA256 : cpo::xml::crypto::DigestID::SHA1;
 
     int index = findSignatureInfor( securityId );
 
@@ -196,7 +196,7 @@ void XSecController::signAStream( sal_Int32 securityId, const OUString& uri, boo
     {
         // use sha512 for gpg signing unconditionally
         if (!m_vInternalSignatureInformations[index].signatureInfor.ouGpgCertificate.isEmpty())
-            digestID = css::xml::crypto::DigestID::SHA512;
+            digestID = cpo::xml::crypto::DigestID::SHA512;
         m_vInternalSignatureInformations[index].addReference(type, digestID, uri, -1, OUString());
     }
 }
@@ -332,7 +332,7 @@ void XSecController::setSignatureLineInvalidGraphic(
 }
 
 bool XSecController::WriteSignature(
-    const cpo::uno::Reference<css::xml::sax::XDocumentHandler>& xDocumentHandler,
+    const cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>& xDocumentHandler,
     bool bXAdESCompliantIfODF )
 {
     bool rc = false;
@@ -358,7 +358,7 @@ bool XSecController::WriteSignature(
             /*
              * export the signature template
              */
-            cpo::uno::Reference<css::xml::sax::XDocumentHandler> xSEKHandler(m_xSAXEventKeeper);
+            cpo::uno::Reference<cpo::xml::sax::XDocumentHandler> xSEKHandler(m_xSAXEventKeeper);
 
             int i;
             int sigNum = m_vInternalSignatureInformations.size();
@@ -390,7 +390,7 @@ bool XSecController::WriteSignature(
     return rc;
 }
 
-bool XSecController::WriteOOXMLSignature(const uno::Reference<embed::XStorage>& xRootStorage, const uno::Reference<css::xml::sax::XDocumentHandler>& xDocumentHandler)
+bool XSecController::WriteOOXMLSignature(const uno::Reference<embed::XStorage>& xRootStorage, const uno::Reference<cpo::xml::sax::XDocumentHandler>& xDocumentHandler)
 {
     bool bRet = false;
 
@@ -407,7 +407,7 @@ bool XSecController::WriteOOXMLSignature(const uno::Reference<embed::XStorage>& 
         try
         {
             // Export the signature template.
-            cpo::uno::Reference<css::xml::sax::XDocumentHandler> xSEKHandler(m_xSAXEventKeeper);
+            cpo::uno::Reference<cpo::xml::sax::XDocumentHandler> xSEKHandler(m_xSAXEventKeeper);
 
             for (InternalSignatureInformation & rInformation : m_vInternalSignatureInformations)
             {

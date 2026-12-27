@@ -21,9 +21,9 @@
 #include <com/sun/star/beans/Property.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/document/XDocumentProperties.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 
 #include <sal/log.hxx>

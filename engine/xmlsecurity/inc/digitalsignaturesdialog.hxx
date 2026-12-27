@@ -86,7 +86,7 @@ private:
     void                ImplShowSignaturesDetails();
 
     cpo::uno::Reference<cpo::security::XCertificate> getCertificate(const SignatureInformation& rInfo);
-    cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> getSecurityEnvironmentForCertificate(
+    cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment> getSecurityEnvironmentForCertificate(
         const cpo::uno::Reference<cpo::security::XCertificate>& xCert);
 
     //Checks if adding is allowed.

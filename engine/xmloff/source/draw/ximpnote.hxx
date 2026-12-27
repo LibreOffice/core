@@ -28,15 +28,15 @@ class SdXMLNotesContext : public SdXMLGenericPageContext
 {
 public:
     SdXMLNotesContext( SdXMLImport& rImport,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList,
         cpo::uno::Reference< css::drawing::XShapes > const & rShapes,
         bool ignorePageNumberInThumbnail = false);
     virtual ~SdXMLNotesContext() override;
 
     // XFastContextHandler
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 
 private:
     bool mbIgnorePageNumberInThumbnail;

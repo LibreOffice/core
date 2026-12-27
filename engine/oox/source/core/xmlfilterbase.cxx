@@ -31,9 +31,9 @@
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
 #include <com/sun/star/util/DateTimeWithTimezone.hpp>
-#include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XFastSAXSerializable.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <o3tl/any.hxx>
 #include <unotools/mediadescriptor.hxx>
 #include <unotools/docinfohelper.hxx>
@@ -92,7 +92,7 @@ using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 using ::sax_fastparser::FSHelperPtr;
 using ::sax_fastparser::FastSerializerHelper;
@@ -1299,20 +1299,20 @@ void XmlFilterBase::exportCustomFragments(const sax_fastparser::FSHelperPtr& pFS
             addRelation(pFS->getOutputStream(), oox::getRelationship(Relationship::CUSTOMXML),
                         Concat2View("../" + fragmentPath));
 
-            uno::Reference<css::xml::sax::XSAXSerializable> serializer(customXmlDom, uno::UNO_QUERY);
-            uno::Reference<css::xml::sax::XWriter> writer = css::xml::sax::Writer::create(comphelper::getProcessComponentContext());
+            uno::Reference<cpo::xml::sax::XSAXSerializable> serializer(customXmlDom, uno::UNO_QUERY);
+            uno::Reference<cpo::xml::sax::XWriter> writer = cpo::xml::sax::Writer::create(comphelper::getProcessComponentContext());
             writer->setOutputStream(openFragmentStream(fragmentPath, u"application/xml"_ustr));
-            serializer->serialize(uno::Reference<css::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
+            serializer->serialize(uno::Reference<cpo::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
                                   cpo::uno::Sequence<beans::StringPair>());
         }
 
         if (customXmlDomProps.is())
         {
-            uno::Reference<css::xml::sax::XSAXSerializable> serializer(customXmlDomProps, uno::UNO_QUERY);
-            uno::Reference<css::xml::sax::XWriter> writer = css::xml::sax::Writer::create(comphelper::getProcessComponentContext());
+            uno::Reference<cpo::xml::sax::XSAXSerializable> serializer(customXmlDomProps, uno::UNO_QUERY);
+            uno::Reference<cpo::xml::sax::XWriter> writer = cpo::xml::sax::Writer::create(comphelper::getProcessComponentContext());
             writer->setOutputStream(openFragmentStream("customXml/itemProps"+OUString::number(j+1)+".xml",
                                     u"application/vnd.openxmlformats-officedocument.customXmlProperties+xml"_ustr));
-            serializer->serialize(uno::Reference<css::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
+            serializer->serialize(uno::Reference<cpo::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
                                   cpo::uno::Sequence<beans::StringPair>());
 
             // Adding itemprops's relationship entry to item.xml.rels file

@@ -111,7 +111,7 @@ include/vcl/dndhelp.hxx:62
     void vcl::unohelper::DragAndDropClient::dragExit(const struct com::sun::star::datatransfer::dnd::DropTargetEvent &,)
     0
 include/xmloff/txtimp.hxx:108
-    class SvXMLImportContext * XMLTextImportHelper::CreateTableChildContext(class SvXMLImport &,int,const class cpo::uno::Reference<class com::sun::star::xml::sax::XFastAttributeList> &,)
+    class SvXMLImportContext * XMLTextImportHelper::CreateTableChildContext(class SvXMLImport &,int,const class cpo::uno::Reference<class cpo::xml::sax::XFastAttributeList> &,)
     101
 sc/inc/filter.hxx:81
     void ScFormatFilterPlugin::ScExportHTML(class SvStream &,const class rtl::OUString &,class ScDocument *,const class ScRange &,const unsigned short,_Bool,const class rtl::OUString &,class rtl::OUString &,const class rtl::OUString &,)

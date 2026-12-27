@@ -12,7 +12,7 @@
 
 #include <com/sun/star/awt/XWindow.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/xml/sax/XFastDocumentHandler.hpp>
+#include <cpo/xml/sax/XFastDocumentHandler.hpp>
 #include <cpo/uno/Reference.h>
 #include <cppuhelper/supportsservice.hxx>
 
@@ -34,7 +34,7 @@ using cpo::uno::Reference;
 using com::sun::star::awt::XWindow;
 using com::sun::star::document::XImporter;
 using com::sun::star::io::XInputStream;
-using com::sun::star::xml::sax::XFastDocumentHandler;
+using cpo::xml::sax::XFastDocumentHandler;
 
 using writerperfect::DocumentHandler;
 using writerperfect::WPXSvInputStream;
@@ -127,7 +127,7 @@ bool WordPerfectImportFilter::importImpl(
         = mxContext->getServiceManager()->createInstanceWithContext(
             u"com.sun.star.comp.Writer.XMLOasisImporter"_ustr, mxContext);
     assert(xInternalFilter);
-    cpo::uno::Reference<css::xml::sax::XFastDocumentHandler> xInternalHandler(xInternalFilter,
+    cpo::uno::Reference<cpo::xml::sax::XFastDocumentHandler> xInternalHandler(xInternalFilter,
                                                                               cpo::uno::UNO_QUERY);
     assert(xInternalHandler);
 

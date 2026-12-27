@@ -27,14 +27,14 @@
 #include <xmloff/xmltoken.hxx>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/document/XEmbeddedScripts.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <comphelper/diagnose_ex.hxx>
 
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::lang;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::xmloff::token;
 
 namespace xmloff

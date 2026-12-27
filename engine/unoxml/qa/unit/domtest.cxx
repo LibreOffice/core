@@ -31,10 +31,10 @@
 #include <com/sun/star/ucb/XSimpleFileAccess.hpp>
 #include <cpo/xml/dom/DOMException.hpp>
 #include <cpo/xml/dom/XDocumentBuilder.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/XFastSAXSerializable.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <cpo/xml/xpath/XPathAPI.hpp>
 #include <cpo/xml/xpath/XPathException.hpp>
 #include <cpo/xml/xpath/XPathObjectType.hpp>
@@ -42,7 +42,7 @@
 
 using namespace ::comphelper;
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::xml;
+using namespace ::cpo::xml;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::cpo::xml;

@@ -26,9 +26,9 @@
 #include <comphelper/sequence.hxx>
 
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <com/sun/star/ucb/LockEntry.hpp>
 #include <com/sun/star/ucb/LockScope.hpp>
 #include <com/sun/star/ucb/LockType.hpp>
@@ -302,7 +302,7 @@ namespace
         WebDAVResponseParserMode_Lock
     };
 
-    class WebDAVResponseParser : public cppu::WeakImplHelper< css::xml::sax::XDocumentHandler >
+    class WebDAVResponseParser : public cppu::WeakImplHelper< cpo::xml::sax::XDocumentHandler >
     {
     private:
         std::vector< ucb::Lock >                      maResult_Lock;

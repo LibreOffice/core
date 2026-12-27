@@ -29,8 +29,8 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/util/XCloneable.hpp>
-#include <com/sun/star/xml/sax/SAXInvalidCharacterException.hpp>
-#include <com/sun/star/xml/sax/XWriter.hpp>
+#include <cpo/xml/sax/SAXInvalidCharacterException.hpp>
+#include <cpo/xml/sax/XWriter.hpp>
 
 #include <cppuhelper/exc_hlp.hxx>
 #include <cppuhelper/weak.hxx>
@@ -47,7 +47,7 @@ using namespace ::cppu;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::io;
 
 #define LINEFEED 10
@@ -1119,7 +1119,7 @@ bool SAXWriter::supportsService(const OUString& ServiceName)
 // XServiceInfo
 Sequence<OUString> SAXWriter::getSupportedServiceNames()
 {
-    return { u"com.sun.star.xml.sax.Writer"_ustr };
+    return { u"cpo.xml.sax.Writer"_ustr };
 }
 
 void SAXWriter::startDocument()

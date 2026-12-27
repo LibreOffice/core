@@ -41,7 +41,7 @@ SchXMLLegendContext::SchXMLLegendContext( SchXMLImportHelper& rImpHelper, SvXMLI
 }
 
 void SchXMLLegendContext::startFastElement( sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     uno::Reference< chart::XChartDocument > xDoc = mrImportHelper.GetChartDocument();
     if( !xDoc.is() )

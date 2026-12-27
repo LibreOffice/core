@@ -95,12 +95,12 @@ public:
                            const css::awt::Size & rChartSize );
     virtual ~SchXMLPlotAreaContext() override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
     virtual void endFastElement(sal_Int32 nElement) override;
 
 private:
@@ -152,9 +152,9 @@ private:
     ::std::vector<OUString>& mrLabels;
 public:
     SchXMLDataLabelParaContext( SvXMLImport& rImport, ::std::vector<OUString>& rLabels);
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 };
 
 class SchXMLDataLabelContext: public SvXMLImportContext
@@ -168,11 +168,11 @@ public:
 
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 };
 
 class SchXMLDataPointContext : public SvXMLImportContext
@@ -193,12 +193,12 @@ public:
                              bool bSymbolSizeForSeriesIsMissingInFile );
     virtual ~SchXMLDataPointContext() override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
     virtual void endFastElement(sal_Int32 nElement) override;
 };
 
@@ -211,7 +211,7 @@ public:
     virtual ~SchXMLCoordinateRegionContext() override;
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
 private:
     SchXMLPositionAttributesHelper& m_rPositioning;
@@ -238,7 +238,7 @@ public:
                             ContextType eContextType );
     virtual ~SchXMLWallFloorContext() override;
     virtual void startFastElement (sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs) override;
 };
 
 class SchXMLStockContext : public SvXMLImportContext
@@ -263,7 +263,7 @@ public:
                         ContextType eContextType );
     virtual ~SchXMLStockContext() override;
     virtual void startFastElement (sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs) override;
 };
 
 class SchXMLStatisticsObjectContext : public SvXMLImportContext
@@ -287,7 +287,7 @@ public:
     virtual ~SchXMLStatisticsObjectContext() override;
 
     virtual void startFastElement (sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs) override;
 
 private:
     SchXMLImportHelper &                           mrImportHelper;

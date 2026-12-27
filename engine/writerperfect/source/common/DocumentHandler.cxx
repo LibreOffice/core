@@ -14,8 +14,8 @@
 #include <new>
 
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
 #include <comphelper/attributelist.hxx>
 #include <o3tl/safeint.hxx>
 #include <xmloff/xmlimp.hxx>
@@ -111,7 +111,7 @@ static void unescapeXML(const char* s, const unsigned long sz, librevenge::RVNGS
 }
 
 using cpo::uno::Reference;
-using com::sun::star::xml::sax::XDocumentHandler;
+using cpo::xml::sax::XDocumentHandler;
 
 DocumentHandler::DocumentHandler(Reference<XDocumentHandler> const& xHandler)
     : mxHandler(xHandler)

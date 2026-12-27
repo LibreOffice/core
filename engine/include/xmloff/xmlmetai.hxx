@@ -46,10 +46,10 @@ public:
     virtual ~SvXMLMetaDocumentContext() override;
 
     virtual void startFastElement( sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override final;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override final;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
 public:
     void FinishMetaElement();

@@ -477,7 +477,7 @@ writerperfect/inc/ImportFilter.hxx:166
 writerperfect/inc/ImportFilter.hxx:166
     void writerperfect::detail::ImportFilterImpl<OdsGenerator>::doRegisterHandlers(class OdsGenerator &,)
 xmloff/source/forms/elementimport.hxx:575
-    class rtl::Reference<class SvXMLImportContext> xmloff::OContainerImport::CreateChildContext(unsigned short,const class rtl::OUString &,const class cpo::uno::Reference<class com::sun::star::xml::sax::XAttributeList> &,)
+    class rtl::Reference<class SvXMLImportContext> xmloff::OContainerImport::CreateChildContext(unsigned short,const class rtl::OUString &,const class cpo::uno::Reference<class cpo::xml::sax::XAttributeList> &,)
 xmloff/source/forms/elementimport.hxx:583
     class cpo::uno::Reference<class com::sun::star::beans::XPropertySet> xmloff::OContainerImport::createElement()
 xmloff/source/forms/elementimport.hxx:610

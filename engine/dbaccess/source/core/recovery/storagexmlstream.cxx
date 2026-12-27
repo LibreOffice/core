@@ -20,9 +20,9 @@
 #include "storagexmlstream.hxx"
 
 #include <com/sun/star/embed/ElementModes.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 
 #include <rtl/ref.hxx>
 #include <comphelper/diagnose_ex.hxx>
@@ -34,11 +34,11 @@ namespace dbaccess
     using ::cpo::uno::UNO_QUERY_THROW;
     using ::cpo::uno::XComponentContext;
     using ::com::sun::star::embed::XStorage;
-    using ::com::sun::star::xml::sax::XDocumentHandler;
-    using ::com::sun::star::xml::sax::XWriter;
-    using ::com::sun::star::xml::sax::Writer;
-    using ::com::sun::star::xml::sax::Parser;
-    using ::com::sun::star::xml::sax::InputSource;
+    using ::cpo::xml::sax::XDocumentHandler;
+    using ::cpo::xml::sax::XWriter;
+    using ::cpo::xml::sax::Writer;
+    using ::cpo::xml::sax::Parser;
+    using ::cpo::xml::sax::InputSource;
 
     // StorageXMLOutputStream
     StorageXMLOutputStream::StorageXMLOutputStream( const Reference<XComponentContext>& i_rContext,

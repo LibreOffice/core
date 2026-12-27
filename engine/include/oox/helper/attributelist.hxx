@@ -33,9 +33,7 @@
 #include <sal/types.h>
 #include <oox/drawingml/color.hxx>
 
-namespace com::sun::star {
-    namespace xml::sax { class XFastAttributeList; }
-}
+namespace cpo::xml::sax { class XFastAttributeList; }
 
 namespace sax_fastparser {
     class FastAttributeList;
@@ -75,7 +73,7 @@ public:
 
 /** Provides access to attribute values of an element.
 
-    Wraps a com.sun.star.xml.sax.XFastAttributeList object. Provides
+    Wraps a cpo.xml.sax.XFastAttributeList object. Provides
     convenience functions that convert the string value of an attribute to
     various other data types.
  */
@@ -83,7 +81,7 @@ class OOX_DLLPUBLIC AttributeList
 {
 public:
     explicit            AttributeList(
-                            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& rxAttribs );
+                            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& rxAttribs );
     ~AttributeList();
 
     const rtl::Reference<sax_fastparser::FastAttributeList> &  getFastAttributeList() const { return mxAttribs; }

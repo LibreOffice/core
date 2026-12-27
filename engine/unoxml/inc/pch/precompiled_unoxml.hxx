@@ -44,10 +44,10 @@
 #include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <cpo/xml/dom/events/XDocumentEvent.hpp>
 #include <cpo/xml/dom/events/XMutationEvent.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
-#include <com/sun/star/xml/sax/XExtendedDocumentHandler.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
 #include <cpo/xml/xpath/XPathException.hpp>
 #include <comphelper/attributelist.hxx>
 #include <comphelper/processfactory.hxx>

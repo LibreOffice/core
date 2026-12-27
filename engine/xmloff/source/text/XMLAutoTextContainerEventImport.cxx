@@ -46,9 +46,9 @@ XMLAutoTextContainerEventImport::~XMLAutoTextContainerEventImport()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLAutoTextContainerEventImport::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLAutoTextContainerEventImport::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& )
 {
     if ( nElement == XML_ELEMENT(OFFICE, XML_EVENT_LISTENERS) )
     {

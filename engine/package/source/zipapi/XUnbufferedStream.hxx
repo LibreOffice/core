@@ -23,7 +23,7 @@
 
 #include <com/sun/star/io/XSeekable.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/xml/crypto/XCipherContext.hpp>
+#include <cpo/xml/crypto/XCipherContext.hpp>
 
 #include <comphelper/refcountedmutex.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -52,7 +52,7 @@ class XUnbufferedStream final : public cppu::WeakImplHelper
     cpo::uno::Sequence < sal_Int8 > maCompBuffer, maHeader;
     ZipEntry maEntry;
     sal_Int32 mnBlockSize;
-    cpo::uno::Reference< css::xml::crypto::XCipherContext > m_xCipherContext;
+    cpo::uno::Reference< cpo::xml::crypto::XCipherContext > m_xCipherContext;
     std::unique_ptr<ZipUtils::Inflater> maInflater;
     bool mbRawStream, mbWrappedRaw;
     sal_Int16 mnHeaderToRead;

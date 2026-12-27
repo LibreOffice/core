@@ -25,7 +25,7 @@
 namespace oox::core {
 
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 ContextHandler::ContextHandler( const ContextHandler& rParent ) :
     ContextHandler_BASE(rParent),
@@ -83,7 +83,7 @@ void ContextHandler::implSetLocator( const Reference< XLocator >& rxLocator )
     mxBaseData->mxLocator = rxLocator;
 }
 
-// com.sun.star.xml.sax.XFastContextHandler interface -------------------------
+// cpo.xml.sax.XFastContextHandler interface -------------------------
 
 void ContextHandler::startFastElement( sal_Int32, const Reference< XFastAttributeList >& )
 {

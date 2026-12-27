@@ -26,16 +26,16 @@
 
 #include <uielement/rootitemcontainer.hxx>
 
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <cppuhelper/exc_hlp.hxx>
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::io;
 

@@ -279,7 +279,7 @@ SchXMLImport::~SchXMLImport() noexcept
 // create the main context (subcontexts are created
 // by the one created here)
 SvXMLImportContext *SchXMLImport::CreateFastContext( sal_Int32 nElement,
-        const uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+        const uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     SvXMLImportContext* pContext = nullptr;
 

@@ -18,7 +18,7 @@
 
 #include <string_view>
 
-#include <com/sun/star/xml/crypto/SEInitializer.hpp>
+#include <cpo/xml/crypto/SEInitializer.hpp>
 #include <cpo/security/DocumentSignatureInformation.hpp>
 
 #include <osl/file.hxx>

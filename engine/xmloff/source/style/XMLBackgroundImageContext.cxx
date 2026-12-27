@@ -306,9 +306,9 @@ XMLBackgroundImageContext::~XMLBackgroundImageContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLBackgroundImageContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLBackgroundImageContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     if( nElement == XML_ELEMENT(OFFICE, xmloff::token::XML_BINARY_DATA) )
     {

@@ -26,9 +26,8 @@
 #include <xml_import.hxx>
 #include <xmlscript/xmlns.h>
 
-using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 namespace xmlscript
 {
@@ -232,13 +231,13 @@ void LibraryElement::endElement()
     pLib->aElementNames = std::move(aElementNames);
 }
 
-Reference< css::xml::sax::XDocumentHandler >
+Reference< cpo::xml::sax::XDocumentHandler >
 importLibraryContainer( LibDescriptorArray* pLibArray )
 {
     return ::xmlscript::createDocumentHandler(new LibraryImport(pLibArray));
 }
 
-cpo::uno::Reference< css::xml::sax::XDocumentHandler >
+cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >
 importLibrary( LibDescriptor& rLib )
 {
     return ::xmlscript::createDocumentHandler(new LibraryImport(&rLib));

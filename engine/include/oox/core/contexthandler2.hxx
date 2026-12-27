@@ -29,10 +29,8 @@
 #include <rtl/ustring.hxx>
 #include <sal/types.h>
 
-namespace com::sun::star {
-    namespace xml::sax { class XFastAttributeList; }
-    namespace xml::sax { class XFastContextHandler; }
-}
+namespace cpo::xml::sax { class XFastAttributeList; }
+namespace cpo::xml::sax { class XFastContextHandler; }
 
 namespace oox {
     class AttributeList;
@@ -55,7 +53,7 @@ struct ElementInfo;
 
     Derived classes have to implement the createFastChildContext(),
     startFastElement(), characters(), and endFastElement() functions from the
-    com.sun.star.xml.sax.XFastContextHandler interface by simply forwarding
+    cpo.xml.sax.XFastContextHandler interface by simply forwarding
     them to the respective implCreateChildContext(), implStartElement(),
     implCharacters(), and implEndElement() functions of this helper. This is
     implemented already in the classes ContextHandler2 and FragmentHandler2.
@@ -175,15 +173,15 @@ public:
 
 protected:
     /** Must be called from createFastChildContext() in derived classes. */
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler >
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >
                         implCreateChildContext(
                             sal_Int32 nElement,
-                            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& rxAttribs );
+                            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& rxAttribs );
 
     /** Must be called from startFastElement() in derived classes. */
     void                implStartElement(
                             sal_Int32 nElement,
-                            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& rxAttribs );
+                            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& rxAttribs );
 
     /** Must be called from characters() in derived classes. */
     void                implCharacters( std::u16string_view rChars );
@@ -248,16 +246,16 @@ public:
     virtual void acquire() noexcept override { ContextHandler::acquire(); }
     virtual void release() noexcept override { ContextHandler::release(); }
 
-    // com.sun.star.xml.sax.XFastContextHandler interface ---------------------
+    // cpo.xml.sax.XFastContextHandler interface ---------------------
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler >
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >
                         createFastChildContext(
                             sal_Int32 nElement,
-                            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& rxAttribs ) final override;
+                            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& rxAttribs ) final override;
 
     virtual void startFastElement(
                             sal_Int32 nElement,
-                            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& rxAttribs ) final override;
+                            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& rxAttribs ) final override;
 
     virtual void characters( const OUString& rChars ) final override;
 

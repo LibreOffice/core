@@ -41,7 +41,7 @@ namespace dbaxml
 
         ODBFilter& GetOwnImport();
 
-        static void fillAttributes(     const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList
+        static void fillAttributes(     const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList
                                 ,OUString& _rsCommand
                                 ,OUString& _rsTableName
                                 ,OUString& _rsTableSchema
@@ -52,14 +52,14 @@ namespace dbaxml
     public:
 
         OXMLTable( ODBFilter& rImport
-                    ,const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & _xAttrList
+                    ,const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & _xAttrList
                     ,cpo::uno::Reference< css::container::XNameAccess > _xParentContainer
                     ,const OUString& _sServiceName
                     );
         virtual ~OXMLTable() override;
 
-        virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
         virtual void endFastElement(sal_Int32 nElement) override;
     };
 } // namespace dbaxml

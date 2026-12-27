@@ -10,8 +10,8 @@
 #include <sal/config.h>
 
 #include <com/sun/star/io/Pipe.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 
 #include <sax/fastparser.hxx>
 #include <sax/fastattribs.hxx>
@@ -19,7 +19,7 @@
 #include <rtl/ref.hxx>
 
 using namespace css;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 using namespace ::cpo;
 
 namespace {
@@ -88,7 +88,7 @@ void ParserTest::parse()
     mxParser->parseStream( maInput );
 
     maInput.aInputStream = createStream("<b></a>"_ostr);
-    CPPUNIT_ASSERT_THROW( mxParser->parseStream( maInput ), css::xml::sax::SAXParseException );
+    CPPUNIT_ASSERT_THROW( mxParser->parseStream( maInput ), cpo::xml::sax::SAXParseException );
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(ParserTest);

@@ -21,7 +21,7 @@
 #include "elementmark.hxx"
 #include "elementcollector.hxx"
 #include "buffernode.hxx"
-#include <com/sun/star/xml/crypto/sax/ConstOfSecurityId.hpp>
+#include <cpo/xml/crypto/sax/ConstOfSecurityId.hpp>
 #include <osl/diagnose.h>
 #include <rtl/ustrbuf.hxx>
 #include <utility>
@@ -62,9 +62,9 @@ bool BufferNode::isECOfBeforeModifyIncluded(sal_Int32 nIgnoredSecurityId) const
 {
     return std::any_of(m_vElementCollectors.cbegin(), m_vElementCollectors.cend(),
         [nIgnoredSecurityId](const ElementCollector* pElementCollector) {
-            return (nIgnoredSecurityId == css::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID ||
+            return (nIgnoredSecurityId == cpo::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID ||
                     pElementCollector->getSecurityId() != nIgnoredSecurityId) &&
-                   (pElementCollector->getPriority() == css::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY);
+                   (pElementCollector->getPriority() == cpo::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY);
         });
 }
 
@@ -212,10 +212,10 @@ OUString BufferNode::printChildren() const
 
         switch (ii->getPriority())
         {
-            case css::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY:
+            case cpo::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY:
                 rc.append("BEFOREMODIFY");
                 break;
-            case css::xml::crypto::sax::ElementMarkPriority_AFTERMODIFY:
+            case cpo::xml::crypto::sax::ElementMarkPriority_AFTERMODIFY:
                 rc.append("AFTERMODIFY");
                 break;
             default:
@@ -670,8 +670,8 @@ void BufferNode::elementCollectorNotify()
     if (m_vElementCollectors.empty())
         return;
 
-    css::xml::crypto::sax::ElementMarkPriority nMaxPriority = css::xml::crypto::sax::ElementMarkPriority_MINIMUM;
-    css::xml::crypto::sax::ElementMarkPriority nPriority;
+    cpo::xml::crypto::sax::ElementMarkPriority nMaxPriority = cpo::xml::crypto::sax::ElementMarkPriority_MINIMUM;
+    cpo::xml::crypto::sax::ElementMarkPriority nPriority;
 
     /*
      * get the max priority among ElementCollectors on this BufferNode
@@ -701,7 +701,7 @@ void BufferNode::elementCollectorNotify()
          * unless its priority is BEFOREMODIFY.
          */
         if (nPriority == nMaxPriority &&
-            (nPriority == css::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY ||
+            (nPriority == cpo::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY ||
              !isBlockerInSubTreeIncluded(pElementCollector->getSecurityId())))
         {
             /*
@@ -714,7 +714,7 @@ void BufferNode::elementCollectorNotify()
              * will destroy the buffered element, in turn, ElementCollectors
              * mentioned above can't perform their mission.
              */
-            //if (!(nMaxPriority == css::xml::crypto::sax::ElementMarkPriority_PRI_MODIFY &&
+            //if (!(nMaxPriority == cpo::xml::crypto::sax::ElementMarkPriority_PRI_MODIFY &&
             if (!(bToModify &&
                  (isECInSubTreeIncluded(pElementCollector->getSecurityId()) ||
                   isECOfBeforeModifyInAncestorIncluded(pElementCollector->getSecurityId()))
@@ -752,7 +752,7 @@ bool BufferNode::isECInSubTreeIncluded(sal_Int32 nIgnoredSecurityId) const
 {
     bool rc = std::any_of(m_vElementCollectors.begin(), m_vElementCollectors.end(),
         [nIgnoredSecurityId](const ElementCollector* pElementCollector) {
-            return nIgnoredSecurityId == css::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID ||
+            return nIgnoredSecurityId == cpo::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID ||
                 pElementCollector->getSecurityId() != nIgnoredSecurityId;
     });
 
@@ -838,7 +838,7 @@ bool BufferNode::isBlockerInSubTreeIncluded(sal_Int32 nIgnoredSecurityId) const
         [nIgnoredSecurityId](const std::unique_ptr<BufferNode>& pBufferNode) {
             ElementMark* pBlocker = pBufferNode->getBlocker();
             return (pBlocker != nullptr &&
-                (nIgnoredSecurityId == css::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID ||
+                (nIgnoredSecurityId == cpo::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID ||
                  pBlocker->getSecurityId() != nIgnoredSecurityId )) ||
                 pBufferNode->isBlockerInSubTreeIncluded(nIgnoredSecurityId);
     });

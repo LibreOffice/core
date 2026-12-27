@@ -31,7 +31,7 @@
 #include <cpo/security/CertificateValidity.hpp>
 #include <cpo/security/DocumentDigitalSignatures.hpp>
 #include <cpo/security/XDocumentDigitalSignatures.hpp>
-#include <com/sun/star/xml/crypto/SEInitializer.hpp>
+#include <cpo/xml/crypto/SEInitializer.hpp>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 
@@ -202,7 +202,7 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testECDSA)
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), rInformations.size());
     // This was SecurityOperationStatus_UNKNOWN, signing with an ECDSA key was
     // broken.
-    CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+    CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                          rInformations[0].nStatus);
 }
 
@@ -239,7 +239,7 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testECDSAOOXML)
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), rInformations.size());
     // This was SecurityOperationStatus_UNKNOWN, signing with an ECDSA key was
     // broken.
-    CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+    CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                          rInformations[0].nStatus);
 }
 
@@ -282,7 +282,7 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testECDSAPDF)
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), rInformations.size());
     // This was SecurityOperationStatus_UNKNOWN, signing with an ECDSA key was
     // broken.
-    CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+    CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                          rInformations[0].nStatus);
 }
 
@@ -999,7 +999,7 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testSigningMultipleTimes_ODT)
             std::vector<SignatureInformation>& rInformations
                 = aManager.getCurrentSignatureInformations();
             CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), rInformations.size());
-            CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+            CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                                  rInformations[0].nStatus);
         }
 
@@ -1010,7 +1010,7 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testSigningMultipleTimes_ODT)
             std::vector<SignatureInformation>& rInformations
                 = aManager.getCurrentSignatureInformations();
             CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2), rInformations.size());
-            CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+            CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                                  rInformations[1].nStatus);
         }
 
@@ -1021,7 +1021,7 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testSigningMultipleTimes_ODT)
             std::vector<SignatureInformation>& rInformations
                 = aManager.getCurrentSignatureInformations();
             CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(3), rInformations.size());
-            CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+            CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                                  rInformations[2].nStatus);
         }
 
@@ -1072,7 +1072,7 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testSigningMultipleTimes_OOXML)
             std::vector<SignatureInformation>& rInformations
                 = aManager.getCurrentSignatureInformations();
             CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), rInformations.size());
-            CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+            CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                                  rInformations[0].nStatus);
         }
 
@@ -1083,7 +1083,7 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testSigningMultipleTimes_OOXML)
             std::vector<SignatureInformation>& rInformations
                 = aManager.getCurrentSignatureInformations();
             CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2), rInformations.size());
-            CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+            CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                                  rInformations[1].nStatus);
         }
 
@@ -1094,7 +1094,7 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testSigningMultipleTimes_OOXML)
             std::vector<SignatureInformation>& rInformations
                 = aManager.getCurrentSignatureInformations();
             CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(3), rInformations.size());
-            CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+            CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                                  rInformations[2].nStatus);
         }
 

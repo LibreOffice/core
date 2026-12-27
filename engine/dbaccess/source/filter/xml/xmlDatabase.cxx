@@ -51,8 +51,8 @@ OXMLDatabase::~OXMLDatabase()
 
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > OXMLDatabase::createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > OXMLDatabase::createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContext *pContext = nullptr;
 

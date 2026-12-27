@@ -107,11 +107,11 @@ namespace xmloff
 
     protected:
         // SvXMLImportContext overridables
-        virtual void startFastElement( sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        virtual void startFastElement( sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
         virtual void endFastElement(sal_Int32 nElement) override;
-        virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+        virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
         // OPropertyImport overridables
         virtual bool handleAttribute(sal_Int32 nElement, const OUString& _rValue) override;
@@ -175,7 +175,7 @@ namespace xmloff
 
         // we fake the attributes our base class gets: we add the attributes of the outer wrapper
         // element which encloses us
-        cpo::uno::Reference< css::xml::sax::XFastAttributeList >
+        cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >
                                         m_xOuterAttributes;
 
         /** the address of the calc cell which the control model should be bound to,
@@ -207,13 +207,13 @@ namespace xmloff
         );
 
         // SvXMLImportContext overridables
-        virtual void startFastElement( sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        virtual void startFastElement( sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
         virtual void endFastElement(sal_Int32 nElement) override;
 
         // OPropertyImport overridables
         virtual bool handleAttribute(sal_Int32 nElement, const OUString& _rValue) override;
 
-        void addOuterAttributes(const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxOuterAttribs);
+        void addOuterAttributes(const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxOuterAttribs);
 
     protected:
         void setElementType(OControlElement::ElementType _eType) { m_eElementType = _eType; }
@@ -277,7 +277,7 @@ namespace xmloff
         // SvXMLImportContext overridables
         virtual void startFastElement(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxAttrList) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxAttrList) override;
 
         // OPropertyImport overridables
         virtual bool handleAttribute(sal_Int32 nElement, const OUString& _rValue) override;
@@ -297,7 +297,7 @@ namespace xmloff
         // SvXMLImportContext overridables
         virtual void startFastElement(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxAttrList) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxAttrList) override;
 
         // OPropertyImport overridables
         virtual bool handleAttribute(sal_Int32 nElement, const OUString& _rValue) override;
@@ -367,7 +367,7 @@ namespace xmloff
         // SvXMLImportContext overridables
         virtual void startFastElement(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxAttrList) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxAttrList) override;
     };
 
     //= OValueRangeImport
@@ -390,7 +390,7 @@ namespace xmloff
         // SvXMLImportContext overridables
         virtual void startFastElement(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxAttrList ) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxAttrList ) override;
 
         // OPropertyImport overridables
         virtual bool handleAttribute(sal_Int32 nElement, const OUString& _rValue) override;
@@ -417,10 +417,10 @@ namespace xmloff
         // SvXMLImportContext overridables
         virtual void startFastElement(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxAttrList) override;
-        virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxAttrList) override;
+        virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
         virtual void endFastElement(sal_Int32 nElement) override;
 
     private:
@@ -466,11 +466,11 @@ namespace xmloff
 
         // SvXMLImportContext overridables
         virtual void startFastElement( sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& ) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& ) override;
         virtual void endFastElement(sal_Int32 nElement) override;
-        virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+        virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
         // OPropertyImport overridables
         virtual bool handleAttribute(sal_Int32 nElement, const OUString& _rValue) override;
@@ -503,7 +503,7 @@ namespace xmloff
             OListAndComboImportRef _xListBox);
 
         virtual void startFastElement( sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& ) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& ) override;
     };
 
     //= OComboItemImport
@@ -521,7 +521,7 @@ namespace xmloff
     protected:
         // SvXMLImportContext overridables
         virtual void startFastElement( sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& ) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& ) override;
     };
 
 
@@ -551,7 +551,7 @@ namespace xmloff
     //= OColumnWrapperImport
     class OColumnWrapperImport : public SvXMLImportContext
     {
-        cpo::uno::Reference< css::xml::sax::XFastAttributeList >
+        cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >
                                 m_xOwnAttributes;
         cpo::uno::Reference< css::container::XNameContainer >
                                 m_xParentContainer;
@@ -564,12 +564,12 @@ namespace xmloff
                 const cpo::uno::Reference< css::container::XNameContainer >& _rxParentContainer);
 
         // SvXMLImportContext overridables
-        virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+        virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
         virtual void startFastElement(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxAttrList) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxAttrList) override;
     private:
         OControlImport* implCreateChildContext(
             sal_Int32 nElement,
@@ -587,9 +587,9 @@ namespace xmloff
             OControlElement::ElementType _eType);
 
         // SvXMLImportContext overridables
-        virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+        virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
         virtual void endFastElement(sal_Int32 nElement) override;
 
     private:
@@ -613,11 +613,11 @@ namespace xmloff
         // SvXMLImportContext overridables
         virtual void startFastElement(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList) override;
         virtual void endFastElement(sal_Int32 nElement) override;
 
-        virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
         // OPropertyImport overridables
         virtual bool handleAttribute(sal_Int32 nElement, const OUString& _rValue) override;
@@ -637,7 +637,7 @@ namespace xmloff
     {
     public:
         OXMLDataSourceImport( SvXMLImport& _rImport
-                    ,const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList
+                    ,const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList
                     ,const cpo::uno::Reference< css::beans::XPropertySet >& _xElement);
     };
 

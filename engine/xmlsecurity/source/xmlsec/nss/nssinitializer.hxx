@@ -19,18 +19,18 @@
 
 #pragma once
 
-#include <com/sun/star/xml/crypto/XNSSInitializer.hpp>
+#include <cpo/xml/crypto/XNSSInitializer.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
 namespace cpo::uno { class XComponentContext; }
 
-inline constexpr OUString NSS_SERVICE_NAME = u"com.sun.star.xml.crypto.NSSInitializer"_ustr;
+inline constexpr OUString NSS_SERVICE_NAME = u"cpo.xml.crypto.NSSInitializer"_ustr;
 
 class ONSSInitializer : public cppu::WeakImplHelper
 <
-    css::xml::crypto::XNSSInitializer,
+    cpo::xml::crypto::XNSSInitializer,
     css::lang::XServiceInfo
 >
 {
@@ -51,13 +51,13 @@ public:
     /* XNSSInitializer */
     virtual OUString getNSSPath() override;
     virtual bool getIsNSSinitialized() override;
-    virtual cpo::uno::Sequence<css::xml::crypto::NSSProfile> getNSSProfiles() override;
+    virtual cpo::uno::Sequence<cpo::xml::crypto::NSSProfile> getNSSProfiles() override;
 
     /* XDigestContextSupplier */
-    virtual cpo::uno::Reference< css::xml::crypto::XDigestContext > getDigestContext( ::sal_Int32 nDigestID, const cpo::uno::Sequence< css::beans::NamedValue >& aParams ) override;
+    virtual cpo::uno::Reference< cpo::xml::crypto::XDigestContext > getDigestContext( ::sal_Int32 nDigestID, const cpo::uno::Sequence< css::beans::NamedValue >& aParams ) override;
 
     /* XCipherContextSupplier */
-    virtual cpo::uno::Reference< css::xml::crypto::XCipherContext > getCipherContext( ::sal_Int32 nCipherID, const cpo::uno::Sequence< ::sal_Int8 >& aKey, const cpo::uno::Sequence< ::sal_Int8 >& aInitializationVector, bool bEncryption, const cpo::uno::Sequence< css::beans::NamedValue >& aParams ) override;
+    virtual cpo::uno::Reference< cpo::xml::crypto::XCipherContext > getCipherContext( ::sal_Int32 nCipherID, const cpo::uno::Sequence< ::sal_Int8 >& aKey, const cpo::uno::Sequence< ::sal_Int8 >& aInitializationVector, bool bEncryption, const cpo::uno::Sequence< css::beans::NamedValue >& aParams ) override;
 
     /* XServiceInfo */
     virtual OUString getImplementationName() override;

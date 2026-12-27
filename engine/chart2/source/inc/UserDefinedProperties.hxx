@@ -28,7 +28,7 @@ namespace css = ::com::sun::star;
 namespace chart
 {
 
-// implements service com.sun.star.xml.UserDefinedAttributesSupplier
+// implements service cpo.xml.UserDefinedAttributesSupplier
 namespace UserDefinedProperties
 {
     // FastProperty Ids for properties
@@ -38,7 +38,7 @@ namespace UserDefinedProperties
         PROP_XML_USERDEF_CHART = FAST_PROPERTY_ID_START_USERDEF_PROP,
         PROP_XML_USERDEF_TEXT,
         PROP_XML_USERDEF_PARA,
-        // com.sun.star.xml.UserDefinedAttributesSupplier
+        // cpo.xml.UserDefinedAttributesSupplier
         // UserDefined attributes in the other properties-sections. (as long as
         // there is no reliable mechanism, properties may move between the
         // sections)

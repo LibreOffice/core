@@ -17,8 +17,8 @@
 #
 
 ### i23394 ###
-sm.XMLImporter::com::sun::star::xml::sax::XDocumentHandler
-sm.XMLMetaImporter::com::sun::star::xml::sax::XDocumentHandler
+sm.XMLImporter::cpo::xml::sax::XDocumentHandler
+sm.XMLMetaImporter::cpo::xml::sax::XDocumentHandler
 
 ### i88645 ###
 sm.XMLExporter::com::sun::star::document::XFilter

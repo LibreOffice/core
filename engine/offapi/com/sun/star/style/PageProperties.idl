@@ -148,7 +148,7 @@ published service PageProperties
 
     /** contains user defined attributes.
 
-        @see com::sun::star::xml::AttributeContainer
+        @see cpo::xml::AttributeContainer
      */
     [property] com::sun::star::container::XNameContainer UserDefinedAttributes;
 

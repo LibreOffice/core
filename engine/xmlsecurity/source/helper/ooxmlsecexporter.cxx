@@ -17,7 +17,7 @@
 #include <com/sun/star/embed/XHierarchicalStorageAccess.hpp>
 #include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/beans/StringPair.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <comphelper/attributelist.hxx>
 #include <comphelper/ofopxmlhelper.hxx>
@@ -32,7 +32,7 @@
 #include <xsecctl.hxx>
 
 using namespace com::sun::star;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 using namespace ::cpo;
 
 struct OOXMLSecExporter::Impl

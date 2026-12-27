@@ -42,7 +42,7 @@ public:
 
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList> & xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> & xAttrList) override;
 };
 
 
@@ -80,12 +80,12 @@ public:
         cpo::uno::Reference<cpo::uno::XInterface> & io_rxCrossRefHeadingBookmark );
 
     virtual void startFastElement( sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
     virtual void endFastElement(sal_Int32 nElement) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
 public:
     static cpo::uno::Reference< css::text::XTextContent > CreateAndInsertMark(
@@ -97,7 +97,7 @@ public:
         bool const isFieldmarkSeparatorMissing = false);
 
     bool FindName(
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList> & xAttrList);
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> & xAttrList);
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

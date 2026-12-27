@@ -41,7 +41,7 @@ public:
 protected:
 
     virtual SvXMLImportContext *CreateFastContext( sal_Int32 Element,
-        const ::cpo::uno::Reference< ::css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const ::cpo::uno::Reference< ::cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
 };
 

@@ -21,9 +21,9 @@ OOXMLFastContextHandlerTheme::OOXMLFastContextHandlerTheme(OOXMLFastContextHandl
 {
 }
 
-uno::Reference<css::xml::sax::XFastContextHandler>
+uno::Reference<cpo::xml::sax::XFastContextHandler>
 OOXMLFastContextHandlerTheme::lcl_createFastChildContext(
-    Token_t Element, const uno::Reference<css::xml::sax::XFastAttributeList>& Attribs)
+    Token_t Element, const uno::Reference<cpo::xml::sax::XFastAttributeList>& Attribs)
 {
     if (mpThemeFragmentHandler.is())
         return mpThemeFragmentHandler->createFastChildContext(Element, Attribs);
@@ -32,7 +32,7 @@ OOXMLFastContextHandlerTheme::lcl_createFastChildContext(
 }
 
 void OOXMLFastContextHandlerTheme::lcl_startFastElement(
-    Token_t Element, const uno::Reference<css::xml::sax::XFastAttributeList>& Attribs)
+    Token_t Element, const uno::Reference<cpo::xml::sax::XFastAttributeList>& Attribs)
 {
     if (!mpThemeFragmentHandler.is())
     {

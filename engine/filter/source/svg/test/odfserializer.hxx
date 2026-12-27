@@ -20,13 +20,13 @@
 #pragma once
 
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 
 namespace svgi
 {
 /// Creates a XDocumentHandler that serializes directly to an XOutputStream
-cpo::uno::Reference<css::xml::sax::XDocumentHandler>
+cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>
 createSerializer(const cpo::uno::Reference<css::io::XOutputStream>&);
 }
 

@@ -30,7 +30,7 @@ protected:
     // This method is called after the namespace map has been updated, but
     // before a context for the current element has been pushed.
     virtual SvXMLImportContext *CreateFastContext( sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 
 public:
     SvxAutocorrWordList     *pAutocorr_List;
@@ -54,7 +54,7 @@ public:
     SvXMLWordListContext ( SvXMLAutoCorrectImport& rImport );
 
     virtual cpo::uno::Reference<XFastContextHandler> createFastChildContext( sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 
     virtual ~SvXMLWordListContext() override;
 };
@@ -63,7 +63,7 @@ class SvXMLWordContext : public SvXMLImportContext
 {
 public:
     SvXMLWordContext ( SvXMLAutoCorrectImport& rImport,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList );
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList );
 
     virtual ~SvXMLWordContext() override;
 };
@@ -76,7 +76,7 @@ protected:
     // This method is called after the namespace map has been updated, but
     // before a context for the current element has been pushed.
     virtual SvXMLImportContext *CreateFastContext( sal_Int32 Element, const cpo::uno::Reference<
-            css::xml::sax::XFastAttributeList > & xAttrList ) override;
+            cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 public:
     SvStringsISortDtor  &rList;
 
@@ -95,7 +95,7 @@ public:
     SvXMLExceptionListContext ( SvXMLExceptionListImport& rImport );
 
     virtual cpo::uno::Reference<XFastContextHandler> createFastChildContext( sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 
     virtual ~SvXMLExceptionListContext() override;
 };
@@ -104,7 +104,7 @@ class SvXMLExceptionContext : public SvXMLImportContext
 {
 public:
     SvXMLExceptionContext ( SvXMLExceptionListImport& rImport,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList );
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList );
 
     virtual ~SvXMLExceptionContext() override;
 };

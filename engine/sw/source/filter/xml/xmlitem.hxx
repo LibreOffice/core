@@ -20,7 +20,7 @@
 #ifndef INCLUDED_SW_SOURCE_FILTER_XML_XMLITEM_HXX
 #define INCLUDED_SW_SOURCE_FILTER_XML_XMLITEM_HXX
 
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
 #include <svl/itemset.hxx>
 #include <xmloff/xmlictxt.hxx>
 
@@ -40,22 +40,22 @@ class SwXMLItemSetContext final : public SvXMLImportContext
 public:
 
     SwXMLItemSetContext( SvXMLImport& rImport, sal_Int32 nElement,
-                         const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+                         const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
                          SfxItemSet&  rItemSet,
                          SvXMLImportItemMapper& rIMap,
                          const SvXMLUnitConverter& rUnitConv );
 
     virtual ~SwXMLItemSetContext() override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
 private:
     // This method is called from this instance implementation of
     // createFastChildContext if the element matches an entry in the
     // SvXMLImportItemMapper with the mid flag MID_SW_FLAG_ELEMENT_ITEM_IMPORT
     SvXMLImportContextRef createFastChildContext( sal_Int32 nElement,
-                                   const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+                                   const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
                                    const SvXMLItemMapEntry& rEntry );
 };
 

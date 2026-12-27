@@ -20,7 +20,7 @@
 
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
-#include <com/sun/star/xml/crypto/SEInitializer.hpp>
+#include <cpo/xml/crypto/SEInitializer.hpp>
 
 #include <sfx2/sfxbasemodel.hxx>
 #include <sfx2/objsh.hxx>

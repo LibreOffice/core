@@ -19,19 +19,19 @@
 
 <component loader="cpo.loader.SharedLibrary" environment="@CPPU_ENV@"
     xmlns="http://openoffice.org/2010/uno-components">
-  <implementation name="com.sun.star.xml.crypto.NSSInitializer"
+  <implementation name="cpo.xml.crypto.NSSInitializer"
     constructor="com_sun_star_xml_crypto_NSSInitializer_get_implementation">
-    <service name="com.sun.star.xml.crypto.NSSInitializer"/>
+    <service name="cpo.xml.crypto.NSSInitializer"/>
     <optional/>
   </implementation>
-  <implementation name="com.sun.star.xml.crypto.SEInitializer"
+  <implementation name="cpo.xml.crypto.SEInitializer"
     constructor="com_sun_star_xml_crypto_SEInitializer_get_implementation">
-    <service name="com.sun.star.xml.crypto.SEInitializer"/>
+    <service name="cpo.xml.crypto.SEInitializer"/>
     <optional/>
   </implementation>
-  <implementation name="com.sun.star.xml.crypto.SecurityEnvironment"
+  <implementation name="cpo.xml.crypto.SecurityEnvironment"
     constructor="com_sun_star_xml_crypto_SecurityEnvironment_get_implementation">
-    <service name="com.sun.star.xml.crypto.SecurityEnvironment"/>
+    <service name="cpo.xml.crypto.SecurityEnvironment"/>
     <optional/>
   </implementation>
   <implementation name="cpo.xml.wrapper.XMLDocumentWrapper"
@@ -42,14 +42,14 @@
     constructor="com_sun_star_xml_wrapper_XMLElementWrapper_get_implementation">
     <service name="cpo.xml.wrapper.XMLElementWrapper"/>
   </implementation>
-  <implementation name="com.sun.star.xml.crypto.XMLSecurityContext"
+  <implementation name="cpo.xml.crypto.XMLSecurityContext"
     constructor="com_sun_star_xml_crypto_XMLSecurityContext_get_implementation">
-    <service name="com.sun.star.xml.crypto.XMLSecurityContext"/>
+    <service name="cpo.xml.crypto.XMLSecurityContext"/>
     <optional/>
   </implementation>
-  <implementation name="com.sun.star.xml.crypto.XMLSignature"
+  <implementation name="cpo.xml.crypto.XMLSignature"
     constructor="com_sun_star_xml_crypto_XMLSignature_get_implementation">
-    <service name="com.sun.star.xml.crypto.XMLSignature"/>
+    <service name="cpo.xml.crypto.XMLSignature"/>
     <optional/>
   </implementation>
 </component>

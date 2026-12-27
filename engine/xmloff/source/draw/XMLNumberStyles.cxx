@@ -498,15 +498,15 @@ public:
 
     SdXMLNumberFormatMemberImportContext( SvXMLImport& rImport,
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList,
         SdXMLNumberFormatImportContext* pParent,
         SvXMLImportContextRef xSlaveContext );
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     virtual void startFastElement( sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& ) override;
 
     virtual void endFastElement(sal_Int32 nElement) override;
 
@@ -517,7 +517,7 @@ public:
 SdXMLNumberFormatMemberImportContext::SdXMLNumberFormatMemberImportContext(
     SvXMLImport& rImport,
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList,
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList,
     SdXMLNumberFormatImportContext* pParent,
     SvXMLImportContextRef xSlaveContext )
 :   SvXMLImportContext(rImport),
@@ -555,16 +555,16 @@ SdXMLNumberFormatMemberImportContext::SdXMLNumberFormatMemberImportContext(
 
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SdXMLNumberFormatMemberImportContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SdXMLNumberFormatMemberImportContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     return mxSlaveContext->createFastChildContext( nElement, xAttrList );
 }
 
 void SdXMLNumberFormatMemberImportContext::startFastElement(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     mxSlaveContext->startFastElement( nElement, xAttrList );
 }
@@ -584,7 +584,7 @@ void SdXMLNumberFormatMemberImportContext::characters( const OUString& rChars )
 }
 
 
-SdXMLNumberFormatImportContext::SdXMLNumberFormatImportContext( SdXMLImport& rImport, sal_Int32 nElement, SvXMLNumImpData* pNewData, SvXMLStylesTokens nNewType, const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList, SvXMLStylesContext& rStyles)
+SdXMLNumberFormatImportContext::SdXMLNumberFormatImportContext( SdXMLImport& rImport, sal_Int32 nElement, SvXMLNumImpData* pNewData, SvXMLStylesTokens nNewType, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList, SvXMLStylesContext& rStyles)
 :   SvXMLNumFormatContext(rImport, nElement, pNewData, nNewType, xAttrList, rStyles),
     mnElements{},
     mnIndex(0),
@@ -696,9 +696,9 @@ void SdXMLNumberFormatImportContext::endFastElement(sal_Int32 )
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SdXMLNumberFormatImportContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SdXMLNumberFormatImportContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     return new SdXMLNumberFormatMemberImportContext( GetImport(), nElement, xAttrList,
         this, static_cast<SvXMLImportContext*>(SvXMLNumFormatContext::createFastChildContext( nElement, xAttrList ).get()) );

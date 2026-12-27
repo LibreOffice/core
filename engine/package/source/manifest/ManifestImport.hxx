@@ -21,16 +21,16 @@
 #define INCLUDED_PACKAGE_SOURCE_MANIFEST_MANIFESTIMPORT_HXX
 
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 #include <rtl/ustrbuf.hxx>
 
 namespace com::sun::star {
-    namespace xml::sax { class XAttributeList; }
     namespace beans { struct PropertyValue; }
 }
+namespace cpo::xml::sax { class XAttributeList; }
 
 typedef std::unordered_map< OUString, OUString > StringHashMap;
 
@@ -49,7 +49,7 @@ struct ManifestScopeEntry
 
 typedef ::std::vector< ManifestScopeEntry > ManifestStack;
 
-class ManifestImport final : public cppu::WeakImplHelper < css::xml::sax::XDocumentHandler >
+class ManifestImport final : public cppu::WeakImplHelper < cpo::xml::sax::XDocumentHandler >
 {
     std::vector< css::beans::PropertyValue > aSequence;
     OUStringBuffer aCurrentCharacters{64};
@@ -61,7 +61,7 @@ class ManifestImport final : public cppu::WeakImplHelper < css::xml::sax::XDocum
 
 
     OUString PushNameAndNamespaces( const OUString& aName,
-                                           const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttribs,
+                                           const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttribs,
                                            StringHashMap& o_aConvertedAttribs );
     static OUString ConvertNameWithNamespace( const OUString& aName, const StringHashMap& aNamespaces );
     OUString ConvertName( const OUString& aName );
@@ -71,12 +71,12 @@ public:
     virtual ~ManifestImport() override;
     virtual void startDocument(  ) override;
     virtual void endDocument(  ) override;
-    virtual void startElement( const OUString& aName, const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttribs ) override;
+    virtual void startElement( const OUString& aName, const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttribs ) override;
     virtual void endElement( const OUString& aName ) override;
     virtual void characters( const OUString& aChars ) override;
     virtual void ignorableWhitespace( const OUString& aWhitespaces ) override;
     virtual void processingInstruction( const OUString& aTarget, const OUString& aData ) override;
-    virtual void setDocumentLocator( const cpo::uno::Reference< css::xml::sax::XLocator >& xLocator ) override;
+    virtual void setDocumentLocator( const cpo::uno::Reference< cpo::xml::sax::XLocator >& xLocator ) override;
 
 private:
     /// @throws cpo::uno::RuntimeException

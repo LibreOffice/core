@@ -41,7 +41,7 @@ published service ChartAxis
         service should be supported in order to preserve unparsed XML
         attributes.
      */
-    [optional] service com::sun::star::xml::UserDefinedAttributesSupplier;
+    [optional] service cpo::xml::UserDefinedAttributesSupplier;
 
     /** Access to the sub elements of an axis like title and grids.
      */

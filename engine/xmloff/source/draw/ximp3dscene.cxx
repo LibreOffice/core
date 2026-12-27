@@ -39,7 +39,7 @@ using namespace ::xmloff::token;
 
 SdXML3DLightContext::SdXML3DLightContext(
     SvXMLImport& rImport,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList)
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList)
 :   SvXMLImportContext( rImport ),
     maDiffuseColor(0x00000000),
     maDirection(0.0, 0.0, 1.0),
@@ -93,7 +93,7 @@ SdXML3DLightContext::~SdXML3DLightContext()
 
 SdXML3DSceneShapeContext::SdXML3DSceneShapeContext(
     SvXMLImport& rImport,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList,
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList,
     uno::Reference< drawing::XShapes > const & rShapes,
     bool bTemporaryShapes)
 :   SdXMLShapeContext( rImport, xAttrList, rShapes, bTemporaryShapes ), SdXML3DSceneAttributesHelper( rImport )
@@ -106,7 +106,7 @@ SdXML3DSceneShapeContext::~SdXML3DSceneShapeContext()
 
 void SdXML3DSceneShapeContext::startFastElement(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // create new 3DScene shape and add it to rShapes, use it
     // as base for the new 3DScene import
@@ -151,9 +151,9 @@ void SdXML3DSceneShapeContext::endFastElement(sal_Int32 nElement)
     SdXMLShapeContext::endFastElement(nElement);
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SdXML3DSceneShapeContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SdXML3DSceneShapeContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContextRef xContext;
     switch (nElement)
@@ -199,7 +199,7 @@ SdXML3DSceneAttributesHelper::SdXML3DSceneAttributesHelper( SvXMLImport& rImport
 }
 
 /** creates a 3d light context and adds it to the internal list for later processing */
-SvXMLImportContext * SdXML3DSceneAttributesHelper::create3DLightContext( const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList)
+SvXMLImportContext * SdXML3DSceneAttributesHelper::create3DLightContext( const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList)
 {
     const rtl::Reference<SdXML3DLightContext> xContext{new SdXML3DLightContext(mrImport, xAttrList)};
 

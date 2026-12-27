@@ -29,7 +29,7 @@ namespace dbaccess
 
     using ::cpo::uno::Reference;
     using ::cpo::uno::Any;
-    using ::com::sun::star::xml::sax::XAttributeList;
+    using ::cpo::xml::sax::XAttributeList;
 
     // SettingsImport
     SettingsImport::SettingsImport()

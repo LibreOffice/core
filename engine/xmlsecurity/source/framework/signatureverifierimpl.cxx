@@ -20,7 +20,7 @@
 
 #include <framework/signatureverifierimpl.hxx>
 #include <framework/xmlsignaturetemplateimpl.hxx>
-#include <com/sun/star/xml/crypto/XXMLSignatureTemplate.hpp>
+#include <cpo/xml/crypto/XXMLSignatureTemplate.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include <osl/diagnose.h>
 #include <rtl/ref.hxx>
@@ -41,7 +41,7 @@ void SignatureVerifierImpl::notifyResultListener() const
  *  notifyResultListener -- notifies the listener about the verify result.
  ******************************************************************************/
 {
-    cpo::uno::Reference< css::xml::crypto::sax::XSignatureVerifyResultListener >
+    cpo::uno::Reference< cpo::xml::crypto::sax::XSignatureVerifyResultListener >
         xSignatureVerifyResultListener ( m_xResultListener , cpo::uno::UNO_QUERY ) ;
 
     xSignatureVerifyResultListener->signatureVerified( m_nSecurityId, m_nStatus );
@@ -58,30 +58,30 @@ void SignatureVerifierImpl::startEngine( const rtl::Reference<XMLSignatureTempla
  *  elements) to be verified.
  ******************************************************************************/
 {
-    cpo::uno::Reference< css::xml::crypto::XXMLSignatureTemplate > xResultTemplate;
+    cpo::uno::Reference< cpo::xml::crypto::XXMLSignatureTemplate > xResultTemplate;
     try
     {
         xSignatureTemplate->SetSigningCertificate(m_xSigningCertificate);
-        xResultTemplate = m_xXMLSignature->validate(cpo::uno::Reference<css::xml::crypto::XXMLSignatureTemplate>(xSignatureTemplate), m_xXMLSecurityContext);
+        xResultTemplate = m_xXMLSignature->validate(cpo::uno::Reference<cpo::xml::crypto::XXMLSignatureTemplate>(xSignatureTemplate), m_xXMLSecurityContext);
         m_nStatus = xResultTemplate->getStatus();
         m_xVerifiedCertificate = xSignatureTemplate->GetVerifiedCertificate();
     }
     catch( cpo::uno::Exception& )
     {
-        m_nStatus = css::xml::crypto::SecurityOperationStatus_RUNTIMEERROR_FAILED;
+        m_nStatus = cpo::xml::crypto::SecurityOperationStatus_RUNTIMEERROR_FAILED;
     }
 }
 
 /* XSignatureVerifyResultBroadcaster */
 void SignatureVerifierImpl::addSignatureVerifyResultListener(
-    const cpo::uno::Reference< css::xml::crypto::sax::XSignatureVerifyResultListener >& listener )
+    const cpo::uno::Reference< cpo::xml::crypto::sax::XSignatureVerifyResultListener >& listener )
 {
     m_xResultListener = listener;
     tryToPerform();
 }
 
 void SignatureVerifierImpl::removeSignatureVerifyResultListener(
-    const cpo::uno::Reference< css::xml::crypto::sax::XSignatureVerifyResultListener >&)
+    const cpo::uno::Reference< cpo::xml::crypto::sax::XSignatureVerifyResultListener >&)
 {
 }
 
@@ -105,12 +105,12 @@ void SignatureVerifierImpl::initialize(
 
 OUString SignatureVerifierImpl_getImplementationName ()
 {
-    return u"com.sun.star.xml.security.framework.SignatureVerifierImpl"_ustr;
+    return u"cpo.xml.security.framework.SignatureVerifierImpl"_ustr;
 }
 
 cpo::uno::Sequence< OUString > SignatureVerifierImpl_getSupportedServiceNames(  )
 {
-    return { u"com.sun.star.xml.crypto.sax.SignatureVerifier"_ustr };
+    return { u"cpo.xml.crypto.sax.SignatureVerifier"_ustr };
 }
 
 /* XServiceInfo */

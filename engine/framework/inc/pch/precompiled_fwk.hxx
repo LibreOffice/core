@@ -220,8 +220,8 @@
 #include <com/sun/star/util/URLTransformer.hpp>
 #include <com/sun/star/util/XURLTransformer.hpp>
 #include <com/sun/star/util/XUpdatable.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <comphelper/OAccessible.hxx>
 #include <comphelper/accessibleeventnotifier.hxx>
 #include <comphelper/compbase.hxx>

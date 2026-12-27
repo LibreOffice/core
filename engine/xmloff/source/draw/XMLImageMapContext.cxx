@@ -80,13 +80,13 @@ public:
         const char* pServiceName);
 
     virtual void startFastElement( sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
     virtual void endFastElement(sal_Int32 nElement) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
 protected:
 
@@ -124,7 +124,7 @@ XMLImageMapObjectContext::XMLImageMapObjectContext(
 }
 
 void XMLImageMapObjectContext::startFastElement( sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     for( auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList) )
         ProcessAttribute(aIter);
@@ -145,9 +145,9 @@ void XMLImageMapObjectContext::endFastElement(sal_Int32 )
     // else: not valid -> don't create and insert
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLImageMapObjectContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLImageMapObjectContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
 {
     switch (nElement)
     {
@@ -501,9 +501,9 @@ XMLImageMapContext::~XMLImageMapContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLImageMapContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLImageMapContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
 {
     switch (nElement)
     {

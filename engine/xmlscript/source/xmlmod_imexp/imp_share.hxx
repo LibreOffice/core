@@ -25,7 +25,7 @@
 #include <rtl/ustrbuf.hxx>
 #include <rtl/ref.hxx>
 
-#include <com/sun/star/xml/input/XRoot.hpp>
+#include <cpo/xml/input/XRoot.hpp>
 
 namespace xmlscript
 {
@@ -33,7 +33,7 @@ namespace xmlscript
 // Script module import
 
 struct ModuleImport
-    : public ::cppu::WeakImplHelper< css::xml::input::XRoot >
+    : public ::cppu::WeakImplHelper< cpo::xml::input::XRoot >
 {
     friend class ModuleElement;
 
@@ -52,47 +52,47 @@ public:
 
     // XRoot
     virtual void startDocument(
-        cpo::uno::Reference< css::xml::input::XNamespaceMapping > const & xNamespaceMapping ) override;
+        cpo::uno::Reference< cpo::xml::input::XNamespaceMapping > const & xNamespaceMapping ) override;
     virtual void endDocument() override;
     virtual void processingInstruction(
         OUString const & rTarget, OUString const & rData ) override;
     virtual void setDocumentLocator(
-        cpo::uno::Reference< css::xml::sax::XLocator > const & xLocator ) override;
-    virtual cpo::uno::Reference< css::xml::input::XElement > startRootElement(
+        cpo::uno::Reference< cpo::xml::sax::XLocator > const & xLocator ) override;
+    virtual cpo::uno::Reference< cpo::xml::input::XElement > startRootElement(
         sal_Int32 nUid, OUString const & rLocalName,
-        cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes ) override;
+        cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes ) override;
 };
 
 class ModuleElement
-    : public ::cppu::WeakImplHelper< css::xml::input::XElement >
+    : public ::cppu::WeakImplHelper< cpo::xml::input::XElement >
 {
     rtl::Reference<ModuleImport> mxImport;
 
     OUString const _aLocalName;
-    cpo::uno::Reference< css::xml::input::XAttributes > _xAttributes;
+    cpo::uno::Reference< cpo::xml::input::XAttributes > _xAttributes;
     OUStringBuffer _strBuffer{512};
 
 public:
     ModuleElement(
         OUString aLocalName,
-        cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes,
+        cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes,
         ModuleImport * pImport );
     virtual ~ModuleElement() override;
 
     // XElement
-    virtual cpo::uno::Reference< css::xml::input::XElement > getParent() override;
+    virtual cpo::uno::Reference< cpo::xml::input::XElement > getParent() override;
     virtual OUString getLocalName() override;
     virtual sal_Int32 getUid() override;
-    virtual cpo::uno::Reference< css::xml::input::XAttributes > getAttributes() override;
+    virtual cpo::uno::Reference< cpo::xml::input::XAttributes > getAttributes() override;
     virtual void ignorableWhitespace(
         OUString const & rWhitespaces ) override;
     virtual void characters( OUString const & rChars ) override;
     virtual void processingInstruction(
         OUString const & rTarget, OUString const & rData ) override;
     virtual void endElement() override;
-    virtual cpo::uno::Reference< css::xml::input::XElement > startChildElement(
+    virtual cpo::uno::Reference< cpo::xml::input::XElement > startChildElement(
         sal_Int32 nUid, OUString const & rLocalName,
-        cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes ) override;
+        cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes ) override;
 };
 
 }

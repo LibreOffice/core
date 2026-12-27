@@ -10,7 +10,7 @@
 #include "seinitializer_appleimpl.hxx"
 #include "securityenvironment_appleimpl.hxx"
 
-#include <com/sun/star/xml/crypto/XMLSecurityContext.hpp>
+#include <cpo/xml/crypto/XMLSecurityContext.hpp>
 #include <rtl/ref.hxx>
 #include <sal/log.hxx>
 

@@ -79,7 +79,7 @@ namespace svx
     static Sequence< OUString > NamespaceMap_getSupportedServiceNames()
         noexcept
     {
-        Sequence<OUString> aSupportedServiceNames { u"com.sun.star.xml.NamespaceMap"_ustr };
+        Sequence<OUString> aSupportedServiceNames { u"cpo.xml.NamespaceMap"_ustr };
         return aSupportedServiceNames;
     }
 

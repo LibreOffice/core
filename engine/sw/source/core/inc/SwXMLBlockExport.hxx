@@ -33,7 +33,7 @@ public:
         const cpo::uno::Reference< cpo::uno::XComponentContext >& rContext,
         SwXMLTextBlocks & rBlocks,
         const OUString &rFileName,
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler> const &rHandler);
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler> const &rHandler);
 
     ErrCode exportDoc( enum ::xmloff::token::XMLTokenEnum eClass = ::xmloff::token::XML_TOKEN_INVALID ) override;
     void ExportAutoStyles_() override {}
@@ -51,7 +51,7 @@ public:
         const cpo::uno::Reference< cpo::uno::XComponentContext >& rContext,
         SwXMLTextBlocks & rBlocks,
         const OUString &rFileName,
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler> const &rHandler);
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler> const &rHandler);
 
     ErrCode exportDoc(enum ::xmloff::token::XMLTokenEnum /*eClass*/) override { return ERRCODE_NONE; }
     void exportDoc(std::u16string_view rText);

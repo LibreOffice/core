@@ -19,15 +19,15 @@
 
 #pragma once
 
-#include <com/sun/star/xml/crypto/XXMLSecurityContext.hpp>
-#include <com/sun/star/xml/crypto/XSEInitializer.hpp>
+#include <cpo/xml/crypto/XXMLSecurityContext.hpp>
+#include <cpo/xml/crypto/XSEInitializer.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <cppuhelper/implbase.hxx>
 
 class SEInitializer_MSCryptImpl : public cppu::WeakImplHelper
 <
-    css::xml::crypto::XSEInitializer,
+    cpo::xml::crypto::XSEInitializer,
     css::lang::XServiceInfo
 >
 /****** SEInitializer_MSCryptImpl.hxx/CLASS SEInitializer_MSCryptImpl ***********
@@ -50,11 +50,11 @@ public:
     virtual ~SEInitializer_MSCryptImpl() override;
 
     /* XSEInitializer */
-    virtual cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext >
+    virtual cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext >
         createSecurityContext( const OUString& certDB ) override;
 
     virtual void freeSecurityContext( const cpo::uno::Reference<
-        css::xml::crypto::XXMLSecurityContext >& securityContext ) override;
+        cpo::xml::crypto::XXMLSecurityContext >& securityContext ) override;
 
     /* XServiceInfo */
     virtual OUString getImplementationName(  ) override;

@@ -29,9 +29,9 @@
 
 #include <com/sun/star/lang/XComponent.hpp>
 
-#include <com/sun/star/xml/sax/SAXException.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/XExtendedDocumentHandler.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
 
 #include <cppuhelper/bootstrap.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -46,7 +46,7 @@ using namespace ::cppu;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::io;
 
 namespace {

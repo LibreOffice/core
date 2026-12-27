@@ -45,7 +45,7 @@ published service TextTableCursor
     service com::sun::star::style::CharacterPropertiesComplex;
     service com::sun::star::style::ParagraphProperties;
 
-    [optional] service com::sun::star::xml::UserDefinedAttributesSupplier;
+    [optional] service cpo::xml::UserDefinedAttributesSupplier;
 };
 
 

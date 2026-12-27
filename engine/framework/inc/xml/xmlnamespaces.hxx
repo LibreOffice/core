@@ -29,18 +29,18 @@ namespace framework
 class XMLNamespaces final
 {
     public:
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         void addNamespace( const OUString& aName, const OUString& aValue );
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         OUString applyNSToAttributeName( const OUString& ) const;
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         OUString applyNSToElementName( const OUString& ) const;
 
     private:
         typedef ::std::map< OUString, OUString > NamespaceMap;
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         OUString const & getNamespaceValue( const OUString& aNamespace ) const;
 
         OUString        m_aDefaultNamespace;

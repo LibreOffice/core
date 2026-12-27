@@ -27,9 +27,9 @@ published service CellProperties
 {
     /** contains user defined attributes.
 
-        @see    com::sun::star::xml::UserDefinedAttributesSupplier
+        @see    cpo::xml::UserDefinedAttributesSupplier
      */
-    service com::sun::star::xml::UserDefinedAttributesSupplier;
+    service cpo::xml::UserDefinedAttributesSupplier;
 
 
     /** gives access to the objects properties

@@ -35,7 +35,7 @@ public:
 
     virtual void addShape(
         cpo::uno::Reference< css::drawing::XShape >& rShape,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
         cpo::uno::Reference< css::drawing::XShapes >& rShapes ) override final;
 };
 

@@ -95,7 +95,7 @@ void XMLIndexTemplateContext::addTemplateEntry(
 
 void XMLIndexTemplateContext::startFastElement(
     sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // process two attributes: style-name, outline-level
     for( auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList) )
@@ -193,9 +193,9 @@ SvXMLEnumMapEntry<TemplateTokenType> const aTemplateTokenTypeMap[] =
     { XML_TOKEN_INVALID, TemplateTokenType(0) }
 };
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLIndexTemplateContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLIndexTemplateContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& )
 {
     SvXMLImportContext* pContext = nullptr;
 

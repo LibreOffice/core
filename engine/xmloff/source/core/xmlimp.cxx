@@ -57,9 +57,9 @@
 #include <com/sun/star/document/XStorageBasedDocument.hpp>
 #include <com/sun/star/document/XGraphicStorageHandler.hpp>
 #include <com/sun/star/document/XEmbeddedObjectResolver.hpp>
-#include <com/sun/star/xml/sax/XLocator.hpp>
-#include <com/sun/star/xml/sax/FastParser.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/XLocator.hpp>
+#include <cpo/xml/sax/FastParser.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <com/sun/star/packages/zip/ZipIOException.hpp>
 #include <com/sun/star/document/XDocumentPropertiesSupplier.hpp>
 #include <comphelper/fileformat.h>
@@ -395,7 +395,7 @@ public:
         SAL_WARN_IF(!mxComponentContext.is(), "xmloff.core", "SvXMLImport: no ComponentContext");
         if (!mxComponentContext.is()) throw cpo::uno::RuntimeException();
         if (!maSupportedServiceNames.hasElements())
-            maSupportedServiceNames = { u"com.sun.star.document.ImportFilter"_ustr, u"com.sun.star.xml.XMLImportFilter"_ustr };
+            maSupportedServiceNames = { u"com.sun.star.document.ImportFilter"_ustr, u"cpo.xml.XMLImportFilter"_ustr };
     }
 
     sal_uInt16 getGeneratorVersion( const SvXMLImport& rImport )
@@ -647,10 +647,10 @@ namespace
     class setFastDocumentHandlerGuard
     {
     private:
-        cpo::uno::Reference<css::xml::sax::XFastParser> mxParser;
+        cpo::uno::Reference<cpo::xml::sax::XFastParser> mxParser;
     public:
-        setFastDocumentHandlerGuard(cpo::uno::Reference<css::xml::sax::XFastParser> Parser,
-                                    const cpo::uno::Reference<css::xml::sax::XFastDocumentHandler>& Handler)
+        setFastDocumentHandlerGuard(cpo::uno::Reference<cpo::xml::sax::XFastParser> Parser,
+                                    const cpo::uno::Reference<cpo::xml::sax::XFastDocumentHandler>& Handler)
             : mxParser(std::move(Parser))
         {
             mxParser->setFastDocumentHandler(Handler);

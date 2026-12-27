@@ -26,7 +26,7 @@
 
 using namespace ::xmloff::token;
 
-using ::com::sun::star::xml::sax::XFastAttributeList;
+using ::cpo::xml::sax::XFastAttributeList;
 using ::com::sun::star::beans::PropertyValue;
 using ::cpo::uno::Reference;
 using ::cpo::uno::Sequence;

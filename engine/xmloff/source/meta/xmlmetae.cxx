@@ -32,7 +32,7 @@
 #include <com/sun/star/document/XDocumentProperties.hpp>
 #include <com/sun/star/util/DateTime.hpp>
 #include <com/sun/star/util/Duration.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
 
 #include <sax/tools/converter.hxx>
 
@@ -348,7 +348,7 @@ void SvXMLMetaExport::Export()
     }
 }
 
-// css::xml::sax::XDocumentHandler:
+// cpo::xml::sax::XDocumentHandler:
 void
 SvXMLMetaExport::startDocument()
 {

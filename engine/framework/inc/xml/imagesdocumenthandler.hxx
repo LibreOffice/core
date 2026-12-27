@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <xml/imagesconfiguration.hxx>
 #include <rtl/ref.hxx>
@@ -33,7 +33,7 @@ namespace framework{
 
 // Hash code function for using in all hash maps of follow implementation.
 
-class OReadImagesDocumentHandler final : public ::cppu::WeakImplHelper< css::xml::sax::XDocumentHandler >
+class OReadImagesDocumentHandler final : public ::cppu::WeakImplHelper< cpo::xml::sax::XDocumentHandler >
 {
     public:
         enum Image_XML_Entry
@@ -70,7 +70,7 @@ class OReadImagesDocumentHandler final : public ::cppu::WeakImplHelper< css::xml
 
         virtual void startElement(
             const OUString& aName,
-            const cpo::uno::Reference< css::xml::sax::XAttributeList > &xAttribs) override;
+            const cpo::uno::Reference< cpo::xml::sax::XAttributeList > &xAttribs) override;
 
         virtual void endElement(const OUString& aName) override;
 
@@ -82,7 +82,7 @@ class OReadImagesDocumentHandler final : public ::cppu::WeakImplHelper< css::xml
                                                     const OUString& aData) override;
 
         virtual void setDocumentLocator(
-            const cpo::uno::Reference< css::xml::sax::XLocator > &xLocator) override;
+            const cpo::uno::Reference< cpo::xml::sax::XLocator > &xLocator) override;
 
     private:
         OUString getErrorLineString();
@@ -92,7 +92,7 @@ class OReadImagesDocumentHandler final : public ::cppu::WeakImplHelper< css::xml
         bool                                                m_bImagesStartFound;
         std::unordered_map< OUString, Image_XML_Entry >     m_aImageMap;
         ImageItemDescriptorList&                            m_rImageList;
-        cpo::uno::Reference< css::xml::sax::XLocator >      m_xLocator;
+        cpo::uno::Reference< cpo::xml::sax::XLocator >      m_xLocator;
 };
 
 class OWriteImagesDocumentHandler final
@@ -100,25 +100,25 @@ class OWriteImagesDocumentHandler final
     public:
         OWriteImagesDocumentHandler(
             const ImageItemDescriptorList& aItems,
-            cpo::uno::Reference< css::xml::sax::XDocumentHandler > const &
+            cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > const &
                 rWriteDocumentHandler);
         ~OWriteImagesDocumentHandler();
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteImagesDocument();
 
     private:
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteImageList( const ImageItemDescriptorList* );
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteImage( const ImageItemDescriptor* );
 
         const ImageItemDescriptorList&                            m_rImageItemList;
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler >    m_xWriteDocumentHandler;
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >    m_xWriteDocumentHandler;
         OUString                                                  m_aXMLImageNS;
         OUString                                                  m_aAttributeXlinkType;
         OUString                                                  m_aAttributeValueSimple;

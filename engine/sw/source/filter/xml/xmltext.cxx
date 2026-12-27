@@ -33,9 +33,9 @@ public:
 
     SwXMLBodyContentContext_Impl( SwXMLImport& rImport );
 
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
     // The body element's text:global attribute can be ignored, because
     // we must have the correct object shell already.
@@ -49,9 +49,9 @@ SwXMLBodyContentContext_Impl::SwXMLBodyContentContext_Impl( SwXMLImport& rImport
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SwXMLBodyContentContext_Impl::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SwXMLBodyContentContext_Impl::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     return GetSwImport().GetTextImport()->CreateTextChildContext(
             GetImport(), nElement, xAttrList,

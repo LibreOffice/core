@@ -35,8 +35,8 @@ ScXMLConditionalFormatsContext::ScXMLConditionalFormatsContext( ScXMLImport& rIm
     GetScImport().GetDocument()->SetCondFormList(new ScConditionalFormatList(), GetScImport().GetTables().GetCurrentSheet());
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > ScXMLConditionalFormatsContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > ScXMLConditionalFormatsContext::createFastChildContext(
+    sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContext* pContext = nullptr;
     sax_fastparser::FastAttributeList *pAttribList =
@@ -107,8 +107,8 @@ ScXMLConditionalFormatContext::ScXMLConditionalFormatContext( ScXMLImport& rImpo
     mxFormat->SetRange(aRangeList);
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > ScXMLConditionalFormatContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > ScXMLConditionalFormatContext::createFastChildContext(
+    sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContext* pContext = nullptr;
     sax_fastparser::FastAttributeList *pAttribList =
@@ -385,8 +385,8 @@ ScXMLColorScaleFormatContext::ScXMLColorScaleFormatContext( ScXMLImport& rImport
     pFormat->AddEntry(pColorScaleFormat);
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > ScXMLColorScaleFormatContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > ScXMLColorScaleFormatContext::createFastChildContext(
+    sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContext* pContext = nullptr;
     sax_fastparser::FastAttributeList *pAttribList =
@@ -519,8 +519,8 @@ ScXMLDataBarFormatContext::ScXMLDataBarFormatContext( ScXMLImport& rImport,
     pFormat->AddEntry(pDataBarFormat);
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > ScXMLDataBarFormatContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > ScXMLDataBarFormatContext::createFastChildContext(
+    sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContext* pContext = nullptr;
     sax_fastparser::FastAttributeList *pAttribList =
@@ -610,8 +610,8 @@ ScXMLIconSetFormatContext::ScXMLIconSetFormatContext(ScXMLImport& rImport,
     mpFormatData = pIconSetFormatData;
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > ScXMLIconSetFormatContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > ScXMLIconSetFormatContext::createFastChildContext(
+    sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContext* pContext = nullptr;
     sax_fastparser::FastAttributeList *pAttribList =

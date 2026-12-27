@@ -19,12 +19,12 @@
 #ifndef INCLUDED_PACKAGE_SOURCE_ZIPAPI_BLOWFISHCONTEXT_HXX
 #define INCLUDED_PACKAGE_SOURCE_ZIPAPI_BLOWFISHCONTEXT_HXX
 
-#include <com/sun/star/xml/crypto/XCipherContext.hpp>
+#include <cpo/xml/crypto/XCipherContext.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <mutex>
 
-class BlowfishCFB8CipherContext : public cppu::WeakImplHelper< css::xml::crypto::XCipherContext >
+class BlowfishCFB8CipherContext : public cppu::WeakImplHelper< cpo::xml::crypto::XCipherContext >
 {
     std::mutex m_aMutex;
     void* m_pCipher;
@@ -39,7 +39,7 @@ public:
 
     virtual ~BlowfishCFB8CipherContext() override;
 
-    static cpo::uno::Reference< css::xml::crypto::XCipherContext >
+    static cpo::uno::Reference< cpo::xml::crypto::XCipherContext >
         Create( const cpo::uno::Sequence< sal_Int8 >& aDerivedKey, const cpo::uno::Sequence< sal_Int8 >& aInitVector, bool bEncrypt );
 
     virtual cpo::uno::Sequence< ::sal_Int8 > convertWithCipherContext( const cpo::uno::Sequence< ::sal_Int8 >& aData ) override;

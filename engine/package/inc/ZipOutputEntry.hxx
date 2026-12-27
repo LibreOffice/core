@@ -23,8 +23,8 @@
 #include <com/sun/star/io/XTempFile.hpp>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/xml/crypto/XCipherContext.hpp>
-#include <com/sun/star/xml/crypto/XDigestContext.hpp>
+#include <cpo/xml/crypto/XCipherContext.hpp>
+#include <cpo/xml/crypto/XDigestContext.hpp>
 
 #include <package/Deflater.hxx>
 #include <comphelper/threadpool.hxx>
@@ -43,8 +43,8 @@ protected:
     cpo::uno::Reference< cpo::uno::XComponentContext > m_xContext;
     cpo::uno::Reference< css::io::XOutputStream > m_xOutStream;
 
-    cpo::uno::Reference< css::xml::crypto::XCipherContext > m_xCipherContext;
-    cpo::uno::Reference< css::xml::crypto::XDigestContext > m_xDigestContext;
+    cpo::uno::Reference< cpo::xml::crypto::XCipherContext > m_xCipherContext;
+    cpo::uno::Reference< cpo::xml::crypto::XDigestContext > m_xDigestContext;
 
     CRC32               m_aCRC;
     ZipEntry            *m_pCurrentEntry;

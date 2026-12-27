@@ -125,7 +125,7 @@ void XFormsSubmissionContext::HandleAttribute( const sax_fastparser::FastAttribu
 /** will be called for each child element */
 SvXMLImportContext* XFormsSubmissionContext::HandleChild(
     sal_Int32,
-    const Reference<css::xml::sax::XFastAttributeList>& )
+    const Reference<cpo::xml::sax::XFastAttributeList>& )
 {
     assert( false && "no children supported" );
     return nullptr;

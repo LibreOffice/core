@@ -205,10 +205,10 @@
 #include <cpo/bridge/XBridge.hpp>
 #include <cpo/uno/XNamingService.hpp>
 
-#include <com/sun/star/xml/crypto/SEInitializer.hpp>
-#include <com/sun/star/xml/crypto/XSEInitializer.hpp>
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
-#include <com/sun/star/xml/crypto/XCertificateCreator.hpp>
+#include <cpo/xml/crypto/SEInitializer.hpp>
+#include <cpo/xml/crypto/XSEInitializer.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XCertificateCreator.hpp>
 #include <cpo/security/XCertificate.hpp>
 
 #include <com/sun/star/linguistic2/DictionaryList.hpp>

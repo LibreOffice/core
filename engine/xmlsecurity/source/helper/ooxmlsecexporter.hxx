@@ -19,11 +19,8 @@ namespace embed
 {
 class XStorage;
 }
-namespace xml::sax
-{
-class XDocumentHandler;
 }
-}
+namespace cpo::xml::sax { class XDocumentHandler; }
 namespace cpo::uno { class XComponentContext; }
 
 /// Writes a single OOXML digital signature.
@@ -35,7 +32,7 @@ class OOXMLSecExporter
 public:
     OOXMLSecExporter(const cpo::uno::Reference<cpo::uno::XComponentContext>& xComponentContext,
                      const cpo::uno::Reference<css::embed::XStorage>& xRootStorage,
-                     const cpo::uno::Reference<css::xml::sax::XDocumentHandler>& xDocumentHandler,
+                     const cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>& xDocumentHandler,
                      const SignatureInformation& rInformation);
     ~OOXMLSecExporter();
     void writeSignature();

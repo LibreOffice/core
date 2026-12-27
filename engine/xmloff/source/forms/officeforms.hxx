@@ -45,14 +45,14 @@ namespace xmloff
         // SvXMLImportContext overridable
         virtual void startFastElement(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList) override;
         virtual void endFastElement(sal_Int32 nElement) override;
-        virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     private:
         static void implImportBool(
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxAttributes,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxAttributes,
             OfficeFormsAttributes _eAttribute,
             const cpo::uno::Reference< css::beans::XPropertySet >& _rxProps,
             const cpo::uno::Reference< css::beans::XPropertySetInfo >& _rxPropInfo,

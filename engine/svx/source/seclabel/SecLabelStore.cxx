@@ -19,9 +19,9 @@
 #include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/util/XModifiable.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/XWriter.hpp>
+#include <cpo/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/XWriter.hpp>
 
 #include <comphelper/processfactory.hxx>
 #include <comphelper/sequenceashashmap.hxx>
@@ -73,13 +73,13 @@ void insertDomAt(comphelper::SequenceAsHashMap& rGrabBag, const OUString& rKey,
 // Serialize a DOM document back to its XML string.
 OUString domToString(const uno::Reference<cpo::xml::dom::XDocument>& xDom)
 {
-    uno::Reference<css::xml::sax::XSAXSerializable> xSer(xDom, uno::UNO_QUERY);
+    uno::Reference<cpo::xml::sax::XSAXSerializable> xSer(xDom, uno::UNO_QUERY);
     if (!xSer.is())
         return OUString();
     SvMemoryStream aStream;
     uno::Reference<io::XOutputStream> xOut(new utl::OOutputStreamWrapper(aStream));
-    uno::Reference<css::xml::sax::XWriter> xWriter(
-        css::xml::sax::Writer::create(comphelper::getProcessComponentContext()));
+    uno::Reference<cpo::xml::sax::XWriter> xWriter(
+        cpo::xml::sax::Writer::create(comphelper::getProcessComponentContext()));
     xWriter->setOutputStream(xOut);
     xSer->serialize(xWriter, cpo::uno::Sequence<beans::StringPair>());
     return OUString(static_cast<const char*>(aStream.GetData()),

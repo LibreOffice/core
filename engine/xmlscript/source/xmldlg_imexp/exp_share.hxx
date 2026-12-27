@@ -23,7 +23,7 @@
 #include <xmlscript/xmldlg_imexp.hxx>
 #include <xmlscript/xml_helper.hxx>
 #include <osl/diagnose.h>
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/beans/XPropertyState.hpp>
 #include <com/sun/star/awt/FontDescriptor.hpp>
@@ -70,7 +70,7 @@ struct Style
     {
     }
 
-    cpo::uno::Reference< css::xml::sax::XAttributeList > createElement();
+    cpo::uno::Reference< cpo::xml::sax::XAttributeList > createElement();
 };
 class StyleBag
 {
@@ -81,7 +81,7 @@ public:
 
     OUString getStyleId( Style const & rStyle );
 
-    void dump( cpo::uno::Reference< css::xml::sax::XExtendedDocumentHandler >
+    void dump( cpo::uno::Reference< cpo::xml::sax::XExtendedDocumentHandler >
                const & xOut );
 };
 

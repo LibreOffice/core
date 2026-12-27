@@ -18,7 +18,7 @@
  */
 
 #include <MetaExportComponent.hxx>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/Exception.hpp>

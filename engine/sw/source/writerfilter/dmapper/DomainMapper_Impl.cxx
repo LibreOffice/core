@@ -21,7 +21,7 @@
 #include <com/sun/star/document/XDocumentPropertiesSupplier.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/document/XDocumentProperties.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <ooxml/resourceids.hxx>
 #include "DomainMapper_Impl.hxx"
 #include "ConversionHelper.hxx"
@@ -10637,7 +10637,7 @@ void DomainMapper_Impl::substream(Id rName,
     {
         ref->resolve(m_rDMapper);
     }
-    catch (css::xml::sax::SAXException const&)
+    catch (cpo::xml::sax::SAXException const&)
     {
         m_bSaxError = true;
         UnwindSubstream(nTableManagerDepth, nStreamStateDepth, nTextAppendDepth, nRedlineDepth);

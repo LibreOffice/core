@@ -21,7 +21,7 @@
 
 #include <sal/types.h>
 
-namespace com::sun::star::xml::crypto
+namespace cpo::xml::crypto
 {
 class XUriBinding;
 }
@@ -33,7 +33,7 @@ template <typename> class Reference;
 int xmlEnableStreamInputCallbacks();
 void xmlDisableStreamInputCallbacks();
 int xmlRegisterStreamInputCallbacks(
-    cpo::uno::Reference<css::xml::crypto::XUriBinding> const& aUriBinding);
+    cpo::uno::Reference<cpo::xml::crypto::XUriBinding> const& aUriBinding);
 int xmlUnregisterStreamInputCallbacks();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

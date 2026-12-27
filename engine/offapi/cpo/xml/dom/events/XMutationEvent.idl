@@ -37,6 +37,7 @@ interface XMutationEvent : XEvent {
                            [in] string attrNameArg,
                            [in] AttrChangeType attrChangeArg);
 };
+
 }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

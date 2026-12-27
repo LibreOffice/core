@@ -21,10 +21,10 @@
 
 #include "storagestream.hxx"
 
-#include <com/sun/star/xml/sax/XParser.hpp>
+#include <cpo/xml/sax/XParser.hpp>
 #include <com/sun/star/embed/XStorage.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <comphelper/attributelist.hxx>
 #include <rtl/ref.hxx>
 #include <stack>
@@ -57,7 +57,7 @@ namespace dbaccess
         StorageXMLOutputStream& operator=( const StorageXMLOutputStream& ) = delete;
 
     private:
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler > mxHandler;
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > mxHandler;
         std::stack< OUString > maElements;
         ::rtl::Reference<comphelper::AttributeList> mxAttributes;
     };
@@ -73,14 +73,14 @@ namespace dbaccess
         ~StorageXMLInputStream();
 
         void    import(
-                    const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& i_rHandler
+                    const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& i_rHandler
                 );
 
         StorageXMLInputStream( const StorageXMLInputStream& ) = delete;
         StorageXMLInputStream& operator=( const StorageXMLInputStream& ) = delete;
 
     private:
-        cpo::uno::Reference< css::xml::sax::XParser >     m_xParser;
+        cpo::uno::Reference< cpo::xml::sax::XParser >     m_xParser;
         cpo::uno::Reference< css::io::XInputStream >      m_xInputStream;
     };
 

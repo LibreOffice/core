@@ -31,7 +31,7 @@
 using ::com::sun::star::beans::XPropertySet;
 using ::com::sun::star::beans::XMultiPropertySet;
 using ::cpo::uno::Reference;
-using ::com::sun::star::xml::sax::XFastAttributeList;
+using ::cpo::xml::sax::XFastAttributeList;
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;

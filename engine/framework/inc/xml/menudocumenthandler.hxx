@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <com/sun/star/container/XIndexContainer.hpp>
 #include <com/sun/star/lang/XSingleComponentFactory.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
@@ -32,7 +32,7 @@
 
 namespace framework{
 
-class ReadMenuDocumentHandlerBase : public ::cppu::WeakImplHelper< css::xml::sax::XDocumentHandler >
+class ReadMenuDocumentHandlerBase : public ::cppu::WeakImplHelper< cpo::xml::sax::XDocumentHandler >
 {
     public:
         ReadMenuDocumentHandlerBase();
@@ -45,7 +45,7 @@ class ReadMenuDocumentHandlerBase : public ::cppu::WeakImplHelper< css::xml::sax
 
         virtual void startElement(
             const OUString& aName,
-            const cpo::uno::Reference< css::xml::sax::XAttributeList > &xAttribs) override = 0;
+            const cpo::uno::Reference< cpo::xml::sax::XAttributeList > &xAttribs) override = 0;
 
         virtual void endElement(const OUString& aName) override = 0;
 
@@ -57,13 +57,13 @@ class ReadMenuDocumentHandlerBase : public ::cppu::WeakImplHelper< css::xml::sax
                                                     const OUString& aData) override;
 
         virtual void setDocumentLocator(
-            const cpo::uno::Reference< css::xml::sax::XLocator > &xLocator) override;
+            const cpo::uno::Reference< cpo::xml::sax::XLocator > &xLocator) override;
 
     protected:
         OUString getErrorLineString();
 
-        cpo::uno::Reference< css::xml::sax::XLocator > m_xLocator;
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler> m_xReader;
+        cpo::uno::Reference< cpo::xml::sax::XLocator > m_xLocator;
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler> m_xReader;
         void initPropertyCommon( cpo::uno::Sequence< css::beans::PropertyValue > &rProps,
                                  const OUString &rCommandURL, const OUString &rHelpId,
                                  const OUString &rLabel, sal_Int16 nItemStyleBits );
@@ -90,7 +90,7 @@ class OReadMenuDocumentHandler final : public ReadMenuDocumentHandlerBase
 
         virtual void startElement(
             const OUString& aName,
-            const cpo::uno::Reference< css::xml::sax::XAttributeList > &xAttribs) override;
+            const cpo::uno::Reference< cpo::xml::sax::XAttributeList > &xAttribs) override;
 
         virtual void endElement(const OUString& aName) override;
 
@@ -119,7 +119,7 @@ class OReadMenuBarHandler final : public ReadMenuDocumentHandlerBase
 
         virtual void startElement(
             const OUString& aName,
-            const cpo::uno::Reference< css::xml::sax::XAttributeList > &xAttribs) override;
+            const cpo::uno::Reference< cpo::xml::sax::XAttributeList > &xAttribs) override;
 
         virtual void endElement(const OUString& aName) override;
 
@@ -146,7 +146,7 @@ class OReadMenuHandler final : public ReadMenuDocumentHandlerBase
 
         virtual void startElement(
             const OUString& aName,
-            const cpo::uno::Reference< css::xml::sax::XAttributeList > &xAttribs) override;
+            const cpo::uno::Reference< cpo::xml::sax::XAttributeList > &xAttribs) override;
 
         virtual void endElement(const OUString& aName) override;
 
@@ -174,7 +174,7 @@ class OReadMenuPopupHandler final : public ReadMenuDocumentHandlerBase
         virtual void startElement(
             const OUString& aName,
             const cpo::uno::Reference<
-                css::xml::sax::XAttributeList > &xAttribs) override;
+                cpo::xml::sax::XAttributeList > &xAttribs) override;
 
         virtual void endElement(const OUString& aName) override;
 
@@ -196,15 +196,15 @@ class OWriteMenuDocumentHandler final
     public:
         OWriteMenuDocumentHandler(
             const cpo::uno::Reference< css::container::XIndexAccess >& rMenuBarContainer,
-            const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& rDocumentHandler,
+            const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& rDocumentHandler,
             bool bIsMenuBar );
         ~OWriteMenuDocumentHandler();
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteMenuDocument();
     private:
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteMenu( const cpo::uno::Reference< css::container::XIndexAccess >& rSubMenuContainer );
 
@@ -212,7 +212,7 @@ class OWriteMenuDocumentHandler final
         void WriteMenuSeparator();
 
         cpo::uno::Reference< css::container::XIndexAccess > m_xMenuBarContainer;
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler > m_xWriteDocumentHandler;
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > m_xWriteDocumentHandler;
         rtl::Reference< ::comphelper::AttributeList > m_xEmptyList;
         bool m_bIsMenuBar;
 };

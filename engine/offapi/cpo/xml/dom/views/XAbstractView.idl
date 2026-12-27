@@ -24,6 +24,7 @@ interface XDocumentView;
 interface XAbstractView : cpo::uno::XInterface{
    XDocumentView getDocument();
 };
+
 }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -23,7 +23,7 @@
 #include "SvXMLAutoCorrectTokenHandler.hxx"
 
 using namespace css;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 using namespace ::cpo;
 
 SvXMLAutoCorrectImport::SvXMLAutoCorrectImport(
@@ -72,7 +72,7 @@ SvXMLWordListContext::~SvXMLWordListContext()
 
 SvXMLWordContext::SvXMLWordContext(
    SvXMLAutoCorrectImport& rImport,
-   const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) :
+   const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) :
    SvXMLImportContext ( rImport )
 {
     OUString sWrong, sRight;
@@ -144,7 +144,7 @@ SvXMLExceptionListContext::~SvXMLExceptionListContext()
 
 SvXMLExceptionContext::SvXMLExceptionContext(
    SvXMLExceptionListImport& rImport,
-   const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) :
+   const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) :
    SvXMLImportContext ( rImport )
 {
     OUString sWord;

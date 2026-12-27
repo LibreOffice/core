@@ -43,9 +43,9 @@
 #include <cpo/uri/XVndSunStarScriptUrl.hpp>
 #include <com/sun/star/util/MeasureUnit.hpp>
 #include <com/sun/star/util/XCloneable.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <comphelper/base64.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/servicehelper.hxx>

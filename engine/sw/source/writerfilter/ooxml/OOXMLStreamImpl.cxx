@@ -370,7 +370,7 @@ uno::Reference<cpo::uno::XComponentContext> OOXMLStreamImpl::getContext()
     return mxContext;
 }
 
-uno::Reference <css::xml::sax::XFastTokenHandler> OOXMLStreamImpl::getFastTokenHandler()
+uno::Reference <cpo::xml::sax::XFastTokenHandler> OOXMLStreamImpl::getFastTokenHandler()
 {
     if (! mxFastTokenHandler.is())
         mxFastTokenHandler.set(new oox::core::FastTokenHandler);

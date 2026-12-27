@@ -125,11 +125,11 @@ interface XXMLDocumentWrapper : cpo::uno::XInterface
      * @param endNode                 the end point where to stop generating
      */
     void generateSAXEvents(
-        [in] com::sun::star::xml::sax::XDocumentHandler handler,
-        [in] com::sun::star::xml::sax::XDocumentHandler saxEventKeeperHandler,
+        [in] cpo::xml::sax::XDocumentHandler handler,
+        [in] cpo::xml::sax::XDocumentHandler saxEventKeeperHandler,
         [in] XXMLElementWrapper startNode,
         [in] XXMLElementWrapper endNode)
-        raises(  com::sun::star::xml::sax::SAXException );
+        raises(  cpo::xml::sax::SAXException );
 
     /**
      * Converts the whole DOM tree into a SAX event stream.
@@ -137,8 +137,8 @@ interface XXMLDocumentWrapper : cpo::uno::XInterface
      * @param handler   the document handler which will receive the SAX event
      *                  stream
      */
-    void getTree([in] com::sun::star::xml::sax::XDocumentHandler handler)
-        raises(  com::sun::star::xml::sax::SAXException );
+    void getTree([in] cpo::xml::sax::XDocumentHandler handler)
+        raises(  cpo::xml::sax::SAXException );
 
     /**
      * Rebuild the ID attribute in the branch starting from the particular

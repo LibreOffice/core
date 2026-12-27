@@ -619,7 +619,7 @@ sw/source/uibase/sidebar/CommentsPanel.hxx:161
 sw/source/uibase/sidebar/ThemePanel.hxx:41
     sw::sidebar::ThemePanel mxListBoxFonts std::unique_ptr<weld::TreeView>
 sw/source/writerfilter/ooxml/OOXMLStreamImpl.hxx:41
-    writerfilter::ooxml::OOXMLStreamImpl mxFastParser cpo::uno::Reference<css::xml::sax::XFastParser>
+    writerfilter::ooxml::OOXMLStreamImpl mxFastParser cpo::uno::Reference<cpo::xml::sax::XFastParser>
 toolkit/source/awt/stylesettings.cxx:74
     toolkit::(anonymous namespace)::StyleMethodGuard m_aGuard SolarMutexGuard
 unoidl/source/unoidlprovider.cxx:668

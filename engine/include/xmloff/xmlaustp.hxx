@@ -42,7 +42,7 @@ namespace cpo::uno {
 
 namespace cpo::uno { template <typename > class Reference; }
 
-namespace com::sun::star::xml::sax { class XDocumentHandler; }
+namespace cpo::xml::sax { class XDocumentHandler; }
 namespace xmloff { struct AutoStyleEntry; }
 namespace rtl { template <class reference_type> class Reference; }
 
@@ -66,7 +66,7 @@ protected:
 
 // this method is executed after Properties Export, so you can e.g. export a map or so on
     virtual void exportStyleContent(
-            const cpo::uno::Reference< css::xml::sax::XDocumentHandler > & rHandler,
+            const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > & rHandler,
             XmlStyleFamily nFamily,
             const ::std::vector< XMLPropertyState >& rProperties,
             const SvXMLExportPropertyMapper& rPropExp,

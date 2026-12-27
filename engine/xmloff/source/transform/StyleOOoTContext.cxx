@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <sax/tools/converter.hxx>
 
@@ -43,7 +43,7 @@
 
 using namespace ::xmloff::token;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 const sal_uInt16 MAX_PROP_TYPES = 4;
 #define ENTRY4(a,b,c,d) \
@@ -139,7 +139,7 @@ namespace {
 
 class XMLTypedPropertiesOOoTContext_Impl : public XMLPersElemContentTContext
 {
-    cpo::uno::Reference< css::xml::sax::XAttributeList > m_xAttrList;
+    cpo::uno::Reference< cpo::xml::sax::XAttributeList > m_xAttrList;
 
 public:
     XMLTypedPropertiesOOoTContext_Impl( XMLTransformerBase& rTransformer,
@@ -151,7 +151,7 @@ public:
     void AddAttribute( sal_uInt16 nPrefix, XMLTokenEnum eToken,
                        const OUString &sValue );
 
-    virtual void StartElement( const cpo::uno::Reference< css::xml::sax::XAttributeList >& rAttrList ) override;
+    virtual void StartElement( const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& rAttrList ) override;
 
     virtual void Export() override;
 };
@@ -234,7 +234,7 @@ public:
             const OUString& rQName,
             const Reference< XAttributeList >& rAttrList ) override;
 
-    virtual void StartElement( const cpo::uno::Reference< css::xml::sax::XAttributeList >& rAttrList ) override;
+    virtual void StartElement( const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& rAttrList ) override;
 
     virtual void EndElement() override;
 

@@ -25,7 +25,7 @@
 #include <xmloff/XMLTextMasterStylesContext.hxx>
 
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 using ::xmloff::token::XML_MASTER_PAGE;
 

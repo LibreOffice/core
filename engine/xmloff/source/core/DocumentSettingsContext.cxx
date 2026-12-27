@@ -149,7 +149,7 @@ class XMLConfigItemContext : public SvXMLImportContext
 
 public:
     XMLConfigItemContext(SvXMLImport& rImport,
-                                    const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList,
+                                    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList,
                                     cpo::uno::Any& rAny,
                                     OUString aItemName,
                                     XMLConfigBaseContext* pBaseContext);
@@ -168,8 +168,8 @@ public:
                                     cpo::uno::Any& rAny,
                                     XMLConfigBaseContext* pBaseContext);
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     virtual void endFastElement(sal_Int32 nElement) override;
 };
@@ -181,8 +181,8 @@ public:
                                     cpo::uno::Any& rAny,
                                     XMLConfigBaseContext* pBaseContext);
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     virtual void endFastElement(sal_Int32 nElement) override;
 };
@@ -198,8 +198,8 @@ public:
                                     OUString aConfigItemName,
                                     XMLConfigBaseContext* pBaseContext);
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     virtual void endFastElement(sal_Int32 nElement) override;
 };
@@ -242,9 +242,9 @@ XMLDocumentSettingsContext::~XMLDocumentSettingsContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler >  XMLDocumentSettingsContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >  XMLDocumentSettingsContext::createFastChildContext(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContext *pContext = nullptr;
     OUString sName;
@@ -368,9 +368,9 @@ XMLConfigItemSetContext::XMLConfigItemSetContext(SvXMLImport& rImport,
     // here are no attributes
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLConfigItemSetContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLConfigItemSetContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     return CreateSettingsContext(GetImport(), nElement, xAttrList, maProp, this);
 }
@@ -383,7 +383,7 @@ void XMLConfigItemSetContext::endFastElement(sal_Int32 )
 }
 
 XMLConfigItemContext::XMLConfigItemContext(SvXMLImport& rImport,
-                                    const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList,
+                                    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList,
                                     cpo::uno::Any& rTempAny,
                                     OUString aTempItemName,
                                     XMLConfigBaseContext* pTempBaseContext)
@@ -536,9 +536,9 @@ XMLConfigItemMapNamedContext::XMLConfigItemMapNamedContext(SvXMLImport& rImport,
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLConfigItemMapNamedContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLConfigItemMapNamedContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     return CreateSettingsContext(GetImport(), nElement, xAttrList, maProp, this);
 }
@@ -564,9 +564,9 @@ XMLConfigItemMapIndexedContext::XMLConfigItemMapIndexedContext(SvXMLImport& rImp
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLConfigItemMapIndexedContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLConfigItemMapIndexedContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     return CreateSettingsContext(GetImport(), nElement, xAttrList, maProp, this);
 }

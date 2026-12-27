@@ -64,10 +64,10 @@ namespace com::sun::star::lang { class XEventListener; }
 namespace cpo::task { class XStatusIndicator; }
 namespace cpo::uno { class XComponentContext; }
 namespace com::sun::star::util { class XNumberFormatsSupplier; }
-namespace com::sun::star::xml::sax { class XAttributeList; }
-namespace com::sun::star::xml::sax { class XDocumentHandler; }
-namespace com::sun::star::xml::sax { class XExtendedDocumentHandler; }
-namespace com::sun::star::xml::sax { class XLocator; }
+namespace cpo::xml::sax { class XAttributeList; }
+namespace cpo::xml::sax { class XDocumentHandler; }
+namespace cpo::xml::sax { class XExtendedDocumentHandler; }
+namespace cpo::xml::sax { class XLocator; }
 
 class SvXMLNamespaceMap;
 class SvXMLExport_Impl;
@@ -124,8 +124,8 @@ class XMLOFF_DLLPUBLIC SvXMLExport : public cppu::WeakImplHelper<
     OUString m_implementationName;
 
     cpo::uno::Reference< css::frame::XModel > mxModel;
-    cpo::uno::Reference< css::xml::sax::XDocumentHandler >            mxHandler;      // the handlers
-    cpo::uno::Reference< css::xml::sax::XExtendedDocumentHandler >    mxExtHandler;
+    cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >            mxHandler;      // the handlers
+    cpo::uno::Reference< cpo::xml::sax::XExtendedDocumentHandler >    mxExtHandler;
     cpo::uno::Reference< css::util::XNumberFormatsSupplier > mxNumberFormatsSupplier;
     cpo::uno::Reference< css::document::XGraphicStorageHandler > mxGraphicStorageHandler;
     cpo::uno::Reference< css::document::XEmbeddedObjectResolver > mxEmbeddedResolver;
@@ -273,7 +273,7 @@ protected:
     }
     void SetGraphicStorageHandler(cpo::uno::Reference<css::document::XGraphicStorageHandler> const & rxGraphicStorageHandler);
 
-    void SetDocHandler( const cpo::uno::Reference< css::xml::sax::XDocumentHandler > &rHandler );
+    void SetDocHandler( const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > &rHandler );
 
     void ExportThemeElement(std::shared_ptr<model::Theme> const& pTheme);
 
@@ -292,13 +292,13 @@ public:
         OUString implementationName,
         OUString fileName,
         sal_Int16 const eDefaultMeasureUnit /*css::util::MeasureUnit*/,
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler > & rHandler);
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > & rHandler);
 
     SvXMLExport(
         const cpo::uno::Reference< cpo::uno::XComponentContext >& xContext,
         OUString implementationName,
         OUString fileName,
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler > & rHandler,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > & rHandler,
         const cpo::uno::Reference< css::frame::XModel > &,
         FieldUnit const eDefaultFieldUnit,
         SvXMLExportFlags nExportFlag );
@@ -395,15 +395,15 @@ public:
 
     // add several attributes to the common attribute list
     void AddAttributeList( const cpo::uno::Reference<
-                                  css::xml::sax::XAttributeList >& xAttrList );
+                                  cpo::xml::sax::XAttributeList >& xAttrList );
 
     // Get common attribute list as implementation or interface.
     comphelper::AttributeList &GetAttrList() { return *mxAttrList; }
-    cpo::uno::Reference< css::xml::sax::XAttributeList > GetXAttrList() const { return mxAttrList; }
+    cpo::uno::Reference< cpo::xml::sax::XAttributeList > GetXAttrList() const { return mxAttrList; }
 
     // Get document handler. This methods are not const, because the
     // reference allows modifications through the handler.
-    const cpo::uno::Reference< css::xml::sax::XDocumentHandler > & GetDocHandler() const { return mxHandler; }
+    const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > & GetDocHandler() const { return mxHandler; }
 
     // Get original URL.
     const OUString& GetOrigFileName() const { return msOrigFileName; }
@@ -531,7 +531,7 @@ public:
         /// original exception message (if applicable)
         const OUString& rExceptionMessage,
         /// error location (if applicable)
-        const cpo::uno::Reference<css::xml::sax::XLocator> & rLocator );
+        const cpo::uno::Reference<cpo::xml::sax::XLocator> & rLocator );
 
     void SetError(
         sal_Int32 nId,

@@ -26,7 +26,7 @@
 #include <xmloff/xmltoken.hxx>
 #include <xmloff/xmlimp.hxx>
 
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <cppuhelper/exc_hlp.hxx>
 #include <sal/log.hxx>
 
@@ -49,7 +49,7 @@ class XSecParser::Context
         virtual ~Context() = default;
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& /*xAttrs*/)
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& /*xAttrs*/)
         {
         }
 
@@ -81,7 +81,7 @@ class XSecParser::UnknownContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             m_rParser.HandleIdAttr(xAttrs);
         }
@@ -121,7 +121,7 @@ class XSecParser::ReferencedContextImpl
         {
         }
 
-        OUString CheckIdAttrReferenced(cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs)
+        OUString CheckIdAttrReferenced(cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs)
         {
             OUString const id(m_rParser.HandleIdAttr(xAttrs));
             if (!id.isEmpty() && m_rParser.m_pXSecController->haveReferenceForId(id))
@@ -383,7 +383,7 @@ class XSecParser::DsKeyInfoContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             OUString const id{m_rParser.HandleIdAttr(xAttrs)};
             if (!id.isEmpty() && m_rParser.m_pXSecController->haveReferenceForId(id))
@@ -426,7 +426,7 @@ class XSecParser::DsSignatureValueContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             m_rParser.HandleIdAttr(xAttrs);
         }
@@ -458,7 +458,7 @@ class XSecParser::DsDigestValueContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& /*xAttrs*/) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& /*xAttrs*/) override
         {
             m_rValue.clear();
         }
@@ -485,7 +485,7 @@ class XSecParser::DsDigestMethodContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             OUString ouAlgorithm = xAttrs->getValueByName(u"Algorithm"_ustr);
 
@@ -498,11 +498,11 @@ class XSecParser::DsDigestMethodContext
                          && ouAlgorithm != ALGO_XMLDSIGSHA512,
                          "xmlsecurity.helper", "Algorithm neither SHA1, SHA256 nor SHA512");
             if (ouAlgorithm == ALGO_XMLDSIGSHA1)
-                m_rReferenceDigestID = css::xml::crypto::DigestID::SHA1;
+                m_rReferenceDigestID = cpo::xml::crypto::DigestID::SHA1;
             else if (ouAlgorithm == ALGO_XMLDSIGSHA256)
-                m_rReferenceDigestID = css::xml::crypto::DigestID::SHA256;
+                m_rReferenceDigestID = cpo::xml::crypto::DigestID::SHA256;
             else if (ouAlgorithm == ALGO_XMLDSIGSHA512)
-                m_rReferenceDigestID = css::xml::crypto::DigestID::SHA512;
+                m_rReferenceDigestID = cpo::xml::crypto::DigestID::SHA512;
             else
                 m_rReferenceDigestID = 0;
         }
@@ -524,7 +524,7 @@ class XSecParser::DsTransformContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             OUString ouAlgorithm = xAttrs->getValueByName(u"Algorithm"_ustr);
 
@@ -574,8 +574,8 @@ class XSecParser::DsReferenceContext
         OUString m_DigestValue;
         bool m_IsC14N = false;
         // Relevant for ODF. The digest algorithm selected by the DigestMethod
-        // element's Algorithm attribute. @see css::xml::crypto::DigestID.
-        sal_Int32 m_nReferenceDigestID = css::xml::crypto::DigestID::SHA1;
+        // element's Algorithm attribute. @see cpo::xml::crypto::DigestID.
+        sal_Int32 m_nReferenceDigestID = cpo::xml::crypto::DigestID::SHA1;
 
     public:
         DsReferenceContext(XSecParser& rParser,
@@ -585,7 +585,7 @@ class XSecParser::DsReferenceContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             m_rParser.HandleIdAttr(xAttrs);
 
@@ -653,7 +653,7 @@ class XSecParser::DsSignatureMethodContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             OUString ouAlgorithm = xAttrs->getValueByName(u"Algorithm"_ustr);
             if (ouAlgorithm == ALGO_ECDSASHA1 || ouAlgorithm == ALGO_ECDSASHA256
@@ -675,7 +675,7 @@ class XSecParser::DsSignedInfoContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             m_rParser.HandleIdAttr(xAttrs);
         }
@@ -716,7 +716,7 @@ class XSecParser::XadesEncapsulatedX509CertificateContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             m_rParser.HandleIdAttr(xAttrs);
         }
@@ -743,7 +743,7 @@ class XSecParser::XadesCertificateValuesContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             m_rParser.HandleIdAttr(xAttrs);
         }
@@ -772,7 +772,7 @@ class XSecParser::XadesUnsignedSignaturePropertiesContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             m_rParser.HandleIdAttr(xAttrs);
         }
@@ -815,7 +815,7 @@ class XSecParser::XadesUnsignedPropertiesContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             m_rParser.HandleIdAttr(xAttrs);
         }
@@ -1000,7 +1000,7 @@ class XSecParser::XadesCertContext
         /// ETSI EN 319 132-1 V1.3 says SigningCertificate and SigningCertificateV2
         /// are mutually exclusive so just handle both in simplest way.
         bool const m_isV2;
-        sal_Int32 m_nReferenceDigestID = css::xml::crypto::DigestID::SHA1;
+        sal_Int32 m_nReferenceDigestID = cpo::xml::crypto::DigestID::SHA1;
         OUString m_CertDigest;
         OUString m_X509IssuerName;
         OUString m_X509SerialNumber;
@@ -1118,7 +1118,7 @@ class XSecParser::XadesSignedSignaturePropertiesContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             CheckIdAttrReferenced(xAttrs);
         }
@@ -1160,7 +1160,7 @@ class XSecParser::XadesSignedPropertiesContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             CheckIdAttrReferenced(xAttrs);
         }
@@ -1191,7 +1191,7 @@ class XSecParser::XadesQualifyingPropertiesContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             CheckIdAttrReferenced(xAttrs);
         }
@@ -1272,7 +1272,7 @@ class XSecParser::DsSignaturePropertyContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             m_Id = CheckIdAttrReferenced(xAttrs);
         }
@@ -1330,7 +1330,7 @@ class XSecParser::DsSignaturePropertiesContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             CheckIdAttrReferenced(xAttrs);
         }
@@ -1359,7 +1359,7 @@ class XSecParser::DsObjectContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             CheckIdAttrReferenced(xAttrs);
         }
@@ -1392,7 +1392,7 @@ class XSecParser::DsSignatureContext
         }
 
         virtual void StartElement(
-            cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs) override
+            cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs) override
         {
             OUString const ouIdAttr(m_rParser.HandleIdAttr(xAttrs));
             m_rParser.m_rXMLSignatureHelper.StartVerifySignatureElement();
@@ -1473,7 +1473,7 @@ XSecParser::XSecParser(XMLSignatureHelper& rXMLSignatureHelper,
                          GetXMLToken(XML_N_LO_EXT), XML_NAMESPACE_LO_EXT);
 }
 
-OUString XSecParser::HandleIdAttr(cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs)
+OUString XSecParser::HandleIdAttr(cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs)
 {
     OUString ouIdAttr = getIdAttr(xAttrs);
     if (!ouIdAttr.isEmpty())
@@ -1483,7 +1483,7 @@ OUString XSecParser::HandleIdAttr(cpo::uno::Reference<css::xml::sax::XAttributeL
     return ouIdAttr;
 }
 
-OUString XSecParser::getIdAttr(const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttribs )
+OUString XSecParser::getIdAttr(const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttribs )
 {
     OUString ouIdAttr = xAttribs->getValueByName(u"id"_ustr);
 
@@ -1516,7 +1516,7 @@ void XSecParser::endDocument(  )
 
 void XSecParser::startElement(
     const OUString& rName,
-    const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttribs )
+    const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttribs )
 {
     assert(m_pNamespaceMap);
     std::optional<SvXMLNamespaceMap> pRewindMap(
@@ -1532,7 +1532,7 @@ void XSecParser::startElement(
         if ((nPrefix != XML_NAMESPACE_DSIG && nPrefix != XML_NAMESPACE_DSIG_OOO)
             || localName != "document-signatures")
         {
-            throw css::xml::sax::SAXException(
+            throw cpo::xml::sax::SAXException(
                 u"xmlsecurity: unexpected root element"_ustr, nullptr,
                 cpo::uno::Any());
         }
@@ -1560,13 +1560,13 @@ void XSecParser::startElement(
     catch (cpo::uno::Exception& )
     {//getCaughtException MUST be the first line in the catch block
         cpo::uno::Any exc =  cppu::getCaughtException();
-        throw css::xml::sax::SAXException(
+        throw cpo::xml::sax::SAXException(
             u"xmlsecurity: Exception in XSecParser::startElement"_ustr,
             nullptr, exc);
     }
     catch (...)
     {
-        throw css::xml::sax::SAXException(
+        throw cpo::xml::sax::SAXException(
             u"xmlsecurity: unexpected exception in XSecParser::startElement"_ustr, nullptr,
             cpo::uno::Any());
     }
@@ -1588,13 +1588,13 @@ void XSecParser::endElement(const OUString& rName)
     catch (cpo::uno::Exception& )
     {//getCaughtException MUST be the first line in the catch block
         cpo::uno::Any exc =  cppu::getCaughtException();
-        throw css::xml::sax::SAXException(
+        throw cpo::xml::sax::SAXException(
             u"xmlsecurity: Exception in XSecParser::endElement"_ustr,
             nullptr, exc);
     }
     catch (...)
     {
-        throw css::xml::sax::SAXException(
+        throw cpo::xml::sax::SAXException(
             u"xmlsecurity: unexpected exception in XSecParser::endElement"_ustr, nullptr,
             cpo::uno::Any());
     }
@@ -1633,7 +1633,7 @@ void XSecParser::processingInstruction( const OUString& aTarget, const OUString&
     }
 }
 
-void XSecParser::setDocumentLocator( const cpo::uno::Reference< css::xml::sax::XLocator >& xLocator )
+void XSecParser::setDocumentLocator( const cpo::uno::Reference< cpo::xml::sax::XLocator >& xLocator )
 {
     if (m_xNextHandler.is())
     {

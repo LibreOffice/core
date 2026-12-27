@@ -55,13 +55,13 @@ public:
     XMLFootnoteConfigurationImportContext(
         SvXMLImport& rImport,
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList> & xAttrList);
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList> & xAttrList);
 
     virtual ~XMLFootnoteConfigurationImportContext() override;
 
     /// for footnotes, also parse begin and end notices
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     /// set configuration at document; calls ProcessSettings
     /* Move code from <CreateAndInsertLate(..)> to <Finish(..)>, because

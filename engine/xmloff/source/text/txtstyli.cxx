@@ -58,7 +58,7 @@
 using namespace ::com::sun::star;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::style;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::lang;
@@ -147,9 +147,9 @@ XMLTextStyleContext::XMLTextStyleContext( SvXMLImport& rImport,
 XMLTextStyleContext::~XMLTextStyleContext()
 {}
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLTextStyleContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLTextStyleContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     if( IsTokenInNamespace(nElement, XML_NAMESPACE_STYLE) )
     {

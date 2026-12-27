@@ -20,7 +20,7 @@
 #ifndef INCLUDED_SAX_FASTPARSER_HXX
 #define INCLUDED_SAX_FASTPARSER_HXX
 
-#include <com/sun/star/xml/sax/XFastParser.hpp>
+#include <cpo/xml/sax/XFastParser.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/lang/XInitialization.hpp>
@@ -37,7 +37,7 @@ class FastSaxParserImpl;
 class SAX_DLLPUBLIC FastSaxParser final
     : public ::cppu::WeakImplHelper<
                 css::lang::XInitialization,
-                css::xml::sax::XFastParser,
+                cpo::xml::sax::XFastParser,
                 css::lang::XServiceInfo >
 {
     std::unique_ptr<FastSaxParserImpl> mpImpl;
@@ -50,15 +50,15 @@ public:
     virtual void initialize(cpo::uno::Sequence<cpo::uno::Any> const& rArguments) override;
 
     // XFastParser
-    virtual void parseStream( const css::xml::sax::InputSource& aInputSource ) override;
-    virtual void setFastDocumentHandler( const cpo::uno::Reference< css::xml::sax::XFastDocumentHandler >& Handler ) override;
-    virtual void setTokenHandler( const cpo::uno::Reference< css::xml::sax::XFastTokenHandler >& Handler ) override;
+    virtual void parseStream( const cpo::xml::sax::InputSource& aInputSource ) override;
+    virtual void setFastDocumentHandler( const cpo::uno::Reference< cpo::xml::sax::XFastDocumentHandler >& Handler ) override;
+    virtual void setTokenHandler( const cpo::uno::Reference< cpo::xml::sax::XFastTokenHandler >& Handler ) override;
     virtual void registerNamespace( const OUString& NamespaceURL, sal_Int32 NamespaceToken ) override;
     virtual OUString getNamespaceURL( const OUString& rPrefix ) override;
-    virtual void setErrorHandler( const cpo::uno::Reference< css::xml::sax::XErrorHandler >& Handler ) override;
-    virtual void setEntityResolver( const cpo::uno::Reference< css::xml::sax::XEntityResolver >& Resolver ) override;
+    virtual void setErrorHandler( const cpo::uno::Reference< cpo::xml::sax::XErrorHandler >& Handler ) override;
+    virtual void setEntityResolver( const cpo::uno::Reference< cpo::xml::sax::XEntityResolver >& Resolver ) override;
     virtual void setLocale( const css::lang::Locale& rLocale ) override;
-    virtual void setNamespaceHandler( const cpo::uno::Reference< css::xml::sax::XFastNamespaceHandler >& Handler) override;
+    virtual void setNamespaceHandler( const cpo::uno::Reference< cpo::xml::sax::XFastNamespaceHandler >& Handler) override;
     virtual void setCustomEntityNames( const ::cpo::uno::Sequence< ::css::beans::Pair<::rtl::OUString, ::rtl::OUString> >& replacements )  override;
 
     // XServiceInfo

@@ -31,7 +31,7 @@
 namespace oox::core {
 
 
-/** Wrapper implementing the com.sun.star.xml.sax.XFastTokenHandler API interface
+/** Wrapper implementing the cpo.xml.sax.XFastTokenHandler API interface
     that provides access to the tokens generated from the internal token name list.
  */
 class OOX_DLLPUBLIC FastTokenHandler final :

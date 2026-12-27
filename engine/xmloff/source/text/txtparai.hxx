@@ -26,8 +26,8 @@
 
 namespace com::sun::star {
     namespace text {  class XTextRange; }
-    namespace xml::sax { class XAttributeList; }
 }
+namespace cpo::xml::sax { class XAttributeList; }
 
 #define CONV_FROM_STAR_BATS 1
 #define CONV_FROM_STAR_MATH 2
@@ -61,12 +61,12 @@ public:
 
     XMLParaContext( SvXMLImport& rImport,
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList );
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList );
 
     virtual void endFastElement(sal_Int32 nElement) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     virtual void characters( const OUString& rChars ) override;
 
@@ -88,12 +88,12 @@ public:
 
     XMLNumberedParaContext( SvXMLImport& i_rImport,
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & i_xAttrList );
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & i_xAttrList );
 
     virtual void endFastElement(sal_Int32 nElement) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     sal_Int16 GetLevel() const { return m_Level; }
     const cpo::uno::Reference< css::container::XIndexReplace >& GetNumRules() const
@@ -121,23 +121,23 @@ public:
     XMLImpSpanContext_Impl(
             SvXMLImport& rImport,
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
             XMLHints_Impl& rHints,
             bool& rIgnLeadSpace,
             sal_uInt8 nSFConvFlags
                           );
 
-    static cpo::uno::Reference< css::xml::sax::XFastContextHandler > CreateSpanContext(
+    static cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > CreateSpanContext(
             SvXMLImport& rImport,
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
             XMLHints_Impl& rHints,
             bool& rIgnLeadSpace,
             sal_uInt8 nStarFontsConvFlags = 0
              );
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     virtual void endFastElement( sal_Int32 nElement ) override;
     virtual void characters( const OUString& rChars ) override;

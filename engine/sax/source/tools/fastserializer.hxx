@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/sax/XFastTokenHandler.hpp>
+#include <cpo/xml/sax/XFastTokenHandler.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 
 #include <sax/fastattribs.hxx>
@@ -160,7 +160,7 @@ private:
      *  to ensure correct order of ForSort methods.
      */
     CachedOutputStream maCachedOutputStream;
-    cpo::uno::Reference< css::xml::sax::XFastTokenHandler > mxFastTokenHandler;
+    cpo::uno::Reference< cpo::xml::sax::XFastTokenHandler > mxFastTokenHandler;
 
     class ForMerge : public ForMergeBase
     {

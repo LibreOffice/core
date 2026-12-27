@@ -40,13 +40,13 @@
 #include <comphelper/sequenceashashmap.hxx>
 #include <comphelper/processfactory.hxx>
 #include <oox/drawingml/themefragmenthandler.hxx>
-#include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
+#include <cpo/xml/sax/XFastSAXSerializable.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/text/XText.hpp>
 #include <com/sun/star/container/XEnumerationAccess.hpp>
 #include <unotools/streamwrap.hxx>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <cpo/xml/dom/XElement.hpp>
 #include <cpo/xml/dom/XNodeList.hpp>
 #include <comphelper/diagnose_ex.hxx>
@@ -1178,7 +1178,7 @@ const std::shared_ptr<::oox::drawingml::Theme>& DiagramHelper_oox::getOrCreateTh
             // import Theme ModelData
             rxFilter->importFragment(
                 new ThemeFragmentHandler(*rxFilter, OUString(), *mpDiagramThemePtr, *pTheme),
-                uno::Reference<css::xml::sax::XFastSAXSerializable>(xThemeDocument,
+                uno::Reference<cpo::xml::sax::XFastSAXSerializable>(xThemeDocument,
                                                                uno::UNO_QUERY_THROW));
         }
     }
@@ -1267,11 +1267,11 @@ OUString serializeDomTree(const uno::Reference<cpo::xml::dom::XDocument>& rDomTr
 {
     SvMemoryStream aStream(1024, 1024);
     rtl::Reference<utl::OStreamWrapper> pStreamWrapper = new utl::OStreamWrapper(aStream);
-    uno::Reference<css::xml::sax::XSAXSerializable> serializer(rDomTree, uno::UNO_QUERY);
-    uno::Reference<css::xml::sax::XWriter> writer
-        = css::xml::sax::Writer::create(comphelper::getProcessComponentContext());
+    uno::Reference<cpo::xml::sax::XSAXSerializable> serializer(rDomTree, uno::UNO_QUERY);
+    uno::Reference<cpo::xml::sax::XWriter> writer
+        = cpo::xml::sax::Writer::create(comphelper::getProcessComponentContext());
     writer->setOutputStream(pStreamWrapper->getOutputStream());
-    serializer->serialize(uno::Reference<css::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
+    serializer->serialize(uno::Reference<cpo::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
                           cpo::uno::Sequence<beans::StringPair>());
     return OUString(static_cast<const char*>(aStream.GetData()), aStream.TellEnd(),
                     RTL_TEXTENCODING_UTF8);

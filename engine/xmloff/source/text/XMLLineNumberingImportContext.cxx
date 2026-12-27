@@ -39,7 +39,7 @@ using namespace ::com::sun::star::style;
 using namespace ::xmloff::token;
 
 using ::com::sun::star::beans::XPropertySet;
-using ::com::sun::star::xml::sax::XFastAttributeList;
+using ::cpo::xml::sax::XFastAttributeList;
 using ::com::sun::star::text::XLineNumberingProperties;
 
 
@@ -197,9 +197,9 @@ void XMLLineNumberingImportContext::CreateAndInsert(bool)
     xLineNumbering->setPropertyValue(u"NumberingType"_ustr, Any(nNumType));
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLLineNumberingImportContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLLineNumberingImportContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
 {
     if ( nElement == XML_ELEMENT(TEXT, XML_LINENUMBERING_SEPARATOR) )
         return new XMLLineNumberingSeparatorImportContext(GetImport(), *this);

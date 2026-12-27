@@ -17,10 +17,10 @@
 #include <com/sun/star/packages/WrongPasswordException.hpp>
 #include <com/sun/star/packages/zip/ZipIOException.hpp>
 #include <cpo/task/XStatusIndicator.hpp>
-#include <com/sun/star/xml/sax/FastParser.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/FastParser.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 
 // Extra LO tools
 #include <comphelper/fileformat.h>
@@ -62,7 +62,7 @@ using namespace ::com::sun::star::document;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace com::sun::star::xml::sax;
+using namespace cpo::xml::sax;
 using namespace ::xmloff::token;
 
 // SmMLImportContext
@@ -358,7 +358,7 @@ ErrCode SmMLImportWrapper::ReadThroughComponentIS(
     // Needs a filter name but checked by caller
 
     // Prepare ParserInputSource
-    css::xml::sax::InputSource aParserInput;
+    cpo::xml::sax::InputSource aParserInput;
     aParserInput.aInputStream = xInputStream;
 
     // Prepare property list
@@ -381,8 +381,8 @@ ErrCode SmMLImportWrapper::ReadThroughComponentIS(
     // Finally, parser the stream
     try
     {
-        Reference<css::xml::sax::XFastParser> xFastParser(xFilter, UNO_QUERY);
-        Reference<css::xml::sax::XFastDocumentHandler> xFastDocHandler(xFilter, UNO_QUERY);
+        Reference<cpo::xml::sax::XFastParser> xFastParser(xFilter, UNO_QUERY);
+        Reference<cpo::xml::sax::XFastDocumentHandler> xFastDocHandler(xFilter, UNO_QUERY);
         if (xFastParser)
         {
             xFastParser->setCustomEntityNames(starmathdatabase::getCustomMathmlHtmlEntities());
@@ -390,17 +390,17 @@ ErrCode SmMLImportWrapper::ReadThroughComponentIS(
         }
         else if (xFastDocHandler)
         {
-            Reference<css::xml::sax::XFastParser> xParser
-                = css::xml::sax::FastParser::create(rxContext);
+            Reference<cpo::xml::sax::XFastParser> xParser
+                = cpo::xml::sax::FastParser::create(rxContext);
             xParser->setCustomEntityNames(starmathdatabase::getCustomMathmlHtmlEntities());
             xParser->setFastDocumentHandler(xFastDocHandler);
             xParser->parseStream(aParserInput);
         }
         else
         {
-            Reference<css::xml::sax::XDocumentHandler> xDocHandler(xFilter, UNO_QUERY);
+            Reference<cpo::xml::sax::XDocumentHandler> xDocHandler(xFilter, UNO_QUERY);
             assert(xDocHandler);
-            Reference<css::xml::sax::XParser> xParser = css::xml::sax::Parser::create(rxContext);
+            Reference<cpo::xml::sax::XParser> xParser = cpo::xml::sax::Parser::create(rxContext);
             xParser->setDocumentHandler(xDocHandler);
             xParser->parseStream(aParserInput);
         }
@@ -429,11 +429,11 @@ ErrCode SmMLImportWrapper::ReadThroughComponentIS(
             return ERRCODE_SFX_DOLOADFAILED;
         }
     }
-    catch (const css::xml::sax::SAXParseException& r)
+    catch (const cpo::xml::sax::SAXParseException& r)
     {
         // Sax parser sends wrapped exceptions, try to find the original one
-        css::xml::sax::SAXException aTmp;
-        css::xml::sax::SAXException aSaxEx = *static_cast<const css::xml::sax::SAXException*>(&r);
+        cpo::xml::sax::SAXException aTmp;
+        cpo::xml::sax::SAXException aSaxEx = *static_cast<const cpo::xml::sax::SAXException*>(&r);
         while (aSaxEx.WrappedException >>= aTmp)
             aSaxEx = aTmp;
 
@@ -450,7 +450,7 @@ ErrCode SmMLImportWrapper::ReadThroughComponentIS(
             return ERRCODE_SFX_WRONGPASSWORD;
         }
     }
-    catch (const css::xml::sax::SAXException& r)
+    catch (const cpo::xml::sax::SAXException& r)
     {
         packages::zip::ZipIOException aBrokenPackage;
         if (r.WrappedException >>= aBrokenPackage)
@@ -1182,7 +1182,7 @@ void SmMLImportContext::endFastElement(sal_Int32) { inheritStyleEnd(); }
 
 SvXMLImportContext*
 SmMLImport::CreateFastContext(sal_Int32 nElement,
-                              const uno::Reference<css::xml::sax::XFastAttributeList>& /*xAttrList*/)
+                              const uno::Reference<cpo::xml::sax::XFastAttributeList>& /*xAttrList*/)
 {
     SvXMLImportContext* pContext = nullptr;
 

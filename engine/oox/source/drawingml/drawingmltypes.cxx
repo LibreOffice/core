@@ -22,7 +22,7 @@
 #include <com/sun/star/awt/FontStrikeout.hpp>
 #include <com/sun/star/drawing/Hatch.hpp>
 #include <com/sun/star/style/CaseMap.hpp>
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
 
 #include <o3tl/string_view.hxx>
 #include <optional>
@@ -31,7 +31,7 @@
 #include <oox/token/tokens.hxx>
 
 using ::cpo::uno::Reference;
-using ::com::sun::star::xml::sax::XFastAttributeList;
+using ::cpo::xml::sax::XFastAttributeList;
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::drawing;
 using namespace ::com::sun::star::geometry;

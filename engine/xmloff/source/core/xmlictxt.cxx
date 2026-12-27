@@ -38,7 +38,7 @@ void SvXMLImportContext::endFastElement(sal_Int32 )
 {
 }
 
-// css::xml::sax::XFastContextHandler:
+// cpo::xml::sax::XFastContextHandler:
 void SvXMLImportContext::startFastElement(sal_Int32 /*nElement*/, const uno::Reference< xml::sax::XFastAttributeList > & )
 {
 }

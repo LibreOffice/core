@@ -37,8 +37,8 @@ XMLStringBufferImportContext::~XMLStringBufferImportContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLStringBufferImportContext::createFastChildContext(
-        sal_Int32 /*nElement*/, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLStringBufferImportContext::createFastChildContext(
+        sal_Int32 /*nElement*/, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     return new XMLStringBufferImportContext(GetImport(), rTextBuffer);
 }

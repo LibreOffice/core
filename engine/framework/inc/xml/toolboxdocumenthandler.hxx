@@ -21,7 +21,7 @@
 
 #include <toolboxconfiguration.hxx>
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <rtl/ustring.hxx>
 #include <rtl/ref.hxx>
@@ -35,7 +35,7 @@ namespace framework{
 // Hash code function for using in all hash maps of follow implementation.
 
 // workaround for incremental linking bugs in MSVC2015
-class SAL_DLLPUBLIC_TEMPLATE OReadToolBoxDocumentHandler_Base : public cppu::WeakImplHelper< css::xml::sax::XDocumentHandler > {};
+class SAL_DLLPUBLIC_TEMPLATE OReadToolBoxDocumentHandler_Base : public cppu::WeakImplHelper< cpo::xml::sax::XDocumentHandler > {};
 
 class OReadToolBoxDocumentHandler final : public OReadToolBoxDocumentHandler_Base
 {
@@ -71,7 +71,7 @@ class OReadToolBoxDocumentHandler final : public OReadToolBoxDocumentHandler_Bas
 
         virtual void startElement(
             const OUString& aName,
-            const cpo::uno::Reference< css::xml::sax::XAttributeList > &xAttribs) override;
+            const cpo::uno::Reference< cpo::xml::sax::XAttributeList > &xAttribs) override;
 
         virtual void endElement(const OUString& aName) override;
 
@@ -83,7 +83,7 @@ class OReadToolBoxDocumentHandler final : public OReadToolBoxDocumentHandler_Bas
                                                     const OUString& aData) override;
 
         virtual void setDocumentLocator(
-            const cpo::uno::Reference< css::xml::sax::XLocator > &xLocator) override;
+            const cpo::uno::Reference< cpo::xml::sax::XLocator > &xLocator) override;
 
     private:
         OUString getErrorLineString();
@@ -95,7 +95,7 @@ class OReadToolBoxDocumentHandler final : public OReadToolBoxDocumentHandler_Bas
         bool                                                      m_bToolBarSeparatorStartFound : 1;
         std::unordered_map<OUString, ToolBox_XML_Entry>           m_aToolBoxMap;
         cpo::uno::Reference< css::container::XIndexContainer >    m_rItemContainer;
-        cpo::uno::Reference< css::xml::sax::XLocator >            m_xLocator;
+        cpo::uno::Reference< cpo::xml::sax::XLocator >            m_xLocator;
 
         OUString                                                  m_aType;
         OUString                                                  m_aLabel;
@@ -109,31 +109,31 @@ class OWriteToolBoxDocumentHandler final
     public:
             OWriteToolBoxDocumentHandler(
                 const cpo::uno::Reference< css::container::XIndexAccess >& rItemAccess,
-                cpo::uno::Reference< css::xml::sax::XDocumentHandler > const & rDocumentHandler );
+                cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > const & rDocumentHandler );
             ~OWriteToolBoxDocumentHandler();
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteToolBoxDocument();
 
     private:
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteToolBoxItem( const OUString& aCommandURL, const OUString& aLabel, sal_Int16 nStyle, bool bVisible );
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteToolBoxSpace();
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteToolBoxBreak();
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteToolBoxSeparator();
 
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler > m_xWriteDocumentHandler;
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > m_xWriteDocumentHandler;
         rtl::Reference< ::comphelper::AttributeList >          m_xEmptyList;
         cpo::uno::Reference< css::container::XIndexAccess >    m_rItemAccess;
         OUString                                               m_aXMLToolbarNS;

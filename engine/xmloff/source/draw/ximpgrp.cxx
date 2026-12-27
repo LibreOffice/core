@@ -42,9 +42,9 @@ SdXMLGroupShapeContext::~SdXMLGroupShapeContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SdXMLGroupShapeContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SdXMLGroupShapeContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // #i68101#
     if( nElement == XML_ELEMENT(SVG, XML_TITLE) ||
@@ -72,7 +72,7 @@ cpo::uno::Reference< css::xml::sax::XFastContextHandler > SdXMLGroupShapeContext
 }
 
 void SdXMLGroupShapeContext::startFastElement (sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/)
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/)
 {
     // create new group shape and add it to rShapes, use it
     // as base for the new group import

@@ -31,7 +31,7 @@ namespace dbaxml
 using namespace cpo::uno;
     using namespace ::com::sun::star::beans;
     using namespace ::com::sun::star::container;
-    using namespace ::com::sun::star::xml::sax;
+    using namespace ::cpo::xml::sax;
     using namespace xmloff::token;
 
 
@@ -63,10 +63,10 @@ OXMLQuery::~OXMLQuery()
 
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > OXMLQuery::createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > OXMLQuery::createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > xContext = OXMLTable::createFastChildContext(nElement,xAttrList );
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > xContext = OXMLTable::createFastChildContext(nElement,xAttrList );
     if (!xContext)
     {
         switch( nElement & TOKEN_MASK )

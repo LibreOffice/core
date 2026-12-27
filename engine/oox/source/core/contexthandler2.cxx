@@ -33,7 +33,7 @@ namespace oox::core {
 
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 /** Information about a processed element. */
 struct ElementInfo
@@ -188,7 +188,7 @@ ContextHandler2::~ContextHandler2()
 {
 }
 
-// com.sun.star.xml.sax.XFastContextHandler interface -------------------------
+// cpo.xml.sax.XFastContextHandler interface -------------------------
 
 Reference< XFastContextHandler > ContextHandler2::createFastChildContext(
         sal_Int32 nElement, const Reference< XFastAttributeList >& rxAttribs )
@@ -271,7 +271,7 @@ bool ContextHandler2Helper::prepareMceContext( sal_Int32 nElement, const Attribu
                 OUString str = rAttribs.getStringDefaulted( MCE_TOKEN( Ignorable ));
                 if( !str.isEmpty() )
                 {
-                    // Sequence< css::xml::FastAttribute > attrs = rAttribs.getFastAttributeList()->getFastAttributes();
+                    // Sequence< cpo::xml::FastAttribute > attrs = rAttribs.getFastAttributeList()->getFastAttributes();
                     // printf("MCE: %s\n", OUStringToOString( str, RTL_TEXTENCODING_UTF8 ).getStr() );
                     // TODO: Check & Get the namespaces in "Ignorable"
                     // printf("NS: %d : %s\n", attrs.getLength(), OUStringToOString( str, RTL_TEXTENCODING_UTF8 ).getStr() );

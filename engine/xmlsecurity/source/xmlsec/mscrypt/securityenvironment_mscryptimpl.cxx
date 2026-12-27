@@ -56,7 +56,7 @@ using namespace ::com::sun::star;
 using namespace ::com::sun::star::lang ;
 using namespace ::cpo;
 
-using ::com::sun::star::xml::crypto::XSecurityEnvironment ;
+using ::cpo::xml::crypto::XSecurityEnvironment ;
 using ::cpo::security::XCertificate ;
 
 static rtl::Reference<X509Certificate_MSCryptImpl> MswcryCertContextToXCert( PCCERT_CONTEXT cert ) ;
@@ -162,7 +162,7 @@ SecurityEnvironment_MSCryptImpl::~SecurityEnvironment_MSCryptImpl() {
 
 /* XServiceInfo */
 OUString SecurityEnvironment_MSCryptImpl::getImplementationName() {
-    return u"com.sun.star.xml.crypto.SecurityEnvironment"_ustr;
+    return u"cpo.xml.crypto.SecurityEnvironment"_ustr;
 }
 
 /* XServiceInfo */
@@ -171,7 +171,7 @@ bool SecurityEnvironment_MSCryptImpl::supportsService( const OUString& serviceNa
 }
 /* XServiceInfo */
 cpo::uno::Sequence< OUString > SecurityEnvironment_MSCryptImpl::getSupportedServiceNames() {
-    return { u"com.sun.star.xml.crypto.SecurityEnvironment"_ustr };
+    return { u"cpo.xml.crypto.SecurityEnvironment"_ustr };
 }
 
 HCRYPTPROV SecurityEnvironment_MSCryptImpl::getCryptoProvider() {

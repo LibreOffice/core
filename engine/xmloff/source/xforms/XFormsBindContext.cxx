@@ -37,7 +37,7 @@ using cpo::uno::Reference;
 using cpo::uno::Any;
 using cpo::uno::UNO_QUERY;
 using com::sun::star::container::XNameContainer;
-using com::sun::star::xml::sax::XFastAttributeList;
+using cpo::xml::sax::XFastAttributeList;
 using com::sun::star::xforms::XModel;
 using namespace xmloff::token;
 
@@ -96,7 +96,7 @@ void XFormsBindContext::HandleAttribute( const sax_fastparser::FastAttributeList
 
 void XFormsBindContext::startFastElement(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // we need to register the namespaces
     Reference<XNameContainer> xContainer(

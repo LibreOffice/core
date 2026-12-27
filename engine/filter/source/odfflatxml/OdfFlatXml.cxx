@@ -22,14 +22,14 @@
 
 #include <com/sun/star/beans/PropertyValue.hpp>
 
-#include <com/sun/star/xml/XImportFilter.hpp>
-#include <com/sun/star/xml/XImportFilter2.hpp>
-#include <com/sun/star/xml/XExportFilter.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/sax/XFastParser.hpp>
+#include <cpo/xml/XImportFilter.hpp>
+#include <cpo/xml/XImportFilter2.hpp>
+#include <cpo/xml/XExportFilter.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XFastParser.hpp>
 
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
@@ -44,8 +44,8 @@ using namespace ::com::sun::star::io;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::xml;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml;
+using namespace ::cpo::xml::sax;
 
 namespace filter::odfflatxml {
         namespace {
@@ -141,7 +141,7 @@ OdfFlatXml::importer(
         if ( xSeekable.is() )
             xSeekable->seek( 0 );
 
-        cpo::uno::Reference< css::xml::sax::XFastParser > xFastParser (docHandler, UNO_QUERY );
+        cpo::uno::Reference< cpo::xml::sax::XFastParser > xFastParser (docHandler, UNO_QUERY );
         if( xFastParser.is() )
             xFastParser->parseStream( inputSource );
         else

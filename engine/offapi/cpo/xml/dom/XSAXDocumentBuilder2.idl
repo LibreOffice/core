@@ -25,7 +25,7 @@ module cpo { module xml { module dom {
 interface XSAXDocumentBuilder2
 {
     interface XSAXDocumentBuilder;
-    interface com::sun::star::xml::sax::XFastDocumentHandler;
+    interface cpo::xml::sax::XFastDocumentHandler;
 };
 
 };};};

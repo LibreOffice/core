@@ -22,7 +22,7 @@
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/beans/PropertyExistException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <cppuhelper/exc_hlp.hxx>
 #include <o3tl/string_view.hxx>
 
@@ -262,7 +262,7 @@ void OOXMLDocPropHandler::UpdateDocStatistic( std::u16string_view aChars )
     m_xDocProp->setDocumentStatistics( aSet );
 }
 
-// com.sun.star.xml.sax.XFastDocumentHandler
+// cpo.xml.sax.XFastDocumentHandler
 
 void OOXMLDocPropHandler::startDocument()
 {
@@ -277,13 +277,13 @@ void OOXMLDocPropHandler::processingInstruction( const OUString& /*rTarget*/, co
 {
 }
 
-void OOXMLDocPropHandler::setDocumentLocator( const uno::Reference< css::xml::sax::XLocator >& )
+void OOXMLDocPropHandler::setDocumentLocator( const uno::Reference< cpo::xml::sax::XLocator >& )
 {
 }
 
-// com.sun.star.xml.sax.XFastContextHandler
+// cpo.xml.sax.XFastContextHandler
 
-void OOXMLDocPropHandler::startFastElement( ::sal_Int32 nElement, const uno::Reference< css::xml::sax::XFastAttributeList >& xAttribs )
+void OOXMLDocPropHandler::startFastElement( ::sal_Int32 nElement, const uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttribs )
 {
     if ( !m_nInBlock && !m_nState )
     {
@@ -333,7 +333,7 @@ void OOXMLDocPropHandler::startFastElement( ::sal_Int32 nElement, const uno::Ref
     m_nInBlock++;
 }
 
-void OOXMLDocPropHandler::startUnknownElement( const OUString& aNamespace, const OUString& aName, const uno::Reference< css::xml::sax::XFastAttributeList >& )
+void OOXMLDocPropHandler::startUnknownElement( const OUString& aNamespace, const OUString& aName, const uno::Reference< cpo::xml::sax::XFastAttributeList >& )
 {
     SAL_WARN("oox", "Unknown element " << aNamespace << ":" << aName);
 
@@ -389,15 +389,15 @@ void OOXMLDocPropHandler::endUnknownElement( const OUString&, const OUString& )
         m_nInBlock--;
 }
 
-uno::Reference< css::xml::sax::XFastContextHandler > OOXMLDocPropHandler::createFastChildContext( ::sal_Int32, const uno::Reference< css::xml::sax::XFastAttributeList >& )
+uno::Reference< cpo::xml::sax::XFastContextHandler > OOXMLDocPropHandler::createFastChildContext( ::sal_Int32, const uno::Reference< cpo::xml::sax::XFastAttributeList >& )
 {
     // Should the arguments be parsed?
-    return uno::Reference< css::xml::sax::XFastContextHandler >( static_cast< css::xml::sax::XFastContextHandler* >( this ) );
+    return uno::Reference< cpo::xml::sax::XFastContextHandler >( static_cast< cpo::xml::sax::XFastContextHandler* >( this ) );
 }
 
-uno::Reference< css::xml::sax::XFastContextHandler > OOXMLDocPropHandler::createUnknownChildContext( const OUString&, const OUString&, const uno::Reference< css::xml::sax::XFastAttributeList >& )
+uno::Reference< cpo::xml::sax::XFastContextHandler > OOXMLDocPropHandler::createUnknownChildContext( const OUString&, const OUString&, const uno::Reference< cpo::xml::sax::XFastAttributeList >& )
 {
-    return uno::Reference< css::xml::sax::XFastContextHandler >( static_cast< css::xml::sax::XFastContextHandler* >( this ) );
+    return uno::Reference< cpo::xml::sax::XFastContextHandler >( static_cast< cpo::xml::sax::XFastContextHandler* >( this ) );
 }
 
 void OOXMLDocPropHandler::characters( const OUString& aChars )
@@ -697,14 +697,14 @@ void OOXMLDocPropHandler::characters( const OUString& aChars )
     {
         throw;
     }
-    catch( css::xml::sax::SAXException& )
+    catch( cpo::xml::sax::SAXException& )
     {
         throw;
     }
     catch( cpo::uno::Exception& )
     {
         cpo::uno::Any anyEx = cppu::getCaughtException();
-        throw css::xml::sax::SAXException(
+        throw cpo::xml::sax::SAXException(
             u"Error while setting document property!"_ustr,
             uno::Reference< cpo::uno::XInterface >(),
             anyEx );

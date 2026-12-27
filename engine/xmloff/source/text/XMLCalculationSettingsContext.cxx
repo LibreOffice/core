@@ -38,7 +38,7 @@ using namespace ::xmloff::token;
 
 XMLCalculationSettingsContext::XMLCalculationSettingsContext( SvXMLImport& rImport,
                                     sal_Int32 /*nElement*/,
-                                    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+                                    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 : SvXMLImportContext ( rImport )
 , nYear( 1930 )
 {

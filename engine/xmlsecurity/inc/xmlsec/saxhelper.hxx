@@ -22,11 +22,11 @@
 #include <sal/config.h>
 
 #include <string_view>
-#include <com/sun/star/xml/csax/XMLAttribute.hpp>
+#include <cpo/xml/csax/XMLAttribute.hpp>
 
 #include <libxml/parser.h>
 
-namespace com::sun::star::xml::csax { struct XMLAttribute; }
+namespace cpo::xml::csax { struct XMLAttribute; }
 namespace cpo::uno { template <typename > class Sequence; }
 
 /** This class represents a SAX handler which simply forwards to
@@ -46,34 +46,34 @@ class SAXHelper final
         void setCurrentNode(const xmlNodePtr pNode);
         xmlDocPtr getDocument() { return m_pParserCtxt->myDoc;}
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void startDocument() ;
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void endDocument() ;
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void startElement(
             std::u16string_view aName ,
             const cpo::uno::Sequence<
-                css::xml::csax::XMLAttribute >& aAttributes ) ;
+                cpo::xml::csax::XMLAttribute >& aAttributes ) ;
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void endElement( std::u16string_view aName ) ;
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void characters( std::u16string_view aChars ) ;
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void ignorableWhitespace( std::u16string_view aWhitespaces ) ;
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void processingInstruction(
             std::u16string_view aTarget ,

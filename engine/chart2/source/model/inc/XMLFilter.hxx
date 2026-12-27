@@ -29,7 +29,7 @@
 
 namespace com::sun::star::beans { class XPropertySet; }
 namespace cpo::uno { class XComponentContext; }
-namespace com::sun::star::xml::sax { class XWriter; }
+namespace cpo::xml::sax { class XWriter; }
 namespace com::sun::star::lang { class XMultiComponentFactory; }
 
 namespace com::sun::star {
@@ -108,7 +108,7 @@ private:
         const OUString & rStreamName,
         const OUString & rServiceName,
         const cpo::uno::Reference< css::embed::XStorage > & xStorage,
-        const cpo::uno::Reference< css::xml::sax::XWriter >& xActiveDataSource,
+        const cpo::uno::Reference< cpo::xml::sax::XWriter >& xActiveDataSource,
         const cpo::uno::Reference< css::lang::XMultiServiceFactory > & xFactory,
         const cpo::uno::Sequence< cpo::uno::Any > & rFilterProperties );
 

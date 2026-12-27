@@ -21,10 +21,10 @@
 #include <xmlscript/xmllib_imexp.hxx>
 #include <xmlscript/xml_helper.hxx>
 #include <xmlscript/xmlns.h>
-#include <com/sun/star/xml/sax/XWriter.hpp>
+#include <cpo/xml/sax/XWriter.hpp>
 
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace com::sun::star;
 
 namespace xmlscript
 {
@@ -89,7 +89,7 @@ exportLibraryContainer(
 
 void
 exportLibrary(
-    cpo::uno::Reference< css::xml::sax::XWriter > const & xOut,
+    cpo::uno::Reference< cpo::xml::sax::XWriter > const & xOut,
     const LibDescriptor& rLib )
 {
     xOut->startDocument();

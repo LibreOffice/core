@@ -23,10 +23,10 @@ private:
 
 public:
     XMLComplexColorImport(model::ComplexColor& rComplexColor);
-    void fillAttributes(const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList);
+    void fillAttributes(const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList);
     bool
     handleTransformContext(sal_Int32 nElement,
-                           const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList);
+                           const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList);
 };
 
 class XMLOFF_DLLPUBLIC XMLPropertyComplexColorContext final : public XMLElementPropertyContext
@@ -40,12 +40,12 @@ private:
 public:
     XMLPropertyComplexColorContext(
         SvXMLImport& rImport, sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList,
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList,
         const XMLPropertyState& rProp, std::vector<XMLPropertyState>& rProps);
 
-    cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& AttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& AttrList) override;
 
     void endFastElement(sal_Int32 nElement) override;
 
@@ -59,11 +59,11 @@ private:
 
 public:
     XMLComplexColorContext(SvXMLImport& rImport, model::ComplexColor& rComplexColor,
-                           const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList);
+                           const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList);
 
-    cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& AttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& AttrList) override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

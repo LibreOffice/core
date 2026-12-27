@@ -85,7 +85,7 @@ void AttributeList::RemoveAttribute(const OUString& sName)
         mAttributes.erase(ii);
 }
 
-void AttributeList::AppendAttributeList(const uno::Reference<css::xml::sax::XAttributeList>& r)
+void AttributeList::AppendAttributeList(const uno::Reference<cpo::xml::sax::XAttributeList>& r)
 {
     assert(r.is());
 

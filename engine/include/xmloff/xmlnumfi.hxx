@@ -80,7 +80,7 @@ public:
 
     SvXMLStyleContext*  CreateChildContext( SvXMLImport& rImport,
                 sal_Int32 nElement,
-                const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+                const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
                 SvXMLStylesContext& rStyles);
 
     SvXMLNumImpData* getData() { return m_pData.get(); }
@@ -168,18 +168,18 @@ public:
                                     sal_Int32 nElement,
                                     SvXMLNumImpData* pNewData,
                                     SvXMLStylesTokens nNewType,
-                                    const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList,
+                                    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList,
                                     SvXMLStylesContext& rStyles );
                 SvXMLNumFormatContext( SvXMLImport& rImport,
                                     const OUString& rName,
-                                    const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList,
+                                    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList,
                                     const sal_Int32 nKey,
                                     LanguageType nLang,
                                     SvXMLStylesContext& rStyles );
     virtual     ~SvXMLNumFormatContext() override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
     virtual void CreateAndInsert(bool bOverwrite) override final;
 
     sal_Int32 GetKey();

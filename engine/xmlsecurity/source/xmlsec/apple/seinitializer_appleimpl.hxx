@@ -25,7 +25,7 @@ public:
         const cpo::uno::Reference<cpo::uno::XComponentContext>& rxContext);
     virtual ~SEInitializer_AppleImpl() override;
 
-    virtual cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext>
+    virtual cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext>
         createSecurityContext(const OUString&) override;
 };
 

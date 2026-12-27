@@ -1206,7 +1206,7 @@ const tServiceNameMap & lcl_getStaticServiceNameMap()
         {u"com.sun.star.drawing.BitmapTable"_ustr,                  SERVICE_BITMAP_TABLE},
         {u"com.sun.star.drawing.TransparencyGradientTable"_ustr,    SERVICE_TRANSP_GRADIENT_TABLE},
         {u"com.sun.star.drawing.MarkerTable"_ustr,                  SERVICE_MARKER_TABLE},
-        {u"com.sun.star.xml.NamespaceMap"_ustr,                     SERVICE_NAMESPACE_MAP}};
+        {u"cpo.xml.NamespaceMap"_ustr,                     SERVICE_NAMESPACE_MAP}};
     return aServiceNameMap;
 }
 }

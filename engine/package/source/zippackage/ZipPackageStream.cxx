@@ -33,9 +33,9 @@
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/io/XStream.hpp>
 #include <com/sun/star/io/XSeekable.hpp>
-#include <com/sun/star/xml/crypto/DigestID.hpp>
-#include <com/sun/star/xml/crypto/CipherID.hpp>
-#include <com/sun/star/xml/crypto/KDFID.hpp>
+#include <cpo/xml/crypto/DigestID.hpp>
+#include <cpo/xml/crypto/CipherID.hpp>
+#include <cpo/xml/crypto/KDFID.hpp>
 
 #include <CRC32.hxx>
 #include <ZipOutputEntry.hxx>
@@ -186,11 +186,11 @@ sal_Int32 ZipPackageStream::GetIVSize() const
 {
     switch (GetEncryptionAlgorithm())
     {
-        case css::xml::crypto::CipherID::BLOWFISH_CFB_8:
+        case cpo::xml::crypto::CipherID::BLOWFISH_CFB_8:
             return 8;
-        case css::xml::crypto::CipherID::AES_CBC_W3C_PADDING:
+        case cpo::xml::crypto::CipherID::AES_CBC_W3C_PADDING:
             return 16;
-        case css::xml::crypto::CipherID::AES_GCM_W3C:
+        case cpo::xml::crypto::CipherID::AES_GCM_W3C:
             return 12;
         default:
             O3TL_UNREACHABLE;

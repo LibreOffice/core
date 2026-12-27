@@ -22,7 +22,7 @@
 #include <rtl/ustrbuf.hxx>
 #include <osl/diagnose.h>
 #include <o3tl/string_view.hxx>
-#include <com/sun/star/xml/crypto/XXMLSecurityContext.hpp>
+#include <cpo/xml/crypto/XXMLSecurityContext.hpp>
 
 #include <utility>
 #include <vector>
@@ -311,13 +311,13 @@ std::vector< std::pair< OUString, OUString> > parseDN(std::u16string_view rRawSt
     }
 
     cpo::uno::Reference<cpo::security::XCertificate> FindCertInContext(
-        const cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext>& xSecurityContext,
+        const cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext>& xSecurityContext,
         const OUString& rSHA1Thumbprint)
     {
         if (!xSecurityContext.is())
             return {};
 
-        cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> xSE
+        cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment> xSE
             = xSecurityContext->getSecurityEnvironment();
         cpo::uno::Sequence<cpo::uno::Reference<cpo::security::XCertificate>> xCertificates
             = xSE->getPersonalCertificates();

@@ -19,13 +19,7 @@
 #include <rtl/ustring.hxx>
 #include <sal/types.h>
 
-namespace com::sun::star
-{
-namespace xml::sax
-{
-class XFastAttributeList;
-}
-}
+namespace cpo::xml::sax { class XFastAttributeList; }
 
 namespace oox::formulaimport
 {
@@ -134,8 +128,8 @@ public:
     struct OOX_DLLPUBLIC Tag
     {
         Tag(int token = XML_TOKEN_INVALID,
-            const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& attributes
-            = cpo::uno::Reference<css::xml::sax::XFastAttributeList>());
+            const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& attributes
+            = cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>());
         Tag(int token, AttributeList attribs);
         int token; ///< tag type, or XML_TOKEN_INVALID
         AttributeList attributes;
@@ -233,8 +227,8 @@ class OOX_DLLPUBLIC XmlStreamBuilder : public XmlStream
 {
 public:
     void appendOpeningTag(int token,
-                          const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& attributes
-                          = cpo::uno::Reference<css::xml::sax::XFastAttributeList>());
+                          const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& attributes
+                          = cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>());
     void appendOpeningTag(int token, const AttributeList& attribs);
     void appendClosingTag(int token);
     // appends the characters after the last appended token

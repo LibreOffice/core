@@ -23,8 +23,8 @@
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/ui/ContextChangeEventObject.hpp>
-#include <com/sun/star/xml/crypto/SEInitializer.hpp>
-#include <com/sun/star/xml/crypto/XCertificateCreator.hpp>
+#include <cpo/xml/crypto/SEInitializer.hpp>
+#include <cpo/xml/crypto/XCertificateCreator.hpp>
 
 #include <comphelper/dispatchcommand.hxx>
 #include <comphelper/JsonToPropertyValues_with_boost.hxx>
@@ -1238,7 +1238,7 @@ cpo::uno::Reference<cpo::security::XCertificate> KitHelper::getSigningCertificat
 }
 
 uno::Reference<security::XCertificate> KitHelper::addCertificate(
-    const cpo::uno::Reference<css::xml::crypto::XCertificateCreator>& xCertificateCreator,
+    const cpo::uno::Reference<cpo::xml::crypto::XCertificateCreator>& xCertificateCreator,
     const cpo::uno::Sequence<sal_Int8>& rCert)
 {
     // Trust arg is handled by CERT_DecodeTrustString(), see 'man certutil'.

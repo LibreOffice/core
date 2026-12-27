@@ -124,7 +124,7 @@ void XMLMutableAttributeList::RenameAttributeByIndex( sal_Int16 i,
 }
 
 void XMLMutableAttributeList::AppendAttributeList(
-        const Reference< css::xml::sax::XAttributeList >& r )
+        const Reference< cpo::xml::sax::XAttributeList >& r )
 {
     GetMutableAttrList()->AppendAttributeList( r );
 }

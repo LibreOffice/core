@@ -39,7 +39,7 @@ public:
 
     static void SetLayer(const cpo::uno::Reference<css::drawing::XShape>& rShape, SdrLayerID nLayerID, std::u16string_view sType);
     virtual void finishShape(cpo::uno::Reference< css::drawing::XShape >& rShape,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
             cpo::uno::Reference< css::drawing::XShapes >& rShapes) override;
 
     void SetCell (const ScAddress& rAddress) { aStartCell = rAddress; }

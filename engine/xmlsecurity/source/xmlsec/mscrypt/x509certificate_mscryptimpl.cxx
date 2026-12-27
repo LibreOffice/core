@@ -758,7 +758,7 @@ sal_Int32 X509Certificate_MSCryptImpl::getCertificateUsage(  )
 /* XServiceInfo */
 OUString X509Certificate_MSCryptImpl::getImplementationName()
 {
-    return u"com.sun.star.xml.security.gpg.XCertificate_MsCryptImpl"_ustr;
+    return u"cpo.xml.security.gpg.XCertificate_MsCryptImpl"_ustr;
 }
 
 /* XServiceInfo */

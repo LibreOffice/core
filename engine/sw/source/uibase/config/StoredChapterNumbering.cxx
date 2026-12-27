@@ -15,7 +15,7 @@
 #include <com/sun/star/container/XNamed.hpp>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 #include <com/sun/star/util/MeasureUnit.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 
 #include <comphelper/processfactory.hxx>
 
@@ -332,7 +332,7 @@ public:
 
     virtual cpo::uno::Reference<XFastContextHandler> createFastChildContext(
                 sal_Int32 Element,
-                const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override
+                const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override
     {
         if (Element == XML_ELEMENT(STYLE, XML_STYLE))
         {
@@ -370,7 +370,7 @@ public:
     }
 
     virtual SvXMLImportContext *CreateFastContext( sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & /*xAttrList*/ ) override
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & /*xAttrList*/ ) override
     {
         if (Element == XML_ELEMENT(OFFICE, XML_STYLES))
             return new StoredChapterNumberingRootContext(m_rNumRules, *this);

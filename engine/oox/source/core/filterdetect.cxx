@@ -49,7 +49,7 @@ using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::cpo::uri;
 
 using comphelper::IDocPasswordVerifier;

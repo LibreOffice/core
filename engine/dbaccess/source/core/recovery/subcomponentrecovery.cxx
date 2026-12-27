@@ -32,7 +32,7 @@
 #include <com/sun/star/container/XHierarchicalNameAccess.hpp>
 #include <com/sun/star/sdb/XFormDocumentsSupplier.hpp>
 #include <com/sun/star/sdb/XReportDocumentsSupplier.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <comphelper/namedvaluecollection.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -70,9 +70,9 @@ namespace dbaccess
     using css::container::XHierarchicalNameAccess;
     using css::sdb::XFormDocumentsSupplier;
     using css::sdb::XReportDocumentsSupplier;
-    using css::xml::sax::XLocator;
-    using css::xml::sax::XDocumentHandler;
-    using css::xml::sax::XAttributeList;
+    using cpo::xml::sax::XLocator;
+    using cpo::xml::sax::XDocumentHandler;
+    using cpo::xml::sax::XAttributeList;
 
     namespace ElementModes = css::embed::ElementModes;
     namespace DatabaseObject = css::sdb::application::DatabaseObject;

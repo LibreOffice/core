@@ -24,7 +24,7 @@
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <com/sun/star/container/NoSuchElementException.hpp>
-#include <com/sun/star/xml/input/XAttributes.hpp>
+#include <cpo/xml/input/XAttributes.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -37,9 +37,9 @@
 #include <unordered_map>
 #include <vector>
 
-using namespace ::com::sun::star;
+using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 namespace xmlscript
 {
@@ -364,7 +364,7 @@ bool DocumentHandlerImpl::supportsService( OUString const & servicename )
 
 Sequence< OUString > DocumentHandlerImpl::getSupportedServiceNames()
 {
-    return { u"com.sun.star.xml.input.SaxDocumentHandler"_ustr };
+    return { u"cpo.xml.input.SaxDocumentHandler"_ustr };
 }
 
 // XInitialization

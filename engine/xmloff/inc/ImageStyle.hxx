@@ -26,7 +26,7 @@
 
 namespace cpo::uno { class Any; }
 namespace cpo::uno { template <typename > class Reference; }
-namespace com::sun::star::xml::sax { class XFastAttributeList; }
+namespace cpo::xml::sax { class XFastAttributeList; }
 
 class SvXMLExport;
 class SvXMLImport;
@@ -35,7 +35,7 @@ namespace XMLImageStyle
 {
 
 void exportXML(OUString const & rStrName, cpo::uno::Any const & rValue, SvXMLExport& rExport);
-bool importXML(cpo::uno::Reference<css::xml::sax::XFastAttributeList> const & xAttrList,
+bool importXML(cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> const & xAttrList,
                                 cpo::uno::Any& rValue, OUString& rStrName, SvXMLImport& rImport);
 
 }

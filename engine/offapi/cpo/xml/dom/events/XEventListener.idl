@@ -25,6 +25,7 @@ interface XEvent;
 interface XEventListener : cpo::uno::XInterface {
     void handleEvent([in] XEvent evt);
 };
+
 }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

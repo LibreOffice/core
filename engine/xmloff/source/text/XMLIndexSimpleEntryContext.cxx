@@ -56,7 +56,7 @@ XMLIndexSimpleEntryContext::~XMLIndexSimpleEntryContext()
 
 void XMLIndexSimpleEntryContext::startFastElement(
     sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // we know only one attribute: style-name
     for( auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList) )

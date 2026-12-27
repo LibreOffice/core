@@ -29,7 +29,7 @@ namespace oox::core {
 
 using namespace ::com::sun::star;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 FragmentHandler2::FragmentHandler2( XmlFilterBase& rFilter, const OUString& rFragmentPath, bool bEnableTrimSpace ) :
     FragmentHandler( rFilter, rFragmentPath ),
@@ -41,7 +41,7 @@ FragmentHandler2::~FragmentHandler2()
 {
 }
 
-// com.sun.star.xml.sax.XFastDocumentHandler interface --------------------
+// cpo.xml.sax.XFastDocumentHandler interface --------------------
 
 void FragmentHandler2::startDocument()
 {
@@ -53,7 +53,7 @@ void FragmentHandler2::endDocument()
     finalizeImport();
 }
 
-// com.sun.star.xml.sax.XFastContextHandler interface -------------------------
+// cpo.xml.sax.XFastContextHandler interface -------------------------
 
 Reference< XFastContextHandler > FragmentHandler2::createFastChildContext(
         sal_Int32 nElement, const Reference< XFastAttributeList >& rxAttribs )

@@ -128,7 +128,7 @@ const tServiceNameMap & lcl_getStaticServiceNameMap()
         {u"com.sun.star.drawing.TransparencyGradientTable"_ustr,    SERVICE_NAME_TRANSP_GRADIENT_TABLE},
         {u"com.sun.star.drawing.MarkerTable"_ustr,                  SERVICE_NAME_MARKER_TABLE},
 
-        {u"com.sun.star.xml.NamespaceMap"_ustr,                     SERVICE_NAME_NAMESPACE_MAP},
+        {u"cpo.xml.NamespaceMap"_ustr,                     SERVICE_NAME_NAMESPACE_MAP},
         {u"com.sun.star.document.ExportGraphicStorageHandler"_ustr, SERVICE_NAME_EXPORT_GRAPHIC_STORAGE_RESOLVER},
         {u"com.sun.star.document.ImportGraphicStorageHandler"_ustr, SERVICE_NAME_IMPORT_GRAPHIC_STORAGE_RESOLVER}
     };
@@ -1559,7 +1559,7 @@ cpo::uno::Sequence< OUString > ChartDocumentWrapper::getSupportedServiceNames()
     return {
         u"com.sun.star.chart.ChartDocument"_ustr,
         u"com.sun.star.chart2.ChartDocumentWrapper"_ustr,
-        u"com.sun.star.xml.UserDefinedAttributesSupplier"_ustr,
+        u"cpo.xml.UserDefinedAttributesSupplier"_ustr,
         u"com.sun.star.beans.PropertySet"_ustr
     };
 }

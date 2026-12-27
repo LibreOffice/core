@@ -24,7 +24,7 @@ excludelist:
     - cpo/uno/XComponentContext.hpp
     filter/source/xsltdialog/typedetectionimport.cxx:
     # Actually used
-    - com/sun/star/xml/sax/XAttributeList.hpp
+    - cpo/xml/sax/XAttributeList.hpp
     filter/source/xsltdialog/xmlfilterjar.cxx:
     # Actually used
     - cpo/uno/XComponentContext.hpp

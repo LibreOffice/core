@@ -29,7 +29,7 @@
 #include <sal/log.hxx>
 
 #include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/xmlsechelper.hxx>
 #include <cpo/uno/Exception.hpp>
@@ -55,7 +55,7 @@ IMPL_LINK_NOARG(MacroSecurity, OkBtnHdl, weld::Button&, void)
 }
 
 MacroSecurity::MacroSecurity(weld::Window* pParent,
-    cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> xSecurityEnvironment,
+    cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment> xSecurityEnvironment,
     const OUString& rStartPage)
     : GenericDialogController(pParent, u"xmlsec/ui/macrosecuritydialog.ui"_ustr, u"MacroSecurityDialog"_ustr)
     , m_xSecurityEnvironment(std::move(xSecurityEnvironment))

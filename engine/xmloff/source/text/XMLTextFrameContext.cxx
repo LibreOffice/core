@@ -70,7 +70,7 @@ using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::text;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::container;
@@ -156,7 +156,7 @@ class XMLTextFrameParam_Impl : public SvXMLImportContext
 {
 public:
     XMLTextFrameParam_Impl( SvXMLImport& rImport,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
             ParamMap &rParamMap);
 };
 
@@ -164,7 +164,7 @@ public:
 
 XMLTextFrameParam_Impl::XMLTextFrameParam_Impl(
         SvXMLImport& rImport,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
         ParamMap &rParamMap):
     SvXMLImportContext( rImport )
 {
@@ -201,7 +201,7 @@ public:
 
 
     XMLTextFrameContourContext_Impl( SvXMLImport& rImport, sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
             const Reference < XPropertySet >& rPropSet,
             bool bPath );
 };
@@ -391,18 +391,18 @@ public:
 
     XMLTextFrameContext_Impl( SvXMLImport& rImport,
             sal_Int32 nElement,
-            const cpo::uno::Reference<css::xml::sax::XFastAttributeList > & rAttrList,
+            const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList > & rAttrList,
             css::text::TextContentAnchorType eAnchorType,
             sal_uInt16 nType,
-            const cpo::uno::Reference<css::xml::sax::XFastAttributeList > & rFrameAttrList,
+            const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList > & rFrameAttrList,
             bool bMultipleContent = false );
 
     virtual void endFastElement(sal_Int32 nElement) override;
 
     virtual void characters( const OUString& rChars ) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     void SetHyperlink( const OUString& rHRef,
                        const OUString& rName,
@@ -1175,9 +1175,9 @@ void XMLTextFrameContext_Impl::endFastElement(sal_Int32 )
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLTextFrameContext_Impl::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLTextFrameContext_Impl::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     if( nElement == XML_ELEMENT(DRAW, XML_PARAM) )
     {
@@ -1440,7 +1440,7 @@ void XMLTextFrameContext::endFastElement(sal_Int32 )
     GetImport().GetTextImport()->StoreLastImportedFrameName(pImpl->GetOrigName());
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLTextFrameContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLTextFrameContext::createFastChildContext(
     sal_Int32 nElement,
     const uno::Reference< xml::sax::XFastAttributeList>& xAttrList )
 {

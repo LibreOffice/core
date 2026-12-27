@@ -17,9 +17,9 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
 #include <comphelper/diagnose_ex.hxx>
 #include <rtl/ref.hxx>
 #include <o3tl/string_view.hxx>
@@ -31,7 +31,7 @@ using namespace com::sun::star::lang;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace com::sun::star::io;
-using namespace com::sun::star::xml::sax;
+using namespace cpo::xml::sax;
 using namespace com::sun::star;
 
 TypeDetectionImporter::TypeDetectionImporter()

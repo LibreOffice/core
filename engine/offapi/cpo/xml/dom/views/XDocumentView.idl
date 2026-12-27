@@ -22,6 +22,7 @@ module cpo { module xml { module dom { module views {
 interface XDocumentView : cpo::uno::XInterface {
    XAbstractView getDefaultView();
 };
+
 }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

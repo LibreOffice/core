@@ -21,16 +21,16 @@
 
 #include <accelerators/acceleratorcache.hxx>
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
-#include <com/sun/star/xml/sax/XLocator.hpp>
+#include <cpo/xml/sax/XLocator.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ustring.hxx>
 
 namespace framework{
 
-class AcceleratorConfigurationReader final : public ::cppu::WeakImplHelper< css::xml::sax::XDocumentHandler >
+class AcceleratorConfigurationReader final : public ::cppu::WeakImplHelper< cpo::xml::sax::XDocumentHandler >
 {
 
     // const, types
@@ -76,7 +76,7 @@ class AcceleratorConfigurationReader final : public ::cppu::WeakImplHelper< css:
             @descr  We use it to find out the line and column, where
                     an error occurred.
           */
-        cpo::uno::Reference< css::xml::sax::XLocator > m_xLocator;
+        cpo::uno::Reference< cpo::xml::sax::XLocator > m_xLocator;
 
     // interface
 
@@ -101,7 +101,7 @@ class AcceleratorConfigurationReader final : public ::cppu::WeakImplHelper< css:
         virtual void endDocument() override;
 
         virtual void startElement(const OUString&                                      sElement      ,
-                                           const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttributeList) override;
+                                           const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttributeList) override;
 
         virtual void endElement(const OUString& sElement) override;
 
@@ -112,7 +112,7 @@ class AcceleratorConfigurationReader final : public ::cppu::WeakImplHelper< css:
         virtual void processingInstruction(const OUString& sTarget,
                                                     const OUString& sData  ) override;
 
-        virtual void setDocumentLocator(const cpo::uno::Reference< css::xml::sax::XLocator >& xLocator) override;
+        virtual void setDocumentLocator(const cpo::uno::Reference< cpo::xml::sax::XLocator >& xLocator) override;
 
     // helper
 

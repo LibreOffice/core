@@ -25,7 +25,7 @@
 #include <memory>
 #include <optional>
 
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
 #include <utility>
 
 #include "diagram.hxx"
@@ -40,7 +40,7 @@ struct IteratorAttr
     IteratorAttr();
 
     // not sure this belong here, but wth
-    void loadFromXAttr( const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttributes );
+    void loadFromXAttr( const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttributes );
 
     std::vector<sal_Int32> maAxis;
 
@@ -101,7 +101,7 @@ struct ConditionAttr
     ConditionAttr();
 
     // not sure this belong here, but wth
-    void loadFromXAttr( const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttributes );
+    void loadFromXAttr( const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttributes );
 
     OUString msVal;
     sal_Int32 mnFunc;
@@ -353,7 +353,7 @@ class ForEachAtom
     : public LayoutAtom
 {
 public:
-    explicit ForEachAtom(LayoutNode& rLayoutNode, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttributes);
+    explicit ForEachAtom(LayoutNode& rLayoutNode, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttributes);
 
     IteratorAttr & iterator()
         { return maIter; }
@@ -377,7 +377,7 @@ class ConditionAtom
     : public LayoutAtom
 {
 public:
-    explicit ConditionAtom(LayoutNode& rLayoutNode, bool isElse, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttributes);
+    explicit ConditionAtom(LayoutNode& rLayoutNode, bool isElse, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttributes);
     virtual void accept( LayoutAtomVisitor& ) override;
     /// rPassNodeId is the modelId of the Point the pass of the loop around this condition
     /// stands on, empty where there is no loop or it knows of none.

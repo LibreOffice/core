@@ -20,7 +20,7 @@
 #include "saxbuilder.hxx"
 
 #include <cpo/xml/dom/DocumentBuilder.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include <sax/fastattribs.hxx>
 #include <xmloff/xmlimp.hxx>
@@ -29,7 +29,7 @@ using namespace css::lang;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace cpo::xml::dom;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 
 namespace DOM
 {
@@ -229,7 +229,7 @@ namespace DOM
             return;
 
         setElementFastAttributes(aElement, xAttribs);
-        const Sequence< css::xml::Attribute > unknownAttribs = xAttribs->getUnknownAttributes();
+        const Sequence< cpo::xml::Attribute > unknownAttribs = xAttribs->getUnknownAttributes();
         for ( const auto& rUnknownAttrib : unknownAttribs )
         {
             const OUString& rAttrValue = rUnknownAttrib.Value;

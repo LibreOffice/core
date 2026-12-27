@@ -21,9 +21,9 @@ public:
 
     virtual ~ScXMLMappingsContext() override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
                         sal_Int32 nElement,
-                        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+                        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 };
 
 class ScXMLMappingContext : public ScXMLImportContext
@@ -34,9 +34,9 @@ public:
     ScXMLMappingContext( ScXMLImport& rImport,
                         const rtl::Reference<sax_fastparser::FastAttributeList>& rAttrList );
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 

@@ -23,9 +23,7 @@
 #include <vcl/weld.hxx>
 
 namespace cpo::security { class XCertificate; }
-namespace com::sun::star {
-    namespace xml::crypto { class XSecurityEnvironment; }
-}
+namespace cpo::xml::crypto { class XSecurityEnvironment; }
 
 class CertificateViewerGeneralTP;
 class CertificateViewerDetailsTP;
@@ -41,7 +39,7 @@ private:
 
     bool const          mbCheckForPrivateKey;
 
-    cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment > mxSecurityEnvironment;
+    cpo::uno::Reference< cpo::xml::crypto::XSecurityEnvironment > mxSecurityEnvironment;
     cpo::uno::Reference< cpo::security::XCertificate > mxCert;
 
     CertificateChooser* mpParentChooser;
@@ -55,7 +53,7 @@ private:
     DECL_LINK(ActivatePageHdl, const OUString&, void);
 
 public:
-    CertificateViewer(weld::Window* pParent, const cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment >& rxSecurityEnvironment, const cpo::uno::Reference< cpo::security::XCertificate >& rXCert, bool bCheckForPrivateKey, CertificateChooser* pParentChooser);
+    CertificateViewer(weld::Window* pParent, const cpo::uno::Reference< cpo::xml::crypto::XSecurityEnvironment >& rxSecurityEnvironment, const cpo::uno::Reference< cpo::security::XCertificate >& rXCert, bool bCheckForPrivateKey, CertificateChooser* pParentChooser);
     CertificateChooser* GetParentChooser() { return mpParentChooser; }
 };
 

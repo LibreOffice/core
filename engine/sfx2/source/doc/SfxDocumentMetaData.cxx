@@ -28,8 +28,8 @@
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/util/XCloneable.hpp>
 #include <com/sun/star/util/XModifiable.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
 
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
 #include <com/sun/star/lang/EventObject.hpp>
@@ -47,9 +47,9 @@
 #include <com/sun/star/document/XImporter.hpp>
 #include <com/sun/star/document/XExporter.hpp>
 #include <com/sun/star/document/XFilter.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/XFastParser.hpp>
+#include <cpo/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/XFastParser.hpp>
 #include <cpo/xml/dom/DOMException.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
 #include <cpo/xml/dom/XElement.hpp>
@@ -129,7 +129,7 @@ typedef ::comphelper::WeakComponentImplHelper<
             css::lang::XInitialization,
             css::util::XCloneable,
             css::util::XModifiable,
-            css::xml::sax::XSAXSerializable>
+            cpo::xml::sax::XSAXSerializable>
     SfxDocumentMetaData_Base;
 
 class SfxDocumentMetaData:
@@ -246,9 +246,9 @@ public:
     virtual void removeModifyListener(
         const cpo::uno::Reference< css::util::XModifyListener > & xListener) override;
 
-    // css::xml::sax::XSAXSerializable
+    // cpo::xml::sax::XSAXSerializable
     virtual void serialize(
-        const cpo::uno::Reference<css::xml::sax::XDocumentHandler>& i_xHandler,
+        const cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>& i_xHandler,
         const cpo::uno::Sequence< css::beans::StringPair >& i_rNamespaces) override;
 
 protected:
@@ -1921,7 +1921,7 @@ SfxDocumentMetaData::loadFromStorage(
     // create DOM parser service
     cpo::uno::Reference<css::lang::XMultiComponentFactory> xMsf (
         m_xContext->getServiceManager());
-    css::xml::sax::InputSource input;
+    cpo::xml::sax::InputSource input;
     input.aInputStream = std::move(xInStream);
 
     sal_uInt64 version = SotStorage::GetVersion( xStorage );
@@ -1948,7 +1948,7 @@ SfxDocumentMetaData::loadFromStorage(
         xMsf->createInstanceWithArgumentsAndContext(
             OUString::createFromAscii(pServiceName), args, m_xContext);
     assert(xFilter);
-    cpo::uno::Reference<css::xml::sax::XFastParser> xFastParser(xFilter, cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::xml::sax::XFastParser> xFastParser(xFilter, cpo::uno::UNO_QUERY);
     cpo::uno::Reference<css::document::XImporter> xImp(xFilter, cpo::uno::UNO_QUERY_THROW);
     xImp->setTargetDocument(cpo::uno::Reference<css::lang::XComponent>(this));
     g.unlock(); // NB: the implementation of XMLOasisMetaImporter calls initialize
@@ -1957,12 +1957,12 @@ SfxDocumentMetaData::loadFromStorage(
             xFastParser->parseStream(input);
         else
         {
-            cpo::uno::Reference<css::xml::sax::XDocumentHandler> xDocHandler(xFilter, cpo::uno::UNO_QUERY_THROW);
-            cpo::uno::Reference<css::xml::sax::XParser> xParser = css::xml::sax::Parser::create(m_xContext);
+            cpo::uno::Reference<cpo::xml::sax::XDocumentHandler> xDocHandler(xFilter, cpo::uno::UNO_QUERY_THROW);
+            cpo::uno::Reference<cpo::xml::sax::XParser> xParser = cpo::xml::sax::Parser::create(m_xContext);
             xParser->setDocumentHandler(xDocHandler);
             xParser->parseStream(input);
         }
-    } catch (const css::xml::sax::SAXException &) {
+    } catch (const cpo::xml::sax::SAXException &) {
         throw css::io::WrongFormatException(
                 u"SfxDocumentMetaData::loadFromStorage:"
                 " XML parsing exception"_ustr, *this);
@@ -2008,8 +2008,8 @@ SfxDocumentMetaData::storeToStorage(
     if (!xOutStream.is()) throw cpo::uno::RuntimeException();
     cpo::uno::Reference<css::lang::XMultiComponentFactory> xMsf (
         m_xContext->getServiceManager());
-    cpo::uno::Reference<css::xml::sax::XWriter> xSaxWriter(
-        css::xml::sax::Writer::create(m_xContext));
+    cpo::uno::Reference<cpo::xml::sax::XWriter> xSaxWriter(
+        cpo::xml::sax::Writer::create(m_xContext));
     xSaxWriter->setOutputStream(xOutStream);
 
     const sal_uInt64 version = SotStorage::GetVersion( xStorage );
@@ -2267,15 +2267,15 @@ void SfxDocumentMetaData::removeModifyListener(
     }
 }
 
-// css::xml::sax::XSAXSerializable
+// cpo::xml::sax::XSAXSerializable
 void SfxDocumentMetaData::serialize(
-    const cpo::uno::Reference<css::xml::sax::XDocumentHandler>& i_xHandler,
+    const cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>& i_xHandler,
     const cpo::uno::Sequence< css::beans::StringPair >& i_rNamespaces)
 {
     std::unique_lock g(m_aMutex);
     checkInit(g);
     updateUserDefinedAndAttributes(g);
-    cpo::uno::Reference<css::xml::sax::XSAXSerializable> xSAXable(m_xDoc,
+    cpo::uno::Reference<cpo::xml::sax::XSAXSerializable> xSAXable(m_xDoc,
         cpo::uno::UNO_QUERY_THROW);
     xSAXable->serialize(i_xHandler, i_rNamespaces);
 }

@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/crypto/XSEInitializer.hpp>
+#include <cpo/xml/crypto/XSEInitializer.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -28,7 +28,7 @@
 class SEInitializer_NssImpl : public cppu::ImplInheritanceHelper
 <
     ONSSInitializer,
-    css::xml::crypto::XSEInitializer
+    cpo::xml::crypto::XSEInitializer
 >
 {
 public:
@@ -36,11 +36,11 @@ public:
     virtual ~SEInitializer_NssImpl() override;
 
     /* XSEInitializer */
-    virtual cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext >
+    virtual cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext >
         createSecurityContext( const OUString& ) override;
 
     virtual void freeSecurityContext( const cpo::uno::Reference<
-        css::xml::crypto::XXMLSecurityContext >& securityContext ) override;
+        cpo::xml::crypto::XXMLSecurityContext >& securityContext ) override;
 
     /* XServiceInfo */
     virtual OUString getImplementationName(  ) override;

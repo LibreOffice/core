@@ -26,7 +26,7 @@ published service BaseFrameProperties
 {
     /** gives access to the UserDefinedAttributes property.
      */
-    [optional] service com::sun::star::xml::UserDefinedAttributesSupplier;
+    [optional] service cpo::xml::UserDefinedAttributesSupplier;
 
     /** contains the number of the page where the objects are anchored.
         <p> The value is valid only if the

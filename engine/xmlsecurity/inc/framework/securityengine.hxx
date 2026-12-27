@@ -19,20 +19,20 @@
 
 #pragma once
 
-#include <com/sun/star/xml/crypto/sax/XReferenceResolvedListener.hpp>
-#include <com/sun/star/xml/crypto/sax/XReferenceResolvedBroadcaster.hpp>
-#include <com/sun/star/xml/crypto/sax/XKeyCollector.hpp>
-#include <com/sun/star/xml/crypto/sax/XMissionTaker.hpp>
-#include <com/sun/star/xml/crypto/sax/XSAXEventKeeper.hpp>
-#include <com/sun/star/xml/crypto/XXMLSignature.hpp>
+#include <cpo/xml/crypto/sax/XReferenceResolvedListener.hpp>
+#include <cpo/xml/crypto/sax/XReferenceResolvedBroadcaster.hpp>
+#include <cpo/xml/crypto/sax/XKeyCollector.hpp>
+#include <cpo/xml/crypto/sax/XMissionTaker.hpp>
+#include <cpo/xml/crypto/sax/XSAXEventKeeper.hpp>
+#include <cpo/xml/crypto/XXMLSignature.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
 class SAL_DLLPUBLIC_RTTI SecurityEngine : public cppu::WeakImplHelper
 <
-    css::xml::crypto::sax::XReferenceResolvedListener,
-    css::xml::crypto::sax::XKeyCollector,
-    css::xml::crypto::sax::XMissionTaker
+    cpo::xml::crypto::sax::XReferenceResolvedListener,
+    cpo::xml::crypto::sax::XKeyCollector,
+    cpo::xml::crypto::sax::XMissionTaker
 >
 /****** securityengine.hxx/CLASS SecurityEngine *******************************
  *
@@ -51,7 +51,7 @@ protected:
      * operation needs. The m_xSAXEventKeeper member is used to release
      * those resources when the security operation finishes.
      */
-    cpo::uno::Reference< css::xml::crypto::sax::XSAXEventKeeper > m_xSAXEventKeeper;
+    cpo::uno::Reference< cpo::xml::crypto::sax::XSAXEventKeeper > m_xSAXEventKeeper;
 
     /*
      * the id of ElementCollector of the template element.
@@ -88,7 +88,7 @@ protected:
     /*
      * the status of the operation
      */
-    css::xml::crypto::SecurityOperationStatus m_nStatus;
+    cpo::xml::crypto::SecurityOperationStatus m_nStatus;
 
     /*
      * the result listener, which will receives the security operation result.

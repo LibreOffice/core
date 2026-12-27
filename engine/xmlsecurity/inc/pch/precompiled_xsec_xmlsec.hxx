@@ -72,9 +72,9 @@
 #include <cpo/uno/XWeak.hpp>
 #include <cpo/uno/genfunc.h>
 #include <com/sun/star/util/XCloneable.hpp>
-#include <com/sun/star/xml/csax/XCompressedDocumentHandler.hpp>
-#include <com/sun/star/xml/csax/XMLAttribute.hpp>
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/csax/XCompressedDocumentHandler.hpp>
+#include <cpo/xml/csax/XMLAttribute.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
 #include <cpo/xml/wrapper/XXMLDocumentWrapper.hpp>
 #include <comphelper/comphelperdllapi.h>
 #include <comphelper/sequence.hxx>

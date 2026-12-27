@@ -20,13 +20,13 @@
 #ifndef INCLUDED_HWPFILTER_SOURCE_FORMULA_H
 #define INCLUDED_HWPFILTER_SOURCE_FORMULA_H
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include "attributes.hxx"
 #include <rtl/ref.hxx>
 
 class Node;
 
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 class Formula final
 {
@@ -37,7 +37,7 @@ public:
         trim();
     }
 
-    void setDocumentHandler(cpo::uno::Reference < css::xml::sax::XDocumentHandler > const & xHandler )
+    void setDocumentHandler(cpo::uno::Reference < cpo::xml::sax::XDocumentHandler > const & xHandler )
     {
           m_rxDocumentHandler = xHandler;
     }
@@ -66,7 +66,7 @@ private:
      void makeBlock(Node *res);
 
 private:
-     cpo::uno::Reference< css::xml::sax::XDocumentHandler >  m_rxDocumentHandler;
+     cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >  m_rxDocumentHandler;
      rtl::Reference<AttributeListImpl> mxList;
      char *eq;
 };

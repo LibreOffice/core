@@ -54,22 +54,22 @@ public:
 };
 
 class OOX_DLLPUBLIC ShapeContextHandler final :
-    public ::cppu::WeakImplHelper< css::xml::sax::XFastContextHandler >
+    public ::cppu::WeakImplHelper< cpo::xml::sax::XFastContextHandler >
 {
 public:
     explicit ShapeContextHandler(rtl::Reference<ShapeFilterBase> xFilterBase);
 
     virtual ~ShapeContextHandler() override;
 
-    // css::xml::sax::XFastContextHandler:
+    // cpo::xml::sax::XFastContextHandler:
     virtual void startFastElement
     (::sal_Int32 Element,
-     const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override;
+     const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override;
 
     virtual void startUnknownElement
     (const OUString & Namespace,
      const OUString & Name,
-     const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override;
+     const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override;
 
     virtual void endFastElement(::sal_Int32 Element) override;
 
@@ -77,16 +77,16 @@ public:
     (const OUString & Namespace,
      const OUString & Name) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler >
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >
     createFastChildContext
     (::sal_Int32 Element,
-     const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override;
+     const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler >
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >
     createUnknownChildContext
     (const OUString & Namespace,
      const OUString & Name,
-     const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override;
+     const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override;
 
     virtual void characters(const OUString & aChars) override;
 

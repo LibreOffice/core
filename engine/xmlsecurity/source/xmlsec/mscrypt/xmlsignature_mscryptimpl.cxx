@@ -27,8 +27,8 @@
 #include <xmlsec/mscng/x509.h>
 #include <xmlsec/mscng/certkeys.h>
 
-#include <com/sun/star/xml/crypto/SecurityOperationStatus.hpp>
-#include <com/sun/star/xml/crypto/XXMLSignature.hpp>
+#include <cpo/xml/crypto/SecurityOperationStatus.hpp>
+#include <cpo/xml/crypto/XXMLSignature.hpp>
 
 #include "securityenvironment_mscryptimpl.hxx"
 #include "x509certificate_mscryptimpl.hxx"
@@ -46,11 +46,11 @@ using namespace ::com::sun::star::lang ;
 using namespace ::cpo::uno;
 
 using ::cpo::xml::wrapper::XXMLElementWrapper ;
-using ::com::sun::star::xml::crypto::XSecurityEnvironment ;
-using ::com::sun::star::xml::crypto::XXMLSignature ;
-using ::com::sun::star::xml::crypto::XXMLSignatureTemplate ;
-using ::com::sun::star::xml::crypto::XXMLSecurityContext ;
-using ::com::sun::star::xml::crypto::XUriBinding ;
+using ::cpo::xml::crypto::XSecurityEnvironment ;
+using ::cpo::xml::crypto::XXMLSignature ;
+using ::cpo::xml::crypto::XXMLSignatureTemplate ;
+using ::cpo::xml::crypto::XXMLSecurityContext ;
+using ::cpo::xml::crypto::XUriBinding ;
 
 namespace {
 
@@ -128,21 +128,21 @@ cpo::uno::Reference<cpo::security::XCertificate> GetKeyCertificate(xmlSecKeyPtr 
 }
 
 class XMLSignature_MSCryptImpl : public ::cppu::WeakImplHelper<
-    css::xml::crypto::XXMLSignature ,
+    cpo::xml::crypto::XXMLSignature ,
     css::lang::XServiceInfo >
 {
     public:
         explicit XMLSignature_MSCryptImpl();
 
         //Methods from XXMLSignature
-        virtual cpo::uno::Reference< css::xml::crypto::XXMLSignatureTemplate > generate(
-            const cpo::uno::Reference< css::xml::crypto::XXMLSignatureTemplate >& aTemplate ,
-            const cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment >& aEnvironment
+        virtual cpo::uno::Reference< cpo::xml::crypto::XXMLSignatureTemplate > generate(
+            const cpo::uno::Reference< cpo::xml::crypto::XXMLSignatureTemplate >& aTemplate ,
+            const cpo::uno::Reference< cpo::xml::crypto::XSecurityEnvironment >& aEnvironment
         ) override;
 
-        virtual cpo::uno::Reference< css::xml::crypto::XXMLSignatureTemplate > validate(
-            const cpo::uno::Reference< css::xml::crypto::XXMLSignatureTemplate >& aTemplate ,
-            const cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext >& aContext
+        virtual cpo::uno::Reference< cpo::xml::crypto::XXMLSignatureTemplate > validate(
+            const cpo::uno::Reference< cpo::xml::crypto::XXMLSignatureTemplate >& aTemplate ,
+            const cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext >& aContext
         ) override;
 
         //Methods from XServiceInfo
@@ -229,13 +229,13 @@ XMLSignature_MSCryptImpl::generate(
     if( xmlSecDSigCtxSign( pDsigCtx , pNode ) == 0 )
     {
         if (pDsigCtx->status == xmlSecDSigStatusSucceeded)
-            aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED);
+            aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED);
         else
-            aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_UNKNOWN);
+            aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_UNKNOWN);
     }
     else
     {
-        aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_UNKNOWN);
+        aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_UNKNOWN);
     }
 
 
@@ -331,7 +331,7 @@ XMLSignature_MSCryptImpl::validate(
         if (!pDsigCtx->signKey)
         {
             SAL_WARN("xmlsecurity.xmlsec", "cannot create key from the expected certificate");
-            aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_UNKNOWN);
+            aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_UNKNOWN);
             xmlSecDSigCtxDestroy(pDsigCtx);
             SecurityEnvironment_MSCryptImpl::destroyKeysManager(pMngr);
             if (xUriBinding.is())
@@ -369,18 +369,18 @@ XMLSignature_MSCryptImpl::validate(
     {
         if (pDsigCtx->status == xmlSecDSigStatusSucceeded)
         {
-            aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED);
+            aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED);
             if (pInternal)
             {
                 pInternal->SetVerifiedCertificate(GetKeyCertificate(pDsigCtx->signKey, xSigningCertificate));
             }
         }
         else
-            aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_UNKNOWN);
+            aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_UNKNOWN);
     }
     else
     {
-        aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_UNKNOWN);
+        aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_UNKNOWN);
     }
 
     xmlSecDSigCtxDestroy( pDsigCtx ) ;
@@ -397,7 +397,7 @@ XMLSignature_MSCryptImpl::validate(
 
 /* XServiceInfo */
 OUString XMLSignature_MSCryptImpl::getImplementationName() {
-    return u"com.sun.star.xml.crypto.XMLSignature"_ustr;
+    return u"cpo.xml.crypto.XMLSignature"_ustr;
 }
 
 /* XServiceInfo */
@@ -407,7 +407,7 @@ return cppu::supportsService(this, serviceName);
 
 /* XServiceInfo */
 Sequence< OUString > XMLSignature_MSCryptImpl::getSupportedServiceNames() {
-    return { u"com.sun.star.xml.crypto.XMLSignature"_ustr };
+    return { u"cpo.xml.crypto.XMLSignature"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

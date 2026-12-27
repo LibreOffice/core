@@ -71,7 +71,7 @@ void XFormsModelContext::HandleAttribute(const sax_fastparser::FastAttributeList
 
 SvXMLImportContext* XFormsModelContext::HandleChild(
     sal_Int32 nElementToken,
-    const Reference<css::xml::sax::XFastAttributeList>& )
+    const Reference<cpo::xml::sax::XFastAttributeList>& )
 {
     SvXMLImportContext* pContext = nullptr;
 

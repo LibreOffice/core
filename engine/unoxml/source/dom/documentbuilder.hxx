@@ -29,8 +29,8 @@
 #include <cpo/xml/dom/XDocumentBuilder.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
 #include <cpo/xml/dom/XDOMImplementation.hpp>
-#include <com/sun/star/xml/sax/XEntityResolver.hpp>
-#include <com/sun/star/xml/sax/XErrorHandler.hpp>
+#include <cpo/xml/sax/XEntityResolver.hpp>
+#include <cpo/xml/sax/XErrorHandler.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <mutex>
@@ -47,8 +47,8 @@ namespace DOM
     {
     private:
         std::recursive_mutex m_Mutex;
-        cpo::uno::Reference< css::xml::sax::XEntityResolver > m_xEntityResolver;
-        cpo::uno::Reference< css::xml::sax::XErrorHandler > m_xErrorHandler;
+        cpo::uno::Reference< cpo::xml::sax::XEntityResolver > m_xEntityResolver;
+        cpo::uno::Reference< cpo::xml::sax::XErrorHandler > m_xErrorHandler;
 
     public:
 
@@ -99,22 +99,22 @@ namespace DOM
         Specify the EntityResolver to be used to resolve entities present
         in the XML document to be parsed.
         */
-        virtual void setEntityResolver(const cpo::uno::Reference< css::xml::sax::XEntityResolver >& er) override;
+        virtual void setEntityResolver(const cpo::uno::Reference< cpo::xml::sax::XEntityResolver >& er) override;
 
         /// @throws cpo::uno::RuntimeException
-        cpo::uno::Reference< css::xml::sax::XEntityResolver > getEntityResolver();
+        cpo::uno::Reference< cpo::xml::sax::XEntityResolver > getEntityResolver();
 
         /**
         Specify the ErrorHandler to be used to report errors present in
         the XML document to be parsed.
         */
-        virtual void setErrorHandler(const cpo::uno::Reference< css::xml::sax::XErrorHandler >& eh) override;
+        virtual void setErrorHandler(const cpo::uno::Reference< cpo::xml::sax::XErrorHandler >& eh) override;
 
         /*
         Get the ErrorHandler to be used to report errors present in
         the XML document to be parsed.
         */
-        cpo::uno::Reference< css::xml::sax::XErrorHandler > getErrorHandler();
+        cpo::uno::Reference< cpo::xml::sax::XErrorHandler > getErrorHandler();
     };
 }
 

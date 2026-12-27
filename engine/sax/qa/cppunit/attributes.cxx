@@ -8,7 +8,7 @@
  */
 
 #include <sal/types.h>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <cppunit/TestFixture.h>
 #include <cppunit/extensions/HelperMacros.h>
 #include <cppunit/plugin/TestPlugIn.h>
@@ -17,7 +17,7 @@
 #include <sax/fastattribs.hxx>
 
 using namespace css;
-using namespace css::xml;
+using namespace cpo::xml;
 
 namespace {
 
@@ -54,7 +54,7 @@ void AttributesTest::test()
     CPPUNIT_ASSERT_EQUAL( OUString(), xAttributeList->getOptionalValue(5) );
 
     CPPUNIT_ASSERT_EQUAL( u"1"_ustr, xAttributeList->getValue(1) );
-    CPPUNIT_ASSERT_THROW( xAttributeList->getValue(5), xml::sax::SAXException );
+    CPPUNIT_ASSERT_THROW( xAttributeList->getValue(5), sax::SAXException );
 
     xAttributeList->addUnknown("a"_ostr, "a"_ostr);
     xAttributeList->addUnknown(u"b"_ustr, "b"_ostr, "b"_ostr);

@@ -699,7 +699,7 @@ void ScXMLAutoStylePoolP::exportStyleAttributes(
 }
 
 void ScXMLAutoStylePoolP::exportStyleContent(
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler > & rHandler,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > & rHandler,
         XmlStyleFamily nFamily,
         const std::vector< XMLPropertyState >& rProperties,
         const SvXMLExportPropertyMapper& rPropExp

@@ -265,7 +265,7 @@
 #include <com/sun/star/util/XModifiable.hpp>
 #include <com/sun/star/util/XURLTransformer.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/Parser.hpp>
 #include <comphelper/compbase.hxx>
 #include <comphelper/comphelperdllapi.h>
 #include <comphelper/dispatchcommand.hxx>

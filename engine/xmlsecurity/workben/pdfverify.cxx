@@ -12,7 +12,7 @@
 
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/xml/crypto/SEInitializer.hpp>
+#include <cpo/xml/crypto/SEInitializer.hpp>
 
 #include <comphelper/processfactory.hxx>
 #include <cppuhelper/bootstrap.hxx>

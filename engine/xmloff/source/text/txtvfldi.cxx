@@ -67,8 +67,8 @@ constexpr OUString sAPI_current_presentation = u"CurrentPresentation"_ustr;
 
 
 using namespace ::com::sun::star;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::text;
 using namespace ::com::sun::star::style;
@@ -640,9 +640,9 @@ XMLVariableDeclsImportContext::XMLVariableDeclsImportContext(
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLVariableDeclsImportContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLVariableDeclsImportContext::createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     if( IsTokenInNamespace(nElement, XML_NAMESPACE_TEXT) )
     {

@@ -23,8 +23,8 @@
 #include <vector>
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
-#include <com/sun/star/xml/sax/XLocator.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/XLocator.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <osl/diagnose.h>
 #include <oox/core/fragmenthandler.hxx>
@@ -34,7 +34,7 @@ namespace oox::core {
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 namespace prv {
 

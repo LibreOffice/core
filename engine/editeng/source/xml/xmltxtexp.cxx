@@ -22,7 +22,7 @@
     a xml stream. See editeng/source/inc/xmledit.hxx for interface */
 #include <memory>
 #include <com/sun/star/lang/Locale.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <svl/itemprop.hxx>
 #include <cpo/uno/Sequence.hxx>
@@ -50,7 +50,7 @@ using namespace com::sun::star::container;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace com::sun::star::lang;
-using namespace com::sun::star::xml::sax;
+using namespace cpo::xml::sax;
 using namespace cppu;
 
 class SvxEditEngineSourceImpl : public salhelper::SimpleReferenceObject
@@ -244,7 +244,7 @@ public:
         const cpo::uno::Reference< cpo::uno::XComponentContext >& rContext,
         EditEngine* pEditEngine,
         const ESelection& rSel,
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& rHandler );
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& rHandler );
 
     // methods without content:
     virtual void ExportAutoStyles_() override;
@@ -261,7 +261,7 @@ SvxXMLTextExportComponent::SvxXMLTextExportComponent(
     const cpo::uno::Reference< cpo::uno::XComponentContext >& xContext,
     EditEngine* pEditEngine,
     const ESelection& rSel,
-    const cpo::uno::Reference< css::xml::sax::XDocumentHandler > & xHandler)
+    const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > & xHandler)
 :   SvXMLExport( xContext, u""_ustr, /*rFileName*/u""_ustr, xHandler, static_cast<frame::XModel*>(new SvxSimpleUnoModel()), FieldUnit::CM,
     SvXMLExportFlags::OASIS  |  SvXMLExportFlags::AUTOSTYLES  |  SvXMLExportFlags::CONTENT  |  SvXMLExportFlags::EMBEDDED )
 {

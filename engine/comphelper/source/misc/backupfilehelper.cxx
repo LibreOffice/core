@@ -35,9 +35,9 @@
 #include <cpo/xml/dom/XElement.hpp>
 #include <cpo/xml/dom/XNodeList.hpp>
 #include <cpo/xml/dom/XText.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/sax/XWriter.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XWriter.hpp>
 #include <com/sun/star/io/TempFile.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <cppuhelper/exc_hlp.hxx>

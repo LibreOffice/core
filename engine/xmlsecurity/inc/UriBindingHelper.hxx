@@ -23,7 +23,7 @@
 
 #include <cppuhelper/implbase.hxx>
 
-#include <com/sun/star/xml/crypto/XUriBinding.hpp>
+#include <cpo/xml/crypto/XUriBinding.hpp>
 
 namespace com::sun::star {
     namespace io {
@@ -35,7 +35,7 @@ namespace com::sun::star {
 
 // XUriBinding
 
-class UriBindingHelper final : public cppu::WeakImplHelper< css::xml::crypto::XUriBinding >
+class UriBindingHelper final : public cppu::WeakImplHelper< cpo::xml::crypto::XUriBinding >
 {
 private:
     cpo::uno::Reference < css::embed::XStorage > mxStorage;

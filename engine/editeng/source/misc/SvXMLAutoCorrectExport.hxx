@@ -30,7 +30,7 @@ public:
         const cpo::uno::Reference< cpo::uno::XComponentContext > & xContext,
         const SvxAutocorrWordList * pNewAutocorr_List,
         const OUString &rFileName,
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler> const &rHandler);
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler> const &rHandler);
 
     ErrCode exportDoc(enum ::xmloff::token::XMLTokenEnum eClass = ::xmloff::token::XML_TOKEN_INVALID) override;
     void ExportAutoStyles_() override {}
@@ -49,7 +49,7 @@ public:
         const cpo::uno::Reference< cpo::uno::XComponentContext > & xContext,
         const SvStringsISortDtor &rNewList,
         const OUString &rFileName,
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler> const &rHandler);
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler> const &rHandler);
 
     ErrCode exportDoc(enum ::xmloff::token::XMLTokenEnum eClass = ::xmloff::token::XML_TOKEN_INVALID) override;
     void ExportAutoStyles_() override {}

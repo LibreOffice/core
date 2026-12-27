@@ -23,7 +23,7 @@
 #include <tools/urlobj.hxx>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <com/sun/star/drawing/PolyPolygonBezierCoords.hpp>
 #include <com/sun/star/drawing/LineDash.hpp>
@@ -62,7 +62,7 @@ using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace com::sun::star::awt;
 using namespace com::sun::star::lang;
-using namespace com::sun::star::xml::sax;
+using namespace cpo::xml::sax;
 using namespace ::xmloff::token;
 using namespace cppu;
 

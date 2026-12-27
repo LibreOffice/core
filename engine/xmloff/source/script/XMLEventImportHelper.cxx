@@ -94,7 +94,7 @@ void XMLEventImportHelper::PopTranslationTable()
 
 SvXMLImportContext* XMLEventImportHelper::CreateContext(
     SvXMLImport& rImport,
-    const Reference<css::xml::sax::XFastAttributeList> & xAttrList,
+    const Reference<cpo::xml::sax::XFastAttributeList> & xAttrList,
     XMLEventsImportContext* rEvents,
     const OUString& rXmlEventName,
     const OUString& rLanguage)

@@ -46,9 +46,9 @@ XMLChangeInfoContext::~XMLChangeInfoContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLChangeInfoContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLChangeInfoContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& )
 {
     SvXMLImportContextRef xContext;
 

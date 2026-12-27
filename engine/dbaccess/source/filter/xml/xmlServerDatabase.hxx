@@ -28,7 +28,7 @@ namespace dbaxml
     public:
 
         OXMLServerDatabase( ODBFilter& rImport,
-                const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & _xAttrList );
+                const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & _xAttrList );
         virtual ~OXMLServerDatabase() override;
     };
 } // namespace dbaxml

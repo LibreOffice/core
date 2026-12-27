@@ -21,7 +21,7 @@
 
 #include <osl/diagnose.h>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/xml/crypto/sax/XSAXEventKeeper.hpp>
+#include <cpo/xml/crypto/sax/XSAXEventKeeper.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include <xmlsec/xmldocumentwrapper_xmlsecimpl.hxx>
 #include "xmlelementwrapper_xmlsecimpl.hxx"
@@ -54,7 +54,7 @@ XMLDocumentWrapper_XmlSecImpl::XMLDocumentWrapper_XmlSecImpl()
     /*
      * creates the virtual root element
      */
-    saxHelper.startElement(u"root", cpo::uno::Sequence<css::xml::csax::XMLAttribute>());
+    saxHelper.startElement(u"root", cpo::uno::Sequence<cpo::xml::csax::XMLAttribute>());
 
     m_pRootElement = saxHelper.getCurrentNode();
     m_pCurrentElement = m_pRootElement;
@@ -152,8 +152,8 @@ void XMLDocumentWrapper_XmlSecImpl::getNextSAXEvent()
 }
 
 void XMLDocumentWrapper_XmlSecImpl::sendStartElement(
-    const uno::Reference< css::xml::sax::XDocumentHandler >& xHandler,
-    const uno::Reference< css::xml::sax::XDocumentHandler >& xHandler2,
+    const uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler,
+    const uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler2,
     const xmlNodePtr pNode)
 /****** XMLDocumentWrapper_XmlSecImpl/sendStartElement ************************
  *
@@ -239,8 +239,8 @@ void XMLDocumentWrapper_XmlSecImpl::sendStartElement(
 }
 
 void XMLDocumentWrapper_XmlSecImpl::sendEndElement(
-    const uno::Reference< css::xml::sax::XDocumentHandler >& xHandler,
-    const uno::Reference< css::xml::sax::XDocumentHandler >& xHandler2,
+    const uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler,
+    const uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler2,
     const xmlNodePtr pNode)
 /****** XMLDocumentWrapper_XmlSecImpl/sendEndElement **************************
  *
@@ -272,8 +272,8 @@ void XMLDocumentWrapper_XmlSecImpl::sendEndElement(
 }
 
 void XMLDocumentWrapper_XmlSecImpl::sendNode(
-    const uno::Reference< css::xml::sax::XDocumentHandler >& xHandler,
-    const uno::Reference< css::xml::sax::XDocumentHandler >& xHandler2,
+    const uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler,
+    const uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler2,
     const xmlNodePtr pNode)
 /****** XMLDocumentWrapper_XmlSecImpl/sendNode ********************************
  *
@@ -662,7 +662,7 @@ void XMLDocumentWrapper_XmlSecImpl::collapse( const uno::Reference< cpo::xml::wr
     }
 }
 
-void XMLDocumentWrapper_XmlSecImpl::getTree( const uno::Reference< css::xml::sax::XDocumentHandler >& handler )
+void XMLDocumentWrapper_XmlSecImpl::getTree( const uno::Reference< cpo::xml::sax::XDocumentHandler >& handler )
 {
     if (m_pRootElement == nullptr)
         return;
@@ -702,8 +702,8 @@ void XMLDocumentWrapper_XmlSecImpl::getTree( const uno::Reference< css::xml::sax
 }
 
 void XMLDocumentWrapper_XmlSecImpl::generateSAXEvents(
-    const uno::Reference< css::xml::sax::XDocumentHandler >& handler,
-    const uno::Reference< css::xml::sax::XDocumentHandler >& xEventKeeperHandler,
+    const uno::Reference< cpo::xml::sax::XDocumentHandler >& handler,
+    const uno::Reference< cpo::xml::sax::XDocumentHandler >& xEventKeeperHandler,
     const uno::Reference< cpo::xml::wrapper::XXMLElementWrapper >& startNode,
     const uno::Reference< cpo::xml::wrapper::XXMLElementWrapper >& endNode )
 {
@@ -728,9 +728,9 @@ void XMLDocumentWrapper_XmlSecImpl::generateSAXEvents(
 
     xmlNodePtr pEndNode = checkElement(endNode);
 
-    uno::Reference < css::xml::crypto::sax::XSAXEventKeeper > xSAXEventKeeper( xEventKeeperHandler, uno::UNO_QUERY );
+    uno::Reference < cpo::xml::crypto::sax::XSAXEventKeeper > xSAXEventKeeper( xEventKeeperHandler, uno::UNO_QUERY );
 
-    uno::Reference< css::xml::sax::XDocumentHandler > xHandler = handler;
+    uno::Reference< cpo::xml::sax::XDocumentHandler > xHandler = handler;
 
     while(true)
     {
@@ -785,7 +785,7 @@ void XMLDocumentWrapper_XmlSecImpl::rebuildIDLink(
 }
 
 
-/* css::xml::sax::XDocumentHandler */
+/* cpo::xml::sax::XDocumentHandler */
 void XMLDocumentWrapper_XmlSecImpl::startDocument(  )
 {
 }
@@ -794,10 +794,10 @@ void XMLDocumentWrapper_XmlSecImpl::endDocument(  )
 {
 }
 
-void XMLDocumentWrapper_XmlSecImpl::startElement( const OUString& aName, const uno::Reference< css::xml::sax::XAttributeList >& xAttribs )
+void XMLDocumentWrapper_XmlSecImpl::startElement( const OUString& aName, const uno::Reference< cpo::xml::sax::XAttributeList >& xAttribs )
 {
     sal_Int32 nLength = xAttribs->getLength();
-    cpo::uno::Sequence< css::xml::csax::XMLAttribute > aAttributes (nLength);
+    cpo::uno::Sequence< cpo::xml::csax::XMLAttribute > aAttributes (nLength);
     auto aAttributesRange = asNonConstRange(aAttributes);
 
     for (int i = 0; i < nLength; ++i)
@@ -830,7 +830,7 @@ void XMLDocumentWrapper_XmlSecImpl::processingInstruction( const OUString& aTarg
     saxHelper.processingInstruction(aTarget, aData);
 }
 
-void XMLDocumentWrapper_XmlSecImpl::setDocumentLocator( const uno::Reference< css::xml::sax::XLocator >& )
+void XMLDocumentWrapper_XmlSecImpl::setDocumentLocator( const uno::Reference< cpo::xml::sax::XLocator >& )
 {
 }
 
@@ -843,7 +843,7 @@ void XMLDocumentWrapper_XmlSecImpl::compressedEndDocument(  )
 {
 }
 
-void XMLDocumentWrapper_XmlSecImpl::compressedStartElement( const OUString& aName, const cpo::uno::Sequence< css::xml::csax::XMLAttribute >& aAttributes )
+void XMLDocumentWrapper_XmlSecImpl::compressedStartElement( const OUString& aName, const cpo::uno::Sequence< cpo::xml::csax::XMLAttribute >& aAttributes )
 {
     saxHelper.startElement(aName, aAttributes);
     m_pCurrentElement = saxHelper.getCurrentNode();

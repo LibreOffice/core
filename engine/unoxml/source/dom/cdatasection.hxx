@@ -40,7 +40,7 @@ namespace DOM
 
     public:
 
-        virtual void saxify(const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& i_xHandler) override;
+        virtual void saxify(const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& i_xHandler) override;
 
         virtual cpo::uno::Reference< cpo::xml::dom::XText > splitText(sal_Int32 offset) override
         {

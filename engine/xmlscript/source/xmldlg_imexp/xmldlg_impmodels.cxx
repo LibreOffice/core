@@ -20,16 +20,16 @@
 #include "imp_share.hxx"
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/util/MalformedNumberFormatException.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 
 #include <cppuhelper/exc_hlp.hxx>
 #include <sal/log.hxx>
 #include <comphelper/diagnose_ex.hxx>
 #include <i18nlangtag/languagetag.hxx>
 
-using namespace ::com::sun::star;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
+using namespace ::com::sun::star;
 
 namespace xmlscript
 {

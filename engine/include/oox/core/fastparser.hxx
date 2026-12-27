@@ -28,10 +28,10 @@
 
 namespace com::sun::star {
     namespace io { class XInputStream; }
-    namespace xml::sax { class XFastDocumentHandler; }
-    namespace xml::sax { class XFastTokenHandler; }
-    namespace xml::sax { struct InputSource; }
 }
+namespace cpo::xml::sax { class XFastDocumentHandler; }
+namespace cpo::xml::sax { class XFastTokenHandler; }
+namespace cpo::xml::sax { struct InputSource; }
 
 namespace oox {
     struct NamespaceMap;
@@ -69,21 +69,21 @@ public:
         @throws cpo::uno::RuntimeException
     */
     void                setDocumentHandler(
-                            const cpo::uno::Reference< css::xml::sax::XFastDocumentHandler >& rxDocHandler );
+                            const cpo::uno::Reference< cpo::xml::sax::XFastDocumentHandler >& rxDocHandler );
 
     void                clearDocumentHandler();
 
     /** Parses the passed SAX input source.
         @param bCloseStream  True = closes the stream in the input source after parsing.
-        @throws css::xml::sax::SAXException
+        @throws cpo::xml::sax::SAXException
         @throws css::io::IOException
         @throws cpo::uno::RuntimeException
     */
-    void                parseStream( const css::xml::sax::InputSource& rInputSource, bool bCloseStream = false );
+    void                parseStream( const cpo::xml::sax::InputSource& rInputSource, bool bCloseStream = false );
 
     /** Parses the passed input stream.
         @param bCloseStream  True = closes the passed stream after parsing.
-        @throws css::xml::sax::SAXException
+        @throws cpo::xml::sax::SAXException
         @throws css::io::IOException
         @throws cpo::uno::RuntimeException
     */
@@ -93,17 +93,17 @@ public:
 
     /** Parses a stream from the passed storage with the specified name.
         @param bCloseStream  True = closes the stream after parsing.
-        @throws css::xml::sax::SAXException
+        @throws cpo::xml::sax::SAXException
         @throws css::io::IOException
         @throws cpo::uno::RuntimeException
     */
     void                parseStream( StorageBase& rStorage, const OUString& rStreamName );
 
-    const cpo::uno::Reference< css::xml::sax::XFastTokenHandler >&
+    const cpo::uno::Reference< cpo::xml::sax::XFastTokenHandler >&
                getTokenHandler() const { return mxTokenHandler; }
 
 private:
-    cpo::uno::Reference<css::xml::sax::XFastTokenHandler>   mxTokenHandler;
+    cpo::uno::Reference<cpo::xml::sax::XFastTokenHandler>   mxTokenHandler;
     const NamespaceMap&                                     mrNamespaceMap;
     rtl::Reference<sax_fastparser::FastSaxParser>           mxParser;
 };

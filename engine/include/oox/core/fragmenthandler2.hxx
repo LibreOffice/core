@@ -50,22 +50,22 @@ public:
     virtual void acquire() noexcept override { FragmentHandler::acquire(); }
     virtual void release() noexcept override { FragmentHandler::release(); }
 
-    // com.sun.star.xml.sax.XFastContextHandler interface ---------------------
+    // cpo.xml.sax.XFastContextHandler interface ---------------------
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler >
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >
                         createFastChildContext(
                             sal_Int32 nElement,
-                            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& rxAttribs ) final override;
+                            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& rxAttribs ) final override;
 
     virtual void startFastElement(
                             sal_Int32 nElement,
-                            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& rxAttribs ) final override;
+                            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& rxAttribs ) final override;
 
     virtual void characters( const OUString& rChars ) final override;
 
     virtual void endFastElement( sal_Int32 nElement ) final override;
 
-    // com.sun.star.xml.sax.XFastDocumentHandler interface --------------------
+    // cpo.xml.sax.XFastDocumentHandler interface --------------------
 
     virtual void startDocument() override;
 

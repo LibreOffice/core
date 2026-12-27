@@ -125,10 +125,10 @@ class SvXMLNumFmtElementContext : public SvXMLImportContext
 public:
                 SvXMLNumFmtElementContext( SvXMLImport& rImport, sal_Int32 nElement,
                                     SvXMLNumFormatContext& rParentContext, SvXMLStyleTokens nNewType,
-                                    const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList );
+                                    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList );
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
     virtual void characters( const OUString& rChars ) override;
     virtual void endFastElement(sal_Int32 nElement) override;
 
@@ -145,7 +145,7 @@ class SvXMLNumFmtEmbeddedTextContext : public SvXMLImportContext
 public:
                 SvXMLNumFmtEmbeddedTextContext( SvXMLImport& rImport, sal_Int32 nElement,
                                     SvXMLNumFmtElementContext& rParentContext,
-                                    const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList );
+                                    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList );
 
     virtual void characters( const OUString& rChars ) override;
     virtual void endFastElement(sal_Int32 nElement) override;
@@ -160,7 +160,7 @@ class SvXMLNumFmtMapContext : public SvXMLImportContext
 public:
                 SvXMLNumFmtMapContext( SvXMLImport& rImport, sal_Int32 nElement,
                                     SvXMLNumFormatContext& rParentContext,
-                                    const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList );
+                                    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList );
 
     virtual void endFastElement(sal_Int32 nElement) override;
 };
@@ -174,7 +174,7 @@ class SvXMLNumFmtPropContext : public SvXMLImportContext
 public:
                 SvXMLNumFmtPropContext( SvXMLImport& rImport, sal_Int32 nElement,
                                     SvXMLNumFormatContext& rParentContext,
-                                    const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList );
+                                    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList );
 
     virtual void endFastElement(sal_Int32 nElement) override;
 };
@@ -852,9 +852,9 @@ SvXMLNumFmtElementContext::SvXMLNumFmtElementContext( SvXMLImport& rImport,
         aNumInfo.aIntegerFractionDelimiter = u" "_ustr;
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SvXMLNumFmtElementContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SvXMLNumFmtElementContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     //  only number:number and number:scientific-number supports number:embedded-text child element
 
@@ -1388,9 +1388,9 @@ SvXMLNumFormatContext::~SvXMLNumFormatContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SvXMLNumFormatContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SvXMLNumFormatContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContext* pContext = nullptr;
 
@@ -2314,7 +2314,7 @@ SvXMLNumFmtHelper::~SvXMLNumFmtHelper()
 
 SvXMLStyleContext*  SvXMLNumFmtHelper::CreateChildContext( SvXMLImport& rImport,
                 sal_Int32 nElement,
-                const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+                const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
                 SvXMLStylesContext& rStyles )
 {
     SvXMLStylesTokens nStyleToken;

@@ -52,8 +52,8 @@
 // We use curl for RFC3161 time stamp requests
 #include <curl/curl.h>
 
-#include <com/sun/star/xml/crypto/DigestID.hpp>
-#include <com/sun/star/xml/crypto/NSSInitializer.hpp>
+#include <cpo/xml/crypto/DigestID.hpp>
+#include <cpo/xml/crypto/NSSInitializer.hpp>
 #include <mutex>
 #endif
 
@@ -78,6 +78,7 @@
 #endif
 
 using namespace com::sun::star;
+using namespace cpo;
 
 namespace {
 #if USE_CRYPTO_NSS
@@ -2154,11 +2155,11 @@ OUString GetSubjectName(PCCERT_CONTEXT pCertContext)
     void ensureNssInit()
     {
         // e.g. tdf#122599 ensure NSS library is initialized for NSS_CMSMessage_CreateFromDER
-        cpo::uno::Reference<css::xml::crypto::XNSSInitializer>
-            xNSSInitializer = css::xml::crypto::NSSInitializer::create(comphelper::getProcessComponentContext());
+        cpo::uno::Reference<cpo::xml::crypto::XNSSInitializer>
+            xNSSInitializer = cpo::xml::crypto::NSSInitializer::create(comphelper::getProcessComponentContext());
 
         // this calls NSS_Init
-        xNSSInitializer->getDigestContext(css::xml::crypto::DigestID::SHA256,
+        xNSSInitializer->getDigestContext(cpo::xml::crypto::DigestID::SHA256,
                                           cpo::uno::Sequence<beans::NamedValue>());
     }
 #endif

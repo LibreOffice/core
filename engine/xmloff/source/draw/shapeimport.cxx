@@ -426,12 +426,12 @@ SvXMLShapeContext* XMLShapeImportHelper::CreateFrameChildContext(
     return pContext;
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLShapeImportHelper::CreateFrameChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLShapeImportHelper::CreateFrameChildContext(
     SvXMLImportContext *pThisContext,
     sal_Int32 nElement,
     const uno::Reference< xml::sax::XFastAttributeList>& xAttrList )
 {
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > xContext;
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > xContext;
     SdXMLFrameShapeContext *pFrameContext = dynamic_cast<SdXMLFrameShapeContext*>( pThisContext  );
     if (pFrameContext)
         xContext = pFrameContext->createFastChildContext( nElement, xAttrList );
@@ -462,7 +462,7 @@ void XMLShapeImportHelper::addShape( uno::Reference< drawing::XShape >& rShape,
 */
 void XMLShapeImportHelper::finishShape(
         cpo::uno::Reference< css::drawing::XShape >& rShape,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&,
         cpo::uno::Reference< css::drawing::XShapes >&)
 {
     /* Set property <PositionLayoutDir>

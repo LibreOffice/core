@@ -17,16 +17,16 @@
 #
 
 ### i23394 ###
-xmloff.Chart.XMLContentImporter::com::sun::star::xml::sax::XDocumentHandler
-xmloff.Chart.XMLImporter::com::sun::star::xml::sax::XDocumentHandler
-xmloff.Draw.XMLContentImporter::com::sun::star::xml::sax::XDocumentHandler
-xmloff.Draw.XMLImporter::com::sun::star::xml::sax::XDocumentHandler
-xmloff.Draw.XMLMetaImporter::com::sun::star::xml::sax::XDocumentHandler
-xmloff.Draw.XMLStylesImporter::com::sun::star::xml::sax::XDocumentHandler
-xmloff.Impress.XMLContentImporter::com::sun::star::xml::sax::XDocumentHandler
-xmloff.Impress.XMLImporter::com::sun::star::xml::sax::XDocumentHandler
-xmloff.Impress.XMLMetaImporter::com::sun::star::xml::sax::XDocumentHandler
-xmloff.Impress.XMLStylesImporter::com::sun::star::xml::sax::XDocumentHandler
+xmloff.Chart.XMLContentImporter::cpo::xml::sax::XDocumentHandler
+xmloff.Chart.XMLImporter::cpo::xml::sax::XDocumentHandler
+xmloff.Draw.XMLContentImporter::cpo::xml::sax::XDocumentHandler
+xmloff.Draw.XMLImporter::cpo::xml::sax::XDocumentHandler
+xmloff.Draw.XMLMetaImporter::cpo::xml::sax::XDocumentHandler
+xmloff.Draw.XMLStylesImporter::cpo::xml::sax::XDocumentHandler
+xmloff.Impress.XMLContentImporter::cpo::xml::sax::XDocumentHandler
+xmloff.Impress.XMLImporter::cpo::xml::sax::XDocumentHandler
+xmloff.Impress.XMLMetaImporter::cpo::xml::sax::XDocumentHandler
+xmloff.Impress.XMLStylesImporter::cpo::xml::sax::XDocumentHandler
 
 ### i87695 ###
 xmloff.Draw.XMLStylesExporter

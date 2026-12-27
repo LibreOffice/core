@@ -27,7 +27,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/beans/XPropertyAccess.hpp>
 #include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <comphelper/attributelist.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -113,7 +113,7 @@ class T602ImportFilter : public cppu::WeakImplHelper <
 >
 {
 private:
-    cpo::uno::Reference<css::xml::sax::XDocumentHandler> mxHandler;
+    cpo::uno::Reference<cpo::xml::sax::XDocumentHandler> mxHandler;
     cpo::uno::Reference< cpo::uno::XComponentContext >   mxContext;
     cpo::uno::Reference< css::lang::XComponent >         mxDoc;
     cpo::uno::Reference < css::io::XInputStream >        mxInputStream;

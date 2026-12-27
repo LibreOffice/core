@@ -367,7 +367,7 @@ published service CharacterProperties
     /** This property stores XML attributes. They will be saved to and restored
         from automatic styles inside XML files.
 
-        @see com::sun::star::xml::AttributeContainer
+        @see cpo::xml::AttributeContainer
      */
     [optional, property] com::sun::star::container::XNameContainer  TextUserDefinedAttributes;
 

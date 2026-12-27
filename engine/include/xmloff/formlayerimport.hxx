@@ -28,7 +28,7 @@
 
 namespace com::sun::star::beans { class XPropertySet; }
 namespace com::sun::star::drawing { class XDrawPage; }
-namespace com::sun::star::xml::sax { class XFastAttributeList; }
+namespace cpo::xml::sax { class XFastAttributeList; }
 
 class SvXMLImport;
 class SvXMLImportContext;
@@ -77,7 +77,7 @@ namespace xmloff
         */
         SAL_DLLPRIVATE SvXMLImportContext* createContext(
             const sal_Int32 _nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxAttribs);
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxAttribs);
 
         /** lookup a control given by id.
 

@@ -33,9 +33,9 @@ namespace cpo::uno { template <typename > class Sequence; }
  */
 
 namespace com::sun::star {
-    namespace xml::sax { class XFastAttributeList; }
     namespace beans { struct PropertyValue; }
 }
+namespace cpo::xml::sax { class XFastAttributeList; }
 
 class SvXMLExport;
 class SvXMLImportContext;
@@ -124,7 +124,7 @@ public:
 
     virtual SvXMLImportContext* CreateContext(
         SvXMLImport& rImport,               /// import context
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList> & xAttrList, /// attribute list
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> & xAttrList, /// attribute list
         /// the context for the enclosing <script:events> element
         XMLEventsImportContext* rEvents,
         /// the event name (as understood by the API)

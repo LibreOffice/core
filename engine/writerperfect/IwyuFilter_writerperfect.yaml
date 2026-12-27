@@ -118,7 +118,7 @@ excludelist:
     - DocumentHandlerForOdt.hxx
     writerperfect/source/common/DocumentHandler.cxx:
     # Actually used
-    - com/sun/star/xml/sax/XDocumentHandler.hpp
+    - cpo/xml/sax/XDocumentHandler.hpp
     writerperfect/source/calc/NumbersImportFilter.cxx:
     # Wrapper header for external library
     - libetonyek/libetonyek.h

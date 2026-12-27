@@ -30,11 +30,8 @@ namespace io
 {
 class XInputStream;
 }
-namespace xml::crypto
-{
-class XSecurityEnvironment;
 }
-}
+namespace cpo::xml::crypto { class XSecurityEnvironment; }
 namespace svl::crypto
 {
 class SigningContext;
@@ -55,7 +52,7 @@ public:
     bool ReadAndVerifySignatureSvStream(SvStream& rStream);
     cpo::uno::Sequence<cpo::security::DocumentSignatureInformation>
     GetDocumentSignatureInformations(
-        const cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment>& xSecEnv) const;
+        const cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment>& xSecEnv) const;
     SignatureInformations const& GetSignatureInformations() const;
 
     /// Return the ID of the next created signature.

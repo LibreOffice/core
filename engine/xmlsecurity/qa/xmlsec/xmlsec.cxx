@@ -17,7 +17,7 @@
 #include <test/unoapi_test.hxx>
 
 #include <com/sun/star/embed/XStorage.hpp>
-#include <com/sun/star/xml/crypto/SEInitializer.hpp>
+#include <cpo/xml/crypto/SEInitializer.hpp>
 
 #include <comphelper/storagehelper.hxx>
 #include <sfx2/kit/helper.hxx>

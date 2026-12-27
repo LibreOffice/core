@@ -31,7 +31,7 @@
 #include <xmloff/xmltoken.hxx>
 
 
-using namespace ::com::sun::star;
+using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::style;
 using namespace ::xmloff::token;

@@ -25,7 +25,7 @@
 
 #include <acceleratorconst.h>
 
-#include <com/sun/star/xml/sax/XExtendedDocumentHandler.hpp>
+#include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
 #include <com/sun/star/awt/KeyModifier.hpp>
 
 #include <comphelper/attributelist.hxx>
@@ -34,7 +34,7 @@
 namespace framework{
 
 AcceleratorConfigurationWriter::AcceleratorConfigurationWriter(const AcceleratorCache&                                       rContainer,
-                                                               cpo::uno::Reference< css::xml::sax::XDocumentHandler >  xConfig   )
+                                                               cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >  xConfig   )
     : m_xConfig     (std::move(xConfig                      ))
     , m_rContainer  (rContainer                   )
 {
@@ -46,7 +46,7 @@ AcceleratorConfigurationWriter::~AcceleratorConfigurationWriter()
 
 void AcceleratorConfigurationWriter::flush()
 {
-    cpo::uno::Reference< css::xml::sax::XExtendedDocumentHandler > xExtendedCFG(m_xConfig, cpo::uno::UNO_QUERY_THROW);
+    cpo::uno::Reference< cpo::xml::sax::XExtendedDocumentHandler > xExtendedCFG(m_xConfig, cpo::uno::UNO_QUERY_THROW);
 
     // prepare attribute list
     rtl::Reference<::comphelper::AttributeList> pAttribs = new ::comphelper::AttributeList;
@@ -90,7 +90,7 @@ void AcceleratorConfigurationWriter::flush()
 // static
 void AcceleratorConfigurationWriter::impl_ts_writeKeyCommandPair(const css::awt::KeyEvent&                                     aKey    ,
                                                                  const OUString&                                        sCommand,
-                                                                 const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xConfig )
+                                                                 const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xConfig )
 {
     rtl::Reference<::comphelper::AttributeList> pAttribs = new ::comphelper::AttributeList;
 

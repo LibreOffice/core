@@ -35,7 +35,7 @@ using namespace ::com::sun::star;
 using namespace ::xmloff::token;
 
 SchXMLCalculationSettingsContext::SchXMLCalculationSettingsContext( SvXMLImport& rImport,
-                                    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+                                    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 : SvXMLImportContext ( rImport )
 {
     for( auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList) )
@@ -53,9 +53,9 @@ SchXMLCalculationSettingsContext::SchXMLCalculationSettingsContext( SvXMLImport&
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SchXMLCalculationSettingsContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SchXMLCalculationSettingsContext::createFastChildContext(
     sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     return new SchXMLCalculationSettingsContext(GetImport(),xAttrList);
 }

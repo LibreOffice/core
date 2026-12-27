@@ -25,9 +25,7 @@
 
 class SvXMLImport;
 class SvXMLExport;
-namespace com::sun::star {
-    namespace xml::sax { class XFastAttributeList; }
-}
+namespace cpo::xml::sax { class XFastAttributeList; }
 namespace cpo::uno { template<class A> class Reference; }
 namespace cpo::uno { class Any; }
 
@@ -40,7 +38,7 @@ public:
     XMLDashStyleImport( SvXMLImport& rImport );
 
     void importXML(
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
         cpo::uno::Any& rValue,
         OUString& rStrName );
 };

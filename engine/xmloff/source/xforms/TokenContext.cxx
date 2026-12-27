@@ -34,7 +34,7 @@ TokenContext::TokenContext( SvXMLImport& rImport )
 
 void TokenContext::startFastElement(
     sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // iterate over attributes
     // - if in map: call HandleAttribute
@@ -45,8 +45,8 @@ void TokenContext::startFastElement(
         HandleAttribute( aIter );
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > TokenContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > TokenContext::createFastChildContext(
+    sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // call handle child, and pass down arguments
     SvXMLImportContext* pContext = HandleChild( nElement, xAttrList );
@@ -58,8 +58,8 @@ cpo::uno::Reference< css::xml::sax::XFastContextHandler > TokenContext::createFa
     return pContext;
 }
 
- cpo::uno::Reference< css::xml::sax::XFastContextHandler > TokenContext::createUnknownChildContext(
-     const OUString& Namespace, const OUString& Name, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& )
+ cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > TokenContext::createUnknownChildContext(
+     const OUString& Namespace, const OUString& Name, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& )
 {
     GetImport().SetError( XMLERROR_UNKNOWN_ELEMENT, Namespace + " " + Name );
     return nullptr;

@@ -307,7 +307,7 @@ cpo::uno::Sequence< OUString > UpDownBarWrapper::getSupportedServiceNames()
         u"com.sun.star.chart.ChartArea"_ustr,
         u"com.sun.star.drawing.LineProperties"_ustr,
         u"com.sun.star.drawing.FillProperties"_ustr,
-        u"com.sun.star.xml.UserDefinedAttributesSupplier"_ustr
+        u"cpo.xml.UserDefinedAttributesSupplier"_ustr
     };
 }
 

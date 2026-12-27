@@ -31,9 +31,9 @@ published service ParagraphStyle
 
     /** contains user defined attributes for paragraphs.
 
-        @see    com::sun::star::xml::ParaUserDefinedAttributesSupplier
+        @see    cpo::xml::ParaUserDefinedAttributesSupplier
      */
-    [optional] service com::sun::star::xml::ParaUserDefinedAttributesSupplier;
+    [optional] service cpo::xml::ParaUserDefinedAttributesSupplier;
 
     /// specifies the style properties.
     service ParagraphProperties;

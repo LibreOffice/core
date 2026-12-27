@@ -42,9 +42,9 @@ OOXMLFastDocumentHandler::OOXMLFastDocumentHandler(
 
 OOXMLFastDocumentHandler::~OOXMLFastDocumentHandler() {}
 
-// css::xml::sax::XFastContextHandler:
+// cpo::xml::sax::XFastContextHandler:
 void OOXMLFastDocumentHandler::startFastElement(sal_Int32 Element
-, const uno::Reference< css::xml::sax::XFastAttributeList > & /*Attribs*/)
+, const uno::Reference< cpo::xml::sax::XFastAttributeList > & /*Attribs*/)
 {
     SAL_INFO("writerfilter", "start element:" << fastTokenToId(Element));
 }
@@ -52,7 +52,7 @@ void OOXMLFastDocumentHandler::startFastElement(sal_Int32 Element
 void OOXMLFastDocumentHandler::startUnknownElement
 (const OUString & Namespace
 , const OUString & Name
-, const uno::Reference< css::xml::sax::XFastAttributeList > & /*Attribs*/)
+, const uno::Reference< cpo::xml::sax::XFastAttributeList > & /*Attribs*/)
 {
     SAL_INFO("writerfilter", "start unknown element:" << Namespace  << ":" << Name);
 }
@@ -84,10 +84,10 @@ OOXMLFastDocumentHandler::getContextHandler() const
     return mxContextHandler;
 }
 
-uno::Reference< css::xml::sax::XFastContextHandler >
+uno::Reference< cpo::xml::sax::XFastContextHandler >
  OOXMLFastDocumentHandler::createFastChildContext
 (::sal_Int32 Element,
- const uno::Reference< css::xml::sax::XFastAttributeList > & /*Attribs*/)
+ const uno::Reference< cpo::xml::sax::XFastAttributeList > & /*Attribs*/)
 {
     if ( mpStream == nullptr && mpDocument == nullptr )
     {
@@ -99,15 +99,15 @@ uno::Reference< css::xml::sax::XFastContextHandler >
     return OOXMLFactory::createFastChildContextFromStart(getContextHandler().get(), Element);
 }
 
-uno::Reference< css::xml::sax::XFastContextHandler >
+uno::Reference< cpo::xml::sax::XFastContextHandler >
 OOXMLFastDocumentHandler::createUnknownChildContext
 (const OUString & Namespace
 , const OUString & Name
-, const uno::Reference< css::xml::sax::XFastAttributeList > & /*Attribs*/)
+, const uno::Reference< cpo::xml::sax::XFastAttributeList > & /*Attribs*/)
 {
     SAL_INFO("writerfilter", "createUnknownChildContext:" << Namespace << ":"<< Name);
 
-    return uno::Reference< css::xml::sax::XFastContextHandler >
+    return uno::Reference< cpo::xml::sax::XFastContextHandler >
         ( new OOXMLFastDocumentHandler( m_xContext, nullptr, nullptr, 0 ) );
 }
 
@@ -115,7 +115,7 @@ void OOXMLFastDocumentHandler::characters(const OUString & /*aChars*/)
 {
 }
 
-// css::xml::sax::XFastDocumentHandler:
+// cpo::xml::sax::XFastDocumentHandler:
 void OOXMLFastDocumentHandler::startDocument()
 {
 }
@@ -129,7 +129,7 @@ void OOXMLFastDocumentHandler::processingInstruction( const OUString& /*rTarget*
 }
 
 void OOXMLFastDocumentHandler::setDocumentLocator
-(const uno::Reference< css::xml::sax::XLocator > & /*xLocator*/)
+(const uno::Reference< cpo::xml::sax::XLocator > & /*xLocator*/)
 {
 }
 

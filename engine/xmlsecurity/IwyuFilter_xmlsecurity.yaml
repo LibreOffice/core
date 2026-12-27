@@ -6,84 +6,84 @@ excludelist:
     - cpo/security/DocumentSignatureInformation.hpp
     xmlsecurity/inc/UriBindingHelper.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/XUriBinding.hpp
+    - cpo/xml/crypto/XUriBinding.hpp
     xmlsecurity/inc/xsecctl.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/sax/XSAXEventKeeperStatusChangeListener.hpp
-    - com/sun/star/xml/crypto/sax/XSignatureCreationResultListener.hpp
-    - com/sun/star/xml/crypto/sax/XSignatureVerifyResultListener.hpp
+    - cpo/xml/crypto/sax/XSAXEventKeeperStatusChangeListener.hpp
+    - cpo/xml/crypto/sax/XSignatureCreationResultListener.hpp
+    - cpo/xml/crypto/sax/XSignatureVerifyResultListener.hpp
     # Needed on WIN32 for rtl::Reference<UriBindingHelper> to compile
     - UriBindingHelper.hxx
     xmlsecurity/inc/framework/securityengine.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/XXMLSignature.hpp
-    - com/sun/star/xml/crypto/sax/XReferenceResolvedBroadcaster.hpp
-    - com/sun/star/xml/crypto/sax/XSAXEventKeeper.hpp
+    - cpo/xml/crypto/XXMLSignature.hpp
+    - cpo/xml/crypto/sax/XReferenceResolvedBroadcaster.hpp
+    - cpo/xml/crypto/sax/XSAXEventKeeper.hpp
     xmlsecurity/inc/framework/signaturecreatorimpl.hxx:
     # Base class needs complete type
     - framework/signatureengine.hxx
-    - com/sun/star/xml/crypto/sax/XBlockerMonitor.hpp
-    - com/sun/star/xml/crypto/sax/XSignatureCreationResultBroadcaster.hpp
+    - cpo/xml/crypto/sax/XBlockerMonitor.hpp
+    - cpo/xml/crypto/sax/XSignatureCreationResultBroadcaster.hpp
     - com/sun/star/lang/XInitialization.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     xmlsecurity/inc/framework/saxeventkeeperimpl.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/sax/XSecuritySAXEventKeeper.hpp
-    - com/sun/star/xml/crypto/sax/XReferenceResolvedBroadcaster.hpp
-    - com/sun/star/xml/crypto/sax/XSAXEventKeeperStatusChangeBroadcaster.hpp
-    - com/sun/star/xml/sax/XDocumentHandler.hpp
+    - cpo/xml/crypto/sax/XSecuritySAXEventKeeper.hpp
+    - cpo/xml/crypto/sax/XReferenceResolvedBroadcaster.hpp
+    - cpo/xml/crypto/sax/XSAXEventKeeperStatusChangeBroadcaster.hpp
+    - cpo/xml/sax/XDocumentHandler.hpp
     - com/sun/star/lang/XInitialization.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     xmlsecurity/inc/framework/signatureverifierimpl.hxx:
     # Base class needs complete type
     - framework/signatureengine.hxx
-    - com/sun/star/xml/crypto/sax/XSignatureVerifyResultBroadcaster.hpp
+    - cpo/xml/crypto/sax/XSignatureVerifyResultBroadcaster.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     - com/sun/star/lang/XInitialization.hpp
     xmlsecurity/inc/framework/xmlsignaturetemplateimpl.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/XXMLSignatureTemplate.hpp
+    - cpo/xml/crypto/XXMLSignatureTemplate.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     xmlsecurity/inc/gpg/SEInitializer.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/XSEInitializer.hpp
+    - cpo/xml/crypto/XSEInitializer.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     xmlsecurity/inc/gpg/xmlsignature_gpgimpl.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/XXMLSignature.hpp
+    - cpo/xml/crypto/XXMLSignature.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     xmlsecurity/inc/xmlsec/xmldocumentwrapper_xmlsecimpl.hxx:
     # Base class needs complete type
     - cpo/xml/wrapper/XXMLDocumentWrapper.hpp
-    - com/sun/star/xml/csax/XCompressedDocumentHandler.hpp
+    - cpo/xml/csax/XCompressedDocumentHandler.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     xmlsecurity/source/gpg/CipherContext.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/XCipherContext.hpp
+    - cpo/xml/crypto/XCipherContext.hpp
     xmlsecurity/source/gpg/DigestContext.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/XDigestContext.hpp
+    - cpo/xml/crypto/XDigestContext.hpp
     xmlsecurity/source/gpg/CertificateImpl.hxx:
     # Base class needs complete type
     - cpo/security/XCertificate.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     xmlsecurity/source/gpg/SecurityEnvironment.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/XSecurityEnvironment.hpp
+    - cpo/xml/crypto/XSecurityEnvironment.hpp
     xmlsecurity/source/gpg/XMLSecurityContext.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/XXMLSecurityContext.hpp
+    - cpo/xml/crypto/XXMLSecurityContext.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     xmlsecurity/source/gpg/XMLEncryption.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/XXMLEncryption.hpp
+    - cpo/xml/crypto/XXMLEncryption.hpp
     xmlsecurity/source/helper/ooxmlsecparser.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/sax/XDocumentHandler.hpp
+    - cpo/xml/sax/XDocumentHandler.hpp
     - com/sun/star/lang/XInitialization.hpp
     xmlsecurity/source/helper/xsecparser.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/sax/XDocumentHandler.hpp
+    - cpo/xml/sax/XDocumentHandler.hpp
     - com/sun/star/lang/XInitialization.hpp
     xmlsecurity/source/xmlsec/certificateextension_xmlsecimpl.hxx:
     # Base class needs complete type
@@ -102,11 +102,11 @@ excludelist:
     xmlsecurity/source/xmlsec/nss/seinitializer_nssimpl.hxx:
     # Base class needs complete type
     - nssinitializer.hxx
-    - com/sun/star/xml/crypto/XSEInitializer.hpp
+    - cpo/xml/crypto/XSEInitializer.hpp
     xmlsecurity/source/xmlsec/nss/securityenvironment_nssimpl.hxx:
     # Base class needs complete type
-    - com/sun/star/xml/crypto/XSecurityEnvironment.hpp
-    - com/sun/star/xml/crypto/XCertificateCreator.hpp
+    - cpo/xml/crypto/XSecurityEnvironment.hpp
+    - cpo/xml/crypto/XCertificateCreator.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     xmlsecurity/source/xmlsec/nss/secerror.cxx:
     # Used as array initializer

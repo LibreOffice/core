@@ -697,7 +697,7 @@ include/comphelper/unique_unlock.hxx:39
 include/comphelper/unwrapargs.hxx:51
     void comphelper::detail::unwrapArgs(const cpo::uno::Sequence<cpo::uno::Any> &,int,const cpo::uno::Reference<cpo::uno::XInterface> &)
 include/comphelper/xmlsechelper.hxx:64
-    cpo::uno::Reference<cpo::security::XCertificate> comphelper::xmlsec::FindCertInContext(const cpo::uno::Reference<com::sun::star::xml::crypto::XXMLSecurityContext> &,const rtl::OUString &)
+    cpo::uno::Reference<cpo::security::XCertificate> comphelper::xmlsec::FindCertInContext(const cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext> &,const rtl::OUString &)
 include/connectivity/dbcharset.hxx:137
     const dbtools::OCharsetMap::CharsetIterator & dbtools::OCharsetMap::CharsetIterator::operator--()
 include/connectivity/dbmetadata.hxx:54
@@ -2553,7 +2553,7 @@ vcl/unx/gtk3/gloactiongroup.cxx:51
 vcl/unx/gtk3/glomenu.cxx:32
     void * g_lo_menu_get_instance_private(struct GLOMenu *)
 xmlsecurity/inc/framework/signatureverifierimpl.hxx:75
-    void SignatureVerifierImpl::updateSignature(const cpo::uno::Reference<com::sun::star::xml::crypto::XXMLSignature> &,const cpo::uno::Reference<com::sun::star::xml::crypto::XXMLSecurityContext> &)
+    void SignatureVerifierImpl::updateSignature(const cpo::uno::Reference<cpo::xml::crypto::XXMLSignature> &,const cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext> &)
 xmlsecurity/inc/framework/xmlsignaturetemplateimpl.hxx:92
     cpo::uno::Reference<cpo::uno::XInterface> XMLSignatureTemplateImpl::impl_createInstance(const cpo::uno::Reference<com::sun::star::lang::XMultiServiceFactory> &)
 xmlsecurity/source/xmlsec/nss/nssinitializer.hxx:45

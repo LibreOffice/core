@@ -59,7 +59,7 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::animations;
 using namespace ::com::sun::star::presentation;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using ::com::sun::star::beans::NamedValue;
 
 namespace {

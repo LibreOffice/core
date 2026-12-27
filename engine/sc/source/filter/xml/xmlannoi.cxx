@@ -36,7 +36,7 @@ class ScXMLThreadedCommentReplyContext : public ScXMLImportContext
 {
 public:
     ScXMLThreadedCommentReplyContext(ScXMLImport& rImport,
-                                    const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList,
+                                    const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList,
                                     ScXMLAnnotationData& rData)
         : ScXMLImportContext(rImport)
         , mrData(rData)
@@ -58,9 +58,9 @@ public:
         }
     }
 
-    cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>&) override
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>&) override
     {
         if (nElement == XML_ELEMENT(LO_EXT, XML_TEXT))
             return new ScXMLContentContext(GetScImport(), maTextBuffer);
@@ -85,7 +85,7 @@ class ScXMLThreadedCommentContext : public ScXMLImportContext
 {
 public:
     ScXMLThreadedCommentContext(ScXMLImport& rImport,
-                               const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList,
+                               const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList,
                                ScXMLAnnotationData& rData)
         : ScXMLImportContext(rImport)
         , mrData(rData)
@@ -112,9 +112,9 @@ public:
         }
     }
 
-    cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override
     {
         if (nElement == XML_ELEMENT(LO_EXT, XML_TEXT))
             return new ScXMLContentContext(GetScImport(), maTextBuffer);
@@ -209,15 +209,15 @@ ScXMLAnnotationContext::~ScXMLAnnotationContext()
 {
 }
 
-void ScXMLAnnotationContext::startFastElement(sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList)
+void ScXMLAnnotationContext::startFastElement(sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList)
 {
     if (pShapeContext)
         pShapeContext->startFastElement(nElement, xAttrList);
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > ScXMLAnnotationContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > ScXMLAnnotationContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     switch (nElement)
     {

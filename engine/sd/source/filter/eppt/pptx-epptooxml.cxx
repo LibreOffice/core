@@ -72,8 +72,8 @@
 #include <comphelper/processfactory.hxx>
 #include <comphelper/random.hxx>
 #include <cpo/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <com/sun/star/drawing/FillStyle.hpp>
 #include <com/sun/star/drawing/XControlShape.hpp>
 #include <com/sun/star/drawing/XDrawPages.hpp>
@@ -2335,15 +2335,15 @@ void PowerPointExport::WriteKeptPart(std::u16string_view rGrabBagKey, std::u16st
         }
     }
 
-    uno::Reference<css::xml::sax::XSAXSerializable> xSerializable(xPart, uno::UNO_QUERY);
+    uno::Reference<cpo::xml::sax::XSAXSerializable> xSerializable(xPart, uno::UNO_QUERY);
     if (!xSerializable.is())
         return;
 
     uno::Reference<io::XOutputStream> xOutputStream
         = openFragmentStream(OUString::Concat("ppt/") + rTarget, rContentType);
 
-    uno::Reference<css::xml::sax::XWriter> xWriter
-        = css::xml::sax::Writer::create(comphelper::getProcessComponentContext());
+    uno::Reference<cpo::xml::sax::XWriter> xWriter
+        = cpo::xml::sax::Writer::create(comphelper::getProcessComponentContext());
     xWriter->setOutputStream(xOutputStream);
     xSerializable->serialize(xWriter, uno::Sequence<beans::StringPair>());
 

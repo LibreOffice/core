@@ -25,7 +25,7 @@ public:
 
     rtl::Reference<XMLImportContext>
     CreateChildContext(const OUString& rName,
-                       const cpo::uno::Reference<css::xml::sax::XAttributeList>& xAttribs) override;
+                       const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& xAttribs) override;
 
     void endElement(const OUString& rName) override;
 
@@ -34,7 +34,7 @@ private:
 };
 
 /// Parses an XMP file.
-class XMPParser : public cppu::WeakImplHelper<css::xml::sax::XDocumentHandler>
+class XMPParser : public cppu::WeakImplHelper<cpo::xml::sax::XDocumentHandler>
 {
 public:
     explicit XMPParser(librevenge::RVNGPropertyList& rMetaData);
@@ -47,7 +47,7 @@ public:
 
     void
     startElement(const OUString& rName,
-                 const cpo::uno::Reference<css::xml::sax::XAttributeList>& xAttribs) override;
+                 const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& xAttribs) override;
 
     void endElement(const OUString& rName) override;
 
@@ -58,7 +58,7 @@ public:
     void processingInstruction(const OUString& aTarget, const OUString& aData) override;
 
     void
-    setDocumentLocator(const cpo::uno::Reference<css::xml::sax::XLocator>& xLocator) override;
+    setDocumentLocator(const cpo::uno::Reference<cpo::xml::sax::XLocator>& xLocator) override;
 
 private:
     librevenge::RVNGPropertyList& mrMetaData;

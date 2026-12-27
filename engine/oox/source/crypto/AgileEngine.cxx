@@ -30,17 +30,17 @@
 #include <tools/XmlWriter.hxx>
 #include <sax/fastattribs.hxx>
 
-#include <com/sun/star/xml/sax/XFastParser.hpp>
-#include <com/sun/star/xml/sax/XFastTokenHandler.hpp>
-#include <com/sun/star/xml/sax/FastParser.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/XFastParser.hpp>
+#include <cpo/xml/sax/XFastTokenHandler.hpp>
+#include <cpo/xml/sax/FastParser.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
 
 using namespace css;
 using namespace css::beans;
 using namespace css::io;
 using namespace css::lang;
-using namespace css::xml::sax;
-using namespace css::xml;
+using namespace cpo::xml::sax;
+using namespace cpo::xml;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 
@@ -539,7 +539,7 @@ bool AgileEngine::readEncryptionInfo(uno::Reference<io::XInputStream> & rxInputS
     Reference<XFastDocumentHandler> xFastDocumentHandler(new AgileDocumentHandler(mInfo));
     Reference<XFastTokenHandler> xFastTokenHandler(new AgileTokenHandler);
 
-    Reference<XFastParser> xParser(css::xml::sax::FastParser::create(comphelper::getProcessComponentContext()));
+    Reference<XFastParser> xParser(cpo::xml::sax::FastParser::create(comphelper::getProcessComponentContext()));
 
     xParser->setFastDocumentHandler(xFastDocumentHandler);
     xParser->setTokenHandler(xFastTokenHandler);

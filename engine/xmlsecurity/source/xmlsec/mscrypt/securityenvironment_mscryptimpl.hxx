@@ -38,7 +38,7 @@
 #include <com/sun/star/lang/XSingleServiceFactory.hpp>
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
 #include <cpo/security/XCertificate.hpp>
 #include <cpo/security/CertificateCharacters.hpp>
 #include <cpo/security/CertificateValidity.hpp>
@@ -49,7 +49,7 @@
 
 
 class SecurityEnvironment_MSCryptImpl : public ::cppu::WeakImplHelper<
-    css::xml::crypto::XSecurityEnvironment ,
+    cpo::xml::crypto::XSecurityEnvironment ,
     css::lang::XServiceInfo >
 {
     private:

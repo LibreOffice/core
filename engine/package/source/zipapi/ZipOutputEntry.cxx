@@ -21,7 +21,7 @@
 
 #include <com/sun/star/io/TempFile.hpp>
 #include <com/sun/star/packages/zip/ZipConstants.hpp>
-#include <com/sun/star/xml/crypto/CipherID.hpp>
+#include <cpo/xml/crypto/CipherID.hpp>
 
 #include <osl/diagnose.h>
 

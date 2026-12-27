@@ -23,8 +23,8 @@
 #include <com/sun/star/animations/XAnimationNodeSupplier.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/configuration/theDefaultProvider.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/XFastParser.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/XFastParser.hpp>
 #include <com/sun/star/presentation/EffectPresetClass.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <unotools/streamwrap.hxx>
@@ -220,12 +220,12 @@ Reference< XAnimationNode > implImportEffects( const Reference< XMultiServiceFac
         std::unique_ptr<SvStream> pIStm = ::utl::UcbStreamHelper::CreateStream( rPath, StreamMode::READ );
 
         // prepare ParserInputSource
-        css::xml::sax::InputSource aParserInput;
+        cpo::xml::sax::InputSource aParserInput;
         aParserInput.sSystemId = rPath;
         aParserInput.aInputStream.set(new utl::OInputStreamWrapper(std::move(pIStm)));
 
         // get filter
-        Reference< css::xml::sax::XFastParser > xFilter( xServiceFactory->createInstance(u"com.sun.star.comp.Xmloff.AnimationsImport"_ustr ), UNO_QUERY_THROW );
+        Reference< cpo::xml::sax::XFastParser > xFilter( xServiceFactory->createInstance(u"com.sun.star.comp.Xmloff.AnimationsImport"_ustr ), UNO_QUERY_THROW );
 
         xFilter->parseStream( aParserInput );
 

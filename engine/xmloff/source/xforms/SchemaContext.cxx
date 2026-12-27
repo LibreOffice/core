@@ -30,7 +30,7 @@
 #include <com/sun/star/xforms/XDataTypeRepository.hpp>
 
 using cpo::uno::Reference;
-using com::sun::star::xml::sax::XFastAttributeList;
+using cpo::xml::sax::XFastAttributeList;
 using com::sun::star::xforms::XDataTypeRepository;
 using namespace xmloff::token;
 

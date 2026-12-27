@@ -19,9 +19,9 @@
 
 #include <xml/xmlnamespaces.hxx>
 
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 

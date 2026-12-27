@@ -21,11 +21,11 @@
 #include <utility>
 #include <vector>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
 
 #include <xmlscript/xmlscriptdllapi.h>
 
-namespace com::sun::star::xml::sax { class XDocumentHandler; }
+namespace cpo::xml::sax { class XDocumentHandler; }
 namespace com::sun::star::io { class XInputStream; }
 namespace com::sun::star::io { class XOutputStream; }
 
@@ -40,7 +40,7 @@ namespace xmlscript
 
 
 class XMLElement
-    : public cppu::WeakImplHelper< css::xml::sax::XAttributeList >
+    : public cppu::WeakImplHelper< cpo::xml::sax::XAttributeList >
 {
 public:
     XMLElement( OUString name )
@@ -52,13 +52,13 @@ public:
         @param xElem element reference
     */
     void addSubElement(
-        cpo::uno::Reference< css::xml::sax::XAttributeList > const & xElem );
+        cpo::uno::Reference< cpo::xml::sax::XAttributeList > const & xElem );
 
     /** Gets sub element of given index.  The index follows order in which sub elements were added.
 
         @param nIndex index of sub element
     */
-    cpo::uno::Reference< css::xml::sax::XAttributeList > const & getSubElement( sal_Int32 nIndex );
+    cpo::uno::Reference< cpo::xml::sax::XAttributeList > const & getSubElement( sal_Int32 nIndex );
 
     /** Adds an attribute to elements.
 
@@ -72,13 +72,13 @@ public:
         @param xOut document handler to be written to
     */
     void dump(
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler > const & xOut );
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > const & xOut );
     /** Dumps out sub elements (and all further sub elements).
 
         @param xOut document handler to be written to
     */
     void dumpSubElements(
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler > const & xOut );
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > const & xOut );
 
     // XAttributeList
     virtual sal_Int16 getLength() override final;
@@ -90,7 +90,7 @@ public:
 
 private:
     ::std::vector< cpo::uno::Reference<
-                      css::xml::sax::XAttributeList > > _subElems;
+                      cpo::xml::sax::XAttributeList > > _subElems;
     OUString const _name;
     ::std::vector< OUString > _attrNames;
     ::std::vector< OUString > _attrValues;

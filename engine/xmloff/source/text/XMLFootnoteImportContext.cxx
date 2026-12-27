@@ -41,7 +41,7 @@ using namespace cpo::uno;
 using namespace ::com::sun::star::text;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::xmloff::token;
 
 XMLFootnoteImportContext::XMLFootnoteImportContext(
@@ -55,7 +55,7 @@ XMLFootnoteImportContext::XMLFootnoteImportContext(
 
 void XMLFootnoteImportContext::startFastElement(
     sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // create footnote
     Reference<XMultiServiceFactory> xFactory(GetImport().GetModel(),
@@ -148,8 +148,8 @@ void XMLFootnoteImportContext::endFastElement(sal_Int32 )
     rHelper.PopListContext();
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLFootnoteImportContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLFootnoteImportContext::createFastChildContext(
+    sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     if (!mbIsValid)
         return {};

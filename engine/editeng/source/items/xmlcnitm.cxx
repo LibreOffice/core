@@ -19,7 +19,7 @@
 
 #include <memory>
 
-#include <com/sun/star/xml/AttributeData.hpp>
+#include <cpo/xml/AttributeData.hpp>
 #include <o3tl/any.hxx>
 #include <xmloff/xmlcnimp.hxx>
 #include <xmloff/unoatrcn.hxx>
@@ -28,7 +28,7 @@
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::xml;
+using namespace ::cpo::xml;
 
 
 SvXMLAttrContainerItem::SvXMLAttrContainerItem( sal_uInt16 _nWhich ) :

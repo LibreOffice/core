@@ -12,16 +12,16 @@
 #include <sal/types.h>
 #include <xmloff/xmltoken.hxx>
 #include <xmloff/xmlnamespace.hxx>
-#include <com/sun/star/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
 #include <sax/fastattribs.hxx>
 
 enum SvXMLAutoCorrectToken : sal_Int32
 {
-    NAMESPACE = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST, //65553
-    ABBREVIATED_NAME = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_ABBREVIATED_NAME,   //65655
-    BLOCK = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_BLOCK, //65791
-    BLOCKLIST = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_BLOCK_LIST, //65792
-    NAME = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_NAME    //66737
+    NAMESPACE = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST, //65553
+    ABBREVIATED_NAME = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_ABBREVIATED_NAME,   //65655
+    BLOCK = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_BLOCK, //65791
+    BLOCKLIST = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_BLOCK_LIST, //65792
+    NAME = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_NAME    //66737
 };
 
 class SvXMLAutoCorrectTokenHandler :

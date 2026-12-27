@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <com/sun/star/document/XXMLBasicExporter.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -40,7 +40,7 @@ namespace xmlscript
     {
     private:
         std::mutex                                                m_aMutex;
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler >    m_xHandler;
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >    m_xHandler;
         cpo::uno::Reference< css::frame::XModel >                 m_xModel;
         bool const                                                m_bOasis;
 

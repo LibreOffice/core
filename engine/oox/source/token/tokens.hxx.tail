@@ -1,5 +1,5 @@
 
-const sal_Int32 XML_TOKEN_INVALID = ::com::sun::star::xml::sax::FastToken::DONTKNOW;
+const sal_Int32 XML_TOKEN_INVALID = ::cpo::xml::sax::FastToken::DONTKNOW;
 
 
 

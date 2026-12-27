@@ -315,7 +315,7 @@ void XMLContentControlContext::endFastElement(sal_Int32)
     }
 }
 
-cpo::uno::Reference<css::xml::sax::XFastContextHandler>
+cpo::uno::Reference<cpo::xml::sax::XFastContextHandler>
 XMLContentControlContext::createFastChildContext(
     sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
 {

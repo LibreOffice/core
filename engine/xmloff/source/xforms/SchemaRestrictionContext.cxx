@@ -46,7 +46,7 @@ using cpo::uno::Exception;
 using cpo::uno::Any;
 using namespace com::sun::star;
 using com::sun::star::util::Duration;
-using com::sun::star::xml::sax::XFastAttributeList;
+using cpo::xml::sax::XFastAttributeList;
 using com::sun::star::xforms::XDataTypeRepository;
 using namespace xmloff::token;
 

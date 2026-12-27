@@ -31,7 +31,7 @@
 #include <cpo/xml/dom/XElement.hpp>
 #include <cpo/xml/dom/XNode.hpp>
 #include <cpo/xml/dom/XNodeList.hpp>
-#include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
+#include <cpo/xml/sax/XFastSAXSerializable.hpp>
 #include <comphelper/kit.hxx>
 #include <comphelper/propertysequence.hxx>
 #include <comphelper/sequenceashashmap.hxx>
@@ -59,7 +59,7 @@
 using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace oox::core;
 
 using ::com::sun::star::beans::PropertyValue;
@@ -235,7 +235,7 @@ void PowerPointImport::getSchemeColorToken(sal_Int32& nToken) const
     Reference<cpo::xml::dom::XDocument> xDoc = importFragment(rFragmentPath);
     importFragment(
         new ::oox::drawingml::ThemeFragmentHandler(*this, rFragmentPath, *pOoxTheme, *pTheme),
-        Reference<css::xml::sax::XFastSAXSerializable>(xDoc, UNO_QUERY_THROW));
+        Reference<cpo::xml::sax::XFastSAXSerializable>(xDoc, UNO_QUERY_THROW));
     pOoxTheme->setFragment(xDoc);
     maThemes[rFragmentPath] = pOoxTheme;
 
@@ -313,7 +313,7 @@ oox::drawingml::table::TableStyleListPtr PowerPointImport::getTableStyles()
             return mpTableStyleList;
         importFragment( new oox::drawingml::table::TableStyleListFragmentHandler(
                             *this, maTableStyleListPath, *mpTableStyleList ),
-                        Reference<css::xml::sax::XFastSAXSerializable>(xDoc, UNO_QUERY_THROW) );
+                        Reference<cpo::xml::sax::XFastSAXSerializable>(xDoc, UNO_QUERY_THROW) );
         keepFragmentInGrabBag(u"OOXTableStyles"_ustr, xDoc, OOX_NS(dml));
     }
     return mpTableStyleList;

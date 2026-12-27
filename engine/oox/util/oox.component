@@ -21,7 +21,7 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.oox.core.FastTokenHandler"
     constructor="com_sun_star_comp_oox_core_FastTokenHandler_get_implementation">
-    <service name="com.sun.star.xml.sax.FastTokenHandler"/>
+    <service name="cpo.xml.sax.FastTokenHandler"/>
   </implementation>
   <implementation name="com.sun.star.comp.oox.FormatDetector"
     constructor="com_sun_star_comp_oox_FormatDetector_get_implementation">

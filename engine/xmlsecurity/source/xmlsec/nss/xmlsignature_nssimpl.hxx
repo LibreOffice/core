@@ -14,22 +14,22 @@
 #include <cppuhelper/implbase.hxx>
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/xml/crypto/XXMLSignature.hpp>
+#include <cpo/xml/crypto/XXMLSignature.hpp>
 
 class XMLSignature_NssImpl
-    : public ::cppu::WeakImplHelper<css::xml::crypto::XXMLSignature, css::lang::XServiceInfo>
+    : public ::cppu::WeakImplHelper<cpo::xml::crypto::XXMLSignature, css::lang::XServiceInfo>
 {
 public:
     explicit XMLSignature_NssImpl();
 
     //Methods from XXMLSignature
-    virtual cpo::uno::Reference<css::xml::crypto::XXMLSignatureTemplate> generate(
-        const cpo::uno::Reference<css::xml::crypto::XXMLSignatureTemplate>& aTemplate,
-        const cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment>& aEnvironment) override;
+    virtual cpo::uno::Reference<cpo::xml::crypto::XXMLSignatureTemplate> generate(
+        const cpo::uno::Reference<cpo::xml::crypto::XXMLSignatureTemplate>& aTemplate,
+        const cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment>& aEnvironment) override;
 
-    virtual cpo::uno::Reference<css::xml::crypto::XXMLSignatureTemplate>
-    validate(const cpo::uno::Reference<css::xml::crypto::XXMLSignatureTemplate>& aTemplate,
-             const cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext>& aContext) override;
+    virtual cpo::uno::Reference<cpo::xml::crypto::XXMLSignatureTemplate>
+    validate(const cpo::uno::Reference<cpo::xml::crypto::XXMLSignatureTemplate>& aTemplate,
+             const cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext>& aContext) override;
 
     //Methods from XServiceInfo
     virtual OUString getImplementationName() override;

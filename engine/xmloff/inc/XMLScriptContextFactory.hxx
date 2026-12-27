@@ -32,7 +32,7 @@ public:
     virtual SvXMLImportContext *
     CreateContext(SvXMLImport & rImport, /// import context
                   /// attribute list
-                  const cpo::uno::Reference< css::xml::sax::XFastAttributeList> & xAttrList,
+                  const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList> & xAttrList,
                   /// the context for the enclosing <script:events> element
                   XMLEventsImportContext * rEvents,
                   /// the event name (as understood by the API)

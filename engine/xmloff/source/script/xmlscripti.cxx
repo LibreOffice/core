@@ -33,7 +33,7 @@ using namespace com::sun::star;
 using namespace ::cpo::uno;
 using namespace com::sun::star::frame;
 using namespace com::sun::star::document;
-using namespace com::sun::star::xml::sax;
+using namespace cpo::xml::sax;
 using namespace ::xmloff::token;
 
 // XMLScriptChildContext: context for <office:script> element
@@ -52,8 +52,8 @@ public:
         const cpo::uno::Reference< css::frame::XModel>& rxModel,
         OUString aLanguage );
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 };
 
 }
@@ -67,8 +67,8 @@ XMLScriptChildContext::XMLScriptChildContext( SvXMLImport& rImport,
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLScriptChildContext::createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLScriptChildContext::createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     if ( m_xDocumentScripts.is() )
     {   // document supports embedding scripts/macros
@@ -96,9 +96,9 @@ XMLScriptContext::~XMLScriptContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLScriptContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLScriptContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     if ( nElement == XML_ELEMENT(OFFICE, XML_SCRIPT) )
     {

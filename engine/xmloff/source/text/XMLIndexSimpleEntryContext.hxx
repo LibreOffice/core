@@ -62,7 +62,7 @@ protected:
     /** process parameters */
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
     /** call FillPropertyValues and insert into template */
     virtual void endFastElement(sal_Int32 nElement) override;

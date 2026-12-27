@@ -2081,7 +2081,7 @@ cpo::uno::Sequence< OUString > DiagramWrapper::getSupportedServiceNames()
 {
     return {
         u"com.sun.star.chart.Diagram"_ustr,
-        u"com.sun.star.xml.UserDefinedAttributesSupplier"_ustr,
+        u"cpo.xml.UserDefinedAttributesSupplier"_ustr,
         u"com.sun.star.chart.StackableDiagram"_ustr,
         u"com.sun.star.chart.ChartAxisXSupplier"_ustr,
         u"com.sun.star.chart.ChartAxisYSupplier"_ustr,

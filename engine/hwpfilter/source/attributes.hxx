@@ -19,12 +19,12 @@
 
 #pragma once
 
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <memory>
 
 struct AttributeListImpl_impl;
-class AttributeListImpl : public cppu::WeakImplHelper< css::xml::sax::XAttributeList >
+class AttributeListImpl : public cppu::WeakImplHelper< cpo::xml::sax::XAttributeList >
 {
 protected:
     virtual ~AttributeListImpl() override;

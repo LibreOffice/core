@@ -122,8 +122,8 @@
 #include <cpo/uno/XWeak.hpp>
 #include <cpo/uno/genfunc.h>
 #include <cpo/uno/genfunc.hxx>
-#include <com/sun/star/xml/crypto/CipherID.hpp>
-#include <com/sun/star/xml/crypto/DigestID.hpp>
+#include <cpo/xml/crypto/CipherID.hpp>
+#include <cpo/xml/crypto/DigestID.hpp>
 #include <comphelper/comphelperdllapi.h>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/refcountedmutex.hxx>

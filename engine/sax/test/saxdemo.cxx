@@ -32,9 +32,9 @@
 #include <cpo/registry/XImplementationRegistration.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
-#include <com/sun/star/xml/sax/XParser.hpp>
-#include <com/sun/star/xml/sax/XExtendedDocumentHandler.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/XParser.hpp>
+#include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
 
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/io/XActiveDataSource.hpp>
@@ -49,7 +49,7 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo::registry;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::io;
 
 
@@ -508,7 +508,7 @@ int main (int argc, char **argv)
     // parser demo
     // read xml from a file and count elements
 
-    Reference< XInterface > x = xSMgr->createInstance( "com.sun.star.xml.sax.Parser" );
+    Reference< XInterface > x = xSMgr->createInstance( "cpo.xml.sax.Parser" );
     if( x.is() )
     {
         Reference< XParser > rParser( x , UNO_QUERY );
@@ -547,7 +547,7 @@ int main (int argc, char **argv)
 
     // The SAX-Writer demo
 
-    x= xSMgr->createInstance("com.sun.star.xml.sax.Writer");
+    x= xSMgr->createInstance("cpo.xml.sax.Writer");
     if( x.is() )
     {
         printf( "start writing to %s\n" , argv[2] );

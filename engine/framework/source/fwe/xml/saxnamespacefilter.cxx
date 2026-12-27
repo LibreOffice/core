@@ -21,14 +21,14 @@
 
 #include <vector>
 
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 
 #include <xml/saxnamespacefilter.hxx>
 
 #include <comphelper/attributelist.hxx>
 #include <rtl/ref.hxx>
 
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::cpo::uno;
 
 namespace framework{

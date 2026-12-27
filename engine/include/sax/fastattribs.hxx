@@ -20,8 +20,8 @@
 #ifndef INCLUDED_SAX_FASTATTRIBS_HXX
 #define INCLUDED_SAX_FASTATTRIBS_HXX
 
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
-#include <com/sun/star/xml/sax/XFastTokenHandler.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/sax/XFastTokenHandler.hpp>
 #include <com/sun/star/util/XCloneable.hpp>
 
 #include <cppuhelper/implbase.hxx>
@@ -31,8 +31,8 @@
 #include <string_view>
 #include <vector>
 
-namespace com::sun::star::xml::sax { class XFastTokenHandler; }
-namespace com::sun::star::xml { struct Attribute; }
+namespace cpo::xml::sax { class XFastTokenHandler; }
+namespace cpo::xml { struct Attribute; }
 
 namespace sax_fastparser
 {
@@ -46,12 +46,12 @@ struct UnknownAttribute
     UnknownAttribute( OUString sNamespaceURL, OString aName, OString value );
     UnknownAttribute( OString sName, OString value );
 
-    void FillAttribute( css::xml::Attribute* pAttrib ) const;
+    void FillAttribute( cpo::xml::Attribute* pAttrib ) const;
 };
 
 /// A native C++ interface to tokenisation
 class SAX_DLLPUBLIC FastTokenHandlerBase :
-        public cppu::WeakImplHelper< css::xml::sax::XFastTokenHandler >
+        public cppu::WeakImplHelper< cpo::xml::sax::XFastTokenHandler >
 {
  public:
     virtual ~FastTokenHandlerBase();
@@ -70,11 +70,11 @@ class SAX_DLLPUBLIC FastTokenHandlerBase :
 };
 
 
-class SAX_DLLPUBLIC FastAttributeList final : public cppu::WeakImplHelper< css::xml::sax::XFastAttributeList, css::util::XCloneable >
+class SAX_DLLPUBLIC FastAttributeList final : public cppu::WeakImplHelper< cpo::xml::sax::XFastAttributeList, css::util::XCloneable >
 {
 public:
     FastAttributeList( FastTokenHandlerBase *pTokenHandler );
-    FastAttributeList( const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList );
+    FastAttributeList( const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList );
     virtual ~FastAttributeList() override;
 
     void clear();
@@ -84,7 +84,7 @@ public:
         maAttributeTokens.reserve(nNumTokens);
     }
     void add( const FastAttributeList& );
-    void add( const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& );
+    void add( const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& );
     void add( sal_Int32 nToken, std::string_view value );
     void add( sal_Int32 nToken, std::u16string_view sValue ); // Converts to UTF-8
     template <typename C, typename T1, typename T2>
@@ -129,8 +129,8 @@ public:
     virtual ::sal_Int32 getOptionalValueToken( ::sal_Int32 Token, ::sal_Int32 Default ) override;
     virtual OUString getValue( ::sal_Int32 Token ) override;
     virtual OUString getOptionalValue( ::sal_Int32 Token ) override;
-    virtual cpo::uno::Sequence< css::xml::Attribute > getUnknownAttributes(  ) override;
-    virtual cpo::uno::Sequence< css::xml::FastAttribute > getFastAttributes() override;
+    virtual cpo::uno::Sequence< cpo::xml::Attribute > getUnknownAttributes(  ) override;
+    virtual cpo::uno::Sequence< cpo::xml::FastAttribute > getFastAttributes() override;
 
     // XCloneable
     virtual ::cpo::uno::Reference< ::css::util::XCloneable > createClone() override;
@@ -237,7 +237,7 @@ private:
 };
 
 inline FastAttributeList& castToFastAttributeList(
-                    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+                    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     assert( dynamic_cast <FastAttributeList *> ( xAttrList.get() ) != nullptr );
     return *static_cast <FastAttributeList *> ( xAttrList.get() );

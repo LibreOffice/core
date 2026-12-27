@@ -19,10 +19,10 @@
 
 
 #include <com/sun/star/beans/StringPair.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <comphelper/attributelist.hxx>
 #include <rtl/ref.hxx>

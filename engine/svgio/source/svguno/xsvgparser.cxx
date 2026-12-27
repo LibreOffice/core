@@ -25,9 +25,9 @@
 #include <comphelper/processfactory.hxx>
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/supportsservice.hxx>
-#include <com/sun/star/xml/sax/XParser.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/XParser.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
 #include <svgdocumenthandler.hxx>
 #include <svgfeimagenode.hxx>
 #include <svgimagenode.hxx>

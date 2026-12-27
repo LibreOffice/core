@@ -69,7 +69,7 @@ void XMLAutoTextEventImport::initialize(const Sequence<Any>& rArguments)
 }
 
 SvXMLImportContext* XMLAutoTextEventImport::CreateFastContext(
-    sal_Int32 nElement, const Reference<css::xml::sax::XFastAttributeList>& /*xAttrList*/)
+    sal_Int32 nElement, const Reference<cpo::xml::sax::XFastAttributeList>& /*xAttrList*/)
 {
     if (xEvents.is() && nElement == XML_ELEMENT(OOO, XML_AUTO_TEXT_EVENTS))
     {

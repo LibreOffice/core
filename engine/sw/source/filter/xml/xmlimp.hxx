@@ -99,7 +99,7 @@ class SwXMLImport: public SvXMLImport
 protected:
 
     virtual SvXMLImportContext *CreateFastContext( sal_Int32 nElement,
-        const ::cpo::uno::Reference< ::css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const ::cpo::uno::Reference< ::cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
     virtual XMLTextImportHelper* CreateTextImport() override;
 
@@ -112,7 +112,7 @@ public:
 
     virtual ~SwXMLImport() noexcept override;
 
-    // css::xml::sax::XDocumentHandler
+    // cpo::xml::sax::XDocumentHandler
     virtual void startDocument() override;
     virtual void endDocument() override;
 
@@ -140,7 +140,7 @@ public:
     inline const SvXMLImportItemMapper& GetTableItemMapper() const;
     inline       SvXMLImportItemMapper& GetTableItemMapper();
     SvXMLImportContext *CreateTableItemImportContext( sal_Int32 nElement,
-                const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+                const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
                 XmlStyleFamily nSubFamily, SfxItemSet& rItemSet );
 
     bool FindAutomaticStyle( XmlStyleFamily nFamily,

@@ -266,7 +266,7 @@
 #include <com/sun/star/util/Time.hpp>
 #include <com/sun/star/util/XAccounting.hpp>
 #include <com/sun/star/util/XUpdatable.hpp>
-#include <com/sun/star/xml/sax/XFastContextHandler.hpp>
+#include <cpo/xml/sax/XFastContextHandler.hpp>
 #include <comphelper/OAccessible.hxx>
 #include <comphelper/accessibleeventnotifier.hxx>
 #include <comphelper/broadcasthelper.hxx>

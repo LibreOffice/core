@@ -206,7 +206,7 @@
 #include <com/sun/star/util/XSortable.hpp>
 #include <com/sun/star/view/DocumentZoomType.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
-#include <com/sun/star/xml/AttributeData.hpp>
+#include <cpo/xml/AttributeData.hpp>
 #include <comphelper/diagnose_ex.hxx>
 #include <comphelper/documentinfo.hxx>
 #include <comphelper/processfactory.hxx>

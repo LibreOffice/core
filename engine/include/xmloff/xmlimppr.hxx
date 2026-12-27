@@ -36,7 +36,7 @@ namespace com::sun::star::container { class XNameContainer; }
 namespace cpo::uno { class Any; }
 namespace cpo::uno { template <typename > class Reference; }
 namespace cpo::uno { template <typename > class Sequence; }
-namespace com::sun::star::xml::sax { class XFastAttributeList; }
+namespace cpo::xml::sax { class XFastAttributeList; }
 #if defined __GNUC__ // gcc does not like visibility annotation on enum
 namespace com::sun::star::drawing { enum class FillStyle; }
 #else
@@ -96,7 +96,7 @@ public:
       */
     void importXML(
             ::std::vector< XMLPropertyState >& rProperties,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
             const SvXMLUnitConverter& rUnitConverter,
             const SvXMLNamespaceMap& rNamespaceMap,
             sal_uInt32 nPropType,

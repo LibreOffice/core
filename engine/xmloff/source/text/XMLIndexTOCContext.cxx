@@ -118,7 +118,7 @@ XMLIndexTOCContext::~XMLIndexTOCContext()
 
 void XMLIndexTOCContext::startFastElement(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     if (!bValid)
         return;
@@ -273,9 +273,9 @@ void XMLIndexTOCContext::endFastElement(sal_Int32 )
     GetImport().GetTextImport()->RedlineAdjustStartNodeCursor();
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLIndexTOCContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLIndexTOCContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
 {
     SvXMLImportContextRef xContext;
 

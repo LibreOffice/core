@@ -133,7 +133,7 @@ excludelist:
     include/comphelper/attributelist.hxx:
     # base class has to be a complete type
     - com/sun/star/util/XCloneable.hpp
-    - com/sun/star/xml/sax/XAttributeList.hpp
+    - cpo/xml/sax/XAttributeList.hpp
     include/comphelper/ChainablePropertySetInfo.hxx:
     # base class has to be a complete type
     - com/sun/star/beans/XPropertySetInfo.hpp
@@ -267,12 +267,12 @@ excludelist:
     - com/sun/star/io/XTruncate.hpp
     include/sax/fastattribs.hxx:
     # base class has to be a complete type
-    - com/sun/star/xml/sax/XFastAttributeList.hpp
+    - cpo/xml/sax/XFastAttributeList.hpp
     include/sax/fastparser.hxx:
     # base class has to be a complete type
     - com/sun/star/lang/XInitialization.hpp
     - com/sun/star/lang/XServiceInfo.hpp
-    - com/sun/star/xml/sax/XFastParser.hpp
+    - cpo/xml/sax/XFastParser.hpp
     include/svl/numuno.hxx:
     # base class has to be a complete type
     - com/sun/star/lang/XUnoTunnel.hpp
@@ -348,7 +348,7 @@ excludelist:
     - com/sun/star/lang/XServiceInfo.hpp
     include/xmloff/xmlictxt.hxx:
     # base class has to be a complete type
-    - com/sun/star/xml/sax/XFastContextHandler.hpp
+    - cpo/xml/sax/XFastContextHandler.hpp
     include/xmloff/xmlexp.hxx:
     # base class has to be a complete type
     - com/sun/star/document/XFilter.hpp
@@ -358,15 +358,15 @@ excludelist:
     - com/sun/star/container/XNamed.hpp
     include/xmloff/xmlmetae.hxx:
     # base class has to be a complete type
-    - com/sun/star/xml/sax/XDocumentHandler.hpp
+    - cpo/xml/sax/XDocumentHandler.hpp
     include/xmloff/xmlimp.hxx:
     # base class has to be a complete type
     - com/sun/star/document/XFilter.hpp
     - com/sun/star/document/XImporter.hpp
     - com/sun/star/lang/XInitialization.hpp
     - com/sun/star/lang/XServiceInfo.hpp
-    - com/sun/star/xml/sax/XFastDocumentHandler.hpp
-    - com/sun/star/xml/sax/XFastParser.hpp
+    - cpo/xml/sax/XFastDocumentHandler.hpp
+    - cpo/xml/sax/XFastParser.hpp
     include/xmloff/XMLTextMasterPageContext.hxx:
     # needed in --fwdecl mode
     - struct ContextID_Index_Pair

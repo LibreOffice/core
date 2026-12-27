@@ -11,8 +11,8 @@
 
 #include <assert.h>
 
-#include <com/sun/star/xml/FastAttribute.hpp>
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/FastAttribute.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
 #include <oox/token/tokenmap.hxx>
 #include <oox/token/tokens.hxx>
 #include <oox/token/namespaces.hxx>
@@ -36,15 +36,15 @@ class AttributeListBuilder
     : public XmlStream::AttributeList
 {
 public:
-    explicit AttributeListBuilder( const uno::Reference< css::xml::sax::XFastAttributeList >& a );
+    explicit AttributeListBuilder( const uno::Reference< cpo::xml::sax::XFastAttributeList >& a );
 };
 
-AttributeListBuilder::AttributeListBuilder( const uno::Reference< css::xml::sax::XFastAttributeList >& a )
+AttributeListBuilder::AttributeListBuilder( const uno::Reference< cpo::xml::sax::XFastAttributeList >& a )
 {
     if( !a )
         return;
-    const cpo::uno::Sequence< css::xml::FastAttribute > aFastAttrSeq = a->getFastAttributes();
-    for( const css::xml::FastAttribute& rFastAttr : aFastAttrSeq )
+    const cpo::uno::Sequence< cpo::xml::FastAttribute > aFastAttrSeq = a->getFastAttributes();
+    for( const cpo::xml::FastAttribute& rFastAttr : aFastAttrSeq )
     {
         attrs[ rFastAttr.Token ] = rFastAttr.Value;
     }
@@ -135,7 +135,7 @@ sal_Unicode XmlStream::AttributeList::attribute( int token, sal_Unicode def ) co
     return def;
 }
 
-XmlStream::Tag::Tag( int t, const uno::Reference< css::xml::sax::XFastAttributeList >& a )
+XmlStream::Tag::Tag( int t, const uno::Reference< cpo::xml::sax::XFastAttributeList >& a )
 : token( t )
 , attributes( AttributeListBuilder( a ))
 {
@@ -329,7 +329,7 @@ std::vector<OUString> XmlStream::tagAttributesWithin( int nEnclosingToken, int n
     return aValues;
 }
 
-void XmlStreamBuilder::appendOpeningTag( int token, const uno::Reference< css::xml::sax::XFastAttributeList >& attrs )
+void XmlStreamBuilder::appendOpeningTag( int token, const uno::Reference< cpo::xml::sax::XFastAttributeList >& attrs )
 {
     tags.emplace_back( OPENING( token ), attrs );
 }

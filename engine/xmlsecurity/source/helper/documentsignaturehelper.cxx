@@ -30,7 +30,7 @@
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/beans/StringPair.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <comphelper/attributelist.hxx>
 #include <comphelper/documentconstants.hxx>
@@ -49,7 +49,7 @@
 using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 
 namespace
 {

@@ -19,19 +19,19 @@
 
 #pragma once
 
-#include <com/sun/star/xml/crypto/sax/XSignatureVerifyResultBroadcaster.hpp>
+#include <cpo/xml/crypto/sax/XSignatureVerifyResultBroadcaster.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cppuhelper/implbase.hxx>
 
 #include <framework/signatureengine.hxx>
 
-namespace com::sun::star::xml::crypto { class XXMLSecurityContext; }
+namespace cpo::xml::crypto { class XXMLSecurityContext; }
 
 typedef cppu::ImplInheritanceHelper
 <
     SignatureEngine,
-    css::xml::crypto::sax::XSignatureVerifyResultBroadcaster,
+    cpo::xml::crypto::sax::XSignatureVerifyResultBroadcaster,
     css::lang::XInitialization,
     css::lang::XServiceInfo
 > SignatureVerifierImpl_Base;
@@ -48,7 +48,7 @@ class SignatureVerifierImpl final : public SignatureVerifierImpl_Base
  ******************************************************************************/
 {
 private:
-    cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext > m_xXMLSecurityContext;
+    cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext > m_xXMLSecurityContext;
     /// Certificate whose key must verify the signature, null to use ds:KeyInfo.
     cpo::uno::Reference<cpo::security::XCertificate> m_xSigningCertificate;
     /// Certificate whose key verified the signature, null if none did.
@@ -63,9 +63,9 @@ public:
 
     /* XSignatureVerifyResultBroadcaster */
     virtual void addSignatureVerifyResultListener(
-        const cpo::uno::Reference< css::xml::crypto::sax::XSignatureVerifyResultListener >& listener ) override;
+        const cpo::uno::Reference< cpo::xml::crypto::sax::XSignatureVerifyResultListener >& listener ) override;
     virtual void removeSignatureVerifyResultListener(
-        const cpo::uno::Reference< css::xml::crypto::sax::XSignatureVerifyResultListener >& listener ) override;
+        const cpo::uno::Reference< cpo::xml::crypto::sax::XSignatureVerifyResultListener >& listener ) override;
 
     /* XInitialization */
     virtual void initialize(
@@ -85,8 +85,8 @@ public:
         return m_xVerifiedCertificate;
     }
 
-    void updateSignature( const cpo::uno::Reference< css::xml::crypto::XXMLSignature >& xSignature,
-                          const cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext >& xContext ) { m_xXMLSignature = xSignature; m_xXMLSecurityContext = xContext; }
+    void updateSignature( const cpo::uno::Reference< cpo::xml::crypto::XXMLSignature >& xSignature,
+                          const cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext >& xContext ) { m_xXMLSignature = xSignature; m_xXMLSecurityContext = xContext; }
 };
 
 /// @throws cpo::uno::RuntimeException

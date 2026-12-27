@@ -30,8 +30,8 @@
 #include "ximpshow.hxx"
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::xml;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml;
+using namespace ::cpo::xml::sax;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::drawing;
@@ -174,9 +174,9 @@ SdXMLShowsContext::~SdXMLShowsContext()
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SdXMLShowsContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SdXMLShowsContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     if( nElement == XML_ELEMENT(PRESENTATION, XML_SHOW) )
     {

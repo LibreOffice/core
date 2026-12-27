@@ -11,8 +11,8 @@
 #ifndef INCLUDED_SAX_TOOLS_DOCUMENTHANDLERADAPTER_HXX
 #define INCLUDED_SAX_TOOLS_DOCUMENTHANDLERADAPTER_HXX
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/XExtendedDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
 
 namespace sax
 {
@@ -23,7 +23,7 @@ namespace sax
      *
      * See filters/source/odfflatxml/FlatXml.cxx for an example.
      */
-    class DocumentHandlerAdapter : public css::xml::sax::XDocumentHandler
+    class DocumentHandlerAdapter : public cpo::xml::sax::XDocumentHandler
     {
     public:
         // XDocumentHandler
@@ -41,7 +41,7 @@ namespace sax
 
         virtual void
         startElement(const OUString& aName,
-                const cpo::uno::Reference< css::xml::sax::XAttributeList > & xAttribs) override
+                const cpo::uno::Reference< cpo::xml::sax::XAttributeList > & xAttribs) override
         {
             m_handler->startElement(aName, xAttribs);
         }
@@ -69,23 +69,23 @@ namespace sax
             m_handler->processingInstruction(aTarget, aData);
         }
         virtual void
-        setDocumentLocator(const cpo::uno::Reference< css::xml::sax::XLocator > & xLocator) override
+        setDocumentLocator(const cpo::uno::Reference< cpo::xml::sax::XLocator > & xLocator) override
         {
             m_handler->setDocumentLocator(xLocator);
         }
         DocumentHandlerAdapter() :
-            m_handler(cpo::uno::Reference< css::xml::sax::XDocumentHandler > (nullptr, cpo::uno::UNO_QUERY))
+            m_handler(cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > (nullptr, cpo::uno::UNO_QUERY))
         {
         }
         ;
 
     protected:
         void
-        setDelegate(const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& delegate)
+        setDelegate(const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& delegate)
         {
             m_handler = delegate;
         }
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >&
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >&
         getDelegate() const
         {
             return m_handler;
@@ -97,7 +97,7 @@ namespace sax
         }
 
     private:
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler > m_handler;
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > m_handler;
 
     };
 
@@ -106,7 +106,7 @@ namespace sax
      * It forwards all method calls to a delegate. An inheriting class only needs to override the
      * methods it actually wants to modify.
      */
-    class ExtendedDocumentHandlerAdapter : public css::xml::sax::XExtendedDocumentHandler
+    class ExtendedDocumentHandlerAdapter : public cpo::xml::sax::XExtendedDocumentHandler
 
     {
 
@@ -126,7 +126,7 @@ namespace sax
 
         virtual void
         startElement(const OUString& aName,
-                const cpo::uno::Reference< css::xml::sax::XAttributeList > & xAttribs) override
+                const cpo::uno::Reference< cpo::xml::sax::XAttributeList > & xAttribs) override
         {
             m_handler->startElement(aName, xAttribs);
         }
@@ -154,7 +154,7 @@ namespace sax
             m_handler->processingInstruction(aTarget, aData);
         }
         virtual void
-        setDocumentLocator(const cpo::uno::Reference< css::xml::sax::XLocator > & xLocator) override
+        setDocumentLocator(const cpo::uno::Reference< cpo::xml::sax::XLocator > & xLocator) override
         {
             m_handler->setDocumentLocator(xLocator);
         }
@@ -186,16 +186,16 @@ namespace sax
         }
     protected:
         ExtendedDocumentHandlerAdapter() :
-            m_handler(cpo::uno::Reference< css::xml::sax::XExtendedDocumentHandler > (nullptr, cpo::uno::UNO_QUERY))
+            m_handler(cpo::uno::Reference< cpo::xml::sax::XExtendedDocumentHandler > (nullptr, cpo::uno::UNO_QUERY))
         {
         }
 
         void
-        setDelegate(const cpo::uno::Reference< css::xml::sax::XExtendedDocumentHandler >& delegate)
+        setDelegate(const cpo::uno::Reference< cpo::xml::sax::XExtendedDocumentHandler >& delegate)
         {
             m_handler = delegate;
         }
-        const cpo::uno::Reference< css::xml::sax::XExtendedDocumentHandler >&
+        const cpo::uno::Reference< cpo::xml::sax::XExtendedDocumentHandler >&
         getDelegate() const
         {
             return m_handler;
@@ -207,7 +207,7 @@ namespace sax
         }
 
     private:
-        cpo::uno::Reference< css::xml::sax::XExtendedDocumentHandler > m_handler;
+        cpo::uno::Reference< cpo::xml::sax::XExtendedDocumentHandler > m_handler;
     };
 }
 #endif // INCLUDED_SAX_TOOLS_DOCUMENTHANDLERADAPTER_HXX

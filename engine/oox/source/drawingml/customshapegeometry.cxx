@@ -22,7 +22,7 @@
 
 #include <com/sun/star/drawing/EnhancedCustomShapeParameterType.hpp>
 #include <com/sun/star/drawing/EnhancedCustomShapeSegmentCommand.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
 #include <osl/diagnose.h>
 #include <sal/log.hxx>
 #include <o3tl/string_view.hxx>
@@ -38,7 +38,7 @@
 using namespace ::oox::core;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::drawing;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 namespace oox::drawingml {
 

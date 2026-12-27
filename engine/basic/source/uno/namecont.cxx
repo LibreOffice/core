@@ -27,7 +27,7 @@
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <utility>
 #include <vcl/svapp.hxx>
 #include <o3tl/string_view.hxx>
@@ -48,10 +48,10 @@
 #include <svtools/sfxecode.hxx>
 #include <svtools/ehdl.hxx>
 #include <basic/basmgr.hxx>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <cpo/uno/DeploymentException.hpp>
@@ -80,7 +80,7 @@ using namespace com::sun::star::io;
 using namespace com::sun::star::ucb;
 using namespace com::sun::star::script;
 using namespace com::sun::star::beans;
-using namespace com::sun::star::xml::sax;
+using namespace cpo::xml::sax;
 using namespace com::sun::star::util;
 using namespace ::cpo::task;
 using namespace com::sun::star::embed;

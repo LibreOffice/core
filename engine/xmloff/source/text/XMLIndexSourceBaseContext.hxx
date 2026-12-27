@@ -61,22 +61,22 @@ protected:
 
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
     virtual void ProcessAttribute(const sax_fastparser::FastAttributeList::FastAttributeIter & aIter);
 
     virtual void endFastElement(sal_Int32 nElement) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 };
 
 
 namespace xmloff {
 
 OUString GetIndexSourceStyleName(
-    cpo::uno::Reference<css::xml::sax::XFastAttributeList> const& xAttrList);
+    cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> const& xAttrList);
 
 } // namespace xmloff
 

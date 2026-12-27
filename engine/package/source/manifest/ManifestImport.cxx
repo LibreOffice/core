@@ -22,10 +22,10 @@
 #include <PackageConstants.hxx>
 #include <osl/diagnose.h>
 #include <sal/log.hxx>
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
-#include <com/sun/star/xml/crypto/DigestID.hpp>
-#include <com/sun/star/xml/crypto/CipherID.hpp>
-#include <com/sun/star/xml/crypto/KDFID.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/crypto/DigestID.hpp>
+#include <cpo/xml/crypto/CipherID.hpp>
+#include <cpo/xml/crypto/KDFID.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <comphelper/base64.hxx>
 #include <comphelper/sequence.hxx>

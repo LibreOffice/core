@@ -124,9 +124,9 @@ SvxXMLTabStopImportContext::SvxXMLTabStopImportContext(
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SvxXMLTabStopImportContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SvxXMLTabStopImportContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList)
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList)
 {
     if( nElement == XML_ELEMENT(STYLE, XML_TAB_STOP) )
     {

@@ -24,11 +24,11 @@
 #include <framework/signatureverifierimpl.hxx>
 #include <xmlsec/xmldocumentwrapper_xmlsecimpl.hxx>
 
-#include <com/sun/star/xml/crypto/sax/XMissionTaker.hpp>
-#include <com/sun/star/xml/crypto/SecurityOperationStatus.hpp>
+#include <cpo/xml/crypto/sax/XMissionTaker.hpp>
+#include <cpo/xml/crypto/SecurityOperationStatus.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/xml/sax/XParser.hpp>
-#include <com/sun/star/xml/crypto/XXMLSignature.hpp>
+#include <cpo/xml/sax/XParser.hpp>
+#include <cpo/xml/crypto/XXMLSignature.hpp>
 
 #include <comphelper/attributelist.hxx>
 #include <rtl/ustrbuf.hxx>
@@ -47,11 +47,11 @@ const OUString & getDigestURI(sal_Int32 nID)
 {
     switch( nID )
     {
-        case css::xml::crypto::DigestID::SHA1:
+        case cpo::xml::crypto::DigestID::SHA1:
             return ALGO_XMLDSIGSHA1;
-        case css::xml::crypto::DigestID::SHA256:
+        case cpo::xml::crypto::DigestID::SHA256:
             return ALGO_XMLDSIGSHA256;
-        case css::xml::crypto::DigestID::SHA512:
+        case cpo::xml::crypto::DigestID::SHA512:
             return ALGO_XMLDSIGSHA512;
         default:
             return ALGO_XMLDSIGSHA1;
@@ -65,13 +65,13 @@ OUString getSignatureURI(svl::crypto::SignatureMethodAlgorithm eAlgorithm, sal_I
     {
         switch (nDigestID)
         {
-            case css::xml::crypto::DigestID::SHA1:
+            case cpo::xml::crypto::DigestID::SHA1:
                 aRet = ALGO_ECDSASHA1;
                 break;
-            case css::xml::crypto::DigestID::SHA256:
+            case cpo::xml::crypto::DigestID::SHA256:
                 aRet = ALGO_ECDSASHA256;
                 break;
-            case css::xml::crypto::DigestID::SHA512:
+            case cpo::xml::crypto::DigestID::SHA512:
                 aRet = ALGO_ECDSASHA512;
                 break;
             default:
@@ -84,11 +84,11 @@ OUString getSignatureURI(svl::crypto::SignatureMethodAlgorithm eAlgorithm, sal_I
 
     switch (nDigestID)
     {
-        case css::xml::crypto::DigestID::SHA1:
+        case cpo::xml::crypto::DigestID::SHA1:
             return ALGO_RSASHA1;
-        case css::xml::crypto::DigestID::SHA256:
+        case cpo::xml::crypto::DigestID::SHA256:
             return ALGO_RSASHA256;
-        case css::xml::crypto::DigestID::SHA512:
+        case cpo::xml::crypto::DigestID::SHA512:
             return ALGO_RSASHA512;
         default:
             return ALGO_RSASHA1;
@@ -173,7 +173,7 @@ void XSecController::createXSecComponent( )
 
     cpo::uno::Reference< css::lang::XMultiComponentFactory > xMCF( mxCtx->getServiceManager() );
 
-    m_xXMLSignature.set(xMCF->createInstanceWithContext(u"com.sun.star.xml.crypto.XMLSignature"_ustr, mxCtx), cpo::uno::UNO_QUERY);
+    m_xXMLSignature.set(xMCF->createInstanceWithContext(u"cpo.xml.crypto.XMLSignature"_ustr, mxCtx), cpo::uno::UNO_QUERY);
 
     bool bSuccess = m_xXMLSignature.is();
     if ( bSuccess )
@@ -198,7 +198,7 @@ void XSecController::createXSecComponent( )
         uno::Reference<cpo::xml::wrapper::XXMLDocumentWrapper>(m_xXMLDocumentWrapper)) };
     m_xSAXEventKeeper->initialize(arg);
 
-    cpo::uno::Reference< css::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >
+    cpo::uno::Reference< cpo::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >
         xStatusChangeListener = this;
 
     m_xSAXEventKeeper->addSAXEventKeeperStatusChangeListener( xStatusChangeListener );
@@ -260,7 +260,7 @@ bool XSecController::chainOn()
              */
             m_xSAXEventKeeper->setNextHandler( nullptr );
 
-            cpo::uno::Reference< css::xml::sax::XDocumentHandler > xSEKHandler(m_xSAXEventKeeper);
+            cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > xSEKHandler(m_xSAXEventKeeper);
 
             /*
              * connects the previous document handler on the SAX chain
@@ -276,7 +276,7 @@ bool XSecController::chainOn()
                 }
                 else
                 {
-                    cpo::uno::Reference< css::xml::sax::XParser > xParser
+                    cpo::uno::Reference< cpo::xml::sax::XParser > xParser
                         (m_xPreviousNodeOnSAXChain, cpo::uno::UNO_QUERY);
                     xParser->setDocumentHandler( xSEKHandler );
                 }
@@ -285,7 +285,7 @@ bool XSecController::chainOn()
             /*
              * connects the next document handler on the SAX chain
              */
-            m_xSAXEventKeeper->setNextHandler(uno::Reference<css::xml::sax::XDocumentHandler>());
+            m_xSAXEventKeeper->setNextHandler(uno::Reference<cpo::xml::sax::XDocumentHandler>());
 
             m_bIsSAXEventKeeperConnected = true;
 
@@ -319,13 +319,13 @@ void XSecController::chainOff()
                 (m_xPreviousNodeOnSAXChain, cpo::uno::UNO_QUERY);
 
             cpo::uno::Sequence<cpo::uno::Any> aArgs{ cpo::uno::Any(
-                uno::Reference<css::xml::sax::XDocumentHandler>()) };
+                uno::Reference<cpo::xml::sax::XDocumentHandler>()) };
             xInitialization->initialize(aArgs);
         }
         else
         {
-            cpo::uno::Reference< css::xml::sax::XParser > xParser(m_xPreviousNodeOnSAXChain, cpo::uno::UNO_QUERY);
-            xParser->setDocumentHandler(uno::Reference<css::xml::sax::XDocumentHandler>());
+            cpo::uno::Reference< cpo::xml::sax::XParser > xParser(m_xPreviousNodeOnSAXChain, cpo::uno::UNO_QUERY);
+            xParser->setDocumentHandler(uno::Reference<cpo::xml::sax::XDocumentHandler>());
         }
     }
 
@@ -416,7 +416,7 @@ sal_Int32 XSecController::getNewSecurityId(  )
     return nId;
 }
 
-void XSecController::startMission(const rtl::Reference<UriBindingHelper>& xUriBinding, const cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext >& xSecurityContext )
+void XSecController::startMission(const rtl::Reference<UriBindingHelper>& xUriBinding, const cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext >& xSecurityContext )
 /****** XSecController/startMission *******************************************
  *
  *   NAME
@@ -493,7 +493,7 @@ void XSecController::endMission()
          * ResolvedListener only exist when the security components are created.
          */
         {
-            cpo::uno::Reference< css::xml::crypto::sax::XMissionTaker > xMissionTaker
+            cpo::uno::Reference< cpo::xml::crypto::sax::XMissionTaker > xMissionTaker
                 ( m_vInternalSignatureInformations[i].xReferenceResolvedListener, cpo::uno::UNO_QUERY );
 
             /*
@@ -517,25 +517,25 @@ void XSecController::endMission()
 namespace
 {
 void writeUnsignedProperties(
-    const cpo::uno::Reference<css::xml::sax::XDocumentHandler>& xDocumentHandler,
+    const cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>& xDocumentHandler,
     const SignatureInformation& signatureInfo)
 {
     {
         rtl::Reference<comphelper::AttributeList> pAttributeList(new comphelper::AttributeList());
         pAttributeList->AddAttribute(u"Id"_ustr, "idUnsignedProperties_" + signatureInfo.ouSignatureId);
-        xDocumentHandler->startElement(u"xd:UnsignedProperties"_ustr, uno::Reference<css::xml::sax::XAttributeList>(pAttributeList));
+        xDocumentHandler->startElement(u"xd:UnsignedProperties"_ustr, uno::Reference<cpo::xml::sax::XAttributeList>(pAttributeList));
     }
 
     {
-        xDocumentHandler->startElement(u"xd:UnsignedSignatureProperties"_ustr, uno::Reference<css::xml::sax::XAttributeList>(new comphelper::AttributeList()));
+        xDocumentHandler->startElement(u"xd:UnsignedSignatureProperties"_ustr, uno::Reference<cpo::xml::sax::XAttributeList>(new comphelper::AttributeList()));
 
         {
-            xDocumentHandler->startElement(u"xd:CertificateValues"_ustr, uno::Reference<css::xml::sax::XAttributeList>(new comphelper::AttributeList()));
+            xDocumentHandler->startElement(u"xd:CertificateValues"_ustr, uno::Reference<cpo::xml::sax::XAttributeList>(new comphelper::AttributeList()));
 
             {
                 for (const auto& i: signatureInfo.maEncapsulatedX509Certificates)
                 {
-                    xDocumentHandler->startElement(u"xd:EncapsulatedX509Certificate"_ustr, uno::Reference<css::xml::sax::XAttributeList>(new comphelper::AttributeList()));
+                    xDocumentHandler->startElement(u"xd:EncapsulatedX509Certificate"_ustr, uno::Reference<cpo::xml::sax::XAttributeList>(new comphelper::AttributeList()));
                     xDocumentHandler->characters(i);
                     xDocumentHandler->endElement(u"xd:EncapsulatedX509Certificate"_ustr);
                 }
@@ -553,7 +553,7 @@ void writeUnsignedProperties(
 }
 
 void XSecController::exportSignature(
-    const cpo::uno::Reference<css::xml::sax::XDocumentHandler>& xDocumentHandler,
+    const cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>& xDocumentHandler,
     const SignatureInformation& signatureInfo,
     bool bXAdESCompliantIfODF )
 /****** XSecController/exportSignature ****************************************
@@ -592,7 +592,7 @@ void XSecController::exportSignature(
         /* Write SignedInfo element */
         xDocumentHandler->startElement(
             u"SignedInfo"_ustr,
-            cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+            cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
         {
             /* Write CanonicalizationMethod element */
             pAttributeList = new comphelper::AttributeList();
@@ -667,7 +667,7 @@ void XSecController::exportSignature(
                     {
                         xDocumentHandler->startElement(
                             u"Transforms"_ustr,
-                            cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+                            cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
                         {
                             pAttributeList = new comphelper::AttributeList();
                             pAttributeList->AddAttribute(
@@ -694,7 +694,7 @@ void XSecController::exportSignature(
                     /* Write DigestValue element */
                     xDocumentHandler->startElement(
                         u"DigestValue"_ustr,
-                        cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+                        cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
                     xDocumentHandler->characters( refInfor.ouDigestValue );
                     xDocumentHandler->endElement( u"DigestValue"_ustr );
                 }
@@ -706,14 +706,14 @@ void XSecController::exportSignature(
         /* Write SignatureValue element */
         xDocumentHandler->startElement(
             u"SignatureValue"_ustr,
-            cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+            cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
         xDocumentHandler->characters( signatureInfo.ouSignatureValue );
         xDocumentHandler->endElement( u"SignatureValue"_ustr );
 
         /* Write KeyInfo element */
         xDocumentHandler->startElement(
             u"KeyInfo"_ustr,
-            cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+            cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
         // GPG or X509 key?
         if (!signatureInfo.ouGpgCertificate.isEmpty())
         {
@@ -728,7 +728,7 @@ void XSecController::exportSignature(
                 /* Write keyid element */
                 xDocumentHandler->startElement(
                     u"PGPKeyID"_ustr,
-                    cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+                    cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
                 xDocumentHandler->characters(signatureInfo.ouGpgKeyID);
                 xDocumentHandler->endElement( u"PGPKeyID"_ustr );
 
@@ -737,7 +737,7 @@ void XSecController::exportSignature(
                 {
                     xDocumentHandler->startElement(
                         u"PGPKeyPacket"_ustr,
-                        cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+                        cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
                     xDocumentHandler->characters( signatureInfo.ouGpgCertificate );
                     xDocumentHandler->endElement( u"PGPKeyPacket"_ustr );
                 }
@@ -745,7 +745,7 @@ void XSecController::exportSignature(
                 /* Write PGPOwner element */
                 xDocumentHandler->startElement(
                     u"loext:PGPOwner"_ustr,
-                    cpo::uno::Reference< css::xml::sax::XAttributeList >(new comphelper::AttributeList()));
+                    cpo::uno::Reference< cpo::xml::sax::XAttributeList >(new comphelper::AttributeList()));
                 xDocumentHandler->characters( signatureInfo.ouGpgOwner );
                 xDocumentHandler->endElement( u"loext:PGPOwner"_ustr );
             }
@@ -759,26 +759,26 @@ void XSecController::exportSignature(
                 /* Write X509Data element */
                 xDocumentHandler->startElement(
                     u"X509Data"_ustr,
-                    cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+                    cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
                 {
                     for (auto const& it : rData)
                     {
                         /* Write X509IssuerSerial element */
                         xDocumentHandler->startElement(
                             u"X509IssuerSerial"_ustr,
-                            cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+                            cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
                         {
                             /* Write X509IssuerName element */
                             xDocumentHandler->startElement(
                                 u"X509IssuerName"_ustr,
-                                cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+                                cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
                             xDocumentHandler->characters(it.X509IssuerName);
                             xDocumentHandler->endElement( u"X509IssuerName"_ustr );
 
                             /* Write X509SerialNumber element */
                             xDocumentHandler->startElement(
                                 u"X509SerialNumber"_ustr,
-                                cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+                                cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
                             xDocumentHandler->characters(it.X509SerialNumber);
                             xDocumentHandler->endElement( u"X509SerialNumber"_ustr );
                         }
@@ -789,7 +789,7 @@ void XSecController::exportSignature(
                         {
                             xDocumentHandler->startElement(
                                 u"X509Certificate"_ustr,
-                                cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+                                cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
                             xDocumentHandler->characters(it.X509Certificate);
                             xDocumentHandler->endElement( u"X509Certificate"_ustr );
                         }
@@ -805,12 +805,12 @@ void XSecController::exportSignature(
         /* Write Object element */
         xDocumentHandler->startElement(
             u"Object"_ustr,
-            cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+            cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
         {
             /* Write SignatureProperties element */
             xDocumentHandler->startElement(
                 u"SignatureProperties"_ustr,
-                cpo::uno::Reference< css::xml::sax::XAttributeList > (new comphelper::AttributeList()));
+                cpo::uno::Reference< cpo::xml::sax::XAttributeList > (new comphelper::AttributeList()));
             {
                 /* Write SignatureProperty element */
                 pAttributeList = new comphelper::AttributeList();
@@ -908,7 +908,7 @@ void XSecController::exportSignature(
     xDocumentHandler->endElement( u"Signature"_ustr );
 }
 
-void XSecController::exportOOXMLSignature(const uno::Reference<embed::XStorage>& xRootStorage, const uno::Reference<css::xml::sax::XDocumentHandler>& xDocumentHandler, const SignatureInformation& rInformation)
+void XSecController::exportOOXMLSignature(const uno::Reference<embed::XStorage>& xRootStorage, const uno::Reference<cpo::xml::sax::XDocumentHandler>& xDocumentHandler, const SignatureInformation& rInformation)
 {
     OOXMLSecExporter aExporter(mxCtx, xRootStorage, xDocumentHandler, rInformation);
     aExporter.writeSignature();
@@ -972,7 +972,7 @@ void XSecController::bufferStatusChanged( bool /*isBufferEmpty*/)
 /*
  * XSignatureCreationResultListener
  */
-void XSecController::signatureCreated( sal_Int32 securityId, css::xml::crypto::SecurityOperationStatus nResult )
+void XSecController::signatureCreated( sal_Int32 securityId, cpo::xml::crypto::SecurityOperationStatus nResult )
 {
     int index = findSignatureInfor(securityId);
     assert(index != -1 && "Signature Not Found!");
@@ -1012,7 +1012,7 @@ bool IsSigningKeyBound(InternalSignatureInformation const& rInformation)
 /*
  * XSignatureVerifyResultListener
  */
-void XSecController::signatureVerified( sal_Int32 securityId, css::xml::crypto::SecurityOperationStatus nResult )
+void XSecController::signatureVerified( sal_Int32 securityId, cpo::xml::crypto::SecurityOperationStatus nResult )
 {
     int index = findSignatureInfor(securityId);
     assert(index != -1 && "Signature Not Found!");
@@ -1023,10 +1023,10 @@ void XSecController::signatureVerified( sal_Int32 securityId, css::xml::crypto::
     {
         rSignatureInfor.xVerifiedCertificate = pVerifier->GetVerifiedCertificate();
     }
-    if (nResult == css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED
+    if (nResult == cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED
         && !IsSigningKeyBound(rInformation))
     {
-        nResult = css::xml::crypto::SecurityOperationStatus_UNKNOWN;
+        nResult = cpo::xml::crypto::SecurityOperationStatus_UNKNOWN;
     }
     rSignatureInfor.nStatus = nResult;
 }

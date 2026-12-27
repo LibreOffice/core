@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/xml/AttributeData.hpp>
+#include <cpo/xml/AttributeData.hpp>
 
 #include <ooo/vba/excel/XlColorIndex.hpp>
 #include <ooo/vba/excel/XlPattern.hpp>

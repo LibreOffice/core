@@ -27,10 +27,10 @@
 #include <cpo/xml/dom/DOMException.hpp>
 #include <cpo/xml/dom/XDocumentBuilder.hpp>
 #include <cpo/xml/dom/XSAXDocumentBuilder.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/XFastSAXSerializable.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <cpo/xml/xpath/XPathAPI.hpp>
 #include <cpo/xml/xpath/XPathException.hpp>
 #include <cpo/xml/xpath/XPathObjectType.hpp>
@@ -40,7 +40,7 @@ using namespace ::comphelper;
 using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 using namespace cpo::xml::dom;
 
 namespace

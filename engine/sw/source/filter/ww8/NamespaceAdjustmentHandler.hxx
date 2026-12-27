@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <comphelper/attributelist.hxx>
 #include <oox/core/xmlfilterbase.hxx>
@@ -27,7 +27,7 @@
 
 #include <map>
 
-class NamespaceAdjustmentHandler : public cppu::WeakImplHelper<css::xml::sax::XDocumentHandler>
+class NamespaceAdjustmentHandler : public cppu::WeakImplHelper<cpo::xml::sax::XDocumentHandler>
 {
     const std::map<OUString, sal_Int32> m_aNamespaces{
         { u"xmlns:r"_ustr, OOX_NS(officeRel) },
@@ -35,11 +35,11 @@ class NamespaceAdjustmentHandler : public cppu::WeakImplHelper<css::xml::sax::XD
     };
 
     const oox::core::XmlFilterBase& m_rFilter;
-    cpo::uno::Reference<css::xml::sax::XDocumentHandler> m_xNext;
+    cpo::uno::Reference<cpo::xml::sax::XDocumentHandler> m_xNext;
 
 public:
     NamespaceAdjustmentHandler(
-        oox::core::XmlFilterBase& rFilter, cpo::uno::Reference<css::xml::sax::XDocumentHandler>
+        oox::core::XmlFilterBase& rFilter, cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>
             xNext)
         : m_rFilter(rFilter), m_xNext(std::move(xNext))
     {
@@ -47,7 +47,7 @@ public:
 
     void
     startElement(const OUString& rName,
-                 const cpo::uno::Reference<css::xml::sax::XAttributeList>& xAttribs) override
+                 const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& xAttribs) override
     {
         rtl::Reference<comphelper::AttributeList> pList = new comphelper::AttributeList;
 
@@ -82,7 +82,7 @@ public:
         m_xNext->processingInstruction(rTarget, rData);
     }
     void
-    setDocumentLocator(const cpo::uno::Reference<css::xml::sax::XLocator>& xLocator) override
+    setDocumentLocator(const cpo::uno::Reference<cpo::xml::sax::XLocator>& xLocator) override
     {
         m_xNext->setDocumentLocator(xLocator);
     }

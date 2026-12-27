@@ -21,8 +21,8 @@
 #include <xmloff/xmlerror.hxx>
 #include <rtl/ustring.hxx>
 #include <sal/log.hxx>
-#include <com/sun/star/xml/sax/XLocator.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/XLocator.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/Sequence.hxx>
@@ -35,8 +35,8 @@
 using ::cpo::uno::Any;
 using ::cpo::uno::Sequence;
 using ::cpo::uno::Reference;
-using ::com::sun::star::xml::sax::XLocator;
-using ::com::sun::star::xml::sax::SAXParseException;
+using ::cpo::xml::sax::XLocator;
+using ::cpo::xml::sax::SAXParseException;
 
 
 /// ErrorRecord: contains all information for one error

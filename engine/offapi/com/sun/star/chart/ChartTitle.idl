@@ -42,7 +42,7 @@ published service ChartTitle
         this service should be supported in order to preserve unparsed
         XML attributes.
      */
-    [optional] service com::sun::star::xml::UserDefinedAttributesSupplier;
+    [optional] service cpo::xml::UserDefinedAttributesSupplier;
 
 
     /** specifies the rotation of the shape in 100th of degrees.

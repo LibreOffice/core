@@ -38,11 +38,11 @@
 #include <sfx2/sfxsids.hrc>
 #include <com/sun/star/container/XChild.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/XFastParser.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/XFastParser.hpp>
+#include <cpo/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <comphelper/propertysetinfo.hxx>
@@ -182,7 +182,7 @@ ErrCodeMsg ScXMLImportWrapper::ImportFromComponent(const uno::Reference<cpo::uno
         else
         {
             uno::Reference<xml::sax::XParser> xParser = xml::sax::Parser::create(xContext);
-            uno::Reference<css::xml::sax::XDocumentHandler> xDocumentHandler(xImportInterface, uno::UNO_QUERY);
+            uno::Reference<cpo::xml::sax::XDocumentHandler> xDocumentHandler(xImportInterface, uno::UNO_QUERY);
             xParser->setDocumentHandler( xDocumentHandler );
             xParser->parseStream( aParserInput );
         }

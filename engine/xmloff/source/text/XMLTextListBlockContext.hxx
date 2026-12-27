@@ -51,15 +51,15 @@ public:
     XMLTextListBlockContext(
                 SvXMLImport& rImport,
                 XMLTextImportHelper& rTxtImp,
-                const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+                const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
                 const bool bRestartNumberingAtSubList = false );
     virtual ~XMLTextListBlockContext() override;
 
     virtual void endFastElement(sal_Int32 nElement) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
     sal_Int16 GetLevel() const { return mnLevel; }
     bool IsRestartNumbering() const { return mbRestartNumbering; }

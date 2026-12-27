@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
 #include <cpo/security/DocumentDigitalSignatures.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/xmlsechelper.hxx>

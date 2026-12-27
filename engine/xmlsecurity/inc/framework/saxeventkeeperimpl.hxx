@@ -19,10 +19,10 @@
 
 #pragma once
 
-#include <com/sun/star/xml/crypto/sax/XSecuritySAXEventKeeper.hpp>
-#include <com/sun/star/xml/crypto/sax/XReferenceResolvedBroadcaster.hpp>
-#include <com/sun/star/xml/crypto/sax/XSAXEventKeeperStatusChangeBroadcaster.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/crypto/sax/XSecuritySAXEventKeeper.hpp>
+#include <cpo/xml/crypto/sax/XReferenceResolvedBroadcaster.hpp>
+#include <cpo/xml/crypto/sax/XSAXEventKeeperStatusChangeBroadcaster.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cppuhelper/implbase.hxx>
@@ -32,17 +32,17 @@
 class BufferNode;
 class ElementMark;
 class ElementCollector;
-namespace com::sun::star::xml::crypto::sax { class XSAXEventKeeperStatusChangeListener; }
-namespace com::sun::star::xml::csax { class XCompressedDocumentHandler; }
+namespace cpo::xml::crypto::sax { class XSAXEventKeeperStatusChangeListener; }
+namespace cpo::xml::csax { class XCompressedDocumentHandler; }
 namespace cpo::xml::wrapper { class XXMLDocumentWrapper; }
 
 
 class SAXEventKeeperImpl final : public cppu::WeakImplHelper
 <
-    css::xml::crypto::sax::XSecuritySAXEventKeeper,
-    css::xml::crypto::sax::XReferenceResolvedBroadcaster,
-    css::xml::crypto::sax::XSAXEventKeeperStatusChangeBroadcaster,
-    css::xml::sax::XDocumentHandler,
+    cpo::xml::crypto::sax::XSecuritySAXEventKeeper,
+    cpo::xml::crypto::sax::XReferenceResolvedBroadcaster,
+    cpo::xml::crypto::sax::XSAXEventKeeperStatusChangeBroadcaster,
+    cpo::xml::sax::XDocumentHandler,
     css::lang::XInitialization,
     css::lang::XServiceInfo
 >
@@ -67,14 +67,14 @@ private:
     /*
      * the document handler provided by the XMLDocumentWrapper component.
      */
-    cpo::uno::Reference< css::xml::sax::XDocumentHandler > m_xDocumentHandler;
+    cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > m_xDocumentHandler;
 
     /*
      * the compressed document handler provided by the XMLDocumentWrapper
      * component, the handler has more efficient method definition that the
      * normal document handler.
      */
-    cpo::uno::Reference< css::xml::csax::XCompressedDocumentHandler >
+    cpo::uno::Reference< cpo::xml::csax::XCompressedDocumentHandler >
         m_xCompressedDocumentHandler;
 
     /*
@@ -84,7 +84,7 @@ private:
      * SAXEventKeeper should chain on/chain off the SAX chain, or whether
      * the SAXEventKeeper is useless any long.
      */
-    cpo::uno::Reference< css::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >
+    cpo::uno::Reference< cpo::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >
         m_xSAXEventKeeperStatusChangeListener;
 
     /*
@@ -137,7 +137,7 @@ private:
      * the document handler to which all received SAX events will be
      * forwarded.
      */
-    cpo::uno::Reference< css::xml::sax::XDocumentHandler > m_xNextHandler;
+    cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > m_xNextHandler;
 
     /*
      * the current BufferNode which prevents the SAX events to be
@@ -202,9 +202,9 @@ private:
     void markElementMarkBuffer(sal_Int32 nId);
 
     sal_Int32 createElementCollector(
-        css::xml::crypto::sax::ElementMarkPriority nPriority,
+        cpo::xml::crypto::sax::ElementMarkPriority nPriority,
         bool bModifyElement,
-        const cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener>& xReferenceResolvedListener);
+        const cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener>& xReferenceResolvedListener);
 
     sal_Int32 createBlocker();
 
@@ -227,39 +227,39 @@ public:
         sal_Int32 id,
         const cpo::uno::Reference< cpo::xml::wrapper::XXMLElementWrapper >& aElement ) override;
     virtual cpo::uno::Reference<
-        css::xml::sax::XDocumentHandler >
+        cpo::xml::sax::XDocumentHandler >
         setNextHandler( const cpo::uno::Reference<
-            css::xml::sax::XDocumentHandler >& xNewHandler ) override;
+            cpo::xml::sax::XDocumentHandler >& xNewHandler ) override;
     virtual OUString printBufferNodeTree() override;
     virtual cpo::uno::Reference< cpo::xml::wrapper::XXMLElementWrapper >
         getCurrentBlockingNode() override;
 
     /* XSecuritySAXEventKeeper */
     virtual sal_Int32 addSecurityElementCollector(
-        css::xml::crypto::sax::ElementMarkPriority priority,
+        cpo::xml::crypto::sax::ElementMarkPriority priority,
         bool modifyElement ) override;
     virtual void setSecurityId( sal_Int32 id, sal_Int32 securityId ) override;
 
     /* XReferenceResolvedBroadcaster */
     virtual void addReferenceResolvedListener(
         sal_Int32 referenceId,
-        const cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener >& listener ) override;
+        const cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener >& listener ) override;
     virtual void removeReferenceResolvedListener(
         sal_Int32 referenceId,
-        const cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener >& listener ) override;
+        const cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener >& listener ) override;
 
     /* XSAXEventKeeperStatusChangeBroadcaster */
     virtual void addSAXEventKeeperStatusChangeListener(
-        const cpo::uno::Reference< css::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >& listener ) override;
+        const cpo::uno::Reference< cpo::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >& listener ) override;
     virtual void removeSAXEventKeeperStatusChangeListener(
-        const cpo::uno::Reference< css::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >& listener ) override;
+        const cpo::uno::Reference< cpo::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >& listener ) override;
 
     /* XDocumentHandler */
     virtual void startDocument(  ) override;
     virtual void endDocument(  ) override;
     virtual void startElement(
         const OUString& aName,
-        const cpo::uno::Reference< css::xml::sax::XAttributeList >&
+        const cpo::uno::Reference< cpo::xml::sax::XAttributeList >&
         xAttribs ) override;
     virtual void endElement( const OUString& aName ) override;
     virtual void characters( const OUString& aChars ) override;
@@ -267,7 +267,7 @@ public:
     virtual void processingInstruction(
         const OUString& aTarget, const OUString& aData ) override;
     virtual void setDocumentLocator(
-        const cpo::uno::Reference< css::xml::sax::XLocator >& xLocator ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XLocator >& xLocator ) override;
 
     /* XInitialization */
     virtual void initialize(

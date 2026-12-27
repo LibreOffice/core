@@ -35,7 +35,7 @@
 #include <com/sun/star/util/NumberFormat.hpp>
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::xmloff::token;
 
 using ::cpo::uno::Reference;

@@ -167,7 +167,7 @@ XMLMetaDocumentContext::XMLMetaDocumentContext(XMLImport& rImport)
 }
 
 rtl::Reference<XMLImportContext> XMLMetaDocumentContext::CreateChildContext(
-    const OUString& rName, const cpo::uno::Reference<css::xml::sax::XAttributeList>& /*xAttribs*/)
+    const OUString& rName, const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& /*xAttribs*/)
 {
     if (rName == "dc:title")
         return new XMLDcTitleContext(GetImport(), *this);

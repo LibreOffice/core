@@ -121,9 +121,9 @@ PageStyleContext::~PageStyleContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > PageStyleContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > PageStyleContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     if( nElement == XML_ELEMENT(STYLE, XML_HEADER_STYLE) ||
         nElement == XML_ELEMENT(STYLE, XML_FOOTER_STYLE) )

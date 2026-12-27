@@ -30,7 +30,7 @@ namespace com::sun::star {
     namespace embed { class XStorage; }
 }
 
-namespace com::sun::star::xml::sax { class XDocumentHandler; }
+namespace cpo::xml::sax { class XDocumentHandler; }
 
 enum class DocumentSignatureMode
 {
@@ -89,9 +89,9 @@ namespace DocumentSignatureHelper
     void AppendContentTypes(const cpo::uno::Reference<css::embed::XStorage>& xStorage, std::vector<OUString>& rElements);
 
     void writeDigestMethod(
-        const cpo::uno::Reference<css::xml::sax::XDocumentHandler>& xDocumentHandler);
+        const cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>& xDocumentHandler);
     void writeSignedProperties(
-        const cpo::uno::Reference<css::xml::sax::XDocumentHandler>& xDocumentHandler,
+        const cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>& xDocumentHandler,
         const SignatureInformation& signatureInfo,
         const OUString& sDate,
         const bool bWriteSignatureLineData);

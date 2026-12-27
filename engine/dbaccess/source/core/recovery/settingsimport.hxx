@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
 
 #include <comphelper/namedvaluecollection.hxx>
 #include <rtl/ref.hxx>
@@ -45,7 +45,7 @@ namespace dbaccess
             const OUString& i_rElementName
         ) = 0;
         void startElement(
-            const cpo::uno::Reference< css::xml::sax::XAttributeList >& i_rAttributes
+            const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& i_rAttributes
         );
         virtual void endElement();
         void characters( std::u16string_view i_rCharacters );

@@ -18,8 +18,8 @@
  */
 
 #include <sal/types.h>
-#include <com/sun/star/xml/crypto/SecurityEnvironment.hpp>
-#include <com/sun/star/xml/crypto/XMLSecurityContext.hpp>
+#include <cpo/xml/crypto/SecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XMLSecurityContext.hpp>
 #include <cppuhelper/supportsservice.hxx>
 
 #include "seinitializer_nssimpl.hxx"
@@ -46,7 +46,7 @@ SEInitializer_NssImpl::~SEInitializer_NssImpl()
 }
 
 /* XSEInitializer */
-uno::Reference< css::xml::crypto::XXMLSecurityContext >
+uno::Reference< cpo::xml::crypto::XXMLSecurityContext >
     SEInitializer_NssImpl::createSecurityContext( const OUString& )
 {
     CERTCertDBHandle    *pCertHandle = nullptr ;
@@ -59,9 +59,9 @@ uno::Reference< css::xml::crypto::XXMLSecurityContext >
     try
     {
         /* Build XML Security Context */
-        uno::Reference< css::xml::crypto::XXMLSecurityContext > xSecCtx = css::xml::crypto::XMLSecurityContext::create( m_xContext );
+        uno::Reference< cpo::xml::crypto::XXMLSecurityContext > xSecCtx = cpo::xml::crypto::XMLSecurityContext::create( m_xContext );
 
-        uno::Reference< css::xml::crypto::XSecurityEnvironment > xSecEnv = css::xml::crypto::SecurityEnvironment::create( m_xContext );
+        uno::Reference< cpo::xml::crypto::XSecurityEnvironment > xSecEnv = cpo::xml::crypto::SecurityEnvironment::create( m_xContext );
         SecurityEnvironment_NssImpl* pSecEnv = dynamic_cast<SecurityEnvironment_NssImpl*>(xSecEnv.get());
         assert(pSecEnv && "can only succeed");
         pSecEnv->setCertDb(pCertHandle);
@@ -79,7 +79,7 @@ uno::Reference< css::xml::crypto::XXMLSecurityContext >
     }
 }
 
-void SEInitializer_NssImpl::freeSecurityContext( const uno::Reference< css::xml::crypto::XXMLSecurityContext >& )
+void SEInitializer_NssImpl::freeSecurityContext( const uno::Reference< cpo::xml::crypto::XXMLSecurityContext >& )
 {
     /*
      * because the security context will free all its content when it
@@ -93,7 +93,7 @@ void SEInitializer_NssImpl::freeSecurityContext( const uno::Reference< css::xml:
 /* XServiceInfo */
 OUString SEInitializer_NssImpl::getImplementationName(  )
 {
-    return u"com.sun.star.xml.crypto.SEInitializer"_ustr;
+    return u"cpo.xml.crypto.SEInitializer"_ustr;
 }
 bool SEInitializer_NssImpl::supportsService( const OUString& rServiceName )
 {
@@ -101,7 +101,7 @@ bool SEInitializer_NssImpl::supportsService( const OUString& rServiceName )
 }
 cpo::uno::Sequence< OUString > SEInitializer_NssImpl::getSupportedServiceNames(  )
 {
-    return { u"com.sun.star.xml.crypto.SEInitializer"_ustr };
+    return { u"cpo.xml.crypto.SEInitializer"_ustr };
 }
 
 namespace {
@@ -123,12 +123,12 @@ NSSInitializer_NssImpl::NSSInitializer_NssImpl(const uno::Reference<cpo::uno::XC
 
 OUString NSSInitializer_NssImpl::getImplementationName()
 {
-    return u"com.sun.star.xml.crypto.NSSInitializer"_ustr;
+    return u"cpo.xml.crypto.NSSInitializer"_ustr;
 }
 
 cpo::uno::Sequence<OUString> NSSInitializer_NssImpl::getSupportedServiceNames()
 {
-    return { u"com.sun.star.xml.crypto.NSSInitializer"_ustr };
+    return { u"cpo.xml.crypto.NSSInitializer"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

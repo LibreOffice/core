@@ -26,12 +26,12 @@
 
 #include <cpo/uno/Sequence.hxx>
 #include <cpo/security/XCertificate.hpp>
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
-#include <com/sun/star/xml/crypto/sax/XKeyCollector.hpp>
-#include <com/sun/star/xml/crypto/sax/ElementMarkPriority.hpp>
-#include <com/sun/star/xml/crypto/sax/XReferenceCollector.hpp>
-#include <com/sun/star/xml/crypto/sax/XSignatureVerifyResultBroadcaster.hpp>
-#include <com/sun/star/xml/crypto/XSEInitializer.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/sax/XKeyCollector.hpp>
+#include <cpo/xml/crypto/sax/ElementMarkPriority.hpp>
+#include <cpo/xml/crypto/sax/XReferenceCollector.hpp>
+#include <cpo/xml/crypto/sax/XSignatureVerifyResultBroadcaster.hpp>
+#include <cpo/xml/crypto/XSEInitializer.hpp>
 #include <com/sun/star/graphic/GraphicProvider.hpp>
 #include <com/sun/star/embed/StorageFormats.hpp>
 #include <sal/log.hxx>
@@ -54,7 +54,7 @@ using namespace ::cpo::uno;
 using namespace css::beans;
 
 /* protected: for signature verify */
-cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > XSecController::prepareSignatureToRead(
+cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener > XSecController::prepareSignatureToRead(
     sal_Int32 nSecurityId)
 {
     if ( m_eStatusOfSecurityComponents != InitializationState::INITIALIZED )
@@ -63,7 +63,7 @@ cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > XSecCon
     }
 
     sal_Int32 nIdOfSignatureElementCollector =
-        m_xSAXEventKeeper->addSecurityElementCollector( css::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY, false);
+        m_xSAXEventKeeper->addSecurityElementCollector( cpo::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY, false);
 
     m_xSAXEventKeeper->setSecurityId(nIdOfSignatureElementCollector, nSecurityId);
 
@@ -75,7 +75,7 @@ cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > XSecCon
     cpo::uno::Sequence<cpo::uno::Any> args
     {
         Any(OUString::number(nSecurityId)),
-        Any(uno::Reference<css::xml::crypto::sax::XSecuritySAXEventKeeper>(m_xSAXEventKeeper)),
+        Any(uno::Reference<cpo::xml::crypto::sax::XSecuritySAXEventKeeper>(m_xSAXEventKeeper)),
         Any(OUString::number(nIdOfSignatureElementCollector)),
         Any(m_xSecurityContext),
         Any(m_xXMLSignature)
@@ -95,7 +95,7 @@ cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > XSecCon
 
 void XSecController::addSignature()
 {
-    cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > xReferenceResolvedListener;
+    cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener > xReferenceResolvedListener;
     sal_Int32 nSignatureId = 0;
 
 
@@ -173,7 +173,7 @@ void XSecController::addStreamReference(
 
         if ( xObjectInputStream.is() )
         {
-            cpo::uno::Reference<css::xml::crypto::XUriBinding> xUriBinding
+            cpo::uno::Reference<cpo::xml::crypto::XUriBinding> xUriBinding
                 (isi.xReferenceResolvedListener, cpo::uno::UNO_QUERY);
             xUriBinding->setUriBinding(ouUri, xObjectInputStream);
         }
@@ -211,7 +211,7 @@ void XSecController::setReferenceCount() const
         }
     }
 
-    cpo::uno::Reference<css::xml::crypto::sax::XReferenceCollector> xReferenceCollector
+    cpo::uno::Reference<cpo::xml::crypto::sax::XReferenceCollector> xReferenceCollector
         (isi.xReferenceResolvedListener, cpo::uno::UNO_QUERY);
     xReferenceCollector->setReferenceCount( referenceCount );
 }
@@ -235,7 +235,7 @@ void XSecController::setX509Data(
         {
             data.emplace_back();
             data.back().X509Certificate = it;
-            uno::Reference<css::xml::crypto::XSecurityEnvironment> const xSecEnv(m_xSecurityContext->getSecurityEnvironment());
+            uno::Reference<cpo::xml::crypto::XSecurityEnvironment> const xSecEnv(m_xSecurityContext->getSecurityEnvironment());
             uno::Reference<security::XCertificate> const xCert(xSecEnv->createCertificateFromAscii(it));
             if (!xCert.is())
             {
@@ -418,7 +418,7 @@ void XSecController::setX509CertDigest(
             {
                 try
                 {
-                    uno::Reference<css::xml::crypto::XSecurityEnvironment> const xSecEnv(m_xSecurityContext->getSecurityEnvironment());
+                    uno::Reference<cpo::xml::crypto::XSecurityEnvironment> const xSecEnv(m_xSecurityContext->getSecurityEnvironment());
                     uno::Reference<security::XCertificate> const xCert(xSecEnv->createCertificateFromAscii(it.X509Certificate));
                     if (!xCert.is())
                     {
@@ -476,13 +476,13 @@ bool IsCertificateDigest(std::string const& rCertificate,
     comphelper::HashType eType;
     switch (nDigestID)
     {
-        case css::xml::crypto::DigestID::SHA1:
+        case cpo::xml::crypto::DigestID::SHA1:
             eType = comphelper::HashType::SHA1;
             break;
-        case css::xml::crypto::DigestID::SHA256:
+        case cpo::xml::crypto::DigestID::SHA256:
             eType = comphelper::HashType::SHA256;
             break;
-        case css::xml::crypto::DigestID::SHA512:
+        case cpo::xml::crypto::DigestID::SHA512:
             eType = comphelper::HashType::SHA512;
             break;
         default:
@@ -514,7 +514,7 @@ void XSecController::resolveSigningCertificate()
         return;
     }
 
-    uno::Reference<css::xml::crypto::XSecurityEnvironment> const xSecEnv{
+    uno::Reference<cpo::xml::crypto::XSecurityEnvironment> const xSecEnv{
         m_xSecurityContext->getSecurityEnvironment()};
     std::unordered_map<std::string, OUString> candidates;
     auto const addCandidate = [&candidates](OUString const& rCertificate)
@@ -680,7 +680,7 @@ void XSecController::collectToVerify( std::u16string_view referenceId )
         return;
 
     bool bJustChainingOn = false;
-    cpo::uno::Reference< css::xml::sax::XDocumentHandler > xHandler;
+    cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > xHandler;
 
     int i,j;
     int sigNum = m_vInternalSignatureInformations.size();
@@ -704,9 +704,9 @@ void XSecController::collectToVerify( std::u16string_view referenceId )
                 }
 
                 sal_Int32 nKeeperId = m_xSAXEventKeeper->addSecurityElementCollector(
-                    css::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY, false );
+                    cpo::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY, false );
 
-                cpo::uno::Reference<css::xml::crypto::sax::XReferenceCollector> xReferenceCollector
+                cpo::uno::Reference<cpo::xml::crypto::sax::XReferenceCollector> xReferenceCollector
                     ( isi.xReferenceResolvedListener, cpo::uno::UNO_QUERY );
 
                 m_xSAXEventKeeper->setSecurityId(nKeeperId, isi.signatureInfor.nSecurityId);
@@ -733,7 +733,7 @@ void XSecController::addSignature( sal_Int32 nSignatureId )
     m_bVerifyCurrentSignature = true;
 }
 
-cpo::uno::Reference< css::xml::sax::XDocumentHandler > const & XSecController::createSignatureReader(XMLSignatureHelper& rXMLSignatureHelper, sal_Int32 nType)
+cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > const & XSecController::createSignatureReader(XMLSignatureHelper& rXMLSignatureHelper, sal_Int32 nType)
 {
     if (nType == embed::StorageFormats::OFOPXML)
         m_xSecParser = new OOXMLSecParser(rXMLSignatureHelper, this);

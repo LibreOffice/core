@@ -879,7 +879,7 @@ include/oox/mathml/importutils.hxx:123
      ###1
     1644043
 include/oox/mathml/importutils.hxx:136
-    void oox::formulaimport::XmlStream::Tag::Tag(int,const class cpo::uno::Reference<class com::sun::star::xml::sax::XFastAttributeList> &)
+    void oox::formulaimport::XmlStream::Tag::Tag(int,const class cpo::uno::Reference<class cpo::xml::sax::XFastAttributeList> &)
     int token
     -1
 include/oox/mathml/importutils.hxx:151
@@ -1699,7 +1699,7 @@ include/xmloff/xmlerror.hxx:135
     int nIdMask
     1073741824
 include/xmloff/xmlexp.hxx:275
-    void SvXMLExport::SvXMLExport(const class cpo::uno::Reference<class cpo::uno::XComponentContext> &,class rtl::OUString,class rtl::OUString,const short,const class cpo::uno::Reference<class com::sun::star::xml::sax::XDocumentHandler> &)
+    void SvXMLExport::SvXMLExport(const class cpo::uno::Reference<class cpo::uno::XComponentContext> &,class rtl::OUString,class rtl::OUString,const short,const class cpo::uno::Reference<class cpo::xml::sax::XDocumentHandler> &)
     const short eDefaultMeasureUnit
     3
 include/xmloff/xmlexp.hxx:511
@@ -2287,7 +2287,7 @@ sc/source/filter/xml/xmlfonte.cxx:41
     unsigned char nIdCount
     3
 sc/source/filter/xml/xmlstyli.cxx:272
-    void (anonymous namespace)::XMLTableCellPropsContext::XMLTableCellPropsContext(class SvXMLImport &,int,const class cpo::uno::Reference<class com::sun::star::xml::sax::XFastAttributeList> &,unsigned int,class std::vector<struct XMLPropertyState> &,const class rtl::Reference<class SvXMLImportPropertyMapper> &)
+    void (anonymous namespace)::XMLTableCellPropsContext::XMLTableCellPropsContext(class SvXMLImport &,int,const class cpo::uno::Reference<class cpo::xml::sax::XFastAttributeList> &,unsigned int,class std::vector<struct XMLPropertyState> &,const class rtl::Reference<class SvXMLImportPropertyMapper> &)
     unsigned int nFamily
     196608
 sc/source/ui/Accessibility/AccessibleCsvControl.cxx:217
@@ -2999,7 +2999,7 @@ sw/source/filter/ww8/ww8scan.hxx:1535
     unsigned char nVersion
     8
 sw/source/filter/xml/xmlbrshi.hxx:58
-    void SwXMLBrushItemImportContext::SwXMLBrushItemImportContext(class SvXMLImport &,int,const class cpo::uno::Reference<class com::sun::star::xml::sax::XFastAttributeList> &,const class SvXMLUnitConverter &,unsigned short)
+    void SwXMLBrushItemImportContext::SwXMLBrushItemImportContext(class SvXMLImport &,int,const class cpo::uno::Reference<class cpo::xml::sax::XFastAttributeList> &,const class SvXMLUnitConverter &,unsigned short)
     unsigned short nWhich
     111
 sw/source/uibase/inc/frmmgr.hxx:121
@@ -3423,7 +3423,7 @@ xmloff/source/forms/property_description.hxx:81
     const unsigned short i_namespacePrefix
     15
 xmloff/source/script/xmlbasicscript.hxx:33
-    _Bool xmloff::BasicElementBase::getBoolAttr(_Bool *,int,const class cpo::uno::Reference<class com::sun::star::xml::sax::XFastAttributeList> &)
+    _Bool xmloff::BasicElementBase::getBoolAttr(_Bool *,int,const class cpo::uno::Reference<class cpo::xml::sax::XFastAttributeList> &)
     int nToken
     1968759
 xmloff/source/text/XMLIndexMarkExport.cxx:178

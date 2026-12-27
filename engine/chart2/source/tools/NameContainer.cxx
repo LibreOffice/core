@@ -60,7 +60,7 @@ bool NameContainer::supportsService( const OUString& ServiceName )
 
 Sequence< OUString > NameContainer::getSupportedServiceNames()
 {
-    return { u"com.sun.star.xml.NamespaceMap"_ustr };
+    return { u"cpo.xml.NamespaceMap"_ustr };
 }
 
 // XNameContainer

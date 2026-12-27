@@ -36,7 +36,7 @@ public:
 
     XMLCharContext(
             SvXMLImport& rImport,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
             sal_Unicode c,
             bool bCount );
     XMLCharContext(

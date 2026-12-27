@@ -41,7 +41,7 @@ namespace cpo::security
 {
 class XCertificate;
 }
-namespace com::sun::star::xml::crypto
+namespace cpo::xml::crypto
 {
 class XSecurityEnvironment;
 }
@@ -77,10 +77,10 @@ public:
     void setUpX509(const test::Directories& rDirectories, const OUString& rTestName);
 
     static bool IsValid(const cpo::uno::Reference<cpo::security::XCertificate>& cert,
-                        const cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment>& env);
+                        const cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment>& env);
     static cpo::uno::Reference<cpo::security::XCertificate> GetValidCertificate(
         const cpo::uno::Sequence<cpo::uno::Reference<cpo::security::XCertificate>>& certs,
-        const cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment>& env,
+        const cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment>& env,
         const cpo::uno::Sequence<css::beans::PropertyValue>& rFilterData = {});
 
 protected:

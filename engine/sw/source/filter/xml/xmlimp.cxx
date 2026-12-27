@@ -109,8 +109,8 @@ public:
 
     SwXMLBodyContext_Impl( SwXMLImport& rImport );
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 };
 
 }
@@ -144,9 +144,9 @@ SwXMLBodyContext_Impl::SwXMLBodyContext_Impl( SwXMLImport& rImport ) :
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SwXMLBodyContext_Impl::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SwXMLBodyContext_Impl::createFastChildContext(
     sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     return GetSwImport().CreateBodyContentContext();
 }
@@ -167,8 +167,8 @@ protected: // #i69629#
 public:
     SwXMLDocContext_Impl( SwXMLImport& rImport, sal_Int32 nElement );
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 };
 
 }
@@ -178,8 +178,8 @@ SwXMLDocContext_Impl::SwXMLDocContext_Impl( SwXMLImport& rImport, sal_Int32 nEle
 {
 }
 
-uno::Reference< css::xml::sax::XFastContextHandler > SwXMLDocContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+uno::Reference< cpo::xml::sax::XFastContextHandler > SwXMLDocContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     switch (nElement)
     {
@@ -225,8 +225,8 @@ public:
     SwXMLOfficeDocContext_Impl( SwXMLImport& rImport, sal_Int32 nElement,
                 const Reference< document::XDocumentProperties >& xDocProps);
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs ) override;
 };
 
 }
@@ -241,8 +241,8 @@ SwXMLOfficeDocContext_Impl::SwXMLOfficeDocContext_Impl(
 {
 }
 
-uno::Reference< css::xml::sax::XFastContextHandler > SwXMLOfficeDocContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+uno::Reference< cpo::xml::sax::XFastContextHandler > SwXMLOfficeDocContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // assign paragraph styles to list levels of outline style after all styles
     // are imported and finished. This is the case, when <office:body> starts
@@ -294,7 +294,7 @@ void SwXMLDocStylesContext_Impl::endFastElement(sal_Int32 )
 }
 
 SvXMLImportContext *SwXMLImport::CreateFastContext( sal_Int32 nElement,
-        const uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+        const uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     SvXMLImportContext *pContext = nullptr;
 

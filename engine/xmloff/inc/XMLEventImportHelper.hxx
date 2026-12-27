@@ -27,9 +27,7 @@
 #include <memory>
 
 
-namespace com::sun::star {
-    namespace xml::sax { class XFastAttributeList; }
-}
+namespace cpo::xml::sax { class XFastAttributeList; }
 class XMLEventsImportContext;
 
 typedef ::std::map< OUString, std::unique_ptr<XMLEventContextFactory> > FactoryMap;
@@ -81,7 +79,7 @@ public:
     /// create an appropriate import context for a particular event
     SvXMLImportContext* CreateContext(
         SvXMLImport& rImport,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList> & xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList> & xAttrList,
         XMLEventsImportContext* rEvents,
         const OUString& rXmlEventName,
         const OUString& rLanguage);

@@ -82,7 +82,7 @@ public:
     SchXMLCategoriesContext( SvXMLImport& rImport,
                                    OUString& rAddress );
     virtual void startFastElement( sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 };
 
 class DateScaleContext : public SvXMLImportContext
@@ -92,7 +92,7 @@ public:
                         const Reference< beans::XPropertySet >& rAxisProps );
 
     virtual void startFastElement( sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
 private:
     Reference< beans::XPropertySet > m_xAxisProps;
@@ -230,7 +230,7 @@ void SchXMLAxisContext::CreateGrid( const OUString& sAutoStyleName, bool bIsMajo
 }
 
 void SchXMLAxisContext::startFastElement( sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // parse attributes
     for( auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList) )
@@ -561,9 +561,9 @@ void SchXMLAxisContext::SetAxisTitle()
     SchXMLTools::importFormattedText(GetImport(), m_aCurrentAxis.maTitle, xAxis->getAxisTitle());
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SchXMLAxisContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SchXMLAxisContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     switch( nElement )
     {
@@ -778,7 +778,7 @@ SchXMLCategoriesContext::SchXMLCategoriesContext(
 }
 
 void SchXMLCategoriesContext::startFastElement( sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     for( auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList) )
     {
@@ -814,7 +814,7 @@ sal_Int32 lcl_getTimeUnit( const sax_fastparser::FastAttributeList::FastAttribut
 }
 
 void DateScaleContext::startFastElement( sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     if( !m_xAxisProps.is() )
         return;

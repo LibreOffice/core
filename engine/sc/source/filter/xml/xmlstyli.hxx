@@ -91,8 +91,8 @@ public:
             XMLTableStylesContext& rStyles, XmlStyleFamily nFamily, bool bDefaultStyle = false );
     virtual ~XMLTableStyleContext() override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     virtual void FillPropertySet(const cpo::uno::Reference<
                 css::beans::XPropertySet > & rPropSet ) override;
@@ -141,12 +141,12 @@ protected:
     virtual SvXMLStyleContext *CreateStyleStyleChildContext(
             XmlStyleFamily nFamily,
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 
     using SvXMLStylesContext::CreateDefaultStyleStyleChildContext;
     virtual SvXMLStyleContext *CreateDefaultStyleStyleChildContext(
         XmlStyleFamily nFamily, sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 
 public:
 
@@ -168,12 +168,12 @@ class ScXMLMasterStylesContext : public SvXMLStylesContext
 {
 protected:
     virtual SvXMLStyleContext *CreateStyleChildContext( sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 
     using SvXMLStylesContext::CreateStyleStyleChildContext;
     virtual SvXMLStyleContext *CreateStyleStyleChildContext( XmlStyleFamily nFamily,
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 
     virtual bool InsertStyleFamily( XmlStyleFamily nFamily ) const override;
 
@@ -196,13 +196,13 @@ public:
 
 
     ScMasterPageContext( SvXMLImport& rImport, sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
             bool bOverwrite );
     virtual ~ScMasterPageContext() override;
 
     virtual SvXMLImportContext *CreateHeaderFooterContext(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
             const bool bFooter,
             const bool bLeft,
             const bool bFirst ) override;

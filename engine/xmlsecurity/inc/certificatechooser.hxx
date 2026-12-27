@@ -25,21 +25,16 @@
 #include <unordered_map>
 
 namespace cpo::security { class XCertificate; }
-namespace com::sun::star {
-    namespace xml::crypto {
-        class XSecurityEnvironment;
-    }
-}
-
-namespace com::sun::star::xml::crypto { class XXMLSecurityContext; }
+namespace cpo::xml::crypto { class XSecurityEnvironment; }
+namespace cpo::xml::crypto { class XXMLSecurityContext; }
 
 class SfxViewShell;
 
 struct CertificateChooserUserData
 {
     cpo::uno::Reference<cpo::security::XCertificate> xCertificate;
-    cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext> xSecurityContext;
-    cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> xSecurityEnvironment;
+    cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext> xSecurityContext;
+    cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment> xSecurityEnvironment;
 };
 
 enum class CertificateChooserUserAction
@@ -52,7 +47,7 @@ enum class CertificateChooserUserAction
 class CertificateChooser final : public weld::GenericDialogController
 {
 private:
-    std::vector< cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext > > mxSecurityContexts;
+    std::vector< cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext > > mxSecurityContexts;
     std::vector<std::shared_ptr<CertificateChooserUserData>> mvUserData;
 
     bool                    mbInitialized;
@@ -74,7 +69,7 @@ private:
     std::unique_ptr<weld::Entry>    m_xSearchBox;
     std::unique_ptr<weld::Button>   m_xReloadBtn;
 
-    std::unordered_map<cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext>,
+    std::unordered_map<cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext>,
         cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificate > > > xMemCerts;
 
     DECL_LINK(ReloadButtonHdl, weld::Button&, void);
@@ -91,13 +86,13 @@ private:
 public:
     CertificateChooser(weld::Window* pParent,
                        SfxViewShell* pViewShell,
-                       std::vector< cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext > > && rxSecurityContexts,
+                       std::vector< cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext > > && rxSecurityContexts,
                        CertificateChooserUserAction eAction);
     virtual ~CertificateChooser() override;
 
     static std::shared_ptr<CertificateChooser> getInstance(weld::Window* _pParent,
                         SfxViewShell* pViewShell,
-                        std::vector< cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext > > && rxSecurityContexts,
+                        std::vector< cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext > > && rxSecurityContexts,
                         CertificateChooserUserAction eAction) {
         // Don't reuse CertificateChooser instances
         // Reusing the same instance will, in the following case, lead to a
@@ -114,7 +109,7 @@ public:
     short run() override;
 
     cpo::uno::Sequence<cpo::uno::Reference< cpo::security::XCertificate > > GetSelectedCertificates();
-    cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext > GetSelectedSecurityContext() const;
+    cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext > GetSelectedSecurityContext() const;
     /// Gets the description string provided when selecting the certificate.
     OUString GetDescription() const;
 

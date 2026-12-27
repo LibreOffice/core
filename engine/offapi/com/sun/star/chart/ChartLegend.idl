@@ -47,7 +47,7 @@ published service ChartLegend
         this service should be supported in order to preserve unparsed
         XML attributes.
      */
-    [optional] service com::sun::star::xml::UserDefinedAttributesSupplier;
+    [optional] service cpo::xml::UserDefinedAttributesSupplier;
 
 
     /** determines the alignment of the legend relative

@@ -22,10 +22,10 @@
 #include "buffernode.hxx"
 #include "elementmark.hxx"
 #include "elementcollector.hxx"
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/crypto/sax/ConstOfSecurityId.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/crypto/sax/ConstOfSecurityId.hpp>
 #include <cpo/xml/wrapper/XXMLDocumentWrapper.hpp>
-#include <com/sun/star/xml/csax/XCompressedDocumentHandler.hpp>
+#include <cpo/xml/csax/XCompressedDocumentHandler.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include <osl/diagnose.h>
 #include <rtl/ustrbuf.hxx>
@@ -584,7 +584,7 @@ void SAXEventKeeperImpl::releaseElementMarkBuffer()
 
         if (pElementMark != nullptr)
         {
-            if (css::xml::crypto::sax::ElementMarkType_ELEMENTCOLLECTOR
+            if (cpo::xml::crypto::sax::ElementMarkType_ELEMENTCOLLECTOR
                 == pElementMark->getType())
             /*
              * it is a EC
@@ -592,14 +592,14 @@ void SAXEventKeeperImpl::releaseElementMarkBuffer()
             {
                 ElementCollector* pElementCollector = static_cast<ElementCollector*>(pElementMark);
 
-                css::xml::crypto::sax::ElementMarkPriority nPriority = pElementCollector->getPriority();
+                cpo::xml::crypto::sax::ElementMarkPriority nPriority = pElementCollector->getPriority();
                 /*
                  * Delete the EC from the buffer node.
                  */
                 BufferNode* pBufferNode = pElementCollector->getBufferNode();
                 pBufferNode->removeElementCollector(pElementCollector);
 
-                if ( nPriority == css::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY)
+                if ( nPriority == cpo::xml::crypto::sax::ElementMarkPriority_BEFOREMODIFY)
                 {
                     pBufferNode->notifyBranch();
                 }
@@ -728,9 +728,9 @@ void SAXEventKeeperImpl::markElementMarkBuffer(sal_Int32 nId)
 }
 
 sal_Int32 SAXEventKeeperImpl::createElementCollector(
-    css::xml::crypto::sax::ElementMarkPriority nPriority,
+    cpo::xml::crypto::sax::ElementMarkPriority nPriority,
     bool bModifyElement,
-    const cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener >& xReferenceResolvedListener)
+    const cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener >& xReferenceResolvedListener)
 /****** SAXEventKeeperImpl/createElementCollector ****************************
  *
  *   NAME
@@ -796,7 +796,7 @@ sal_Int32 SAXEventKeeperImpl::createBlocker()
 
     OSL_ASSERT(m_pNewBlocker == nullptr);
 
-    m_pNewBlocker = new ElementMark(css::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID, nId);
+    m_pNewBlocker = new ElementMark(cpo::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID, nId);
     m_vElementMarkBuffers.push_back(
         std::unique_ptr<const ElementMark>(m_pNewBlocker));
 
@@ -807,7 +807,7 @@ sal_Int32 SAXEventKeeperImpl::createBlocker()
 sal_Int32 SAXEventKeeperImpl::addElementCollector(  )
 {
     return createElementCollector(
-        css::xml::crypto::sax::ElementMarkPriority_AFTERMODIFY,
+        cpo::xml::crypto::sax::ElementMarkPriority_AFTERMODIFY,
         false,
         nullptr);
 }
@@ -877,10 +877,10 @@ void SAXEventKeeperImpl::setElement(
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XDocumentHandler > SAXEventKeeperImpl::setNextHandler(
-    const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xNewHandler )
+cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > SAXEventKeeperImpl::setNextHandler(
+    const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xNewHandler )
 {
-    cpo::uno::Reference< css::xml::sax::XDocumentHandler > xOldHandler = m_xNextHandler;
+    cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > xOldHandler = m_xNextHandler;
 
     m_xNextHandler = xNewHandler;
     return xOldHandler;
@@ -911,7 +911,7 @@ cpo::uno::Reference< cpo::xml::wrapper::XXMLElementWrapper > SAXEventKeeperImpl:
 
 /* XSecuritySAXEventKeeper */
 sal_Int32 SAXEventKeeperImpl::addSecurityElementCollector(
-    css::xml::crypto::sax::ElementMarkPriority priority,
+    cpo::xml::crypto::sax::ElementMarkPriority priority,
     bool modifyElement )
 {
     return createElementCollector(
@@ -933,11 +933,11 @@ void SAXEventKeeperImpl::setSecurityId( sal_Int32 id, sal_Int32 securityId )
 /* XReferenceResolvedBroadcaster */
 void SAXEventKeeperImpl::addReferenceResolvedListener(
     sal_Int32 referenceId,
-    const cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener >& listener )
+    const cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener >& listener )
 {
     ElementMark* pElementMark = findElementMarkBuffer(referenceId);
     assert(!pElementMark
-           || pElementMark->getType() == css::xml::crypto::sax::ElementMarkType_ELEMENTCOLLECTOR);
+           || pElementMark->getType() == cpo::xml::crypto::sax::ElementMarkType_ELEMENTCOLLECTOR);
     ElementCollector* pElementCollector = static_cast<ElementCollector*>(pElementMark);
     if (pElementCollector != nullptr)
     {
@@ -947,19 +947,19 @@ void SAXEventKeeperImpl::addReferenceResolvedListener(
 
 void SAXEventKeeperImpl::removeReferenceResolvedListener(
     sal_Int32 /*referenceId*/,
-    const cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener >&)
+    const cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener >&)
 {
 }
 
 /* XSAXEventKeeperStatusChangeBroadcaster */
 void SAXEventKeeperImpl::addSAXEventKeeperStatusChangeListener(
-    const cpo::uno::Reference< css::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >& listener )
+    const cpo::uno::Reference< cpo::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >& listener )
 {
     m_xSAXEventKeeperStatusChangeListener = listener;
 }
 
 void SAXEventKeeperImpl::removeSAXEventKeeperStatusChangeListener(
-    const cpo::uno::Reference< css::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >&)
+    const cpo::uno::Reference< cpo::xml::crypto::sax::XSAXEventKeeperStatusChangeListener >&)
 {
 }
 
@@ -982,7 +982,7 @@ void SAXEventKeeperImpl::endDocument(  )
 
 void SAXEventKeeperImpl::startElement(
     const OUString& aName,
-    const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttribs )
+    const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttribs )
 {
     /*
      * If there is a following handler and no blocking now, then
@@ -1001,7 +1001,7 @@ void SAXEventKeeperImpl::startElement(
     if (!m_bIsForwarding)
     {
         sal_Int32 nLength = xAttribs->getLength();
-        cpo::uno::Sequence< css::xml::csax::XMLAttribute > aAttributes (nLength);
+        cpo::uno::Sequence< cpo::xml::csax::XMLAttribute > aAttributes (nLength);
         auto aAttributesRange = asNonConstRange(aAttributes);
 
         for ( int i = 0; i<nLength; ++i )
@@ -1112,7 +1112,7 @@ void SAXEventKeeperImpl::processingInstruction(
     }
 }
 
-void SAXEventKeeperImpl::setDocumentLocator( const cpo::uno::Reference< css::xml::sax::XLocator >&)
+void SAXEventKeeperImpl::setDocumentLocator( const cpo::uno::Reference< cpo::xml::sax::XLocator >&)
 {
 }
 
@@ -1131,12 +1131,12 @@ void SAXEventKeeperImpl::initialize( const cpo::uno::Sequence< cpo::uno::Any >& 
 
 OUString SAXEventKeeperImpl_getImplementationName ()
 {
-    return u"com.sun.star.xml.security.framework.SAXEventKeeperImpl"_ustr;
+    return u"cpo.xml.security.framework.SAXEventKeeperImpl"_ustr;
 }
 
 cpo::uno::Sequence< OUString > SAXEventKeeperImpl_getSupportedServiceNames(  )
 {
-    return { u"com.sun.star.xml.crypto.sax.SAXEventKeeper"_ustr };
+    return { u"cpo.xml.crypto.sax.SAXEventKeeper"_ustr };
 }
 
 /* XServiceInfo */

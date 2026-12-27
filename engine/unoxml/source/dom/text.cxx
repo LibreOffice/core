@@ -23,7 +23,7 @@
 
 using namespace ::cpo::uno;
 using namespace cpo::xml::dom;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 
 namespace DOM
 {

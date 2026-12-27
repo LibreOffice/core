@@ -30,7 +30,7 @@ namespace svgi
 {
 
 typedef ::cppu::WeakComponentImplHelper<
-    css::xml::sax::XDocumentHandler> ODFSerializerBase;
+    cpo::xml::sax::XDocumentHandler> ODFSerializerBase;
 
 class ODFSerializer : private cppu::BaseMutex,
                 public ODFSerializerBase

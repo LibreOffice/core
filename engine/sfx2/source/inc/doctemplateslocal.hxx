@@ -20,7 +20,7 @@
 #ifndef INCLUDED_SFX2_SOURCE_INC_DOCTEMPLATESLOCAL_HXX
 #define INCLUDED_SFX2_SOURCE_INC_DOCTEMPLATESLOCAL_HXX
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <com/sun/star/beans/StringPair.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
@@ -29,7 +29,7 @@
 #include <vector>
 
 
-class DocTemplLocaleHelper : public cppu::WeakImplHelper < css::xml::sax::XDocumentHandler >
+class DocTemplLocaleHelper : public cppu::WeakImplHelper < cpo::xml::sax::XDocumentHandler >
 {
     std::vector< css::beans::StringPair > m_aResultSeq;
     std::vector< OUString > m_aElementsSeq; // stack of elements being parsed
@@ -65,12 +65,12 @@ public:
     // XDocumentHandler
     virtual void startDocument() override;
     virtual void endDocument() override;
-    virtual void startElement( const OUString& aName, const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttribs ) override;
+    virtual void startElement( const OUString& aName, const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttribs ) override;
     virtual void endElement( const OUString& aName ) override;
     virtual void characters( const OUString& aChars ) override;
     virtual void ignorableWhitespace( const OUString& aWhitespaces ) override;
     virtual void processingInstruction( const OUString& aTarget, const OUString& aData ) override;
-    virtual void setDocumentLocator( const cpo::uno::Reference< css::xml::sax::XLocator >& xLocator ) override;
+    virtual void setDocumentLocator( const cpo::uno::Reference< cpo::xml::sax::XLocator >& xLocator ) override;
 };
 
 #endif

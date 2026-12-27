@@ -20,10 +20,10 @@ def getElementsByTagNamesNS(parent, ns, names, ret=minidom.NodeList()):
 
 
 def createFastChildContextFromFactory(model):
-    print("""uno::Reference<css::xml::sax::XFastContextHandler> OOXMLFactory::createFastChildContextFromFactory
+    print("""uno::Reference<cpo::xml::sax::XFastContextHandler> OOXMLFactory::createFastChildContextFromFactory
 (OOXMLFastContextHandler* pHandler, const OOXMLFactory_ns::Pointer_t& pFactory, Token_t Element)
 {
-    uno::Reference <css::xml::sax::XFastContextHandler> aResult;
+    uno::Reference <cpo::xml::sax::XFastContextHandler> aResult;
     const Id nDefine = pHandler->getDefine();
 
     if (pFactory.get() != NULL)
@@ -86,10 +86,10 @@ def getFactoryForNamespace(model):
 
 
 def createFastChildContextFromStart(model):
-    print("""uno::Reference<css::xml::sax::XFastContextHandler> OOXMLFactory::createFastChildContextFromStart
+    print("""uno::Reference<cpo::xml::sax::XFastContextHandler> OOXMLFactory::createFastChildContextFromStart
 (OOXMLFastContextHandler* pHandler, Token_t Element)
 {
-    uno::Reference<css::xml::sax::XFastContextHandler> aResult;
+    uno::Reference<cpo::xml::sax::XFastContextHandler> aResult;
     OOXMLFactory_ns::Pointer_t pFactory;
 
 """)
@@ -148,11 +148,11 @@ std::string fastTokenToId(sal_uInt32 nToken)
 
 
 def getFastParser():
-    print("""uno::Reference <css::xml::sax::XFastParser> OOXMLStreamImpl::getFastParser()
+    print("""uno::Reference <cpo::xml::sax::XFastParser> OOXMLStreamImpl::getFastParser()
 {
     if (!mxFastParser.is())
     {
-        mxFastParser = css::xml::sax::FastParser::create(mxContext);
+        mxFastParser = cpo::xml::sax::FastParser::create(mxContext);
         // the threaded parser is about 20% slower loading writer documents
         cpo::uno::Reference< css::lang::XInitialization > xInit( mxFastParser, cpo::uno::UNO_QUERY_THROW );
         cpo::uno::Sequence< cpo::uno::Any > args{ cpo::uno::Any(OUString("DisableThreadedParser")) };
@@ -171,7 +171,7 @@ def getFastParser():
 
 def createImpl(model):
     print("""
-#include <com/sun/star/xml/sax/FastParser.hpp>
+#include <cpo/xml/sax/FastParser.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include "ooxml/OOXMLFactory.hxx"
 #include "ooxml/OOXMLFastHelper.hxx"

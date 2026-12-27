@@ -16,7 +16,7 @@
 #include <cpo/security/CertificateValidity.hpp>
 #include <cpo/uno/SecurityException.hpp>
 #include <cpo/security/DocumentSignatureInformation.hpp>
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
 #include <com/sun/star/drawing/XShapes.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/frame/XStorable.hpp>

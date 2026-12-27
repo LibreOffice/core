@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <rtl/ustrbuf.hxx>
 #include <osl/diagnose.h>
 #include <sax/tools/converter.hxx>
@@ -36,7 +36,7 @@
 
 using namespace ::xmloff::token;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 const sal_uInt16 aAttrActionMaps[XML_PROP_TYPE_END] =
 {
@@ -77,7 +77,7 @@ public:
                            XMLPropType eP,
                            bool _bControlStyle );
 
-    virtual void StartElement( const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttrList ) override;
+    virtual void StartElement( const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttrList ) override;
 
     virtual void Export() override;
 

@@ -22,7 +22,7 @@
 #include <vcl/weld.hxx>
 #include <unotools/securityoptions.hxx>
 
-namespace com::sun::star::xml::crypto { class XSecurityEnvironment; }
+namespace cpo::xml::crypto { class XSecurityEnvironment; }
 class MacroSecurityTP;
 
 class MacroSecurity final : public weld::GenericDialogController
@@ -31,7 +31,7 @@ private:
     friend class MacroSecurityLevelTP;
     friend class MacroSecurityTrustedSourcesTP;
 
-    cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> m_xSecurityEnvironment;
+    cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment> m_xSecurityEnvironment;
 
     std::unique_ptr<weld::Notebook> m_xTabCtrl;
     std::unique_ptr<weld::Button> m_xOkBtn;
@@ -45,7 +45,7 @@ private:
 public:
     /// rStartPage is the notebook page shown first, SecurityLevelPage or SecurityTrustPage
     MacroSecurity(weld::Window* pParent,
-        cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> xSecurityEnvironment,
+        cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment> xSecurityEnvironment,
         const OUString& rStartPage);
 
     void EnableReset(bool bEnable = true)

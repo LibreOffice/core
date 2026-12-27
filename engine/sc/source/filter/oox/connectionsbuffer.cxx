@@ -169,7 +169,7 @@ void Connection::importConnection( const AttributeList& rAttribs )
     // workaround for finding correct XML id of xr16:uid
     if (auto xFastAttributeList = rAttribs.getFastAttributeList())
     {
-        cpo::uno::Sequence<css::xml::FastAttribute> aFast = xFastAttributeList->getFastAttributes();
+        cpo::uno::Sequence<cpo::xml::FastAttribute> aFast = xFastAttributeList->getFastAttributes();
 
         for (auto& attr : aFast)
         {
@@ -337,10 +337,10 @@ void Connection::importXFifteenRangePr(const AttributeList& rAttribs)
 }
 
 cpo::uno::Sequence<cpo::uno::Any> Connection::getSequenceOfAny(
-    const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xFastAttributeList)
+    const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xFastAttributeList)
 {
-    cpo::uno::Sequence<css::xml::FastAttribute> aFast = xFastAttributeList->getFastAttributes();
-    cpo::uno::Sequence<css::xml::Attribute> aUnk = xFastAttributeList->getUnknownAttributes();
+    cpo::uno::Sequence<cpo::xml::FastAttribute> aFast = xFastAttributeList->getFastAttributes();
+    cpo::uno::Sequence<cpo::xml::Attribute> aUnk = xFastAttributeList->getUnknownAttributes();
     return { cpo::uno::Any(aFast), cpo::uno::Any(aUnk) };
 }
 

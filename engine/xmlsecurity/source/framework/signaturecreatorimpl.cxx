@@ -20,7 +20,7 @@
 
 #include <framework/signaturecreatorimpl.hxx>
 #include <framework/xmlsignaturetemplateimpl.hxx>
-#include <com/sun/star/xml/crypto/XXMLSignatureTemplate.hpp>
+#include <cpo/xml/crypto/XXMLSignatureTemplate.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include <osl/diagnose.h>
 #include <rtl/ref.hxx>
@@ -47,7 +47,7 @@ void SignatureCreatorImpl::notifyResultListener() const
  *  creation result.
  ******************************************************************************/
 {
-    cpo::uno::Reference< css::xml::crypto::sax::XSignatureCreationResultListener >
+    cpo::uno::Reference< cpo::xml::crypto::sax::XSignatureCreationResultListener >
         xSignatureCreationResultListener ( m_xResultListener , cpo::uno::UNO_QUERY ) ;
 
     xSignatureCreationResultListener->signatureCreated( m_nSecurityId, m_nStatus );
@@ -69,18 +69,18 @@ void SignatureCreatorImpl::startEngine(const rtl::Reference<XMLSignatureTemplate
  *  elements) to be signed.
  ******************************************************************************/
 {
-    cpo::uno::Reference< css::xml::crypto::XXMLSignatureTemplate > xResultTemplate;
+    cpo::uno::Reference< cpo::xml::crypto::XXMLSignatureTemplate > xResultTemplate;
     try
     {
-        xResultTemplate = m_xXMLSignature->generate(cpo::uno::Reference<css::xml::crypto::XXMLSignatureTemplate>(xSignatureTemplate), m_xSecurityEnvironment);
+        xResultTemplate = m_xXMLSignature->generate(cpo::uno::Reference<cpo::xml::crypto::XXMLSignatureTemplate>(xSignatureTemplate), m_xSecurityEnvironment);
         m_nStatus = xResultTemplate->getStatus();
     }
     catch( cpo::uno::Exception& )
     {
-        m_nStatus = css::xml::crypto::SecurityOperationStatus_RUNTIMEERROR_FAILED;
+        m_nStatus = cpo::xml::crypto::SecurityOperationStatus_RUNTIMEERROR_FAILED;
     }
 
-    if (m_nStatus == css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED)
+    if (m_nStatus == cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED)
     {
         cpo::uno::Reference < cpo::xml::wrapper::XXMLElementWrapper > xResultSignature = xResultTemplate->getTemplate();
         m_xSAXEventKeeper->setElement(m_nIdOfTemplateEC, xResultSignature);
@@ -119,14 +119,14 @@ void SignatureCreatorImpl::setBlockerId( sal_Int32 id )
 
 /* XSignatureCreationResultBroadcaster */
 void SignatureCreatorImpl::addSignatureCreationResultListener(
-    const cpo::uno::Reference< css::xml::crypto::sax::XSignatureCreationResultListener >& listener )
+    const cpo::uno::Reference< cpo::xml::crypto::sax::XSignatureCreationResultListener >& listener )
 {
     m_xResultListener = listener;
     tryToPerform();
 }
 
 void SignatureCreatorImpl::removeSignatureCreationResultListener(
-    const cpo::uno::Reference< css::xml::crypto::sax::XSignatureCreationResultListener >&)
+    const cpo::uno::Reference< cpo::xml::crypto::sax::XSignatureCreationResultListener >&)
 {
 }
 
@@ -149,12 +149,12 @@ void SignatureCreatorImpl::initialize( const cpo::uno::Sequence< cpo::uno::Any >
 
 OUString SignatureCreatorImpl_getImplementationName ()
 {
-    return u"com.sun.star.xml.security.framework.SignatureCreatorImpl"_ustr;
+    return u"cpo.xml.security.framework.SignatureCreatorImpl"_ustr;
 }
 
 cpo::uno::Sequence< OUString > SignatureCreatorImpl_getSupportedServiceNames(  )
 {
-    return { u"com.sun.star.xml.crypto.sax.SignatureCreator"_ustr };
+    return { u"cpo.xml.crypto.sax.SignatureCreator"_ustr };
 }
 
 /* XServiceInfo */

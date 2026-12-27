@@ -25,7 +25,7 @@
 #include <vector>
 
 #include <com/sun/star/util/XCloneable.hpp>
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <comphelper/comphelperdllapi.h>
 
@@ -33,7 +33,7 @@ namespace comphelper
 {
 
 class COMPHELPER_DLLPUBLIC AttributeList final :
-    public ::cppu::WeakImplHelper<css::xml::sax::XAttributeList, css::util::XCloneable>
+    public ::cppu::WeakImplHelper<cpo::xml::sax::XAttributeList, css::util::XCloneable>
 {
     struct TagAttribute
     {
@@ -44,7 +44,7 @@ class COMPHELPER_DLLPUBLIC AttributeList final :
 public:
     AttributeList();
     AttributeList(const AttributeList &r) = default;
-    AttributeList(const cpo::uno::Reference<css::xml::sax::XAttributeList>& rAttrList);
+    AttributeList(const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& rAttrList);
     AttributeList(AttributeList&&) = delete;
 
     virtual ~AttributeList() override;
@@ -56,13 +56,13 @@ public:
         mAttributes.clear();
     }
     void RemoveAttribute(const OUString& sName);
-    void AppendAttributeList(const cpo::uno::Reference< css::xml::sax::XAttributeList >&);
+    void AppendAttributeList(const cpo::uno::Reference< cpo::xml::sax::XAttributeList >&);
     void SetValueByIndex(sal_Int16 i, const OUString& rValue);
     void RemoveAttributeByIndex(sal_Int16 i);
     void RenameAttributeByIndex(sal_Int16 i, const OUString& rNewName);
     sal_Int16 GetIndexByName(const OUString& rName) const;
 
-    // css::xml::sax::XAttributeList
+    // cpo::xml::sax::XAttributeList
     virtual sal_Int16 getLength() override
     {
         return static_cast<sal_Int16>(mAttributes.size());

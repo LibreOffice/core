@@ -25,8 +25,8 @@
 #include <cpo/uno/XComponentContext.hpp>
 #include <dmapper/resourcemodel.hxx>
 #include <cpo/task/XStatusIndicator.hpp>
-#include <com/sun/star/xml/sax/XFastParser.hpp>
-#include <com/sun/star/xml/sax/XFastTokenHandler.hpp>
+#include <cpo/xml/sax/XFastParser.hpp>
+#include <cpo/xml/sax/XFastTokenHandler.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/drawing/XDrawPage.hpp>
@@ -93,7 +93,7 @@ public:
     /**
        Returns fast parser for this stream.
      */
-    virtual cpo::uno::Reference<css::xml::sax::XFastParser> getFastParser() = 0;
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastParser> getFastParser() = 0;
 
     virtual cpo::uno::Reference<css::io::XInputStream> getDocumentStream() = 0;
 
@@ -113,7 +113,7 @@ public:
 
     virtual const OUString & getTarget() const = 0;
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastTokenHandler>
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastTokenHandler>
     getFastTokenHandler() = 0;
 
 };

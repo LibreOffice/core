@@ -60,9 +60,9 @@ service Binding
         <p>It is unclear to me whether this is an implementation detail
         or a supported interface.</p>
         <p>The value supports the service
-            com::sun::star::xml::NamespaceContainer</p>
+            cpo::xml::NamespaceContainer</p>
 
-        @see com::sun::star::xml::NamespaceContainer
+        @see cpo::xml::NamespaceContainer
      */
     [optional, property] com::sun::star::container::XNameContainer
         BindingNamespaces;

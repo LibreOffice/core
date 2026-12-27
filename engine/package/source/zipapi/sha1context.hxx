@@ -19,14 +19,14 @@
 #ifndef INCLUDED_PACKAGE_SOURCE_ZIPAPI_SHA1CONTEXT_HXX
 #define INCLUDED_PACKAGE_SOURCE_ZIPAPI_SHA1CONTEXT_HXX
 
-#include <com/sun/star/xml/crypto/XDigestContext.hpp>
+#include <cpo/xml/crypto/XDigestContext.hpp>
 
 #include <comphelper/hash.hxx>
 #include <cppuhelper/implbase.hxx>
 #include <mutex>
 
 class StarOfficeSHA1DigestContext
-    : public cppu::WeakImplHelper<css::xml::crypto::XDigestContext>
+    : public cppu::WeakImplHelper<cpo::xml::crypto::XDigestContext>
 {
     std::mutex m_aMutex;
     void* m_pDigest;
@@ -39,7 +39,7 @@ public:
 
     virtual ~StarOfficeSHA1DigestContext() override;
 
-    static cpo::uno::Reference< css::xml::crypto::XDigestContext > Create();
+    static cpo::uno::Reference< cpo::xml::crypto::XDigestContext > Create();
 
     virtual void updateDigest( const cpo::uno::Sequence< ::sal_Int8 >& aData ) override;
     virtual cpo::uno::Sequence< ::sal_Int8 > finalizeDigestAndDispose() override;
@@ -47,7 +47,7 @@ public:
 };
 
 class CorrectSHA1DigestContext
-    : public cppu::WeakImplHelper<css::xml::crypto::XDigestContext>
+    : public cppu::WeakImplHelper<cpo::xml::crypto::XDigestContext>
 {
     std::mutex m_Mutex;
     ::comphelper::Hash m_Hash{::comphelper::HashType::SHA1};
@@ -59,7 +59,7 @@ public:
 
     virtual ~CorrectSHA1DigestContext() override;
 
-    static cpo::uno::Reference<css::xml::crypto::XDigestContext> Create();
+    static cpo::uno::Reference<cpo::xml::crypto::XDigestContext> Create();
 
     virtual void updateDigest(const cpo::uno::Sequence<::sal_Int8>& rData) override;
     virtual cpo::uno::Sequence<::sal_Int8> finalizeDigestAndDispose() override;

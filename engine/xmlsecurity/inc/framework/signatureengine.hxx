@@ -19,8 +19,8 @@
 
 #pragma once
 
-#include <com/sun/star/xml/crypto/sax/XReferenceCollector.hpp>
-#include <com/sun/star/xml/crypto/XUriBinding.hpp>
+#include <cpo/xml/crypto/sax/XReferenceCollector.hpp>
+#include <cpo/xml/crypto/XUriBinding.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -29,7 +29,7 @@
 #include <vector>
 
 namespace com::sun::star::io { class XInputStream; }
-namespace com::sun::star::xml::crypto { class XXMLSignature; }
+namespace cpo::xml::crypto { class XXMLSignature; }
 namespace rtl { template <class reference_type> class Reference; }
 
 class XMLSignatureTemplateImpl;
@@ -37,8 +37,8 @@ class XMLSignatureTemplateImpl;
 class SignatureEngine : public cppu::ImplInheritanceHelper
 <
     SecurityEngine,
-    css::xml::crypto::sax::XReferenceCollector,
-    css::xml::crypto::XUriBinding
+    cpo::xml::crypto::sax::XReferenceCollector,
+    cpo::xml::crypto::XUriBinding
 >
 /****** signatureengine.hxx/CLASS SignatureEngine *****************************
  *
@@ -55,7 +55,7 @@ protected:
      * the Signature bridge component, which performs signature generation
      * and verification based on xmlsec library.
      */
-    cpo::uno::Reference< css::xml::crypto::XXMLSignature > m_xXMLSignature;
+    cpo::uno::Reference< cpo::xml::crypto::XXMLSignature > m_xXMLSignature;
 
     /*
      * a collection of ElementCollector's ids. Each ElementCollector

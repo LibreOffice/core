@@ -410,7 +410,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/xforms,\
 	Model \
 	XForms \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/xml/crypto,\
+$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,cpo/xml/crypto,\
 	NSSInitializer \
 	NSSProfile \
 	SecurityEnvironment \
@@ -421,7 +421,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,cpo/xml/dom,\
 	DocumentBuilder \
 	SAXDocumentBuilder \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/xml/sax,\
+$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,cpo/xml/sax,\
 	FastParser \
 	FastTokenHandler \
 	Parser \
@@ -1443,7 +1443,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/view,\
 $(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/xforms,\
 	Binding \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/xml,\
+$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,cpo/xml,\
 	AttributeContainer \
 	ExportFilter \
 	ImportFilter \
@@ -1454,10 +1454,10 @@ $(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/xml,\
 	XMLExportFilter \
 	XMLImportFilter \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/xml/crypto,\
+$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,cpo/xml/crypto,\
 	XMLSignature \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/xml/input,\
+$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,cpo/xml/input,\
 	SaxDocumentHandler \
 ))
 $(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,cpo/xml/wrapper,\
@@ -3859,7 +3859,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xforms,\
 	XModel \
 	XSubmission \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/xml,\
 	Attribute \
 	AttributeData \
 	FastAttribute \
@@ -3867,7 +3867,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml,\
 	XImportFilter \
 	XImportFilter2 \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/crypto,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/xml/crypto,\
 	CipherID \
 	DigestID \
 	KDFID \
@@ -3890,7 +3890,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/crypto,\
 	XXMLSignature \
 	XXMLSignatureTemplate \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/crypto/sax,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/xml/crypto/sax,\
 	ConstOfSecurityId \
 	ElementMarkPriority \
 	ElementMarkType \
@@ -3915,7 +3915,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/crypto/sax,\
 	XSignatureVerifyResultBroadcaster \
 	XSignatureVerifyResultListener \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/csax,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/xml/csax,\
 	XCompressedDocumentHandler \
 	XMLAttribute \
 ))
@@ -3962,13 +3962,13 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/xml/dom/views,\
 	XAbstractView \
 	XDocumentView \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/input,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/xml/input,\
 	XAttributes \
 	XElement \
 	XNamespaceMapping \
 	XRoot \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/xml/sax,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/xml/sax,\
 	FastToken \
 	InputSource \
 	SAXException \

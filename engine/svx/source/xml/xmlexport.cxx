@@ -18,11 +18,11 @@
  */
 
 #include <comphelper/diagnose_ex.hxx>
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/xml/sax/XFastParser.hpp>
+#include <cpo/xml/sax/XFastParser.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/document/XFilter.hpp>
 #include <com/sun/star/document/XExporter.hpp>

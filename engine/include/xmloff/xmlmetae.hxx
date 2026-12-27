@@ -29,7 +29,7 @@
 #include <vector>
 
 #include <com/sun/star/beans/StringPair.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 namespace com::sun::star::document { class XDocumentProperties; }
 namespace com::sun::star::util { struct DateTime; }
@@ -47,7 +47,7 @@ class SvXMLExport;
     </p>
  */
 class SvXMLMetaExport final : public cppu::WeakImplHelper<
-                css::xml::sax::XDocumentHandler >
+                cpo::xml::sax::XDocumentHandler >
 {
 private:
     SvXMLExport& mrExport;
@@ -79,12 +79,12 @@ public:
     static OUString GetISODateTimeString(
                         const css::util::DateTime& rDateTime );
 
-    // css::xml::sax::XDocumentHandler:
+    // cpo::xml::sax::XDocumentHandler:
     virtual void startDocument() override;
     virtual void endDocument() override;
     virtual void startElement(const OUString & i_rName,
         const cpo::uno::Reference<
-                css::xml::sax::XAttributeList > & i_xAttribs) override;
+                cpo::xml::sax::XAttributeList > & i_xAttribs) override;
     virtual void endElement(const OUString & i_rName) override;
     virtual void characters(const OUString & i_rChars) override;
     virtual void ignorableWhitespace(
@@ -93,7 +93,7 @@ public:
         const OUString & i_rTarget, const OUString & i_rData) override;
     virtual void setDocumentLocator(
         const cpo::uno::Reference<
-                css::xml::sax::XLocator > & i_xLocator) override;
+                cpo::xml::sax::XLocator > & i_xLocator) override;
 
 };
 

@@ -25,7 +25,7 @@
 
 #include "writerperfectdllapi.h"
 
-namespace com::sun::star::xml::sax
+namespace cpo::xml::sax
 {
 class XDocumentHandler;
 }
@@ -35,7 +35,7 @@ namespace writerperfect
 class WRITERPERFECT_DLLPUBLIC DocumentHandler final : public OdfDocumentHandler
 {
 public:
-    DocumentHandler(cpo::uno::Reference<css::xml::sax::XDocumentHandler> const& xHandler);
+    DocumentHandler(cpo::uno::Reference<cpo::xml::sax::XDocumentHandler> const& xHandler);
     SAL_DLLPRIVATE void startDocument() override;
     SAL_DLLPRIVATE void endDocument() override;
     SAL_DLLPRIVATE void startElement(const char* psName,
@@ -44,7 +44,7 @@ public:
     SAL_DLLPRIVATE void characters(const librevenge::RVNGString& sCharacters) override;
 
 private:
-    cpo::uno::Reference<css::xml::sax::XDocumentHandler> mxHandler;
+    cpo::uno::Reference<cpo::xml::sax::XDocumentHandler> mxHandler;
 };
 }
 

@@ -68,7 +68,7 @@ published service Diagram
         service should be supported in order to preserve unparsed XML
         attributes.
      */
-    [optional] service com::sun::star::xml::UserDefinedAttributesSupplier;
+    [optional] service cpo::xml::UserDefinedAttributesSupplier;
 
 
     /** determines if the data for a data row is contained in the

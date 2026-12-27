@@ -19,21 +19,21 @@
 
 #pragma once
 
-#include <com/sun/star/xml/crypto/sax/XBlockerMonitor.hpp>
-#include <com/sun/star/xml/crypto/sax/XSignatureCreationResultBroadcaster.hpp>
+#include <cpo/xml/crypto/sax/XBlockerMonitor.hpp>
+#include <cpo/xml/crypto/sax/XSignatureCreationResultBroadcaster.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cppuhelper/implbase.hxx>
 
 #include <framework/signatureengine.hxx>
 
-namespace com::sun::star::xml::crypto { class XSecurityEnvironment; }
+namespace cpo::xml::crypto { class XSecurityEnvironment; }
 
 typedef cppu::ImplInheritanceHelper
 <
     SignatureEngine,
-    css::xml::crypto::sax::XBlockerMonitor,
-    css::xml::crypto::sax::XSignatureCreationResultBroadcaster,
+    cpo::xml::crypto::sax::XBlockerMonitor,
+    cpo::xml::crypto::sax::XSignatureCreationResultBroadcaster,
     css::lang::XInitialization,
     css::lang::XServiceInfo
 > SignatureCreatorImpl_Base;
@@ -55,7 +55,7 @@ private:
      */
     sal_Int32 m_nIdOfBlocker;
 
-    cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment > m_xSecurityEnvironment;
+    cpo::uno::Reference< cpo::xml::crypto::XSecurityEnvironment > m_xSecurityEnvironment;
 
     virtual void notifyResultListener() const override;
     virtual void clearUp( ) const override;
@@ -70,10 +70,10 @@ public:
 
     /* XSignatureCreationResultBroadcaster */
     void addSignatureCreationResultListener(
-        const cpo::uno::Reference< css::xml::crypto::sax::XSignatureCreationResultListener >& listener ) override;
+        const cpo::uno::Reference< cpo::xml::crypto::sax::XSignatureCreationResultListener >& listener ) override;
 
     void removeSignatureCreationResultListener(
-        const cpo::uno::Reference< css::xml::crypto::sax::XSignatureCreationResultListener >& listener ) override;
+        const cpo::uno::Reference< cpo::xml::crypto::sax::XSignatureCreationResultListener >& listener ) override;
 
     /* XInitialization */
     virtual void initialize(

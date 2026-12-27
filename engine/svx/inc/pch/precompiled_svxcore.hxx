@@ -319,8 +319,8 @@
 #include <com/sun/star/util/XComplexColor.hpp>
 #include <com/sun/star/util/XUpdatable.hpp>
 #include <com/sun/star/view/XSelectionChangeListener.hpp>
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
-#include <com/sun/star/xml/sax/XFastTokenHandler.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/sax/XFastTokenHandler.hpp>
 #include <comphelper/OAccessible.hxx>
 #include <comphelper/accessibleeventnotifier.hxx>
 #include <comphelper/broadcasthelper.hxx>

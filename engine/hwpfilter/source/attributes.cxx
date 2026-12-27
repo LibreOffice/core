@@ -56,7 +56,7 @@ sal_Int16 AttributeListImpl::getLength()
 
 
 AttributeListImpl::AttributeListImpl( const AttributeListImpl &r )
- : cppu::WeakImplHelper<css::xml::sax::XAttributeList>( r ),
+ : cppu::WeakImplHelper<cpo::xml::sax::XAttributeList>( r ),
    m_pImpl( new AttributeListImpl_impl )
 {
     *m_pImpl = *(r.m_pImpl);

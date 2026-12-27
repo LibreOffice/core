@@ -31,7 +31,7 @@ module com { module sun { module star { module document {
  */
 published service XMLOasisBasicExporter : XXMLBasicExporter
 {
-    createWithHandler([in] com::sun::star::xml::sax::XDocumentHandler DocumentHandler);
+    createWithHandler([in] cpo::xml::sax::XDocumentHandler DocumentHandler);
 };
 
 

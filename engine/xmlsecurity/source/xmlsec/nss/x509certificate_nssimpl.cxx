@@ -493,7 +493,7 @@ sal_Int32 X509Certificate_NssImpl::getCertificateUsage(  )
 /* XServiceInfo */
 OUString X509Certificate_NssImpl::getImplementationName()
 {
-    return u"com.sun.star.xml.security.gpg.XCertificate_NssImpl"_ustr;
+    return u"cpo.xml.security.gpg.XCertificate_NssImpl"_ustr;
 }
 
 /* XServiceInfo */

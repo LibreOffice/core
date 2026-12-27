@@ -25,9 +25,9 @@
 
 #include <com/sun/star/test/XSimpleTest.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
-#include <com/sun/star/xml/sax/XParser.hpp>
-#include <com/sun/star/xml/sax/XExtendedDocumentHandler.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/XParser.hpp>
+#include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
 
 #include <cppuhelper/factory.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -39,7 +39,7 @@ using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::test;
 using namespace ::cpo::registry;
 using namespace ::com::sun::star::io;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 // test scenarios
 
@@ -89,7 +89,7 @@ Reference < XInterface > OSaxParserTest_CreateInstance( const Reference < XMulti
 
 OUString     OSaxParserTest_getServiceName( ) throw ()
 {
-    return OUString( "test.com.sun.star.xml.sax.Parser" );
+    return OUString( "test.cpo.xml.sax.Parser" );
 }
 
 OUString    OSaxParserTest_getImplementationName( ) throw ()
@@ -108,7 +108,7 @@ void OSaxParserTest::testInvariant(
     const Reference < XInterface >& TestObject )
     throw ( IllegalArgumentException, RuntimeException)
 {
-    if( OUString( "com.sun.star.xml.sax.Parser") == TestName ) {
+    if( OUString( "cpo.xml.sax.Parser") == TestName ) {
         Reference < XParser > parser( TestObject , UNO_QUERY );
 
         ERROR_ASSERT( parser.is() , "XDataInputStream cannot be queried" );
@@ -121,7 +121,7 @@ sal_Int32 OSaxParserTest::test(
     sal_Int32 hTestHandle)
     throw ( IllegalArgumentException, RuntimeException)
 {
-    if( OUString( "com.sun.star.xml.sax.Parser") == TestName )  {
+    if( OUString( "cpo.xml.sax.Parser") == TestName )  {
         try
         {
             if( 0 == hTestHandle ) {

@@ -17,10 +17,10 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/xml/sax/XExtendedDocumentHandler.hpp>
-#include <com/sun/star/xml/crypto/DigestID.hpp>
-#include <com/sun/star/xml/crypto/CipherID.hpp>
-#include <com/sun/star/xml/crypto/KDFID.hpp>
+#include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
+#include <cpo/xml/crypto/DigestID.hpp>
+#include <cpo/xml/crypto/CipherID.hpp>
+#include <cpo/xml/crypto/KDFID.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <cpo/uno/RuntimeException.hpp>
 

@@ -31,7 +31,7 @@ public:
     virtual ~SchXMLPropertyMappingContext() override;
 
     virtual void startFastElement (sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs) override;
 private:
 
     cpo::uno::Reference< css::chart2::XDataSeries > mxDataSeries;

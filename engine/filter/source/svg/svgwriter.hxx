@@ -31,7 +31,7 @@
 
 #include <cpo/uno/Reference.h>
 #include <com/sun/star/container/XEnumeration.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/text/XText.hpp>
 #include <com/sun/star/text/XTextContent.hpp>
@@ -391,7 +391,7 @@ public:
     virtual ~SVGWriter() override;
 
     // XSVGWriter
-    virtual void write( const cpo::uno::Reference<css::xml::sax::XDocumentHandler>& rxDocHandler,
+    virtual void write( const cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>& rxDocHandler,
                                  const cpo::uno::Sequence<sal_Int8>& rMtfSeq ) override;
 
     //  XServiceInfo

@@ -19,7 +19,7 @@
 
 #include <sal/config.h>
 
-#include <com/sun/star/xml/crypto/XXMLSecurityContext.hpp>
+#include <cpo/xml/crypto/XXMLSecurityContext.hpp>
 #include "securityenvironment_mscryptimpl.hxx"
 
 #include <xmlsec/xmlstreamio.hxx>
@@ -31,35 +31,35 @@
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::lang ;
 
-using ::com::sun::star::xml::crypto::XSecurityEnvironment ;
-using ::com::sun::star::xml::crypto::XXMLSecurityContext ;
+using ::cpo::xml::crypto::XSecurityEnvironment ;
+using ::cpo::xml::crypto::XXMLSecurityContext ;
 
 namespace {
 
 class XMLSecurityContext_MSCryptImpl : public ::cppu::WeakImplHelper<
-    css::xml::crypto::XXMLSecurityContext ,
+    cpo::xml::crypto::XXMLSecurityContext ,
     css::lang::XServiceInfo >
 {
     private:
         //xmlSecKeysMngrPtr m_pKeysMngr ;
-        cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment > m_xSecurityEnvironment ;
+        cpo::uno::Reference< cpo::xml::crypto::XSecurityEnvironment > m_xSecurityEnvironment ;
 
     public:
         XMLSecurityContext_MSCryptImpl();
 
         //Methods from XXMLSecurityContext
         virtual sal_Int32 addSecurityEnvironment(
-            const cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment >& aSecurityEnvironment
+            const cpo::uno::Reference< cpo::xml::crypto::XSecurityEnvironment >& aSecurityEnvironment
             ) override;
 
         virtual ::sal_Int32 getSecurityEnvironmentNumber(  ) override;
 
         virtual cpo::uno::Reference<
-            css::xml::crypto::XSecurityEnvironment >
+            cpo::xml::crypto::XSecurityEnvironment >
             getSecurityEnvironmentByIndex( ::sal_Int32 index ) override;
 
         virtual cpo::uno::Reference<
-            css::xml::crypto::XSecurityEnvironment >
+            cpo::xml::crypto::XSecurityEnvironment >
             getSecurityEnvironment(  ) override;
 
         virtual ::sal_Int32 getDefaultSecurityEnvironmentIndex(  ) override;
@@ -84,7 +84,7 @@ XMLSecurityContext_MSCryptImpl::XMLSecurityContext_MSCryptImpl()
 }
 
 sal_Int32 XMLSecurityContext_MSCryptImpl::addSecurityEnvironment(
-    const cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment >& aSecurityEnvironment)
+    const cpo::uno::Reference< cpo::xml::crypto::XSecurityEnvironment >& aSecurityEnvironment)
 {
     if( !aSecurityEnvironment.is() )
     {
@@ -102,7 +102,7 @@ sal_Int32 XMLSecurityContext_MSCryptImpl::getSecurityEnvironmentNumber(  )
     return 1;
 }
 
-cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment >
+cpo::uno::Reference< cpo::xml::crypto::XSecurityEnvironment >
     XMLSecurityContext_MSCryptImpl::getSecurityEnvironmentByIndex( sal_Int32 index )
 {
     if (index != 0)
@@ -112,7 +112,7 @@ cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment >
     return m_xSecurityEnvironment;
 }
 
-cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment >
+cpo::uno::Reference< cpo::xml::crypto::XSecurityEnvironment >
     XMLSecurityContext_MSCryptImpl::getSecurityEnvironment(  )
 {
     return m_xSecurityEnvironment;
@@ -130,7 +130,7 @@ void XMLSecurityContext_MSCryptImpl::setDefaultSecurityEnvironmentIndex( sal_Int
 
 /* XServiceInfo */
 OUString XMLSecurityContext_MSCryptImpl::getImplementationName() {
-    return u"com.sun.star.xml.crypto.XMLSecurityContext"_ustr;
+    return u"cpo.xml.crypto.XMLSecurityContext"_ustr;
 }
 
 /* XServiceInfo */
@@ -140,7 +140,7 @@ bool XMLSecurityContext_MSCryptImpl::supportsService( const OUString& serviceNam
 
 /* XServiceInfo */
 cpo::uno::Sequence< OUString > XMLSecurityContext_MSCryptImpl::getSupportedServiceNames() {
-    return { u"com.sun.star.xml.crypto.XMLSecurityContext"_ustr };
+    return { u"cpo.xml.crypto.XMLSecurityContext"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

@@ -27,7 +27,7 @@ SecurityEngine::SecurityEngine()
      m_nIdOfKeyEC(-1),
      m_bMissionDone(false),
      m_nSecurityId(-1),
-     m_nStatus(css::xml::crypto::SecurityOperationStatus_UNKNOWN)
+     m_nStatus(cpo::xml::crypto::SecurityOperationStatus_UNKNOWN)
 {
 }
 

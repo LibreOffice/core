@@ -341,7 +341,7 @@ cpo::uno::Sequence< OUString > MinMaxLineWrapper::getSupportedServiceNames()
 {
     return {
         u"com.sun.star.chart.ChartLine"_ustr,
-        u"com.sun.star.xml.UserDefinedAttributesSupplier"_ustr,
+        u"cpo.xml.UserDefinedAttributesSupplier"_ustr,
         u"com.sun.star.drawing.LineProperties"_ustr
     };
 }

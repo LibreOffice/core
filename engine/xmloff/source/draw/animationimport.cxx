@@ -41,7 +41,7 @@
 #include <com/sun/star/animations/Event.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/io/WrongFormatException.hpp>
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
 #include <com/sun/star/text/XTextCursor.hpp>
 #include <com/sun/star/text/XTextRangeCompare.hpp>
 #include <com/sun/star/presentation/ParagraphTarget.hpp>
@@ -82,7 +82,7 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::xmloff::token;
 
-using ::com::sun::star::xml::sax::XFastAttributeList;
+using ::cpo::xml::sax::XFastAttributeList;
 using ::com::sun::star::beans::NamedValue;
 using ::com::sun::star::text::XTextRange;
 using ::com::sun::star::text::XTextCursor;
@@ -434,7 +434,7 @@ Any AnimationsImportHelperImpl::convertPath( const OUString& rValue )
 AnimationNodeContext::AnimationNodeContext(
         const Reference< XAnimationNode >& xParentNode,
         SvXMLImport& rImport, sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList,
         const std::shared_ptr<AnimationsImportHelperImpl>& pHelper )
 :   SvXMLImportContext(rImport),
     mpHelper( pHelper )
@@ -540,7 +540,7 @@ AnimationNodeContext::AnimationNodeContext(
     }
 }
 
-void AnimationNodeContext::init_node(  const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+void AnimationNodeContext::init_node(  const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     if( !mxNode.is() )
         return;
@@ -1220,8 +1220,8 @@ void AnimationNodeContext::init_node(  const cpo::uno::Reference< css::xml::sax:
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler >  AnimationNodeContext::createFastChildContext(sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >  AnimationNodeContext::createFastChildContext(sal_Int32 nElement,
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList)
 {
     if( mxNode.is())
         return new AnimationNodeContext( mxNode, GetImport(), nElement, xAttrList, mpHelper );

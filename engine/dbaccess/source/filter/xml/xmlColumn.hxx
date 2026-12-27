@@ -41,7 +41,7 @@ namespace dbaxml
     public:
 
         OXMLColumn( ODBFilter& rImport
-                    ,const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList
+                    ,const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList
                     ,const cpo::uno::Reference< css::container::XNameAccess >& _xParentContainer
                     ,const cpo::uno::Reference< css::beans::XPropertySet >&    _xTable
                     );

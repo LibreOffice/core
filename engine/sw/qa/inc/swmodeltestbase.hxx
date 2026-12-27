@@ -20,7 +20,7 @@
 #include <com/sun/star/text/XTextRange.hpp>
 #include <com/sun/star/table/XCell.hpp>
 #include <com/sun/star/table/BorderLine2.hpp>
-#include <com/sun/star/xml/AttributeData.hpp>
+#include <cpo/xml/AttributeData.hpp>
 
 #include "swqahelperdllapi.h"
 #include <test/unoapixml_test.hxx>
@@ -145,7 +145,7 @@ protected:
 
     bool hasProperty(const cpo::uno::Reference<cpo::uno::XInterface>& obj, const OUString& name) const;
 
-    css::xml::AttributeData getUserDefineAttribute(const cpo::uno::Any& obj, const OUString& name, const OUString& rValue) const;
+    cpo::xml::AttributeData getUserDefineAttribute(const cpo::uno::Any& obj, const OUString& name, const OUString& rValue) const;
 
     int getParagraphs( cpo::uno::Reference<css::text::XText> const & xText );
 

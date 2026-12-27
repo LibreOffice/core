@@ -18,7 +18,7 @@
  */
 
 #include <memory>
-#include <com/sun/star/xml/AttributeData.hpp>
+#include <cpo/xml/AttributeData.hpp>
 #include <o3tl/any.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <cppuhelper/supportsservice.hxx>
@@ -220,7 +220,7 @@ OUString SvUnoAttributeContainer::getImplementationName()
 
 cpo::uno::Sequence< OUString > SvUnoAttributeContainer::getSupportedServiceNames()
 {
-    return { u"com.sun.star.xml.AttributeContainer"_ustr };
+    return { u"cpo.xml.AttributeContainer"_ustr };
 }
 
 bool SvUnoAttributeContainer::supportsService(const OUString& ServiceName)

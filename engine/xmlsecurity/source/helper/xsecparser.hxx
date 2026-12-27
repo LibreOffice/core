@@ -21,8 +21,8 @@
 
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <cpo/uno/Any.h>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/XLocator.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XLocator.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -37,7 +37,7 @@ class XSecController;
 
 class XSecParser: public cppu::WeakImplHelper
 <
-    css::xml::sax::XDocumentHandler,
+    cpo::xml::sax::XDocumentHandler,
     css::lang::XInitialization
 >
 /****** XSecController.hxx/CLASS XSecParser ***********************************
@@ -113,13 +113,13 @@ private:
      * the next XDocumentHandler on the SAX chain
      */
     cpo::uno::Reference<
-        css::xml::sax::XDocumentHandler > m_xNextHandler;
+        cpo::xml::sax::XDocumentHandler > m_xNextHandler;
 
     XMLSignatureHelper& m_rXMLSignatureHelper;
 
-    OUString HandleIdAttr(cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs);
+    OUString HandleIdAttr(cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs);
     static OUString getIdAttr(const cpo::uno::Reference<
-            css::xml::sax::XAttributeList >& xAttribs );
+            cpo::xml::sax::XAttributeList >& xAttribs );
 
 public:
     XSecParser(XMLSignatureHelper& rXMLSignatureHelper, XSecController* pXSecController);
@@ -134,7 +134,7 @@ public:
     virtual void startElement(
         const OUString& aName,
         const cpo::uno::Reference<
-            css::xml::sax::XAttributeList >& xAttribs ) override;
+            cpo::xml::sax::XAttributeList >& xAttribs ) override;
 
     virtual void endElement( const OUString& aName ) override;
 
@@ -148,7 +148,7 @@ public:
 
     virtual void setDocumentLocator(
         const cpo::uno::Reference<
-            css::xml::sax::XLocator >& xLocator ) override;
+            cpo::xml::sax::XLocator >& xLocator ) override;
 
     /*
      * XInitialization

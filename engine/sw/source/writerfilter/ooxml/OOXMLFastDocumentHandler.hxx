@@ -21,7 +21,7 @@
 
 #include <cpo/uno/XComponentContext.hpp>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/xml/sax/XFastDocumentHandler.hpp>
+#include <cpo/xml/sax/XFastDocumentHandler.hpp>
 #include <dmapper/resourcemodel.hxx>
 #include <ooxml/OOXMLDocument.hxx>
 #include <rtl/ref.hxx>
@@ -31,7 +31,7 @@ namespace writerfilter::ooxml
 
 class OOXMLFastContextHandler;
 
-class OOXMLFastDocumentHandler : public cppu::WeakImplHelper<css::xml::sax::XFastDocumentHandler>
+class OOXMLFastDocumentHandler : public cppu::WeakImplHelper<cpo::xml::sax::XFastDocumentHandler>
 {
 public:
     OOXMLFastDocumentHandler(
@@ -41,34 +41,34 @@ public:
         sal_Int32 nXNoteId );
     virtual ~OOXMLFastDocumentHandler() override;
 
-    // css::xml::sax::XFastDocumentHandler:
+    // cpo::xml::sax::XFastDocumentHandler:
     virtual void startDocument() override;
     virtual void endDocument() override;
     virtual void processingInstruction( const OUString& rTarget, const OUString& rData ) override;
     virtual void setDocumentLocator
-    (const cpo::uno::Reference< css::xml::sax::XLocator > & xLocator) override;
+    (const cpo::uno::Reference< cpo::xml::sax::XLocator > & xLocator) override;
 
-    // css::xml::sax::XFastContextHandler:
+    // cpo::xml::sax::XFastContextHandler:
     virtual void startFastElement
     (::sal_Int32 Element,
-     const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override;
+     const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override;
     virtual void startUnknownElement
     (const OUString & Namespace,
      const OUString & Name,
-     const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override;
+     const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override;
     virtual void endFastElement(::sal_Int32 Element) override;
     virtual void endUnknownElement
     (const OUString & Namespace,
      const OUString & Name) override;
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler >
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >
     createFastChildContext
     (::sal_Int32 Element,
-     const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override;
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler >
+     const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >
     createUnknownChildContext
     (const OUString & Namespace,
      const OUString & Name,
-     const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override;
+     const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override;
     virtual void characters(const OUString & aChars) override;
 
     void setIsSubstream( bool bSubstream );

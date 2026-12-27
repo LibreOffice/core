@@ -21,7 +21,7 @@
 
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
 #include <com/sun/star/document/XDocumentPropertiesSupplier.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <com/sun/star/graphic/GraphicMapper.hpp>
 #include <ooxml/resourceids.hxx>
@@ -101,7 +101,7 @@ void OOXMLDocument::resolveFastSubStream(Stream & rStreamHandler,
     OOXMLStream::Pointer_t savedStream = mpStream;
     mpStream = std::move(pStream);
 
-    uno::Reference<css::xml::sax::XFastParser> xParser(mpStream->getFastParser());
+    uno::Reference<cpo::xml::sax::XFastParser> xParser(mpStream->getFastParser());
 
     if (xParser.is())
     {
@@ -109,7 +109,7 @@ void OOXMLDocument::resolveFastSubStream(Stream & rStreamHandler,
         rtl::Reference<OOXMLFastDocumentHandler> pDocHandler =
                         new OOXMLFastDocumentHandler(xContext, &rStreamHandler, this, mnXNoteId);
 
-        uno::Reference<css::xml::sax::XFastTokenHandler> xTokenHandler(mpStream->getFastTokenHandler());
+        uno::Reference<cpo::xml::sax::XFastTokenHandler> xTokenHandler(mpStream->getFastTokenHandler());
 
         xParser->setFastDocumentHandler(pDocHandler);
         xParser->setTokenHandler(xTokenHandler);
@@ -118,7 +118,7 @@ void OOXMLDocument::resolveFastSubStream(Stream & rStreamHandler,
 
         if (xInputStream.is())
         {
-            struct css::xml::sax::InputSource oInputSource;
+            struct cpo::xml::sax::InputSource oInputSource;
             oInputSource.aInputStream = xInputStream;
             xParser->parseStream(oInputSource);
 
@@ -516,7 +516,7 @@ void OOXMLDocument::resolve(Stream & rStream)
         return;
     }
 
-    uno::Reference<css::xml::sax::XFastParser> xParser(mpStream->getFastParser());
+    uno::Reference<cpo::xml::sax::XFastParser> xParser(mpStream->getFastParser());
 
     if (mxModel.is())
     {
@@ -551,7 +551,7 @@ void OOXMLDocument::resolve(Stream & rStream)
     rtl::Reference<OOXMLFastDocumentHandler> pDocHandler =
                 new OOXMLFastDocumentHandler(xContext, &rStream, this, mnXNoteId);
     pDocHandler->setIsSubstream( mbIsSubstream );
-    uno::Reference < css::xml::sax::XFastTokenHandler > xTokenHandler(mpStream->getFastTokenHandler());
+    uno::Reference < cpo::xml::sax::XFastTokenHandler > xTokenHandler(mpStream->getFastTokenHandler());
 
     resolveFastSubStream(rStream, OOXMLStream::StreamType_t::SETTINGS);
     mxThemeDom = importSubStream(OOXMLStream::StreamType_t::THEME);
@@ -580,14 +580,14 @@ void OOXMLDocument::resolve(Stream & rStream)
     xParser->setFastDocumentHandler( pDocHandler );
     xParser->setTokenHandler( xTokenHandler );
 
-    css::xml::sax::InputSource aParserInput;
+    cpo::xml::sax::InputSource aParserInput;
     aParserInput.sSystemId = mpStream->getTarget();
     aParserInput.aInputStream = mpStream->getDocumentStream();
     try
     {
         xParser->parseStream(aParserInput);
     }
-    catch (css::xml::sax::SAXException const&)
+    catch (cpo::xml::sax::SAXException const&)
     {
         // don't silently swallow these - handlers may not have been executed,
         // and the domain mapper is likely in an inconsistent state

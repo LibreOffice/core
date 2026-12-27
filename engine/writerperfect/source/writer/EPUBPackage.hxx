@@ -28,11 +28,8 @@ namespace io
 {
 class XOutputStream;
 }
-namespace xml::sax
-{
-class XWriter;
 }
-}
+namespace cpo::xml::sax { class XWriter; }
 namespace cpo::uno { class XComponentContext; }
 
 namespace writerperfect
@@ -43,7 +40,7 @@ class EPUBPackage : public libepubgen::EPUBPackage
     cpo::uno::Reference<cpo::uno::XComponentContext> mxContext;
     cpo::uno::Reference<css::embed::XHierarchicalStorageAccess> mxStorage;
     cpo::uno::Reference<css::io::XOutputStream> mxOutputStream;
-    cpo::uno::Reference<css::xml::sax::XWriter> mxOutputWriter;
+    cpo::uno::Reference<cpo::xml::sax::XWriter> mxOutputWriter;
 
 public:
     explicit EPUBPackage(cpo::uno::Reference<cpo::uno::XComponentContext> xContext,

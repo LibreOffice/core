@@ -26,7 +26,7 @@ namespace oox::core {
 
 using namespace ::com::sun::star::io;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 FragmentBaseData::FragmentBaseData( XmlFilterBase& rFilter, OUString aFragmentPath, RelationsRef xRelations ) :
     mrFilter( rFilter ),
@@ -49,7 +49,7 @@ FragmentHandler::~FragmentHandler()
 {
 }
 
-// com.sun.star.xml.sax.XFastDocumentHandler interface ------------------------
+// cpo.xml.sax.XFastDocumentHandler interface ------------------------
 
 void FragmentHandler::startDocument()
 {
@@ -68,7 +68,7 @@ void FragmentHandler::setDocumentLocator( const Reference< XLocator >& rxLocator
     implSetLocator( rxLocator );
 }
 
-// com.sun.star.xml.sax.XFastContextHandler interface -------------------------
+// cpo.xml.sax.XFastContextHandler interface -------------------------
 
 void FragmentHandler::startFastElement( sal_Int32, const Reference< XFastAttributeList >& )
 {

@@ -20,9 +20,9 @@
 #include <xmlscript/xml_helper.hxx>
 #include <o3tl/safeint.hxx>
 #include <osl/diagnose.h>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
-using namespace com::sun::star;
+using namespace ::cpo;
 using namespace ::cpo::uno;
 
 namespace xmlscript

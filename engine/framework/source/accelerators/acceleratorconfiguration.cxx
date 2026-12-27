@@ -29,9 +29,9 @@
 #include <xml/acceleratorconfigurationreader.hxx>
 #include <xml/acceleratorconfigurationwriter.hxx>
 
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/io/XSeekable.hpp>
@@ -384,10 +384,10 @@ void XMLBasedAcceleratorConfiguration::impl_ts_load(const cpo::uno::Reference< c
     rtl::Reference<SaxNamespaceFilter> pFilter = new SaxNamespaceFilter(pReader);
 
     // connect parser, filter and stream
-    cpo::uno::Reference< css::xml::sax::XParser > xParser = css::xml::sax::Parser::create(xContext);
+    cpo::uno::Reference< cpo::xml::sax::XParser > xParser = cpo::xml::sax::Parser::create(xContext);
     xParser->setDocumentHandler(pFilter);
 
-    css::xml::sax::InputSource aSource;
+    cpo::xml::sax::InputSource aSource;
     aSource.aInputStream = xStream;
 
     // TODO think about error handling
@@ -418,11 +418,11 @@ void XMLBasedAcceleratorConfiguration::impl_ts_save(const cpo::uno::Reference< c
         xSeek->seek(0);
 
     // combine writer/cache/stream etcpp.
-    cpo::uno::Reference< css::xml::sax::XWriter > xWriter = css::xml::sax::Writer::create(xContext);
+    cpo::uno::Reference< cpo::xml::sax::XWriter > xWriter = cpo::xml::sax::Writer::create(xContext);
     xWriter->setOutputStream(xStream);
 
     // write into the stream
-    cpo::uno::Reference< css::xml::sax::XDocumentHandler > xHandler(xWriter, cpo::uno::UNO_QUERY_THROW);
+    cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > xHandler(xWriter, cpo::uno::UNO_QUERY_THROW);
     AcceleratorConfigurationWriter aWriter(aCache, xHandler);
     aWriter.flush();
 
@@ -816,11 +816,11 @@ void XCUBasedAcceleratorConfiguration::storeToStorage(const cpo::uno::Reference<
     if (xSeek.is())
         xSeek->seek(0);
 
-    cpo::uno::Reference< css::xml::sax::XWriter > xWriter = css::xml::sax::Writer::create(m_xContext);
+    cpo::uno::Reference< cpo::xml::sax::XWriter > xWriter = cpo::xml::sax::Writer::create(m_xContext);
     xWriter->setOutputStream(xOut);
 
     // write into the stream
-    cpo::uno::Reference< css::xml::sax::XDocumentHandler > xHandler(xWriter, cpo::uno::UNO_QUERY_THROW);
+    cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > xHandler(xWriter, cpo::uno::UNO_QUERY_THROW);
     AcceleratorConfigurationWriter aWriter(aCache, xHandler);
     aWriter.flush();
 }

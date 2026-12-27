@@ -22,8 +22,8 @@
 
 #include <rtl/ustring.hxx>
 #include <com/sun/star/util/DateTime.hpp>
-#include <com/sun/star/xml/crypto/SecurityOperationStatus.hpp>
-#include <com/sun/star/xml/crypto/DigestID.hpp>
+#include <cpo/xml/crypto/SecurityOperationStatus.hpp>
+#include <cpo/xml/crypto/DigestID.hpp>
 #include <cpo/uno/Sequence.hxx>
 
 #include <set>
@@ -46,7 +46,7 @@ struct SignatureReferenceInformation
 {
     SignatureReferenceType  nType;
     OUString   ouURI;
-    // For ODF: XAdES digests (SHA256) or the old SHA1, from css::xml::crypto::DigestID
+    // For ODF: XAdES digests (SHA256) or the old SHA1, from cpo::xml::crypto::DigestID
     sal_Int32  nDigestID;
     OUString   ouDigestValue;
     /// Type of the reference: a URI (newer idSignedProperties references) or empty.
@@ -54,7 +54,7 @@ struct SignatureReferenceInformation
 
     SignatureReferenceInformation() :
         nType(SignatureReferenceType::SAMEDOCUMENT),
-        nDigestID(css::xml::crypto::DigestID::SHA1)
+        nDigestID(cpo::xml::crypto::DigestID::SHA1)
     {
     }
 
@@ -84,14 +84,14 @@ enum class SignatureMethodAlgorithm
 struct SignatureInformation
 {
     sal_Int32 nSecurityId;
-    css::xml::crypto::SecurityOperationStatus nStatus;
+    cpo::xml::crypto::SecurityOperationStatus nStatus;
     SignatureReferenceInformations  vSignatureReferenceInfors;
     /// base class for XAdES SigningCertificate
     struct X509CertInfoRef
     {
         OUString X509IssuerName;
         OUString X509SerialNumber;
-        /// from css::xml::crypto::DigestID, 0 = no digest
+        /// from cpo::xml::crypto::DigestID, 0 = no digest
         sal_Int32 DigestID{0};
         /// OOXML certificate SHA-256 digest, empty for ODF except when doing XAdES signature.
         OUString CertDigest;
@@ -160,7 +160,7 @@ struct SignatureInformation
     OUString ouSignatureLineId;
     /// A full OOXML signature for unchanged roundtrip, empty for ODF.
     cpo::uno::Sequence<sal_Int8> aSignatureBytes;
-    /// For PDF: digest format, from css::xml::crypto::DigestID
+    /// For PDF: digest format, from cpo::xml::crypto::DigestID
     sal_Int32 nDigestID;
     /// For PDF: has id-aa-signingCertificateV2 as a signed attribute.
     bool bHasSigningCertificate;
@@ -172,7 +172,7 @@ struct SignatureInformation
     SignatureInformation( sal_Int32 nId )
     {
         nSecurityId = nId;
-        nStatus = css::xml::crypto::SecurityOperationStatus_UNKNOWN;
+        nStatus = cpo::xml::crypto::SecurityOperationStatus_UNKNOWN;
         nDigestID = 0;
         bHasSigningCertificate = false;
         bPartialDocumentSignature = false;

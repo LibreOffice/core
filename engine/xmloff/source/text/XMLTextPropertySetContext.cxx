@@ -29,8 +29,8 @@
 #include <xmltabi.hxx>
 #include "txtdropi.hxx"
 
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star;
 
 XMLTextPropertySetContext::XMLTextPropertySetContext(
                  SvXMLImport& rImport, sal_Int32 nElement,
@@ -49,9 +49,9 @@ XMLTextPropertySetContext::~XMLTextPropertySetContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLTextPropertySetContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLTextPropertySetContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
     ::std::vector< XMLPropertyState > &rProperties,
     const XMLPropertyState& rProp )
 {

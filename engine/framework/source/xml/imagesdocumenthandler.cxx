@@ -19,15 +19,15 @@
 
 #include <xml/imagesdocumenthandler.hxx>
 
-#include <com/sun/star/xml/sax/XExtendedDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 
 #include <rtl/ref.hxx>
 #include <rtl/ustrbuf.hxx>
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 #define ELEMENT_IMAGECONTAINER      "imagescontainer"
 #define ELEMENT_IMAGES              "images"

@@ -25,39 +25,39 @@
   </implementation>
   <implementation name="com.sun.star.comp.Math.XMLContentExporter"
       constructor="Math_XMLContentExporter_get_implementation">
-    <service name="com.sun.star.xml.XMLExportFilter"/>
+    <service name="cpo.xml.XMLExportFilter"/>
   </implementation>
   <implementation name="com.sun.star.comp.Math.XMLExporter"
       constructor="Math_XMLExporter_get_implementation">
-    <service name="com.sun.star.xml.XMLExportFilter"/>
+    <service name="cpo.xml.XMLExportFilter"/>
   </implementation>
   <implementation name="com.sun.star.comp.Math.XMLImporter"
       constructor="Math_XMLImporter_get_implementation">
-    <service name="com.sun.star.xml.XMLImportFilter"/>
+    <service name="cpo.xml.XMLImportFilter"/>
   </implementation>
   <implementation name="com.sun.star.comp.Math.XMLMetaExporter"
       constructor="Math_XMLMetaExporter_get_implementation">
-    <service name="com.sun.star.xml.XMLExportFilter"/>
+    <service name="cpo.xml.XMLExportFilter"/>
   </implementation>
   <implementation name="com.sun.star.comp.Math.XMLOasisMetaExporter"
       constructor="Math_XMLOasisMetaExporter_get_implementation">
-    <service name="com.sun.star.xml.XMLExportFilter"/>
+    <service name="cpo.xml.XMLExportFilter"/>
   </implementation>
   <implementation name="com.sun.star.comp.Math.XMLOasisMetaImporter"
       constructor="Math_XMLOasisMetaImporter_get_implementation">
-    <service name="com.sun.star.xml.XMLImportFilter"/>
+    <service name="cpo.xml.XMLImportFilter"/>
   </implementation>
   <implementation name="com.sun.star.comp.Math.XMLOasisSettingsExporter"
       constructor="Math_XMLOasisSettingsExporter_get_implementation">
-    <service name="com.sun.star.xml.XMLExportFilter"/>
+    <service name="cpo.xml.XMLExportFilter"/>
   </implementation>
   <implementation name="com.sun.star.comp.Math.XMLOasisSettingsImporter"
       constructor="Math_XMLOasisSettingsImporter_get_implementation">
-    <service name="com.sun.star.xml.XMLImportFilter"/>
+    <service name="cpo.xml.XMLImportFilter"/>
   </implementation>
   <implementation name="com.sun.star.comp.Math.XMLSettingsExporter"
       constructor="Math_XMLSettingsExporter_get_implementation">
-    <service name="com.sun.star.xml.XMLExportFilter"/>
+    <service name="cpo.xml.XMLExportFilter"/>
   </implementation>
   <implementation name="com.sun.star.comp.Math.MathTypeFilter"
         constructor="com_sun_star_comp_Math_MathTypeFilter_get_implementation">

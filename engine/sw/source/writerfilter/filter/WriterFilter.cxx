@@ -30,7 +30,7 @@
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <cppuhelper/exc_hlp.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <dmapper/DomainMapperFactory.hxx>
@@ -53,15 +53,15 @@
 using namespace ::com::sun::star;
 using namespace ::cpo;
 
-static OUString lcl_GetExceptionMessageRec(css::xml::sax::SAXException const& e);
+static OUString lcl_GetExceptionMessageRec(cpo::xml::sax::SAXException const& e);
 
-static OUString lcl_GetExceptionMessage(css::xml::sax::SAXException const& e)
+static OUString lcl_GetExceptionMessage(cpo::xml::sax::SAXException const& e)
 {
     OUString const thisMessage("SAXParseException: \"" + e.Message + "\"");
     OUString const restMessage(lcl_GetExceptionMessageRec(e));
     return restMessage + "\n" + thisMessage;
 }
-static OUString lcl_GetExceptionMessage(css::xml::sax::SAXParseException const& e)
+static OUString lcl_GetExceptionMessage(cpo::xml::sax::SAXParseException const& e)
 {
     OUString const thisMessage("SAXParseException: '" + e.Message + "', Stream '" + e.SystemId
                                + "', Line " + OUString::number(e.LineNumber) + ", Column "
@@ -70,14 +70,14 @@ static OUString lcl_GetExceptionMessage(css::xml::sax::SAXParseException const& 
     return restMessage + "\n" + thisMessage;
 }
 
-static OUString lcl_GetExceptionMessageRec(css::xml::sax::SAXException const& e)
+static OUString lcl_GetExceptionMessageRec(cpo::xml::sax::SAXException const& e)
 {
-    css::xml::sax::SAXParseException saxpe;
+    cpo::xml::sax::SAXParseException saxpe;
     if (e.WrappedException >>= saxpe)
     {
         return lcl_GetExceptionMessage(saxpe);
     }
-    css::xml::sax::SAXException saxe;
+    cpo::xml::sax::SAXException saxe;
     if (e.WrappedException >>= saxe)
     {
         return lcl_GetExceptionMessage(saxe);
@@ -211,13 +211,13 @@ bool WriterFilter::filter(const cpo::uno::Sequence<beans::PropertyValue>& rDescr
         {
             pDocument->resolve(*pStream);
         }
-        catch (css::xml::sax::SAXParseException const& e)
+        catch (cpo::xml::sax::SAXParseException const& e)
         {
             // note: SfxObjectShell checks for WrongFormatException
             io::WrongFormatException wfe(lcl_GetExceptionMessage(e));
             throw lang::WrappedTargetRuntimeException(u""_ustr, getXWeak(), cpo::uno::Any(wfe));
         }
-        catch (css::xml::sax::SAXException const& e)
+        catch (cpo::xml::sax::SAXException const& e)
         {
             // note: SfxObjectShell checks for WrongFormatException
             io::WrongFormatException wfe(lcl_GetExceptionMessage(e));

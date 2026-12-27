@@ -25,10 +25,10 @@
 #include <rtl/ref.hxx>
 
 #include <com/sun/star/beans/StringPair.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <vector>
 
@@ -45,7 +45,7 @@ namespace {
 
 // this helper class is designed to allow to parse ContentType- and Relationship-related information from OfficeOpenXML format
 class OFOPXMLHelper_Impl
-    : public cppu::WeakImplHelper< css::xml::sax::XDocumentHandler >
+    : public cppu::WeakImplHelper< cpo::xml::sax::XDocumentHandler >
 {
     sal_uInt16 const m_nFormat; // which format to parse
 
@@ -61,12 +61,12 @@ public:
     // XDocumentHandler
     virtual void startDocument() override;
     virtual void endDocument() override;
-    virtual void startElement( const OUString& aName, const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttribs ) override;
+    virtual void startElement( const OUString& aName, const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttribs ) override;
     virtual void endElement( const OUString& aName ) override;
     virtual void characters( const OUString& aChars ) override;
     virtual void ignorableWhitespace( const OUString& aWhitespaces ) override;
     virtual void processingInstruction( const OUString& aTarget, const OUString& aData ) override;
-    virtual void setDocumentLocator( const cpo::uno::Reference< css::xml::sax::XLocator >& xLocator ) override;
+    virtual void setDocumentLocator( const cpo::uno::Reference< cpo::xml::sax::XLocator >& xLocator ) override;
 };
 
 }
@@ -139,7 +139,7 @@ void WriteRelationsInfoSequence(
     if ( !xOutStream.is() )
         throw cpo::uno::RuntimeException(u"Invalid output stream"_ustr);
 
-    uno::Reference< css::xml::sax::XWriter > xWriter = css::xml::sax::Writer::create(rContext);
+    uno::Reference< cpo::xml::sax::XWriter > xWriter = cpo::xml::sax::Writer::create(rContext);
 
     xWriter->setOutputStream( xOutStream );
 
@@ -192,7 +192,7 @@ void WriteContentSequence(
     if ( !xOutStream.is() )
         throw cpo::uno::RuntimeException(u"Invalid output stream"_ustr);
 
-    uno::Reference< css::xml::sax::XWriter > xWriter = css::xml::sax::Writer::create(rContext);
+    uno::Reference< cpo::xml::sax::XWriter > xWriter = cpo::xml::sax::Writer::create(rContext);
 
     xWriter->setOutputStream( xOutStream );
 
@@ -248,15 +248,15 @@ cpo::uno::Sequence< cpo::uno::Sequence< beans::StringPair > > ReadSequence_Impl(
         throw cpo::uno::RuntimeException(u"Invalid input stream or context"_ustr);
 
 
-    uno::Reference< css::xml::sax::XParser > xParser = css::xml::sax::Parser::create( rContext );
+    uno::Reference< cpo::xml::sax::XParser > xParser = cpo::xml::sax::Parser::create( rContext );
 
     rtl::Reference<OFOPXMLHelper_Impl> pHelper = new OFOPXMLHelper_Impl( nFormat );
-    css::xml::sax::InputSource aParserInput;
+    cpo::xml::sax::InputSource aParserInput;
     aParserInput.aInputStream = xInStream;
     aParserInput.sSystemId = aStringID;
     xParser->setDocumentHandler( pHelper );
     xParser->parseStream( aParserInput );
-    xParser->setDocumentHandler( uno::Reference < css::xml::sax::XDocumentHandler > () );
+    xParser->setDocumentHandler( uno::Reference < cpo::xml::sax::XDocumentHandler > () );
 
     return pHelper->GetParsingResult();
 }
@@ -296,7 +296,7 @@ void OFOPXMLHelper_Impl::endDocument()
 }
 
 
-void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Reference< css::xml::sax::XAttributeList >& xAttribs )
+void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Reference< cpo::xml::sax::XAttributeList >& xAttribs )
 {
     if ( m_nFormat == RELATIONINFO_FORMAT )
     {
@@ -305,7 +305,7 @@ void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Referen
             sal_Int32 nNewLength = m_aElementsSeq.size() + 1;
 
             if ( nNewLength != 1 )
-                throw css::xml::sax::SAXException(); // TODO: this element must be the first level element
+                throw cpo::xml::sax::SAXException(); // TODO: this element must be the first level element
 
             m_aElementsSeq.push_back( aName );
 
@@ -315,7 +315,7 @@ void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Referen
         {
             sal_Int32 nNewLength = m_aElementsSeq.size() + 1;
             if ( nNewLength != 2 )
-                throw css::xml::sax::SAXException(); // TODO: this element must be the second level element
+                throw cpo::xml::sax::SAXException(); // TODO: this element must be the second level element
 
             m_aElementsSeq.push_back( aName );
 
@@ -328,7 +328,7 @@ void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Referen
 
             OUString aIDValue = xAttribs->getValueByName( g_aIDAttr );
             if ( aIDValue.isEmpty() )
-                throw css::xml::sax::SAXException(); // TODO: the ID value must present
+                throw cpo::xml::sax::SAXException(); // TODO: the ID value must present
 
             OUString aTypeValue = xAttribs->getValueByName( g_aTypeAttr );
             OUString aTargetValue = xAttribs->getValueByName( g_aTargetAttr );
@@ -358,7 +358,7 @@ void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Referen
             pResultSeq[nNewEntryNum-1].realloc( nAttrNum );
         }
         else
-            throw css::xml::sax::SAXException(); // TODO: no other elements expected!
+            throw cpo::xml::sax::SAXException(); // TODO: no other elements expected!
     }
     else if ( m_nFormat == CONTENTTYPE_FORMAT )
     {
@@ -367,7 +367,7 @@ void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Referen
             sal_Int32 nNewLength = m_aElementsSeq.size() + 1;
 
             if ( nNewLength != 1 )
-                throw css::xml::sax::SAXException(); // TODO: this element must be the first level element
+                throw cpo::xml::sax::SAXException(); // TODO: this element must be the first level element
 
             m_aElementsSeq.push_back( aName );
 
@@ -380,7 +380,7 @@ void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Referen
         {
             sal_Int32 nNewLength = m_aElementsSeq.size() + 1;
             if ( nNewLength != 2 )
-                throw css::xml::sax::SAXException(); // TODO: this element must be the second level element
+                throw cpo::xml::sax::SAXException(); // TODO: this element must be the second level element
 
             m_aElementsSeq.push_back( aName );
 
@@ -394,11 +394,11 @@ void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Referen
 
             const OUString aExtensionValue = xAttribs->getValueByName( u"Extension"_ustr );
             if ( aExtensionValue.isEmpty() )
-                throw css::xml::sax::SAXException(); // TODO: the Extension value must present
+                throw cpo::xml::sax::SAXException(); // TODO: the Extension value must present
 
             const OUString aContentTypeValue = xAttribs->getValueByName( g_aContentTypeAttr );
             if ( aContentTypeValue.isEmpty() )
-                throw css::xml::sax::SAXException(); // TODO: the ContentType value must present
+                throw cpo::xml::sax::SAXException(); // TODO: the ContentType value must present
 
             const sal_Int32 nNewResultLen = m_aResultSeq[0].getLength() + 1;
             pResultSeq[0].realloc( nNewResultLen );
@@ -411,7 +411,7 @@ void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Referen
         {
             sal_Int32 nNewLength = m_aElementsSeq.size() + 1;
             if ( nNewLength != 2 )
-                throw css::xml::sax::SAXException(); // TODO: this element must be the second level element
+                throw cpo::xml::sax::SAXException(); // TODO: this element must be the second level element
 
             m_aElementsSeq.push_back( aName );
 
@@ -425,11 +425,11 @@ void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Referen
 
             OUString aPartNameValue = xAttribs->getValueByName( u"PartName"_ustr );
             if ( aPartNameValue.isEmpty() )
-                throw css::xml::sax::SAXException(); // TODO: the PartName value must present
+                throw cpo::xml::sax::SAXException(); // TODO: the PartName value must present
 
             OUString aContentTypeValue = xAttribs->getValueByName( g_aContentTypeAttr );
             if ( aContentTypeValue.isEmpty() )
-                throw css::xml::sax::SAXException(); // TODO: the ContentType value must present
+                throw cpo::xml::sax::SAXException(); // TODO: the ContentType value must present
 
             sal_Int32 nNewResultLen = m_aResultSeq[1].getLength() + 1;
             pResultSeq[1].realloc( nNewResultLen );
@@ -439,10 +439,10 @@ void OFOPXMLHelper_Impl::startElement( const OUString& aName, const uno::Referen
             pSeq[nNewResultLen-1].Second = aContentTypeValue;
         }
         else
-            throw css::xml::sax::SAXException(); // TODO: no other elements expected!
+            throw cpo::xml::sax::SAXException(); // TODO: no other elements expected!
     }
     else
-        throw css::xml::sax::SAXException(); // TODO: no other elements expected!
+        throw cpo::xml::sax::SAXException(); // TODO: no other elements expected!
 }
 
 
@@ -452,10 +452,10 @@ void OFOPXMLHelper_Impl::endElement( const OUString& aName )
     {
         sal_Int32 nLength = m_aElementsSeq.size();
         if ( nLength <= 0 )
-            throw css::xml::sax::SAXException(); // TODO: no other end elements expected!
+            throw cpo::xml::sax::SAXException(); // TODO: no other end elements expected!
 
         if ( m_aElementsSeq[nLength-1] != aName )
-            throw css::xml::sax::SAXException(); // TODO: unexpected element ended
+            throw cpo::xml::sax::SAXException(); // TODO: unexpected element ended
 
         m_aElementsSeq.resize( nLength - 1 );
     }
@@ -477,7 +477,7 @@ void OFOPXMLHelper_Impl::processingInstruction( const OUString& /*aTarget*/, con
 }
 
 
-void OFOPXMLHelper_Impl::setDocumentLocator( const uno::Reference< css::xml::sax::XLocator >& /*xLocator*/ )
+void OFOPXMLHelper_Impl::setDocumentLocator( const uno::Reference< cpo::xml::sax::XLocator >& /*xLocator*/ )
 {
 }
 

@@ -41,7 +41,7 @@
 using namespace com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace com::sun::star::xml::sax;
+using namespace cpo::xml::sax;
 using namespace com::sun::star::text;
 using namespace cppu;
 using namespace xmloff::token;
@@ -53,7 +53,7 @@ class SvxXMLTextImportContext : public SvXMLImportContext
 public:
     SvxXMLTextImportContext( SvXMLImport& rImport, uno::Reference< XText > xText );
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
             sal_Int32 nElement,
             const uno::Reference< xml::sax::XFastAttributeList >& xAttrList) override;
 
@@ -68,7 +68,7 @@ SvxXMLTextImportContext::SvxXMLTextImportContext( SvXMLImport& rImport, uno::Ref
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SvxXMLTextImportContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SvxXMLTextImportContext::createFastChildContext(
         sal_Int32 nElement,
         const uno::Reference< xml::sax::XFastAttributeList >& xAttrList)
 {
@@ -97,7 +97,7 @@ public:
         uno::Reference< XText > xText );
 
     virtual SvXMLImportContext* CreateFastContext(sal_Int32 nElement,
-        const ::cpo::uno::Reference< ::css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const ::cpo::uno::Reference< ::cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
 private:
     const uno::Reference< XText > mxText;

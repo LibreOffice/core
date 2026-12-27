@@ -49,7 +49,7 @@ interface XOOXMLDocumentPropertiesImporter: cpo::uno::XInterface
         @throws ::com::sun::star::lang::IllegalArgumentException
             the exception is thrown in case unexpected arguments are provided
 
-        @throws ::com::sun::star::xml::sax::SAXException
+        @throws ::cpo::xml::sax::SAXException
             the exception is thrown in case of parsing problems
 
         @throws ::cpo::uno::Exception
@@ -60,7 +60,7 @@ interface XOOXMLDocumentPropertiesImporter: cpo::uno::XInterface
         [in] com::sun::star::embed::XStorage xSource,
         [in] com::sun::star::document::XDocumentProperties xDocumentProperties )
             raises( com::sun::star::lang::IllegalArgumentException,
-                    com::sun::star::xml::sax::SAXException,
+                    cpo::xml::sax::SAXException,
                     cpo::uno::Exception );
 
     /** find and get core properties stream

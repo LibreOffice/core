@@ -70,7 +70,7 @@ public:
     /// @throws cpo::uno::RuntimeException
     void Initialize( const cpo::uno::Sequence< cpo::uno::Any >& aArguments );
 
-    // css::xml::sax::XDocumentHandler
+    // cpo::xml::sax::XDocumentHandler
     virtual void startDocument() override;
 
     virtual OUString GetEventName( const OUString& rName,

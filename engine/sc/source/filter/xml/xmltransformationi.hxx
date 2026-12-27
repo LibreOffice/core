@@ -25,9 +25,9 @@ public:
 
     virtual ~ScXMLTransformationsContext() override;
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class ScXMLColumnRemoveContext : public ScXMLImportContext
@@ -40,9 +40,9 @@ public:
 
     virtual ~ScXMLColumnRemoveContext() override;
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class ScXMLColumnSplitContext : public ScXMLImportContext
@@ -65,9 +65,9 @@ public:
 
     virtual ~ScXMLColumnMergeContext() override;
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class ScXMLColumnSortContext : public ScXMLImportContext
@@ -78,9 +78,9 @@ public:
 
     virtual ~ScXMLColumnSortContext() override;
     /*
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override;
     */
 };
 
@@ -95,9 +95,9 @@ public:
 
     virtual ~ScXMLColumnTextContext() override;
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class ScXMLColumnAggregateContext : public ScXMLImportContext
@@ -111,9 +111,9 @@ public:
 
     virtual ~ScXMLColumnAggregateContext() override;
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class ScXMLColumnNumberContext : public ScXMLImportContext
@@ -128,9 +128,9 @@ public:
 
     virtual ~ScXMLColumnNumberContext() override;
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class ScXMLColumnRemoveNullContext : public ScXMLImportContext
@@ -144,9 +144,9 @@ public:
 
     virtual ~ScXMLColumnRemoveNullContext() override;
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class ScXMLDateTimeContext : public ScXMLImportContext
@@ -161,9 +161,9 @@ public:
 
     virtual ~ScXMLDateTimeContext() override;
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

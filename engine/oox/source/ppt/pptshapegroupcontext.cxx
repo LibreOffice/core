@@ -18,7 +18,7 @@
  */
 
 #include <memory>
-#include <com/sun/star/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
 
 #include <oox/core/xmlfilterbase.hxx>
 #include <oox/core/fragmenthandler2.hxx>
@@ -39,7 +39,7 @@
 
 using namespace oox::core;
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 namespace oox::ppt {
 

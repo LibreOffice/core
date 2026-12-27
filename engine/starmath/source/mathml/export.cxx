@@ -27,7 +27,7 @@
 #include <cpo/task/XStatusIndicator.hpp>
 #include <cpo/uno/Any.h>
 #include <com/sun/star/util/MeasureUnit.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 
 // Extra LO tools
 #include <comphelper/genericpropertyset.hxx>

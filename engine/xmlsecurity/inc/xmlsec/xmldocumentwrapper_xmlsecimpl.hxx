@@ -20,7 +20,7 @@
 #pragma once
 
 #include <cpo/xml/wrapper/XXMLDocumentWrapper.hpp>
-#include <com/sun/star/xml/csax/XCompressedDocumentHandler.hpp>
+#include <cpo/xml/csax/XCompressedDocumentHandler.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cppuhelper/implbase.hxx>
 
@@ -34,8 +34,8 @@
 class XMLDocumentWrapper_XmlSecImpl final : public cppu::WeakImplHelper
 <
     cpo::xml::wrapper::XXMLDocumentWrapper,
-    css::xml::sax::XDocumentHandler,
-    css::xml::csax::XCompressedDocumentHandler,
+    cpo::xml::sax::XDocumentHandler,
+    cpo::xml::csax::XCompressedDocumentHandler,
     css::lang::XServiceInfo
 >
 /**
@@ -81,22 +81,22 @@ private:
 private:
     void getNextSAXEvent();
 
-    /// @throws css::xml::sax::SAXException
+    /// @throws cpo::xml::sax::SAXException
     static void sendStartElement(
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xHandler,
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xHandler2,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler2,
         const xmlNodePtr pNode);
 
-    /// @throws css::xml::sax::SAXException
+    /// @throws cpo::xml::sax::SAXException
     static void sendEndElement(
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xHandler,
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xHandler2,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler2,
         const xmlNodePtr pNode);
 
-    /// @throws css::xml::sax::SAXException
+    /// @throws cpo::xml::sax::SAXException
     static void sendNode(
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xHandler,
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xHandler2,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xHandler2,
         const xmlNodePtr pNode);
 
     static OString getNodeQName(const xmlNodePtr pNode);
@@ -142,25 +142,25 @@ public:
         cpo::xml::wrapper::XXMLElementWrapper >& node ) override;
 
     virtual void generateSAXEvents(
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& handler,
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xEventKeeperHandler,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& handler,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xEventKeeperHandler,
         const cpo::uno::Reference< cpo::xml::wrapper::XXMLElementWrapper >& startNode,
         const cpo::uno::Reference< cpo::xml::wrapper::XXMLElementWrapper >& endNode ) override;
 
     virtual void getTree(
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& handler ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& handler ) override;
 
     virtual void rebuildIDLink(
         const cpo::uno::Reference< cpo::xml::wrapper::XXMLElementWrapper >& node ) override;
 
-    /* css::xml::sax::XDocumentHandler */
+    /* cpo::xml::sax::XDocumentHandler */
     virtual void startDocument(  ) override;
 
     virtual void endDocument(  ) override;
 
     virtual void startElement(
         const OUString& aName,
-        const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttribs ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttribs ) override;
 
     virtual void endElement( const OUString& aName ) override;
 
@@ -170,16 +170,16 @@ public:
 
     virtual void processingInstruction( const OUString& aTarget, const OUString& aData ) override;
 
-    virtual void setDocumentLocator( const cpo::uno::Reference< css::xml::sax::XLocator >& xLocator ) override;
+    virtual void setDocumentLocator( const cpo::uno::Reference< cpo::xml::sax::XLocator >& xLocator ) override;
 
-    /* css::xml::csax::XCompressedDocumentHandler */
+    /* cpo::xml::csax::XCompressedDocumentHandler */
     virtual void compressedStartDocument(  ) override;
 
     virtual void compressedEndDocument(  ) override;
 
     virtual void compressedStartElement(
         const OUString& aName,
-        const cpo::uno::Sequence< css::xml::csax::XMLAttribute >& aAttributes ) override;
+        const cpo::uno::Sequence< cpo::xml::csax::XMLAttribute >& aAttributes ) override;
 
     virtual void compressedEndElement( const OUString& aName ) override;
 

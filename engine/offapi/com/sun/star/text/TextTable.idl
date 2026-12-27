@@ -52,7 +52,7 @@ published service TextTable
 {
     service com::sun::star::text::TextContent;
 
-    [optional] service com::sun::star::xml::UserDefinedAttributesSupplier;
+    [optional] service cpo::xml::UserDefinedAttributesSupplier;
 
     interface com::sun::star::text::XTextTable;
 

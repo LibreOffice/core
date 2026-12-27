@@ -25,7 +25,7 @@
 #include <rtl/ref.hxx>
 #include <sal/log.hxx>
 #include <sal/types.h>
-#include <com/sun/star/xml/sax/XFastContextHandler.hpp>
+#include <cpo/xml/sax/XFastContextHandler.hpp>
 #include <com/sun/star/lang/XTypeProvider.hpp>
 #include <rtl/ustring.hxx>
 #include <xmloff/namespacemap.hxx>
@@ -41,7 +41,7 @@ typedef rtl::Reference<SvXMLImportContext> SvXMLImportContextRef;
 This class deliberately does not support XWeak, to improve performance when loading
 large documents.
 */
-class XMLOFF_DLLPUBLIC SvXMLImportContext : public css::xml::sax::XFastContextHandler,
+class XMLOFF_DLLPUBLIC SvXMLImportContext : public cpo::xml::sax::XFastContextHandler,
                                             public css::lang::XTypeProvider
 
 {
@@ -73,12 +73,12 @@ public:
      * EndElement instead if this is required. */
     virtual ~SvXMLImportContext();
 
-    // css::xml::sax::XFastContextHandler:
+    // cpo::xml::sax::XFastContextHandler:
     virtual void startFastElement (sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs) override;
 
     virtual void startUnknownElement(const OUString & Namespace, const OUString & Name,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override;
 
     /** endFastElement is called before a context will be destructed, but
      * after an elements context has been parsed. It may be used for actions
@@ -88,11 +88,11 @@ public:
     virtual void endUnknownElement(const OUString & Namespace, const OUString & Name) override;
 
     virtual cpo::uno::Reference< XFastContextHandler >  createFastChildContext(sal_Int32 Element,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& Attribs) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& Attribs) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createUnknownChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createUnknownChildContext(
         const OUString & Namespace, const OUString & Name,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override;
 
     /** This method is called for all characters that are contained in the
      * current element. The default is to ignore them. */

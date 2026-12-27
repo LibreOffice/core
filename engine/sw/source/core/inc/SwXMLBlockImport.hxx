@@ -22,7 +22,7 @@
 #include <xmloff/xmlimp.hxx>
 #include <xmloff/xmlnamespace.hxx>
 #include <xmloff/xmltoken.hxx>
-#include <com/sun/star/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
 #include <sax/fastattribs.hxx>
 
 class SwXMLTextBlocks;
@@ -34,7 +34,7 @@ private:
     // This method is called after the namespace map has been updated, but
     // before a context for the current element has been pushed.
     virtual SvXMLImportContext* CreateFastContext( sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 
 public:
     SwXMLBlockListImport(
@@ -54,7 +54,7 @@ class SwXMLTextBlockImport final : public SvXMLImport
     // This method is called after the namespace map has been updated, but
     // before a context for the current element has been pushed.
     virtual SvXMLImportContext* CreateFastContext( sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 
 public:
     bool m_bTextOnly;
@@ -70,11 +70,11 @@ public:
 
 enum SwXMLTextBlockToken : sal_Int32
 {
-    OFFICE_BODY = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_OFFICE | xmloff::token::XML_BODY,
-    OFFICE_TEXT = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_OFFICE | xmloff::token::XML_TEXT,
-    OFFICE_DOCUMENT = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_OFFICE | xmloff::token::XML_DOCUMENT,
-    OFFICE_DOCUMENT_CONTENT = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_OFFICE | xmloff::token::XML_DOCUMENT_CONTENT,
-    TEXT_P = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_TEXT | xmloff::token::XML_P
+    OFFICE_BODY = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_OFFICE | xmloff::token::XML_BODY,
+    OFFICE_TEXT = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_OFFICE | xmloff::token::XML_TEXT,
+    OFFICE_DOCUMENT = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_OFFICE | xmloff::token::XML_DOCUMENT,
+    OFFICE_DOCUMENT_CONTENT = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_OFFICE | xmloff::token::XML_DOCUMENT_CONTENT,
+    TEXT_P = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_TEXT | xmloff::token::XML_P
 };
 
 class SwXMLTextBlockTokenHandler final :
@@ -94,13 +94,13 @@ public:
 
 enum SwXMLBlockListToken : sal_Int32
 {
-    ABBREVIATED_NAME = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_ABBREVIATED_NAME,
-    BLOCK = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_BLOCK,
-    BLOCK_LIST = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_BLOCK_LIST,
-    LIST_NAME = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_LIST_NAME,
-    NAME = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_NAME,
-    PACKAGE_NAME = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_PACKAGE_NAME,
-    UNFORMATTED_TEXT = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_UNFORMATTED_TEXT
+    ABBREVIATED_NAME = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_ABBREVIATED_NAME,
+    BLOCK = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_BLOCK,
+    BLOCK_LIST = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_BLOCK_LIST,
+    LIST_NAME = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_LIST_NAME,
+    NAME = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_NAME,
+    PACKAGE_NAME = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_PACKAGE_NAME,
+    UNFORMATTED_TEXT = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_BLOCKLIST | xmloff::token::XML_UNFORMATTED_TEXT
 };
 
 class SwXMLBlockListTokenHandler final :

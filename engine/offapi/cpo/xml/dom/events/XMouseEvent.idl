@@ -49,6 +49,7 @@ interface XMouseEvent : XUIEvent {
                         [in] short buttonArg,
                         [in] XEventTarget relatedTargetArg);
 };
+
 }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

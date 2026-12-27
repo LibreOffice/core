@@ -26,7 +26,7 @@
 
 #include <com/sun/star/embed/XStorage.hpp>
 #include <cpo/security/CertificateCharacters.hpp>
-#include <com/sun/star/xml/crypto/SEInitializer.hpp>
+#include <cpo/xml/crypto/SEInitializer.hpp>
 
 #include <comphelper/storagehelper.hxx>
 #include <osl/file.hxx>
@@ -204,7 +204,7 @@ CPPUNIT_TEST_FIXTURE(KeychainSigningTest, testODFSignWithKeychain)
     aManager.read(/*bUseTempStream=*/true);
     std::vector<SignatureInformation>& rInformations = aManager.getCurrentSignatureInformations();
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), rInformations.size());
-    CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+    CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                          rInformations[0].nStatus);
 }
 
@@ -236,7 +236,7 @@ CPPUNIT_TEST_FIXTURE(KeychainSigningTest, testOOXMLSignWithKeychain)
     aManager.read(/*bUseTempStream=*/true);
     std::vector<SignatureInformation>& rInformations = aManager.getCurrentSignatureInformations();
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), rInformations.size());
-    CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+    CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                          rInformations[0].nStatus);
 }
 
@@ -271,7 +271,7 @@ CPPUNIT_TEST_FIXTURE(KeychainSigningTest, testPDFSignWithKeychain)
         return;
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), rInformations.size());
-    CPPUNIT_ASSERT_EQUAL(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
+    CPPUNIT_ASSERT_EQUAL(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED,
                          rInformations[0].nStatus);
 }
 

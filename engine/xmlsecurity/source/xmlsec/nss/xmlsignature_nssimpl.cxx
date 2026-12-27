@@ -36,7 +36,7 @@
 #include <xmlsec/xmldsig.h>
 #include <sal/log.hxx>
 
-#include <com/sun/star/xml/crypto/XXMLSignature.hpp>
+#include <cpo/xml/crypto/XXMLSignature.hpp>
 #include <memory>
 
 namespace cpo::uno { class XComponentContext; }
@@ -47,11 +47,11 @@ using namespace ::com::sun::star::lang ;
 using namespace ::cpo::uno;
 
 using ::cpo::xml::wrapper::XXMLElementWrapper ;
-using ::com::sun::star::xml::crypto::XSecurityEnvironment ;
-using ::com::sun::star::xml::crypto::XXMLSignature ;
-using ::com::sun::star::xml::crypto::XXMLSignatureTemplate ;
-using ::com::sun::star::xml::crypto::XXMLSecurityContext ;
-using ::com::sun::star::xml::crypto::XUriBinding ;
+using ::cpo::xml::crypto::XSecurityEnvironment ;
+using ::cpo::xml::crypto::XXMLSignature ;
+using ::cpo::xml::crypto::XXMLSignatureTemplate ;
+using ::cpo::xml::crypto::XXMLSecurityContext ;
+using ::cpo::xml::crypto::XUriBinding ;
 
 namespace std
 {
@@ -224,13 +224,13 @@ XMLSignature_NssImpl::generate(
     if( xmlSecDSigCtxSign( pDsigCtx.get() , pNode ) == 0 )
     {
         if (pDsigCtx->status == xmlSecDSigStatusSucceeded)
-            aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED);
+            aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED);
         else
-            aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_UNKNOWN);
+            aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_UNKNOWN);
     }
     else
     {
-        aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_UNKNOWN);
+        aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_UNKNOWN);
     }
 
     //Unregistered the stream/URI binding
@@ -326,7 +326,7 @@ XMLSignature_NssImpl::validate(
             if (!pDsigCtx->signKey)
             {
                 SAL_WARN("xmlsecurity.xmlsec", "cannot create key from the expected certificate");
-                aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_UNKNOWN);
+                aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_UNKNOWN);
                 continue;
             }
         }
@@ -358,7 +358,7 @@ XMLSignature_NssImpl::validate(
 
         if (rs == 0 && pDsigCtx->status == xmlSecDSigStatusSucceeded && nReferenceCount == nReferenceGood)
         {
-            aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED);
+            aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED);
             if (pInternal)
             {
                 pInternal->SetVerifiedCertificate(GetKeyCertificate(pDsigCtx->signKey, xSigningCertificate));
@@ -367,7 +367,7 @@ XMLSignature_NssImpl::validate(
         }
         else
         {
-            aTemplate->setStatus(css::xml::crypto::SecurityOperationStatus_UNKNOWN);
+            aTemplate->setStatus(cpo::xml::crypto::SecurityOperationStatus_UNKNOWN);
         }
     }
 
@@ -384,7 +384,7 @@ XMLSignature_NssImpl::validate(
 /* XServiceInfo */
 OUString XMLSignature_NssImpl::getImplementationName()
 {
-    return u"com.sun.star.xml.crypto.XMLSignature"_ustr;
+    return u"cpo.xml.crypto.XMLSignature"_ustr;
 }
 
 /* XServiceInfo */
@@ -402,7 +402,7 @@ bool XMLSignature_NssImpl::supportsService(const OUString& rServiceName)
 /* XServiceInfo */
 Sequence<OUString> XMLSignature_NssImpl::getSupportedServiceNames()
 {
-    return { u"com.sun.star.xml.crypto.XMLSignature"_ustr };
+    return { u"cpo.xml.crypto.XMLSignature"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

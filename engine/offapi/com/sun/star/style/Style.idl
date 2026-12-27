@@ -28,9 +28,9 @@ published service Style
 {
     /** contains user defined attributes.
 
-        @see    com::sun::star::xml::UserDefinedAttributesSupplier
+        @see    cpo::xml::UserDefinedAttributesSupplier
      */
-    [optional] service com::sun::star::xml::UserDefinedAttributesSupplier;
+    [optional] service cpo::xml::UserDefinedAttributesSupplier;
 
 
     interface com::sun::star::style::XStyle;

@@ -26,7 +26,7 @@
 #include <cpo/uno/Reference.hxx>
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/xml/crypto/XXMLSignatureTemplate.hpp>
+#include <cpo/xml/crypto/XXMLSignatureTemplate.hpp>
 
 #include <SignatureTemplateInternal.hxx>
 
@@ -37,15 +37,15 @@ namespace cpo::security { class XCertificate; }
 namespace cpo::xml::wrapper { class XXMLElementWrapper; }
 
 class XMLSignatureTemplateImpl final : public ::cppu::WeakImplHelper<
-    css::xml::crypto::XXMLSignatureTemplate ,
+    cpo::xml::crypto::XXMLSignatureTemplate ,
     css::lang::XServiceInfo >
     , public xmlsecurity::ISignatureTemplateInternal
 {
     private:
         cpo::uno::Reference< cpo::xml::wrapper::XXMLElementWrapper > m_xTemplate ;
         std::vector< cpo::uno::Reference< cpo::xml::wrapper::XXMLElementWrapper > > targets;
-        cpo::uno::Reference< css::xml::crypto::XUriBinding > m_xUriBinding;
-        css::xml::crypto::SecurityOperationStatus m_nStatus;
+        cpo::uno::Reference< cpo::xml::crypto::XUriBinding > m_xUriBinding;
+        cpo::xml::crypto::SecurityOperationStatus m_nStatus;
         cpo::uno::Reference<cpo::security::XCertificate> m_xSigningCertificate;
         cpo::uno::Reference<cpo::security::XCertificate> m_xVerifiedCertificate;
 
@@ -82,13 +82,13 @@ class XMLSignatureTemplateImpl final : public ::cppu::WeakImplHelper<
         ) override;
 
         virtual void setBinding(
-            const cpo::uno::Reference< css::xml::crypto::XUriBinding >& aUriBinding ) override;
-        virtual cpo::uno::Reference< css::xml::crypto::XUriBinding >
+            const cpo::uno::Reference< cpo::xml::crypto::XUriBinding >& aUriBinding ) override;
+        virtual cpo::uno::Reference< cpo::xml::crypto::XUriBinding >
             getBinding(  ) override;
 
         virtual void setStatus(
-            css::xml::crypto::SecurityOperationStatus status ) override;
-        virtual css::xml::crypto::SecurityOperationStatus
+            cpo::xml::crypto::SecurityOperationStatus status ) override;
+        virtual cpo::xml::crypto::SecurityOperationStatus
             getStatus(  ) override;
 
         //Methods from XServiceInfo

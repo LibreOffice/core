@@ -21,9 +21,9 @@
 
 #include <cpo/security/XSanExtension.hpp>
 #include <cpo/security/ExtAltNameType.hpp>
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
-#include <com/sun/star/xml/crypto/SEInitializer.hpp>
-#include <com/sun/star/xml/crypto/XXMLSecurityContext.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/SEInitializer.hpp>
+#include <cpo/xml/crypto/XXMLSecurityContext.hpp>
 #include <cpo/security/XCertificate.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>

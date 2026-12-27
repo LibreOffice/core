@@ -37,7 +37,7 @@
 #include <com/sun/star/sheet/XDataPilotDataLayoutFieldSupplier.hpp>
 #include <com/sun/star/sheet/XDataPilotTablesSupplier.hpp>
 #include <com/sun/star/sheet/XSheetOperation.hpp>
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
 
 #include <comphelper/sequence.hxx>
 #include <o3tl/safeint.hxx>

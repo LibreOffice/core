@@ -58,9 +58,9 @@ namespace text {
 namespace frame { class XModel; }
 namespace container { class XNameContainer; class XIndexReplace; }
 namespace beans { class XPropertySet; }
-namespace xml::sax { class XFastAttributeList; }
 namespace util { struct DateTime; }
 }
+namespace cpo::xml::sax { class XFastAttributeList; }
 
 namespace rtl { template <class reference_type> class Reference; }
 
@@ -107,7 +107,7 @@ protected:
     virtual SvXMLImportContext *CreateTableChildContext(
                 SvXMLImport& rImport,
                 sal_Int32 nElement,
-                const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList );
+                const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList );
 
     // access, lazy initialization and destruction of backpatchers
     // Code is implemented in XMLPropertyBackpatcher.cxx
@@ -137,7 +137,7 @@ public:
     SvXMLImportContext *CreateTextChildContext(
             SvXMLImport& rImport,
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList,
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList,
             XMLTextType eType = XMLTextType::Shape );
 
     cpo::uno::Reference< css::text::XText > & GetText();

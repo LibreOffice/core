@@ -25,7 +25,7 @@
 #include <xmloff/xmlnamespace.hxx>
 
 using namespace css;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace css::drawing;

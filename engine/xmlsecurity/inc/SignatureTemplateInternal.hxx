@@ -19,7 +19,7 @@
 
 namespace xmlsecurity
 {
-/// Extension of css::xml::crypto::XXMLSignatureTemplate to transport data to lower-level library
+/// Extension of cpo::xml::crypto::XXMLSignatureTemplate to transport data to lower-level library
 class SAL_NO_VTABLE SAL_DLLPUBLIC_RTTI SAL_LOPLUGIN_ANNOTATE("crosscast")
 ISignatureTemplateInternal
 {

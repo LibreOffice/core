@@ -10,7 +10,7 @@
 #pragma once
 
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -26,7 +26,7 @@ class XMLSignatureHelper;
 /// Parses an OOXML digital signature.
 class OOXMLSecParser: public cppu::WeakImplHelper
     <
-    css::xml::sax::XDocumentHandler,
+    cpo::xml::sax::XDocumentHandler,
     css::lang::XInitialization
     >
 {
@@ -76,11 +76,11 @@ private:
     std::optional<SvXMLNamespaceMap> m_pNamespaceMap;
 
     XSecController* m_pXSecController;
-    cpo::uno::Reference<css::xml::sax::XDocumentHandler> m_xNextHandler;
+    cpo::uno::Reference<cpo::xml::sax::XDocumentHandler> m_xNextHandler;
 
     XMLSignatureHelper& m_rXMLSignatureHelper;
 
-    OUString HandleIdAttr(cpo::uno::Reference<css::xml::sax::XAttributeList> const& xAttrs);
+    OUString HandleIdAttr(cpo::uno::Reference<cpo::xml::sax::XAttributeList> const& xAttrs);
 
 public:
     explicit OOXMLSecParser(XMLSignatureHelper& rXMLSignatureHelper, XSecController* pXSecController);
@@ -91,7 +91,7 @@ public:
 
     virtual void endDocument() override;
 
-    virtual void startElement(const OUString& aName, const cpo::uno::Reference<css::xml::sax::XAttributeList>& xAttribs) override;
+    virtual void startElement(const OUString& aName, const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& xAttribs) override;
 
     virtual void endElement(const OUString& aName) override;
 
@@ -101,7 +101,7 @@ public:
 
     virtual void processingInstruction(const OUString& aTarget, const OUString& aData) override;
 
-    virtual void setDocumentLocator(const cpo::uno::Reference<css::xml::sax::XLocator>& xLocator) override;
+    virtual void setDocumentLocator(const cpo::uno::Reference<cpo::xml::sax::XLocator>& xLocator) override;
 
     // XInitialization
     virtual void initialize(const cpo::uno::Sequence<cpo::uno::Any>& rArguments) override;

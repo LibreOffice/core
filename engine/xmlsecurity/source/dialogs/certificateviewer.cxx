@@ -27,7 +27,7 @@
 #include <cpo/security/XCertificate.hpp>
 
 #include <cpo/security/CertificateCharacters.hpp>
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
 #include <cpo/security/CertificateValidity.hpp>
 
 #include <unotools/localedatawrapper.hxx>
@@ -48,7 +48,7 @@ using namespace ::cpo::uno;
 using namespace ::cpo::uno;
 
 CertificateViewer::CertificateViewer(weld::Window* _pParent,
-        const cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment >& _rxSecurityEnvironment,
+        const cpo::uno::Reference< cpo::xml::crypto::XSecurityEnvironment >& _rxSecurityEnvironment,
         const cpo::uno::Reference< cpo::security::XCertificate >& _rXCert, bool bCheckForPrivateKey,
         CertificateChooser* pParentChooser)
     : GenericDialogController(_pParent, u"xmlsec/ui/viewcertdialog.ui"_ustr, u"ViewCertDialog"_ustr)

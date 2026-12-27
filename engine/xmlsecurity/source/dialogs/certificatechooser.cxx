@@ -20,8 +20,8 @@
 #include <certificatechooser.hxx>
 #include <certificateviewer.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
-#include <com/sun/star/xml/crypto/XXMLSecurityContext.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XXMLSecurityContext.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/sequence.hxx>
 #include <comphelper/xmlsechelper.hxx>
@@ -32,7 +32,7 @@
 
 #include <cpo/security/NoPasswordException.hpp>
 #include <cpo/security/CertificateCharacters.hpp>
-#include <com/sun/star/xml/crypto/NSSInitializer.hpp>  // tdf#161909 - maybe not needed
+#include <cpo/xml/crypto/NSSInitializer.hpp>  // tdf#161909 - maybe not needed
 
 #include <unotools/datetime.hxx>
 #include <unotools/charclass.hxx>
@@ -46,7 +46,7 @@ using namespace ::cpo;
 
 CertificateChooser::CertificateChooser(weld::Window* _pParent,
                                        SfxViewShell* pViewShell,
-                                       std::vector< cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext > > && rxSecurityContexts,
+                                       std::vector< cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext > > && rxSecurityContexts,
                                        CertificateChooserUserAction eAction)
     : GenericDialogController(_pParent, u"xmlsec/ui/selectcertificatedialog.ui"_ustr, u"SelectCertificateDialog"_ustr)
     , meAction(eAction)
@@ -216,7 +216,7 @@ void CertificateChooser::ImplInitialize(bool mbSearch)
 
         uno::Reference<lang::XServiceInfo> secContextServiceInfo(secContext, uno::UNO_QUERY);
         OUString secContextType = secContextServiceInfo->getImplementationName();
-        if (secContextType == "com.sun.star.xml.crypto.XMLSecurityContext") has_x509 = true;
+        if (secContextType == "cpo.xml.crypto.XMLSecurityContext") has_x509 = true;
 
         try
         {

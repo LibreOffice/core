@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
@@ -19,7 +19,7 @@ namespace writerperfect::exp
 class XMLImport;
 
 /// Base class for a handler of a single XML element during ODF -> librevenge conversion.
-class XMLImportContext : public cppu::WeakImplHelper<css::xml::sax::XDocumentHandler>
+class XMLImportContext : public cppu::WeakImplHelper<cpo::xml::sax::XDocumentHandler>
 {
 public:
     XMLImportContext(XMLImport& rImport);
@@ -27,20 +27,20 @@ public:
 
     virtual rtl::Reference<XMLImportContext>
     CreateChildContext(const OUString& rName,
-                       const cpo::uno::Reference<css::xml::sax::XAttributeList>& xAttribs);
+                       const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& xAttribs);
 
     // XDocumentHandler
     void startDocument() override;
     void endDocument() override;
     void
     startElement(const OUString& rName,
-                 const cpo::uno::Reference<css::xml::sax::XAttributeList>& xAttribs) override;
+                 const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& xAttribs) override;
     void endElement(const OUString& rName) override;
     void characters(const OUString& rChars) override;
     void ignorableWhitespace(const OUString& rWhitespaces) override;
     void processingInstruction(const OUString& rTarget, const OUString& rData) override;
     void
-    setDocumentLocator(const cpo::uno::Reference<css::xml::sax::XLocator>& xLocator) override;
+    setDocumentLocator(const cpo::uno::Reference<cpo::xml::sax::XLocator>& xLocator) override;
 
 private:
     XMLImport& mrImport;

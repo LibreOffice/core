@@ -22,10 +22,10 @@ Function doUnitTest() As String
         XmlByte(Index) = Asc(Mid(Xml, Index, 1))
     Next
     Dim source As Object
-    source = CreateUnoStruct("com.sun.star.xml.sax.InputSource")
+    source = CreateUnoStruct("cpo.xml.sax.InputSource")
     source.aInputStream = com.sun.star.io.SequenceInputStream.createStreamFromSequence(XmlByte)
     Dim parser As Object
-    parser = CreateUnoService("com.sun.star.xml.sax.FastParser")
+    parser = CreateUnoService("cpo.xml.sax.FastParser")
     ' Parse crashed before the fix
     parser.ParseStream(source)
 

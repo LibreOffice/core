@@ -24,7 +24,7 @@
 #include <map>
 #include <unordered_map>
 
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
 #include <com/sun/star/drawing/XDrawPage.hpp>
 #include <com/sun/star/form/XFormsSupplier.hpp>
 #include <rtl/ref.hxx>
@@ -147,7 +147,7 @@ namespace xmloff
         */
         SvXMLImportContext* createContext(
             sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxAttribs);
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxAttribs);
 
         /** get the control with the given id
         */

@@ -60,7 +60,7 @@ SchXMLRegressionCurveObjectContext::~SchXMLRegressionCurveObjectContext()
 }
 
 void SchXMLRegressionCurveObjectContext::startFastElement (sal_Int32 /*nElement*/,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList)
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList)
 {
     OUString sAutoStyleName;
     for( auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList) )
@@ -75,9 +75,9 @@ void SchXMLRegressionCurveObjectContext::startFastElement (sal_Int32 /*nElement*
     mrRegressionStyleVector.push_back( aStyle );
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SchXMLRegressionCurveObjectContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SchXMLRegressionCurveObjectContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
 {
     if( nElement == XML_ELEMENT(CHART, XML_EQUATION) )
     {
@@ -104,7 +104,7 @@ SchXMLEquationContext::~SchXMLEquationContext()
 {}
 
 void SchXMLEquationContext::startFastElement (sal_Int32 /*nElement*/,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList)
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList)
 {
     // parse attributes
     SchXMLImport& rImport = static_cast< SchXMLImport& >(GetImport());

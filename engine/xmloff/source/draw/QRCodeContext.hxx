@@ -19,7 +19,7 @@ class QRCodeContext : public SvXMLImportContext
 {
 public:
     QRCodeContext(SvXMLImport& rImport, sal_Int32 nElement,
-                  const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList,
+                  const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList,
                   const cpo::uno::Reference<css::drawing::XShape>& rxShape);
 };
 

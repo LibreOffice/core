@@ -37,10 +37,10 @@
 #include <cpo/xml/dom/XDOMImplementation.hpp>
 #include <cpo/xml/dom/events/XDocumentEvent.hpp>
 #include <cpo/xml/dom/events/XEvent.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/XFastDocumentHandler.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/XFastSAXSerializable.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XFastDocumentHandler.hpp>
 #include <com/sun/star/io/XActiveDataSource.hpp>
 #include <com/sun/star/io/XActiveDataControl.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
@@ -60,7 +60,7 @@ namespace DOM
     typedef ::cppu::ImplInheritanceHelper<
             CNode, cpo::xml::dom::XDocument, cpo::xml::dom::events::XDocumentEvent,
             css::io::XActiveDataControl, css::io::XActiveDataSource,
-            css::xml::sax::XSAXSerializable, css::xml::sax::XFastSAXSerializable>
+            cpo::xml::sax::XSAXSerializable, cpo::xml::sax::XFastSAXSerializable>
         CDocument_Base;
 
     class CDocument
@@ -110,7 +110,7 @@ namespace DOM
 
         virtual CDocument & GetOwnerDocument() override;
 
-        virtual void saxify(const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& i_xHandler) override;
+        virtual void saxify(const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& i_xHandler) override;
 
         virtual void fastSaxify( Context& rContext ) override;
 
@@ -322,14 +322,14 @@ namespace DOM
             return CNode::setPrefix(prefix);
         }
 
-        // css::xml::sax::XSAXSerializable
+        // cpo::xml::sax::XSAXSerializable
         virtual void serialize(
-            const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& i_xHandler,
+            const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& i_xHandler,
             const cpo::uno::Sequence< css::beans::StringPair >& i_rNamespaces) override;
 
-        // css::xml::sax::XFastSAXSerializable
-        virtual void fastSerialize( const cpo::uno::Reference< css::xml::sax::XFastDocumentHandler >& handler,
-                                             const cpo::uno::Reference< css::xml::sax::XFastTokenHandler >& tokenHandler,
+        // cpo::xml::sax::XFastSAXSerializable
+        virtual void fastSerialize( const cpo::uno::Reference< cpo::xml::sax::XFastDocumentHandler >& handler,
+                                             const cpo::uno::Reference< cpo::xml::sax::XFastTokenHandler >& tokenHandler,
                                              const cpo::uno::Sequence< css::beans::StringPair >& i_rNamespaces,
                                              const cpo::uno::Sequence< css::beans::Pair< OUString, sal_Int32 > >& namespaces ) override;
     };

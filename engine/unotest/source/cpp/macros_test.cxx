@@ -18,7 +18,7 @@
 #include <cpo/security/CertificateValidity.hpp>
 #include <cpo/security/XCertificate.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
 
 #include <basic/basrdll.hxx>
 #include <cppunit/TestAssert.h>
@@ -212,9 +212,9 @@ struct Valid
 {
     DateTime now;
     OUString subjectName;
-    const cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment>& env;
+    const cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment>& env;
     Valid(const cpo::uno::Sequence<css::beans::PropertyValue>& rFilterData,
-          const cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment>& rEnv)
+          const cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment>& rEnv)
         : now(DateTime::SYSTEM)
         , env(rEnv)
     {
@@ -238,7 +238,7 @@ struct Valid
 }
 
 bool MacrosTest::IsValid(const cpo::uno::Reference<cpo::security::XCertificate>& cert,
-                         const cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment>& env)
+                         const cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment>& env)
 {
     const Valid test({}, env);
     return test(cert);
@@ -246,7 +246,7 @@ bool MacrosTest::IsValid(const cpo::uno::Reference<cpo::security::XCertificate>&
 
 cpo::uno::Reference<cpo::security::XCertificate> MacrosTest::GetValidCertificate(
     const cpo::uno::Sequence<cpo::uno::Reference<cpo::security::XCertificate>>& certs,
-    const cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment>& env,
+    const cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment>& env,
     const cpo::uno::Sequence<css::beans::PropertyValue>& rFilterData)
 {
     if (auto it = std::find_if(certs.begin(), certs.end(), Valid(rFilterData, env));

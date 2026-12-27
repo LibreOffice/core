@@ -25,6 +25,7 @@ enum PhaseType
     AT_TARGET,
     BUBBLING_PHASE
 };
+
 }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

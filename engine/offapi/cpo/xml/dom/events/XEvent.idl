@@ -45,6 +45,7 @@ interface XEvent : cpo::uno::XInterface
                    [in] boolean canBubbleArg,
                    [in] boolean cancelableArg);
 };
+
 }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

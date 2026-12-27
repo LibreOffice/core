@@ -27,8 +27,8 @@
 #include <xmloff/xmlprmap.hxx>
 
 
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star;
 
 PagePropertySetContext::PagePropertySetContext(
                  SvXMLImport& rImport, sal_Int32 nElement,
@@ -48,9 +48,9 @@ PagePropertySetContext::~PagePropertySetContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > PagePropertySetContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > PagePropertySetContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
     ::std::vector< XMLPropertyState > &rProperties,
     const XMLPropertyState& rProp )
 {

@@ -25,7 +25,7 @@
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/drawing/XShapes.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
+#include <cpo/xml/sax/XFastSAXSerializable.hpp>
 #include <cpo/xml/dom/XDocumentBuilder.hpp>
 #include <cpo/xml/dom/DocumentBuilder.hpp>
 #include <sal/log.hxx>
@@ -54,8 +54,8 @@
 #include <oox/export/drawingml.hxx>
 #include <oox/export/shapes.hxx>
 
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <oox/core/fastparser.hxx>
 #include <unotools/streamwrap.hxx>
 #include <tools/stream.hxx>
@@ -401,7 +401,7 @@ SmartArtDiagram::SmartArtDiagram(std::u16string_view rLayout, std::u16string_vie
         uno::Reference<cpo::xml::dom::XDocument> xDom(convertAndSet(rData, svx::diagram::DomMapFlag::OOXLayout, false));
 
         // import DomTree to mpLayout
-        uno::Reference<css::xml::sax::XFastSAXSerializable> xSerializer(xDom, uno::UNO_QUERY_THROW);
+        uno::Reference<cpo::xml::sax::XFastSAXSerializable> xSerializer(xDom, uno::UNO_QUERY_THROW);
         rtl::Reference< core::FragmentHandler > xRefLayout(new DiagramDataFragmentHandler(*xPPTImport, u"internal"_ustr, mpData));
         xPPTImport->importFragment(xRefLayout, xSerializer);
     }
@@ -412,7 +412,7 @@ SmartArtDiagram::SmartArtDiagram(std::u16string_view rLayout, std::u16string_vie
         uno::Reference<cpo::xml::dom::XDocument> xDom(convertAndSet(rLayout, svx::diagram::DomMapFlag::OOXLayout, true));
 
         // import DomTree to mpLayout
-        uno::Reference<css::xml::sax::XFastSAXSerializable> xSerializer(xDom, uno::UNO_QUERY_THROW);
+        uno::Reference<cpo::xml::sax::XFastSAXSerializable> xSerializer(xDom, uno::UNO_QUERY_THROW);
         rtl::Reference< core::FragmentHandler > xRefLayout(new DiagramLayoutFragmentHandler(*this, *xPPTImport, u"internal"_ustr, mpLayout));
         xPPTImport->importFragment(xRefLayout, xSerializer);
     }
@@ -423,7 +423,7 @@ SmartArtDiagram::SmartArtDiagram(std::u16string_view rLayout, std::u16string_vie
         uno::Reference<cpo::xml::dom::XDocument> xDom(convertAndSet(rQuickstyle, svx::diagram::DomMapFlag::OOXStyle, true));
 
         // import DomTree to maStyles
-        uno::Reference<css::xml::sax::XFastSAXSerializable> xSerializer(xDom, uno::UNO_QUERY_THROW);
+        uno::Reference<cpo::xml::sax::XFastSAXSerializable> xSerializer(xDom, uno::UNO_QUERY_THROW);
         rtl::Reference< core::FragmentHandler > xRefLayout(new DiagramQStylesFragmentHandler(*xPPTImport, u"internal"_ustr, maStyles));
         xPPTImport->importFragment(xRefLayout, xSerializer);
     }
@@ -434,7 +434,7 @@ SmartArtDiagram::SmartArtDiagram(std::u16string_view rLayout, std::u16string_vie
         uno::Reference<cpo::xml::dom::XDocument> xDom(convertAndSet(rColors, svx::diagram::DomMapFlag::OOXColor, true));
 
         // import DomTree to maColors
-        uno::Reference<css::xml::sax::XFastSAXSerializable> xSerializer(xDom, uno::UNO_QUERY_THROW);
+        uno::Reference<cpo::xml::sax::XFastSAXSerializable> xSerializer(xDom, uno::UNO_QUERY_THROW);
         rtl::Reference< core::FragmentHandler > xRefLayout(new ColorFragmentHandler(*xPPTImport, u"internal"_ustr, maColors));
         xPPTImport->importFragment(xRefLayout, xSerializer);
     }
@@ -690,7 +690,7 @@ static void importFragment( core::XmlFilterBase& rFilter,
 {
     pDiagram->setOOXDomValue(aDomMapFlag, cpo::uno::Any(rXDom));
 
-    uno::Reference<css::xml::sax::XFastSAXSerializable> xSerializer(
+    uno::Reference<cpo::xml::sax::XFastSAXSerializable> xSerializer(
         rXDom, uno::UNO_QUERY_THROW);
 
     // now serialize DOM tree into internal data structures

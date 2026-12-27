@@ -53,7 +53,7 @@ public:
 
     void                setFragmentHandler( const ::rtl::Reference< FragmentHandler >& rxHandler );
 
-    /// @throws css::xml::sax::SAXException
+    /// @throws cpo::xml::sax::SAXException
     /// @throws css::io::IOException
     /// @throws cpo::uno::RuntimeException
     void                parseStream( const RecordInputSource& rInputSource );

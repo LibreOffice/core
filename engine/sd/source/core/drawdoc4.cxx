@@ -25,7 +25,7 @@
 #include <com/sun/star/form/XReset.hpp>
 #include <com/sun/star/document/XImporter.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/xml/sax/XFastParser.hpp>
+#include <cpo/xml/sax/XFastParser.hpp>
 #include <i18nlangtag/languagetag.hxx>
 #include <i18nlangtag/mslangid.hxx>
 #include <sfx2/dispatch.hxx>
@@ -678,10 +678,10 @@ void SdDrawDocument::CreateDefaultCellStyles()
     rtl::Bootstrap::expandMacros(aURL);
     SvFileStream aFile(aURL, StreamMode::READ);
 
-    css::xml::sax::InputSource aParserInput;
+    cpo::xml::sax::InputSource aParserInput;
     aParserInput.sPublicId = aURL;
     aParserInput.aInputStream.set(new utl::OInputStreamWrapper(aFile));
-    Reference<css::xml::sax::XFastParser> xFastParser(xImporter, UNO_QUERY);
+    Reference<cpo::xml::sax::XFastParser> xFastParser(xImporter, UNO_QUERY);
     if (xFastParser)
         xFastParser->parseStream(aParserInput);
 

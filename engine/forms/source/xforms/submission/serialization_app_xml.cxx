@@ -25,8 +25,8 @@
 #include <cpo/xml/dom/XNode.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
 #include <cpo/xml/dom/NodeType.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <com/sun/star/beans/StringPair.hpp>
 #include <cpo/xml/dom/XDocumentBuilder.hpp>
 
@@ -42,13 +42,13 @@ using ::cpo::uno::UNO_SET_THROW;
 using ::cpo::xml::dom::DocumentBuilder;
 using ::cpo::xml::dom::XNode;
 using ::cpo::xml::dom::XDocument;
-using ::com::sun::star::xml::sax::XSAXSerializable;
+using ::cpo::xml::sax::XSAXSerializable;
 using ::com::sun::star::beans::StringPair;
 using ::cpo::xml::dom::NodeType_DOCUMENT_NODE;
 using ::cpo::xml::dom::NodeType_ELEMENT_NODE;
 using ::cpo::xml::dom::XDocumentBuilder;
-using ::com::sun::star::xml::sax::Writer;
-using ::com::sun::star::xml::sax::XDocumentHandler;
+using ::cpo::xml::sax::Writer;
+using ::cpo::xml::sax::XDocumentHandler;
 
 CSerializationAppXML::CSerializationAppXML()
     : m_xBuffer(css::io::Pipe::create(comphelper::getProcessComponentContext()))
@@ -97,7 +97,7 @@ CSerializationAppXML::serialize_node(const Reference< XNode >& rNode)
             "CSerializationAppXML::serialize_node: no serialization access to the node/document!" );
 
         // create a SAXWriter to take the serialization events, and connect it to our pipe
-        Reference< css::xml::sax::XWriter > const xSaxWriter = Writer::create( comphelper::getProcessComponentContext() );
+        Reference< cpo::xml::sax::XWriter > const xSaxWriter = Writer::create( comphelper::getProcessComponentContext() );
         xSaxWriter->setOutputStream( Reference< css::io::XOutputStream >( m_xBuffer, UNO_QUERY_THROW) );
 
         // do the serialization

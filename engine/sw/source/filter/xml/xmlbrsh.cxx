@@ -74,9 +74,9 @@ void SwXMLBrushItemImportContext::ProcessAttrs(
 
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SwXMLBrushItemImportContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SwXMLBrushItemImportContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     if ((nElement & TOKEN_MASK) == xmloff::token::XML_BINARY_DATA)
     {

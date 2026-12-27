@@ -113,8 +113,8 @@
 #include <com/sun/star/text/XTextFrame.hpp>
 #include <com/sun/star/style/CaseMap.hpp>
 #include <cpo/xml/dom/XNodeList.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
 #include <com/sun/star/container/XNamed.hpp>
 #include <com/sun/star/drawing/XDrawPages.hpp>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
@@ -10949,9 +10949,9 @@ void DrawingML::WriteDiagram(const cpo::uno::Reference<css::drawing::XShape>& rX
     mpFS->endElementNS(XML_a, XML_graphicData);
     mpFS->endElementNS(XML_a, XML_graphic);
 
-    uno::Reference<css::xml::sax::XSAXSerializable> serializer;
-    uno::Reference<css::xml::sax::XWriter> writer
-        = css::xml::sax::Writer::create(comphelper::getProcessComponentContext());
+    uno::Reference<cpo::xml::sax::XSAXSerializable> serializer;
+    uno::Reference<cpo::xml::sax::XWriter> writer
+        = cpo::xml::sax::Writer::create(comphelper::getProcessComponentContext());
 
     if (dataDom)
     {
@@ -10988,7 +10988,7 @@ void DrawingML::WriteDiagram(const cpo::uno::Reference<css::drawing::XShape>& rX
             sDir + "/" + dataFileName,
             u"application/vnd.openxmlformats-officedocument.drawingml.diagramData+xml"_ustr);
         writer->setOutputStream(xDataOutputStream);
-        serializer->serialize(uno::Reference<css::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
+        serializer->serialize(uno::Reference<cpo::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
                             cpo::uno::Sequence<beans::StringPair>());
 
         // get originally imported OOXDataImageRels
@@ -11011,7 +11011,7 @@ void DrawingML::WriteDiagram(const cpo::uno::Reference<css::drawing::XShape>& rX
     writer->setOutputStream(mpFB->openFragmentStream(
         sDir + "/" + layoutFileName,
         u"application/vnd.openxmlformats-officedocument.drawingml.diagramLayout+xml"_ustr));
-    serializer->serialize(uno::Reference<css::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
+    serializer->serialize(uno::Reference<cpo::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
                           cpo::uno::Sequence<beans::StringPair>());
 
     // write style file
@@ -11019,7 +11019,7 @@ void DrawingML::WriteDiagram(const cpo::uno::Reference<css::drawing::XShape>& rX
     writer->setOutputStream(mpFB->openFragmentStream(
         sDir + "/" + styleFileName,
         u"application/vnd.openxmlformats-officedocument.drawingml.diagramStyle+xml"_ustr));
-    serializer->serialize(uno::Reference<css::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
+    serializer->serialize(uno::Reference<cpo::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
                           cpo::uno::Sequence<beans::StringPair>());
 
     // write color file
@@ -11027,7 +11027,7 @@ void DrawingML::WriteDiagram(const cpo::uno::Reference<css::drawing::XShape>& rX
     writer->setOutputStream(mpFB->openFragmentStream(
         sDir + "/" + colorFileName,
         u"application/vnd.openxmlformats-officedocument.drawingml.diagramColors+xml"_ustr));
-    serializer->serialize(uno::Reference<css::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
+    serializer->serialize(uno::Reference<cpo::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
                           cpo::uno::Sequence<beans::StringPair>());
 
     if (drawingDom.is())
@@ -11038,7 +11038,7 @@ void DrawingML::WriteDiagram(const cpo::uno::Reference<css::drawing::XShape>& rX
             sDir + "/" + drawingFileName, u"application/vnd.ms-office.drawingml.diagramDrawing+xml"_ustr);
         writer->setOutputStream(xDrawingOutputStream);
         serializer->serialize(
-            uno::Reference<css::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
+            uno::Reference<cpo::xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
             cpo::uno::Sequence<beans::StringPair>());
 
         // get originally imported OOXDrawingImageRels
@@ -11062,8 +11062,8 @@ void DrawingML::writeDiagramImageRels(const cpo::uno::Sequence<cpo::uno::Sequenc
 {
     // add image relationships of OOXData, SmartArtDiagram
     OUString sType(oox::getRelationship(Relationship::IMAGE));
-    uno::Reference<css::xml::sax::XWriter> xWriter
-        = css::xml::sax::Writer::create(comphelper::getProcessComponentContext());
+    uno::Reference<cpo::xml::sax::XWriter> xWriter
+        = cpo::xml::sax::Writer::create(comphelper::getProcessComponentContext());
     xWriter->setOutputStream(xOutStream);
 
     // retrieve the relationships from Sequence
@@ -11101,8 +11101,8 @@ void DrawingML::writeDiagramImageRels(const cpo::uno::Sequence<cpo::uno::Sequenc
 void DrawingML::writeDiagramHlinkRels(const cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>>& xRelSeq,
                                       const uno::Reference<io::XOutputStream>& xOutStream)
 {
-    uno::Reference<css::xml::sax::XWriter> xWriter
-        = css::xml::sax::Writer::create(comphelper::getProcessComponentContext());
+    uno::Reference<cpo::xml::sax::XWriter> xWriter
+        = cpo::xml::sax::Writer::create(comphelper::getProcessComponentContext());
     xWriter->setOutputStream(xOutStream);
 
     // retrieve the relationships from Sequence

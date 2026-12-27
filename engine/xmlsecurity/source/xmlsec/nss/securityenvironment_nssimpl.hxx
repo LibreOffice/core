@@ -27,8 +27,8 @@
 #include <cpo/uno/Reference.hxx>
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
-#include <com/sun/star/xml/crypto/XCertificateCreator.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XCertificateCreator.hpp>
 
 #include <mutex>
 
@@ -43,8 +43,8 @@
 class X509Certificate_NssImpl;
 
 class SecurityEnvironment_NssImpl : public ::cppu::WeakImplHelper<
-    css::xml::crypto::XSecurityEnvironment,
-    css::xml::crypto::XCertificateCreator,
+    cpo::xml::crypto::XSecurityEnvironment,
+    cpo::xml::crypto::XCertificateCreator,
     css::lang::XServiceInfo >
 {
 private:

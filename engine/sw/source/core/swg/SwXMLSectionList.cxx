@@ -36,9 +36,9 @@ private:
 public:
     SvXMLSectionListContext(SwXMLSectionList& rImport);
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 };
 
 class SwXMLParentContext : public SvXMLImportContext
@@ -53,7 +53,7 @@ public:
     }
 
     virtual cpo::uno::Reference<XFastContextHandler> createFastChildContext(
-        sal_Int32 Element, const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & /*xAttrList*/ ) override
+        sal_Int32 Element, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & /*xAttrList*/ ) override
     {
         if (Element == XML_ELEMENT(OFFICE, XML_BODY) ||
             Element == XML_ELEMENT(OFFICE_OOO, XML_BODY))
@@ -94,7 +94,7 @@ SwXMLSectionList::~SwXMLSectionList()
 
 SvXMLImportContext * SwXMLSectionList::CreateFastContext(
         sal_Int32 /*Element*/,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & /*xAttrList*/ )
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & /*xAttrList*/ )
 {
     return new SwXMLParentContext(*this);
 }
@@ -104,9 +104,9 @@ SvXMLSectionListContext::SvXMLSectionListContext( SwXMLSectionList& rImport )
 {
 }
 
-cpo::uno::Reference<css::xml::sax::XFastContextHandler> SvXMLSectionListContext::createFastChildContext(
+cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> SvXMLSectionListContext::createFastChildContext(
         sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList )
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList )
 {
     SvXMLImportContext *pContext = nullptr;
 

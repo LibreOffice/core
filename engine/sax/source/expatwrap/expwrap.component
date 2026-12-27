@@ -21,18 +21,18 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.extensions.xml.sax.ParserExpat"
       constructor="com_sun_star_comp_extensions_xml_sax_ParserExpat_get_implementation">
-    <service name="com.sun.star.xml.sax.Parser"/>
+    <service name="cpo.xml.sax.Parser"/>
   </implementation>
   <implementation name="com.sun.star.extensions.xml.sax.Writer"
       constructor="com_sun_star_extensions_xml_sax_Writer_get_implementation">
-    <service name="com.sun.star.xml.sax.Writer"/>
+    <service name="cpo.xml.sax.Writer"/>
   </implementation>
   <implementation name="com.sun.star.comp.extensions.xml.sax.FastParser"
       constructor="com_sun_star_comp_extensions_xml_sax_FastParser_get_implementation">
-     <service name="com.sun.star.xml.sax.FastParser"/>
+     <service name="cpo.xml.sax.FastParser"/>
   </implementation>
   <implementation name="com.sun.star.comp.extensions.xml.sax.LegacyFastParser"
       constructor="com_sun_star_comp_extensions_xml_sax_LegacyFastParser_get_implementation">
-     <service name="com.sun.star.xml.sax.LegacyFastParser"/>
+     <service name="cpo.xml.sax.LegacyFastParser"/>
   </implementation>
 </component>

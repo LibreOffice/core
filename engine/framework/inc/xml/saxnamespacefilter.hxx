@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <xml/xmlnamespaces.hxx>
 #include <rtl/ustring.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -30,12 +30,12 @@ namespace framework
 {
 
 // workaround for incremental linking bugs in MSVC2015
-class SAL_DLLPUBLIC_TEMPLATE SaxNamespaceFilter_Base : public cppu::WeakImplHelper< css::xml::sax::XDocumentHandler > {};
+class SAL_DLLPUBLIC_TEMPLATE SaxNamespaceFilter_Base : public cppu::WeakImplHelper< cpo::xml::sax::XDocumentHandler > {};
 
 class SaxNamespaceFilter final : public SaxNamespaceFilter_Base
 {
     public:
-        SaxNamespaceFilter( cpo::uno::Reference< css::xml::sax::XDocumentHandler > const & rSax1DocumentHandler );
+        SaxNamespaceFilter( cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > const & rSax1DocumentHandler );
         virtual ~SaxNamespaceFilter() override;
 
         // XDocumentHandler
@@ -45,7 +45,7 @@ class SaxNamespaceFilter final : public SaxNamespaceFilter_Base
 
         virtual void startElement(
             const OUString& aName,
-            const cpo::uno::Reference< css::xml::sax::XAttributeList > &xAttribs) override;
+            const cpo::uno::Reference< cpo::xml::sax::XAttributeList > &xAttribs) override;
 
         virtual void endElement(const OUString& aName) override;
 
@@ -57,15 +57,15 @@ class SaxNamespaceFilter final : public SaxNamespaceFilter_Base
                                                     const OUString& aData) override;
 
         virtual void setDocumentLocator(
-            const cpo::uno::Reference< css::xml::sax::XLocator > &xLocator) override;
+            const cpo::uno::Reference< cpo::xml::sax::XLocator > &xLocator) override;
 
     private:
         typedef ::std::stack< XMLNamespaces > NamespaceStack;
 
         OUString getErrorLineString();
 
-        cpo::uno::Reference< css::xml::sax::XLocator >          m_xLocator;
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler>   xDocumentHandler;
+        cpo::uno::Reference< cpo::xml::sax::XLocator >          m_xLocator;
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler>   xDocumentHandler;
         NamespaceStack                                          m_aNamespaceStack;
 };
 

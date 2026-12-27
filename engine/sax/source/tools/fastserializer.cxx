@@ -19,7 +19,7 @@
 
 #include "fastserializer.hxx"
 
-#include <com/sun/star/xml/sax/FastTokenHandler.hpp>
+#include <cpo/xml/sax/FastTokenHandler.hpp>
 #include <rtl/math.h>
 #include <rtl/strbuf.hxx>
 #include <sal/log.hxx>
@@ -50,7 +50,7 @@ namespace sax_fastparser {
         , mbXescape(true)
     {
         rtl_string_new_WithLength(&mpDoubleStr, mnDoubleStrCapacity);
-        mxFastTokenHandler = css::xml::sax::FastTokenHandler::create(
+        mxFastTokenHandler = cpo::xml::sax::FastTokenHandler::create(
                 ::comphelper::getProcessComponentContext());
         assert(xOutputStream.is()); // cannot do anything without that
         maCachedOutputStream.setOutputStream( xOutputStream );

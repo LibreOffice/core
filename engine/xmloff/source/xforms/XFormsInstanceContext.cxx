@@ -51,8 +51,8 @@ XFormsInstanceContext::XFormsInstanceContext(
     SAL_WARN_IF( !mxModel.is(), "xmloff", "need model" );
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XFormsInstanceContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XFormsInstanceContext::createFastChildContext(
+    sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& )
 {
     SvXMLImportContext* pContext = nullptr;
 
@@ -77,8 +77,8 @@ cpo::uno::Reference< css::xml::sax::XFastContextHandler > XFormsInstanceContext:
 
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XFormsInstanceContext::createUnknownChildContext(
-    const OUString & rNamespace, const OUString &rName, const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & /*Attribs*/)
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XFormsInstanceContext::createUnknownChildContext(
+    const OUString & rNamespace, const OUString &rName, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & /*Attribs*/)
 {
     SvXMLImportContext* pContext = nullptr;
 
@@ -149,7 +149,7 @@ void XFormsInstanceContext::HandleAttribute(const sax_fastparser::FastAttributeL
 
 SvXMLImportContext* XFormsInstanceContext::HandleChild(
     sal_Int32,
-    const Reference<css::xml::sax::XFastAttributeList>& )
+    const Reference<cpo::xml::sax::XFastAttributeList>& )
 {
     assert( false && "to be handled by CreateChildContext" );
     return nullptr;

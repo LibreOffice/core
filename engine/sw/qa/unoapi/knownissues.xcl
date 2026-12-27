@@ -31,9 +31,9 @@ sw.SwXTextView::com::sun::star::view::XSelectionSupplier
 #-> disabled in sw.scw
 
 ### i23394 ###
-sw.XMLContentImporter::com::sun::star::xml::sax::XDocumentHandler
-sw.XMLMetaImporter::com::sun::star::xml::sax::XDocumentHandler
-sw.XMLStylesImporter::com::sun::star::xml::sax::XDocumentHandler
+sw.XMLContentImporter::cpo::xml::sax::XDocumentHandler
+sw.XMLMetaImporter::cpo::xml::sax::XDocumentHandler
+sw.XMLStylesImporter::cpo::xml::sax::XDocumentHandler
 # -> disables in sw.sce
 
 ### i23422 ###

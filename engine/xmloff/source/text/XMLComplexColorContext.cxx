@@ -75,7 +75,7 @@ void XMLComplexColorImport::fillAttributes(
 }
 
 bool XMLComplexColorImport::handleTransformContext(
-    sal_Int32 nElement, const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 nElement, const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList)
 {
     if (nElement == XML_ELEMENT(LO_EXT, XML_TRANSFORMATION))
     {
@@ -128,9 +128,9 @@ XMLPropertyComplexColorContext::XMLPropertyComplexColorContext(
     maComplexColorImport.fillAttributes(xAttrList);
 }
 
-cpo::uno::Reference<css::xml::sax::XFastContextHandler>
+cpo::uno::Reference<cpo::xml::sax::XFastContextHandler>
 XMLPropertyComplexColorContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 nElement, const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList)
 {
     if (maComplexColorImport.handleTransformContext(nElement, xAttrList))
         return this;
@@ -159,9 +159,9 @@ XMLComplexColorContext::XMLComplexColorContext(
     maComplexColorImport.fillAttributes(xAttrList);
 }
 
-cpo::uno::Reference<css::xml::sax::XFastContextHandler>
+cpo::uno::Reference<cpo::xml::sax::XFastContextHandler>
 XMLComplexColorContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList)
+    sal_Int32 nElement, const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList)
 {
     if (maComplexColorImport.handleTransformContext(nElement, xAttrList))
         return this;

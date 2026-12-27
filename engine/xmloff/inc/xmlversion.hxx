@@ -38,7 +38,7 @@ public:
         const cpo::uno::Reference< cpo::uno::XComponentContext >& rContext,
         const cpo::uno::Sequence < css::util::RevisionTag >& rVersions,
         const OUString &rFileName,
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler > const &rHandler );
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > const &rHandler );
 
     ErrCode     exportDoc( enum ::xmloff::token::XMLTokenEnum eClass = ::xmloff::token::XML_TOKEN_INVALID ) override;
     void        ExportAutoStyles_() override {}
@@ -52,7 +52,7 @@ private:
     cpo::uno::Sequence < css::util::RevisionTag >& maVersions;
 
     virtual SvXMLImportContext *CreateFastContext( sal_Int32 Element,
-        const ::cpo::uno::Reference< ::css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const ::cpo::uno::Reference< ::cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
 public:
 
@@ -76,9 +76,9 @@ public:
 
     virtual ~XMLVersionListContext() override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler >
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >
         createFastChildContext(sal_Int32 nElement,
-            const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttribs) override;
+            const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttribs) override;
 };
 
 class XMLVersionContext final : public SvXMLImportContext
@@ -91,7 +91,7 @@ private:
 public:
 
     XMLVersionContext( XMLVersionListImport& rImport,
-                          const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList );
+                          const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList );
 
     virtual ~XMLVersionContext() override;
 };

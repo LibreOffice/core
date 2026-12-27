@@ -57,7 +57,7 @@ class SdXML3DLightContext final : public SvXMLImportContext
 public:
     SdXML3DLightContext(
         SvXMLImport& rImport,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList);
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList);
     virtual ~SdXML3DLightContext() override;
 
     sal_Int32 GetDiffuseColor() const { return maDiffuseColor; }
@@ -96,7 +96,7 @@ public:
     SdXML3DSceneAttributesHelper( SvXMLImport& rImporter );
 
     /** creates a 3d light context and adds it to the internal list for later processing */
-    SvXMLImportContext * create3DLightContext( const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList);
+    SvXMLImportContext * create3DLightContext( const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList);
 
     /** this should be called for each scene attribute */
     void processSceneAttribute( const sax_fastparser::FastAttributeList::FastAttributeIter & aIter );
@@ -156,22 +156,22 @@ public:
 
     static SvXMLShapeContext* CreateGroupChildContext(
         SvXMLImport& rImport, sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
         cpo::uno::Reference< css::drawing::XShapes > const & rShapes,
         bool bTemporaryShape = false);
 
     static SvXMLShapeContext* CreateFrameChildContext(
         SvXMLImport& rImport, sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
         cpo::uno::Reference< css::drawing::XShapes > const & rShapes,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xFrameAttrList);
-    static cpo::uno::Reference< css::xml::sax::XFastContextHandler > CreateFrameChildContext(
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xFrameAttrList);
+    static cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > CreateFrameChildContext(
         SvXMLImportContext *pThisContext, sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList );
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList );
 
     static SvXMLShapeContext* Create3DSceneChildContext(
         SvXMLImport& rImport, sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
         cpo::uno::Reference< css::drawing::XShapes > const & rShapes);
 
     // Styles and AutoStyles contexts
@@ -188,7 +188,7 @@ public:
     // shape to the given XShapes.
     virtual void addShape(
         cpo::uno::Reference< css::drawing::XShape >& rShape,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
         cpo::uno::Reference< css::drawing::XShapes >& rShapes);
 
     // this function is called whenever the implementation classes have finished importing
@@ -196,7 +196,7 @@ public:
     // all properties and styles are set.
     virtual void finishShape(
         cpo::uno::Reference< css::drawing::XShape >& rShape,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
         cpo::uno::Reference< css::drawing::XShapes >& rShapes);
 
     // tdf#127791 help function for group shape events

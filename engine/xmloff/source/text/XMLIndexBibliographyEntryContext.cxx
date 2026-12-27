@@ -91,7 +91,7 @@ const SvXMLEnumMapEntry<sal_uInt16> aBibliographyDataFieldMap[] =
 
 void XMLIndexBibliographyEntryContext::startFastElement(
     sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // handle both, style name and bibliography info
     for( auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList) )

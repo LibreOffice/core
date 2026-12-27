@@ -36,7 +36,7 @@ namespace dbaxml
     public:
 
         OXMLHierarchyCollection( ODBFilter& rImport
-                    ,const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & _xAttrList
+                    ,const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & _xAttrList
                     ,const cpo::uno::Reference< css::container::XNameAccess >& _xParentContainer
                     ,const OUString& _sCollectionServiceName
                     ,OUString _sComponentServiceName
@@ -47,8 +47,8 @@ namespace dbaxml
                     );
         virtual ~OXMLHierarchyCollection() override;
 
-        virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
     };
 } // namespace dbaxml
 

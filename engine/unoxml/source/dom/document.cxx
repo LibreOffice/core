@@ -45,14 +45,14 @@
 
 #include <osl/diagnose.h>
 
-#include <com/sun/star/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
 
 using namespace css;
 using namespace css::io;
 using namespace ::cpo::uno;
 using namespace cpo::xml::dom;
 using namespace cpo::xml::dom::events;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 using namespace ::cpo::uno;
 
 namespace DOM
@@ -968,7 +968,7 @@ namespace DOM
         return pEvent;
     }
 
-    // css::xml::sax::XSAXSerializable
+    // cpo::xml::sax::XSAXSerializable
     void CDocument::serialize(
             const Reference< XDocumentHandler >& i_xHandler,
             const Sequence< beans::StringPair >& i_rNamespaces)
@@ -993,7 +993,7 @@ namespace DOM
         saxify(i_xHandler);
     }
 
-    // css::xml::sax::XFastSAXSerializable
+    // cpo::xml::sax::XFastSAXSerializable
     void CDocument::fastSerialize( const Reference< XFastDocumentHandler >& i_xHandler,
                                             const Reference< XFastTokenHandler >& i_xTokenHandler,
                                             const Sequence< beans::StringPair >& i_rNamespaces,

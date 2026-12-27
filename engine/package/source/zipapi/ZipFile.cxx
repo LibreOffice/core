@@ -25,11 +25,11 @@
 #include <com/sun/star/packages/zip/ZipConstants.hpp>
 #include <com/sun/star/packages/zip/ZipException.hpp>
 #include <com/sun/star/packages/zip/ZipIOException.hpp>
-#include <com/sun/star/xml/crypto/XCipherContext.hpp>
-#include <com/sun/star/xml/crypto/XDigestContext.hpp>
-#include <com/sun/star/xml/crypto/CipherID.hpp>
-#include <com/sun/star/xml/crypto/DigestID.hpp>
-#include <com/sun/star/xml/crypto/NSSInitializer.hpp>
+#include <cpo/xml/crypto/XCipherContext.hpp>
+#include <cpo/xml/crypto/XDigestContext.hpp>
+#include <cpo/xml/crypto/CipherID.hpp>
+#include <cpo/xml/crypto/DigestID.hpp>
+#include <cpo/xml/crypto/NSSInitializer.hpp>
 
 #include <comphelper/bytereader.hxx>
 #include <comphelper/storagehelper.hxx>

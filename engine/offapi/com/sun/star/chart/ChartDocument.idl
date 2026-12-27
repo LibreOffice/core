@@ -38,7 +38,7 @@ published service ChartDocument
         this service should be supported in order to preserve unparsed
         XML attributes.
      */
-    [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+    [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
 
     interface ::com::sun::star::chart::XChartDocument;
     interface ::com::sun::star::beans::XPropertySet;

@@ -70,8 +70,8 @@ namespace xmloff
     using namespace ::com::sun::star::script;
     using namespace ::com::sun::star::lang;
     using namespace ::com::sun::star::form;
-    using namespace ::com::sun::star::xml;
-    using namespace ::com::sun::star::xml::sax;
+    using namespace ::cpo::xml;
+    using namespace ::cpo::xml::sax;
     using namespace ::com::sun::star::util;
     using namespace ::com::sun::star::text;
     using namespace ::comphelper;
@@ -140,7 +140,7 @@ namespace xmloff
         return OUString();
     }
 
-    void OElementImport::startFastElement(sal_Int32 nElement, const Reference< css::xml::sax::XFastAttributeList >& _rxAttrList)
+    void OElementImport::startFastElement(sal_Int32 nElement, const Reference< cpo::xml::sax::XFastAttributeList >& _rxAttrList)
     {
         ENTER_LOG_CONTEXT( "xmloff::OElementImport - importing one element" );
 
@@ -169,9 +169,9 @@ namespace xmloff
         OPropertyImport::startFastElement( nElement, _rxAttrList );
     }
 
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > OElementImport::createFastChildContext(
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > OElementImport::createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxAttrList )
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxAttrList )
     {
         if( nElement == XML_ELEMENT(OFFICE, XML_EVENT_LISTENERS) )
             return new OFormEventsImportContext(m_rFormImport.getGlobalContext(), *this);
@@ -788,9 +788,9 @@ namespace xmloff
         return OElementImport::handleAttribute( nElement, _rValue );
     }
 
-    void OControlImport::startFastElement(sal_Int32 nElement, const Reference< css::xml::sax::XFastAttributeList >& _rxAttrList)
+    void OControlImport::startFastElement(sal_Int32 nElement, const Reference< cpo::xml::sax::XFastAttributeList >& _rxAttrList)
     {
-        cpo::uno::Reference< css::xml::sax::XFastAttributeList > xMergedAttributes;
+        cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > xMergedAttributes;
         if( m_xOuterAttributes.is() )
         {
             // merge the attribute lists, our own one
@@ -1352,9 +1352,9 @@ namespace xmloff
         enableTrackAttributes();
     }
 
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > OTextLikeImport::createFastChildContext(
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > OTextLikeImport::createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
     {
         if ( nElement == XML_ELEMENT(TEXT, XML_P) )
         {
@@ -1393,7 +1393,7 @@ namespace xmloff
         return OControlImport::createFastChildContext( nElement, xAttrList );
     }
 
-    void OTextLikeImport::startFastElement(sal_Int32 nElement, const Reference< css::xml::sax::XFastAttributeList >& _rxAttrList)
+    void OTextLikeImport::startFastElement(sal_Int32 nElement, const Reference< cpo::xml::sax::XFastAttributeList >& _rxAttrList)
     {
         OControlImport::startFastElement(nElement, _rxAttrList);
 
@@ -1536,9 +1536,9 @@ namespace xmloff
             enableTrackAttributes();
     }
 
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > OListAndComboImport::createFastChildContext(
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > OListAndComboImport::createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& _rxAttrList )
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& _rxAttrList )
     {
         // is it the "option" sub tag of a listbox ?
         if ((nElement & TOKEN_MASK) == XML_OPTION)
@@ -1803,9 +1803,9 @@ namespace xmloff
         ,m_rEventManager(_rEventManager)
     {
     }
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > OColumnWrapperImport::createFastChildContext(
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > OColumnWrapperImport::createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
     {
         OControlImport* pReturn = implCreateChildContext(nElement, OElementNameMap::getElementType(nElement & TOKEN_MASK));
         if (pReturn)
@@ -1866,9 +1866,9 @@ namespace xmloff
         setElementType(_eType);
     }
 
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > OGridImport::createFastChildContext(
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > OGridImport::createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
     {
         // maybe it's a sub control
         if ((nElement & TOKEN_MASK) == XML_COLUMN)
@@ -1921,7 +1921,7 @@ namespace xmloff
         enableTrackAttributes();
     }
 
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > OFormImport::createFastChildContext(
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > OFormImport::createFastChildContext(
         sal_Int32 nElement,
         const uno::Reference< xml::sax::XFastAttributeList>& _rxAttrList )
     {
@@ -2098,7 +2098,7 @@ namespace xmloff
     //= OXMLDataSourceImport
     OXMLDataSourceImport::OXMLDataSourceImport(
                     SvXMLImport& _rImport
-                    ,const Reference< css::xml::sax::XFastAttributeList > & _xAttrList
+                    ,const Reference< cpo::xml::sax::XFastAttributeList > & _xAttrList
                     ,const cpo::uno::Reference< css::beans::XPropertySet >& _xElement) :
         SvXMLImportContext( _rImport)
     {

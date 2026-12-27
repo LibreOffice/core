@@ -489,7 +489,7 @@ include/framework/dispatchhelper.hxx:64
 include/framework/framelistanalyzer.hxx:121
     framework::FrameListAnalyzer m_xHelp cpo::uno::Reference<css::frame::XFrame>
 include/oox/core/fragmenthandler.hxx:53
-    oox::core::FragmentBaseData mxLocator cpo::uno::Reference<css::xml::sax::XLocator>
+    oox::core::FragmentBaseData mxLocator cpo::uno::Reference<cpo::xml::sax::XLocator>
 include/oox/drawingml/drawingmltypes.hxx:159
     oox::drawingml::IndexRange end sal_Int32
 include/oox/drawingml/theme.hxx:121

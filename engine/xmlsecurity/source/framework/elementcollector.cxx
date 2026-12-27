@@ -20,16 +20,16 @@
 
 #include "elementmark.hxx"
 #include "elementcollector.hxx"
-#include <com/sun/star/xml/crypto/sax/ConstOfSecurityId.hpp>
-#include <com/sun/star/xml/crypto/sax/XReferenceResolvedListener.hpp>
+#include <cpo/xml/crypto/sax/ConstOfSecurityId.hpp>
+#include <cpo/xml/crypto/sax/XReferenceResolvedListener.hpp>
 #include <utility>
 
 ElementCollector::ElementCollector(
     sal_Int32 nBufferId,
-    css::xml::crypto::sax::ElementMarkPriority nPriority,
+    cpo::xml::crypto::sax::ElementMarkPriority nPriority,
     bool bToModify,
-    cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > xReferenceResolvedListener)
-    :ElementMark(css::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID, nBufferId),
+    cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener > xReferenceResolvedListener)
+    :ElementMark(cpo::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID, nBufferId),
      m_nPriority(nPriority),
      m_bToModify(bToModify),
      m_bAbleToNotify(false),
@@ -65,7 +65,7 @@ ElementCollector::ElementCollector(
  *            - the listener that this ElementCollector notifies to.
  ******************************************************************************/
 {
-    m_type = css::xml::crypto::sax::ElementMarkType_ELEMENTCOLLECTOR;
+    m_type = cpo::xml::crypto::sax::ElementMarkType_ELEMENTCOLLECTOR;
 }
 
 
@@ -87,7 +87,7 @@ void ElementCollector::notifyListener()
 }
 
 void ElementCollector::setReferenceResolvedListener(
-    const cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener >& xReferenceResolvedListener)
+    const cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener >& xReferenceResolvedListener)
 /****** ElementCollector/setReferenceResolvedListener *************************
  *
  *   NAME
@@ -128,7 +128,7 @@ void ElementCollector::doNotify()
     if (!m_bNotified &&
         m_bAbleToNotify &&
         m_xReferenceResolvedListener.is() &&
-        m_nSecurityId != css::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID)
+        m_nSecurityId != cpo::xml::crypto::sax::ConstOfSecurityId::UNDEFINEDSECURITYID)
     {
         m_bNotified = true;
         m_xReferenceResolvedListener->referenceResolved(m_nBufferId);

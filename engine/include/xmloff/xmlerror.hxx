@@ -87,9 +87,7 @@ namespace o3tl
     template<> struct typed_flags<SvXMLErrorFlags> : is_typed_flags<SvXMLErrorFlags, 0x7> {};
 }
 
-namespace com::sun::star {
-    namespace xml::sax { class XLocator; }
-}
+namespace cpo::xml::sax { class XLocator; }
 namespace cpo::uno { template<class X> class Reference; }
 namespace cpo::uno { template<class X> class Sequence; }
 
@@ -127,13 +125,13 @@ public:
         sal_Int32 nId, /// error ID == error flags + error class + error number
         const cpo::uno::Sequence<OUString> & rParams,  /// parameters for error message
         const OUString& rExceptionMessage, /// original exception string
-        const cpo::uno::Reference<css::xml::sax::XLocator> & rLocator); /// location
+        const cpo::uno::Reference<cpo::xml::sax::XLocator> & rLocator); /// location
 
     /**
      * throw a SAXParseException that describes the first error that matches
      * the given mask
      */
-    /// @throws css::xml::sax::SAXParseException
+    /// @throws cpo::xml::sax::SAXParseException
     void ThrowErrorAsSAXException( sal_Int32 nIdMask );
 };
 

@@ -146,7 +146,7 @@ bool AreaWrapper::supportsService( const OUString& rServiceName )
 cpo::uno::Sequence< OUString > AreaWrapper::getSupportedServiceNames()
 {
     return {
-        u"com.sun.star.xml.UserDefinedAttributesSupplier"_ustr,
+        u"cpo.xml.UserDefinedAttributesSupplier"_ustr,
         u"com.sun.star.beans.PropertySet"_ustr,
         u"com.sun.star.drawing.FillProperties"_ustr,
         u"com.sun.star.drawing.LineProperties"_ustr };

@@ -42,8 +42,8 @@
 #include <com/sun/star/ucb/InteractiveIOException.hpp>
 #include <com/sun/star/util/MalformedNumberFormatException.hpp>
 #include <cpo/xml/dom/DOMException.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <comphelper/anytostring.hxx>
 #include <osl/thread.h>
 #include <rtl/strbuf.hxx>
@@ -306,7 +306,7 @@ static void exceptionToStringImpl(OStringBuffer& sMessage, const cpo::uno::Any &
         }
     }
     {
-        css::xml::sax::SAXException specialized;
+        cpo::xml::sax::SAXException specialized;
         if ( caught >>= specialized )
         {
             sMessage.append("\n    wrapped: ");
@@ -314,7 +314,7 @@ static void exceptionToStringImpl(OStringBuffer& sMessage, const cpo::uno::Any &
         }
     }
     {
-        css::xml::sax::SAXParseException specialized;
+        cpo::xml::sax::SAXParseException specialized;
         if ( caught >>= specialized )
         {
             sMessage.append(" PublicId: ");

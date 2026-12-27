@@ -23,8 +23,8 @@
 
 #include <cppuhelper/implbase.hxx>
 
-#include <com/sun/star/xml/input/XRoot.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/input/XRoot.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <rtl/ref.hxx>
 #include <o3tl/string_view.hxx>
 
@@ -47,7 +47,7 @@ inline sal_Int32 toInt32( std::u16string_view rStr )
 }
 inline bool getBoolAttr(
     bool * pRet, OUString const & rAttrName,
-    cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes, sal_Int32 uid )
+    cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes, sal_Int32 uid )
 {
     OUString aValue(
         xAttributes->getValueByUidName( uid, rAttrName ) );
@@ -65,7 +65,7 @@ inline bool getBoolAttr(
         }
         else
         {
-            throw css::xml::sax::SAXException(rAttrName + ": no boolean value (true|false)!", cpo::uno::Reference< cpo::uno::XInterface >(), cpo::uno::Any() );
+            throw cpo::xml::sax::SAXException(rAttrName + ": no boolean value (true|false)!", cpo::uno::Reference< cpo::uno::XInterface >(), cpo::uno::Any() );
         }
     }
     return false;
@@ -73,7 +73,7 @@ inline bool getBoolAttr(
 
 inline bool getStringAttr(
     OUString * pRet, OUString const & rAttrName,
-    cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes, sal_Int32 uid )
+    cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes, sal_Int32 uid )
 {
     *pRet = xAttributes->getValueByUidName( uid, rAttrName );
     return (!pRet->isEmpty());
@@ -81,7 +81,7 @@ inline bool getStringAttr(
 
 inline bool getLongAttr(
     sal_Int32 * pRet, OUString const & rAttrName,
-    cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes,
+    cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes,
     sal_Int32 uid )
 {
     OUString aValue(
@@ -97,7 +97,7 @@ inline bool getLongAttr(
 // Library import
 
 struct LibraryImport
-    : public ::cppu::WeakImplHelper< css::xml::input::XRoot >
+    : public ::cppu::WeakImplHelper< cpo::xml::input::XRoot >
 {
     friend class LibrariesElement;
     friend class LibraryElement;
@@ -130,48 +130,48 @@ public:
 
     // XRoot
     virtual void startDocument(
-        cpo::uno::Reference< css::xml::input::XNamespaceMapping > const & xNamespaceMapping ) override;
+        cpo::uno::Reference< cpo::xml::input::XNamespaceMapping > const & xNamespaceMapping ) override;
     virtual void endDocument() override;
     virtual void processingInstruction(
         OUString const & rTarget, OUString const & rData ) override;
     virtual void setDocumentLocator(
-        cpo::uno::Reference< css::xml::sax::XLocator > const & xLocator ) override;
-    virtual cpo::uno::Reference< css::xml::input::XElement > startRootElement(
+        cpo::uno::Reference< cpo::xml::sax::XLocator > const & xLocator ) override;
+    virtual cpo::uno::Reference< cpo::xml::input::XElement > startRootElement(
         sal_Int32 nUid, OUString const & rLocalName,
-        cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes ) override;
+        cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes ) override;
 };
 
 class LibElementBase
-    : public ::cppu::WeakImplHelper< css::xml::input::XElement >
+    : public ::cppu::WeakImplHelper< cpo::xml::input::XElement >
 {
 protected:
     rtl::Reference<LibraryImport>  mxImport;
     rtl::Reference<LibElementBase> mxParent;
 private:
     OUString const _aLocalName;
-    cpo::uno::Reference< css::xml::input::XAttributes > _xAttributes;
+    cpo::uno::Reference< cpo::xml::input::XAttributes > _xAttributes;
 
 public:
     LibElementBase(
         OUString aLocalName,
-        cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes,
+        cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes,
         LibElementBase * pParent, LibraryImport * pImport );
     virtual ~LibElementBase() override;
 
     // XElement
-    virtual cpo::uno::Reference< css::xml::input::XElement > getParent() override;
+    virtual cpo::uno::Reference< cpo::xml::input::XElement > getParent() override;
     virtual OUString getLocalName() override;
     virtual sal_Int32 getUid() override;
-    virtual cpo::uno::Reference< css::xml::input::XAttributes > getAttributes() override;
+    virtual cpo::uno::Reference< cpo::xml::input::XAttributes > getAttributes() override;
     virtual void ignorableWhitespace(
         OUString const & rWhitespaces ) override;
     virtual void characters( OUString const & rChars ) override;
     virtual void processingInstruction(
         OUString const & rTarget, OUString const & rData ) override;
     virtual void endElement() override;
-    virtual cpo::uno::Reference< css::xml::input::XElement > startChildElement(
+    virtual cpo::uno::Reference< cpo::xml::input::XElement > startChildElement(
         sal_Int32 nUid, OUString const & rLocalName,
-        cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes ) override;
+        cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes ) override;
 };
 
 class LibrariesElement : public LibElementBase
@@ -181,14 +181,14 @@ class LibrariesElement : public LibElementBase
     std::vector< LibDescriptor > mLibDescriptors;
 
 public:
-    virtual cpo::uno::Reference< css::xml::input::XElement > startChildElement(
+    virtual cpo::uno::Reference< cpo::xml::input::XElement > startChildElement(
         sal_Int32 nUid, OUString const & rLocalName,
-        cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes ) override;
+        cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes ) override;
     virtual void endElement() override;
 
     LibrariesElement(
         OUString const & rLocalName,
-        cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes,
+        cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes,
         LibraryImport * pImport )
         : LibElementBase( rLocalName, xAttributes, nullptr, pImport )
         {}
@@ -200,14 +200,14 @@ class LibraryElement : public LibElementBase
 
 public:
 
-    virtual cpo::uno::Reference< css::xml::input::XElement > startChildElement(
+    virtual cpo::uno::Reference< cpo::xml::input::XElement > startChildElement(
         sal_Int32 nUid, OUString const & rLocalName,
-        cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes ) override;
+        cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes ) override;
     virtual void endElement() override;
 
     LibraryElement(
         OUString const & rLocalName,
-        cpo::uno::Reference< css::xml::input::XAttributes > const & xAttributes,
+        cpo::uno::Reference< cpo::xml::input::XAttributes > const & xAttributes,
         LibElementBase * pParent, LibraryImport * pImport )
         : LibElementBase( rLocalName, xAttributes, pParent, pImport )
     {}

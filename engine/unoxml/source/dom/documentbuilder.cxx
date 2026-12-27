@@ -33,7 +33,7 @@
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/supportsservice.hxx>
 
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <com/sun/star/ucb/XCommandEnvironment.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
 #include <com/sun/star/ucb/SimpleFileAccess.hpp>
@@ -49,10 +49,10 @@ using namespace css::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace cpo::xml::dom;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 using namespace ucbhelper;
 using cpo::task::XInteractionHandler;
-using css::xml::sax::InputSource;
+using cpo::xml::sax::InputSource;
 
 
 namespace DOM
@@ -261,7 +261,7 @@ namespace DOM
             {
                 // Prepare SAXParseException to be passed to custom XErrorHandler::warning function
                 const xmlError* lastError = xmlCtxtGetLastError(pctx);
-                css::xml::sax::SAXParseException saxex(make_error_message(pctx), {}, {}, {}, {},
+                cpo::xml::sax::SAXParseException saxex(make_error_message(pctx), {}, {}, {}, {},
                                                        lastError->line, lastError->int2);
 
                 // Call custom warning function
@@ -293,7 +293,7 @@ namespace DOM
             {
                 // Prepare SAXParseException to be passed to custom XErrorHandler::error function
                 const xmlError* lastError = xmlCtxtGetLastError(pctx);
-                css::xml::sax::SAXParseException saxex(make_error_message(pctx), {}, {}, {}, {},
+                cpo::xml::sax::SAXParseException saxex(make_error_message(pctx), {}, {}, {}, {},
                                                        lastError->line, lastError->int2);
 
                 // Call custom warning function
@@ -311,7 +311,7 @@ namespace DOM
     static void throwEx(xmlParserCtxtPtr ctxt)
     {
         const xmlError* lastError = xmlCtxtGetLastError(ctxt);
-        css::xml::sax::SAXParseException saxex(make_error_message(ctxt), {}, {}, {}, {},
+        cpo::xml::sax::SAXParseException saxex(make_error_message(ctxt), {}, {}, {}, {},
                                                lastError->line, lastError->int2);
         throw saxex;
     }

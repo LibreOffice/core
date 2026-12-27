@@ -24,7 +24,7 @@
 #include <com/sun/star/text/WritingMode2.hpp>
 #include <com/sun/star/style/NumberingType.hpp>
 #include <com/sun/star/style/ParagraphAdjust.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
 #include <com/sun/star/awt/Size.hpp>
 #include <cpo/uno/Reference.hxx>
@@ -46,7 +46,7 @@
 
 using namespace ::oox::core;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::style;
 using namespace ::com::sun::star::text;
 using namespace ::com::sun::star::graphic;

@@ -45,7 +45,7 @@ protected:
 
     virtual SvXMLImportContext* HandleChild(
         sal_Int32 nElementToken,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttrList ) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttrList ) override;
 
 };
 

@@ -37,7 +37,7 @@
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/document/XEmbeddedObjectResolver.hpp>
 #include <com/sun/star/text/XTextContent.hpp>
-#include <com/sun/star/xml/sax/SAXInvalidCharacterException.hpp>
+#include <cpo/xml/sax/SAXInvalidCharacterException.hpp>
 #include <cpo/uri/XUriReferenceFactory.hpp>
 #include <cpo/uri/UriReferenceFactory.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
@@ -115,7 +115,7 @@ using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::document;
 using namespace ::com::sun::star::beans;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::io;
 using namespace ::xmloff::token;
 
@@ -609,7 +609,7 @@ void SvXMLExport::setSourceDocument( const uno::Reference< lang::XComponent >& x
         try
         {
             Reference < XInterface > xIfc =
-                xFactory->createInstance(u"com.sun.star.xml.NamespaceMap"_ustr);
+                xFactory->createInstance(u"cpo.xml.NamespaceMap"_ustr);
             if( xIfc.is() )
             {
                 Reference< XNameAccess > xNamespaceMap( xIfc, UNO_QUERY );
@@ -867,7 +867,7 @@ bool SvXMLExport::supportsService( const OUString& rServiceName )
 
 cpo::uno::Sequence< OUString > SvXMLExport::getSupportedServiceNames(  )
 {
-    return { u"com.sun.star.document.ExportFilter"_ustr, u"com.sun.star.xml.XMLExportFilter"_ustr };
+    return { u"com.sun.star.document.ExportFilter"_ustr, u"cpo.xml.XMLExportFilter"_ustr };
 }
 
 OUString

@@ -57,8 +57,8 @@
 #include <com/sun/star/embed/UseBackupException.hpp>
 #include <com/sun/star/embed/StorageFormats.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>
-#include <com/sun/star/xml/crypto/DigestID.hpp>
-#include <com/sun/star/xml/crypto/KDFID.hpp>
+#include <cpo/xml/crypto/DigestID.hpp>
+#include <cpo/xml/crypto/KDFID.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/uri.hxx>
 #include <rtl/random.h>
@@ -139,10 +139,10 @@ sal_Int32 GetDefaultDerivedKeySize(sal_Int32 const nCipherID)
 {
     switch (nCipherID)
     {
-        case css::xml::crypto::CipherID::BLOWFISH_CFB_8:
+        case cpo::xml::crypto::CipherID::BLOWFISH_CFB_8:
             return 16;
-        case css::xml::crypto::CipherID::AES_CBC_W3C_PADDING:
-        case css::xml::crypto::CipherID::AES_GCM_W3C:
+        case cpo::xml::crypto::CipherID::AES_CBC_W3C_PADDING:
+        case cpo::xml::crypto::CipherID::AES_GCM_W3C:
             return 32;
         default:
             O3TL_UNREACHABLE;

@@ -24,7 +24,7 @@
 #include <com/sun/star/drawing/ShadeMode.hpp>
 #include <com/sun/star/drawing/XShapes.hpp>
 #include <com/sun/star/drawing/XDrawView.hpp>
-#include <com/sun/star/xml/crypto/SEInitializer.hpp>
+#include <cpo/xml/crypto/SEInitializer.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 
 #include <extendedprimitive2dxmldump.hxx>

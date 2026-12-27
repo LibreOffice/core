@@ -22,7 +22,7 @@ excludelist:
     - vcl/dndlistenercontainer.hxx
     editeng/source/misc/SvXMLAutoCorrectExport.cxx:
     # Actually used
-    - com/sun/star/xml/sax/XDocumentHandler.hpp
+    - cpo/xml/sax/XDocumentHandler.hpp
     editeng/source/misc/unolingu.cxx:
     # NEeded for OSL_DEBUG_LEVEL > 1
     - com/sun/star/frame/XStorable.hpp

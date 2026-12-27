@@ -27,13 +27,13 @@ class XMLThemeContext final : public SvXMLImportContext
 
 public:
     XMLThemeContext(SvXMLImport& rImport,
-                    cpo::uno::Reference<css::xml::sax::XFastAttributeList> const& xAttrList,
+                    cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> const& xAttrList,
                     cpo::uno::Reference<cpo::uno::XInterface> const& xObjectWithThemeProperty);
     ~XMLThemeContext();
 
-    cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& xAttribs) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList>& xAttribs) override;
 };
 
 /// Imports the theme colors of a theme
@@ -44,13 +44,13 @@ class XMLThemeColorsContext final : public SvXMLImportContext
 
 public:
     XMLThemeColorsContext(SvXMLImport& rImport,
-                          cpo::uno::Reference<css::xml::sax::XFastAttributeList> const& xAttrList,
+                          cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> const& xAttrList,
                           model::Theme& mrTheme);
     ~XMLThemeColorsContext();
 
-    cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        cpo::uno::Reference<css::xml::sax::XFastAttributeList> const& xAttribs) override;
+        cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> const& xAttribs) override;
 };
 
 /// Imports a color for a color table
@@ -58,7 +58,7 @@ class XMLColorContext final : public SvXMLImportContext
 {
 public:
     XMLColorContext(SvXMLImport& rImport,
-                    cpo::uno::Reference<css::xml::sax::XFastAttributeList> const& xAttrList,
+                    cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> const& xAttrList,
                     const std::shared_ptr<model::ColorSet>& rpColorSet);
 };
 

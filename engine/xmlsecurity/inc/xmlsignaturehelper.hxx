@@ -27,7 +27,7 @@
 #include "xsecctl.hxx"
 
 #include <cpo/security/XCertificate.hpp>
-#include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XSecurityEnvironment.hpp>
 
 class DateTime;
 class UriBindingHelper;
@@ -43,9 +43,9 @@ namespace com::sun::star {
 
 namespace com::sun::star::graphic { class XGraphic; }
 namespace cpo::uno { class XComponentContext; }
-namespace com::sun::star::xml::crypto { class XXMLSecurityContext; }
-namespace com::sun::star::xml::sax { class XDocumentHandler; }
-namespace com::sun::star::xml::sax { class XWriter; }
+namespace cpo::xml::crypto { class XXMLSecurityContext; }
+namespace cpo::xml::sax { class XDocumentHandler; }
+namespace cpo::xml::sax { class XWriter; }
 
 /**********************************************************
  XMLSignatureHelper
@@ -100,11 +100,11 @@ public:
     ///    An empty sequence on failure.
     std::vector<cpo::uno::Reference<cpo::security::XCertificate>>
     CheckAndUpdateSignatureInformation(
-        cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> const& xSecEnv,
+        cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment> const& xSecEnv,
         SignatureInformation const& rInfo);
 
                 // See XSecController for documentation
-    void        StartMission(const cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext>& xSecurityContext);
+    void        StartMission(const cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext>& xSecurityContext);
     void        EndMission();
     sal_Int32   GetNewSecurityId();
     /** sets data that describes the certificate.
@@ -141,16 +141,16 @@ public:
         sal_Int32 nSecurityId, const cpo::uno::Reference<css::graphic::XGraphic>& xInvalidGraphic);
 
     void        AddForSigning( sal_Int32 securityId, const OUString& uri, bool bBinary, bool bXAdESCompliantIfODF );
-    void        CreateAndWriteSignature( const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xDocumentHandler, bool bXAdESCompliantIfODF );
+    void        CreateAndWriteSignature( const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xDocumentHandler, bool bXAdESCompliantIfODF );
     bool        ReadAndVerifySignature( const cpo::uno::Reference< css::io::XInputStream >& xInputStream );
 
     // MT: ??? I think only for adding/removing, not for new signatures...
     // MM: Yes, but if you want to insert a new signature into an existing signature file, those function
     //     will be very useful, see Mission 3 in the new "multisigdemo" program   :-)
-    cpo::uno::Reference< css::xml::sax::XWriter> CreateDocumentHandlerWithHeader( const cpo::uno::Reference< css::io::XOutputStream >& xOutputStream );
-    static void CloseDocumentHandler( const cpo::uno::Reference< css::xml::sax::XDocumentHandler>& xDocumentHandler );
+    cpo::uno::Reference< cpo::xml::sax::XWriter> CreateDocumentHandlerWithHeader( const cpo::uno::Reference< css::io::XOutputStream >& xOutputStream );
+    static void CloseDocumentHandler( const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler>& xDocumentHandler );
     static void ExportSignature(
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xDocumentHandler,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xDocumentHandler,
         const SignatureInformation& signatureInfo,
         bool bXAdESCompliantIfODF );
 

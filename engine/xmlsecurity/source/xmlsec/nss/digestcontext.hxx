@@ -19,13 +19,13 @@
 
 #pragma once
 
-#include <com/sun/star/xml/crypto/XDigestContext.hpp>
+#include <cpo/xml/crypto/XDigestContext.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <mutex>
 #include <secmodt.h>
 
-class ODigestContext : public cppu::WeakImplHelper< css::xml::crypto::XDigestContext >
+class ODigestContext : public cppu::WeakImplHelper< cpo::xml::crypto::XDigestContext >
 {
 private:
     std::mutex m_aMutex;

@@ -37,7 +37,7 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::beans;
     using namespace ::com::sun::star::container;
     using namespace ::com::sun::star::lang;
-    using namespace ::com::sun::star::xml::sax;
+    using namespace ::cpo::xml::sax;
     using namespace xmloff::token;
 
 OXMLHierarchyCollection::OXMLHierarchyCollection( ODBFilter& rImport
@@ -101,8 +101,8 @@ OXMLHierarchyCollection::~OXMLHierarchyCollection()
 
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > OXMLHierarchyCollection::createFastChildContext(
-            sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > OXMLHierarchyCollection::createFastChildContext(
+            sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContext *pContext = nullptr;
 

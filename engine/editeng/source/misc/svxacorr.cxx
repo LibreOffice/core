@@ -58,10 +58,10 @@
 #include <editeng/svxacorr.hxx>
 #include <editeng/unolingu.hxx>
 #include <vcl/window.hxx>
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/FastParser.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/FastParser.hpp>
+#include <cpo/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <unotools/streamwrap.hxx>
 #include "SvXMLAutoCorrectImport.hxx"
 #include "SvXMLAutoCorrectExport.hxx"
@@ -79,7 +79,7 @@
 using namespace ::com::sun::star::ucb;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star;
 using namespace ::xmloff::token;
 using namespace ::utl;

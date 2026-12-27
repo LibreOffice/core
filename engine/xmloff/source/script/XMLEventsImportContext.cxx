@@ -67,9 +67,9 @@ XMLEventsImportContext::~XMLEventsImportContext()
 }
 
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLEventsImportContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLEventsImportContext::createFastChildContext(
     sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // a) search for script:language and script:event-name attribute
     // b) delegate to factory. The factory will:

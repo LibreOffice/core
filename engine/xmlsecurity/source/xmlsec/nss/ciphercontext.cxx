@@ -34,7 +34,7 @@ constexpr size_t nAESGCMTagSize = 16;
 using namespace ::com::sun::star;
 using namespace ::cpo;
 
-uno::Reference< css::xml::crypto::XCipherContext > OCipherContext::Create( CK_MECHANISM_TYPE nNSSCipherID, const cpo::uno::Sequence< ::sal_Int8 >& aKey, const cpo::uno::Sequence< ::sal_Int8 >& aInitializationVector, bool bEncryption, bool bW3CPadding )
+uno::Reference< cpo::xml::crypto::XCipherContext > OCipherContext::Create( CK_MECHANISM_TYPE nNSSCipherID, const cpo::uno::Sequence< ::sal_Int8 >& aKey, const cpo::uno::Sequence< ::sal_Int8 >& aInitializationVector, bool bEncryption, bool bW3CPadding )
 {
     ::rtl::Reference< OCipherContext > xResult = new OCipherContext;
 

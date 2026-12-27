@@ -152,9 +152,9 @@
 #include <com/sun/star/util/Date.hpp>
 #include <com/sun/star/util/DateTime.hpp>
 #include <com/sun/star/util/XCloneable.hpp>
-#include <com/sun/star/xml/crypto/DigestID.hpp>
-#include <com/sun/star/xml/crypto/SecurityOperationStatus.hpp>
-#include <com/sun/star/xml/crypto/sax/XReferenceResolvedBroadcaster.hpp>
+#include <cpo/xml/crypto/DigestID.hpp>
+#include <cpo/xml/crypto/SecurityOperationStatus.hpp>
+#include <cpo/xml/crypto/sax/XReferenceResolvedBroadcaster.hpp>
 #include <comphelper/comphelperdllapi.h>
 #include <comphelper/errcode.hxx>
 #include <cppu/cppudllapi.h>

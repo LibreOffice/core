@@ -24,8 +24,8 @@
 
 #include <memory>
 
-namespace com::sun::star::xml::sax { class XDocumentHandler; }
-namespace com::sun::star::xml::sax { class XWriter; }
+namespace cpo::xml::sax { class XDocumentHandler; }
+namespace cpo::xml::sax { class XWriter; }
 
 namespace xmlscript
 {
@@ -60,21 +60,21 @@ struct XMLSCRIPT_DLLPUBLIC LibDescriptorArray
 
 XMLSCRIPT_DLLPUBLIC void
 exportLibraryContainer(
-    cpo::uno::Reference< css::xml::sax::XWriter > const & xOut,
+    cpo::uno::Reference< cpo::xml::sax::XWriter > const & xOut,
     const LibDescriptorArray* pLibArray );
 
 XMLSCRIPT_DLLPUBLIC cpo::uno::Reference<
-    css::xml::sax::XDocumentHandler >
+    cpo::xml::sax::XDocumentHandler >
 importLibraryContainer( LibDescriptorArray* pLibArray );
 
 
 XMLSCRIPT_DLLPUBLIC void
 exportLibrary(
-    cpo::uno::Reference< css::xml::sax::XWriter > const & xOut,
+    cpo::uno::Reference< cpo::xml::sax::XWriter > const & xOut,
     const LibDescriptor& rLib );
 
 XMLSCRIPT_DLLPUBLIC cpo::uno::Reference<
-    css::xml::sax::XDocumentHandler >
+    cpo::xml::sax::XDocumentHandler >
 importLibrary( LibDescriptor& rLib );
 
 }

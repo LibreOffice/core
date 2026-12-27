@@ -53,9 +53,9 @@ SvXMLPropertySetContext::~SvXMLPropertySetContext()
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SvXMLPropertySetContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SvXMLPropertySetContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList)
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList)
 {
     rtl::Reference< XMLPropertySetMapper > aSetMapper(
             mpMapper->getPropertySetMapper() );
@@ -76,9 +76,9 @@ cpo::uno::Reference< css::xml::sax::XFastContextHandler > SvXMLPropertySetContex
     CreateChildContext if the element matches an entry in the
     SvXMLImportItemMapper with the mid flag MID_FLAG_ELEMENT
 */
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SvXMLPropertySetContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SvXMLPropertySetContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/,
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/,
     ::std::vector< XMLPropertyState > &/*rProperties*/,
     const XMLPropertyState& /*rProp*/ )
 {

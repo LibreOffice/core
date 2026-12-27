@@ -17,7 +17,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/Reference.h>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/xml/sax/XFastDocumentHandler.hpp>
+#include <cpo/xml/sax/XFastDocumentHandler.hpp>
 
 #include <osl/diagnose.h>
 #include <comphelper/sequenceashashmap.hxx>
@@ -76,7 +76,7 @@ public:
             = mxContext->getServiceManager()->createInstanceWithContext(
                 DocumentHandlerFor<Generator>::name(), mxContext);
         assert(xInternalFilter);
-        cpo::uno::Reference<css::xml::sax::XFastDocumentHandler> xInternalHandler(
+        cpo::uno::Reference<cpo::xml::sax::XFastDocumentHandler> xInternalHandler(
             xInternalFilter, cpo::uno::UNO_QUERY);
         assert(xInternalHandler);
 

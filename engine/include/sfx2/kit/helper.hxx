@@ -12,7 +12,7 @@
 
 #include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
 #include <cpo/security/XCertificate.hpp>
-#include <com/sun/star/xml/crypto/XCertificateCreator.hpp>
+#include <cpo/xml/crypto/XCertificateCreator.hpp>
 
 #include <COKit/COKitTypes.hxx>
 #include <vcl/IDialogRenderable.hxx>
@@ -347,7 +347,7 @@ public:
     /// Extracts base64 data inside begin/end markers.
     static std::string_view extractCertificate(std::string_view rCert);
     /// Takes a single CA certificate to add them to the list of trusted certificates.
-    static cpo::uno::Reference<cpo::security::XCertificate> addCertificate(const cpo::uno::Reference<css::xml::crypto::XCertificateCreator>& xCertificateCreator, const cpo::uno::Sequence<sal_Int8>& rCert);
+    static cpo::uno::Reference<cpo::security::XCertificate> addCertificate(const cpo::uno::Reference<cpo::xml::crypto::XCertificateCreator>& xCertificateCreator, const cpo::uno::Sequence<sal_Int8>& rCert);
     /// Takes a CA chain (multiple certificates in base64 from inside begin/end markers)
     /// to add them to the list of trusted certificates.
     static void addCertificates(std::string_view rCerts);

@@ -201,7 +201,7 @@ void SvXMLImportItemMapper::importXMLUnknownAttributes( SfxItemSet& rSet,
                                       const SvXMLUnitConverter& rUnitConverter,
                                       std::unique_ptr<SvXMLAttrContainerItem>& pUnknownItem)
 {
-    const cpo::uno::Sequence< css::xml::Attribute > unknownAttributes = xAttrList->getUnknownAttributes();
+    const cpo::uno::Sequence< cpo::xml::Attribute > unknownAttributes = xAttrList->getUnknownAttributes();
     for (const auto & rAttribute : unknownAttributes)
     {
         if( !pUnknownItem )

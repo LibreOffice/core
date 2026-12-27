@@ -24,16 +24,14 @@
 #include <string_view>
 
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/xml/sax/XFastContextHandler.hpp>
+#include <cpo/xml/sax/XFastContextHandler.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <oox/dllapi.h>
 #include <rtl/ref.hxx>
 #include <rtl/ustring.hxx>
 #include <sal/types.h>
 
-namespace com::sun::star {
-    namespace xml::sax { class XLocator; }
-}
+namespace cpo::xml::sax { class XLocator; }
 
 namespace oox { class SequenceInputStream; }
 
@@ -49,7 +47,7 @@ typedef ::rtl::Reference< ContextHandler > ContextHandlerRef;
 struct FragmentBaseData;
 typedef std::shared_ptr< FragmentBaseData > FragmentBaseDataRef;
 
-typedef ::cppu::WeakImplHelper< css::xml::sax::XFastContextHandler > ContextHandler_BASE;
+typedef ::cppu::WeakImplHelper< cpo::xml::sax::XFastContextHandler > ContextHandler_BASE;
 
 class OOX_DLLPUBLIC ContextHandler : public ContextHandler_BASE
 {
@@ -72,14 +70,14 @@ public:
     OUString     getFragmentPathFromFirstType( std::u16string_view rType ) const;
     OUString     getFragmentPathFromFirstTypeFromOfficeDoc( std::u16string_view rType ) const;
 
-    // com.sun.star.xml.sax.XFastContextHandler interface ---------------------
+    // cpo.xml.sax.XFastContextHandler interface ---------------------
 
-    virtual void startFastElement( ::sal_Int32 Element, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs ) override;
-    virtual void startUnknownElement( const OUString& Namespace, const OUString& Name, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs ) override;
+    virtual void startFastElement( ::sal_Int32 Element, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs ) override;
+    virtual void startUnknownElement( const OUString& Namespace, const OUString& Name, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs ) override;
     virtual void endFastElement( ::sal_Int32 Element ) override;
     virtual void endUnknownElement( const OUString& Namespace, const OUString& Name ) override;
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext( ::sal_Int32 Element, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs ) override;
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createUnknownChildContext( const OUString& Namespace, const OUString& Name, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext( ::sal_Int32 Element, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createUnknownChildContext( const OUString& Namespace, const OUString& Name, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs ) override;
     virtual void characters( const OUString& aChars ) override;
 
     // record context interface -----------------------------------------------
@@ -92,7 +90,7 @@ protected:
     /** Helper constructor for the FragmentHandler. */
     explicit            ContextHandler( FragmentBaseDataRef  rxBaseData );
 
-    void                implSetLocator( const cpo::uno::Reference< css::xml::sax::XLocator >& rxLocator );
+    void                implSetLocator( const cpo::uno::Reference< cpo::xml::sax::XLocator >& rxLocator );
 
 #ifdef _MSC_VER
     ContextHandler() {} // workaround

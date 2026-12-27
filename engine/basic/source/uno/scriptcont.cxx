@@ -19,9 +19,9 @@
 
 #include <scriptcont.hxx>
 #include <com/sun/star/packages/WrongPasswordException.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <com/sun/star/io/XTruncate.hpp>
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/embed/XEncryptionProtectedSource.hpp>
@@ -59,7 +59,7 @@ using namespace ::cpo::uno;
 using namespace com::sun::star::ucb;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::script;
-using namespace com::sun::star::xml::sax;
+using namespace cpo::xml::sax;
 using namespace com::sun::star;
 using namespace cppu;
 

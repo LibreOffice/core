@@ -42,7 +42,7 @@ XMLTrackedChangesImportContext::~XMLTrackedChangesImportContext()
 }
 
 void XMLTrackedChangesImportContext::startFastElement( sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     bool bTrackChanges = true;
 
@@ -67,8 +67,8 @@ void XMLTrackedChangesImportContext::startFastElement( sal_Int32 /*nElement*/,
 }
 
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLTrackedChangesImportContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLTrackedChangesImportContext::createFastChildContext(
+    sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
 {
     if ( nElement == XML_ELEMENT(TEXT, XML_CHANGED_REGION) )
     {

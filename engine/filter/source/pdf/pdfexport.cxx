@@ -72,7 +72,7 @@
 #include <com/sun/star/sheet/XSheetRange.hpp>
 #include <cpo/security/XCertificate.hpp>
 #include <com/sun/star/beans/XMaterialHolder.hpp>
-#include <com/sun/star/xml/crypto/SEInitializer.hpp>
+#include <cpo/xml/crypto/SEInitializer.hpp>
 
 #include <memory>
 #include <optional>

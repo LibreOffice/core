@@ -12,7 +12,7 @@ excludelist:
     - com/sun/star/frame/XModel.hpp
     oox/source/core/xmlfilterbase.cxx:
     # Actually used
-    - com/sun/star/xml/sax/XFastSAXSerializable.hpp
+    - cpo/xml/sax/XFastSAXSerializable.hpp
     oox/source/crypto/DocumentEncryption.cxx:
     # Actually used
     - com/sun/star/io/XStream.hpp
@@ -29,7 +29,7 @@ excludelist:
     oox/source/drawingml/drawingmltypes.cxx:
     # Actually used
     - com/sun/star/drawing/Hatch.hpp
-    - com/sun/star/xml/sax/XFastAttributeList.hpp
+    - cpo/xml/sax/XFastAttributeList.hpp
     oox/source/drawingml/customshapeproperties.cxx:
     # Actually used
     - com/sun/star/awt/Size.hpp
@@ -117,7 +117,7 @@ excludelist:
     - com/sun/star/beans/PropertyValue.hpp
     oox/source/mathml/importutils.cxx:
     # Actually used
-    - com/sun/star/xml/sax/XFastAttributeList.hpp
+    - cpo/xml/sax/XFastAttributeList.hpp
     oox/source/ole/oleobjecthelper.cxx:
     # Actually used
     - com/sun/star/awt/Size.hpp

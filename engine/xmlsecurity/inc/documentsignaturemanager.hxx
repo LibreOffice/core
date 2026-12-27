@@ -27,7 +27,7 @@
 #include "xmlsignaturehelper.hxx"
 #include "documentsignaturehelper.hxx"
 
-#include <com/sun/star/xml/crypto/XSEInitializer.hpp>
+#include <cpo/xml/crypto/XSEInitializer.hpp>
 #include <unotools/tempfile.hxx>
 
 namespace com::sun::star
@@ -74,8 +74,8 @@ private:
     rtl::Reference<utl::TempFileFastService> mxTempSignatureStream;
     /// Storage containing all OOXML signatures, unused for ODF.
     cpo::uno::Reference<css::embed::XStorage> mxTempSignatureStorage;
-    cpo::uno::Reference<css::xml::crypto::XSEInitializer> mxSEInitializer;
-    cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext> mxSecurityContext;
+    cpo::uno::Reference<cpo::xml::crypto::XSEInitializer> mxSEInitializer;
+    cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext> mxSecurityContext;
     std::shared_ptr<Xmlsec> mpXmlsecLibrary;
 
 public:
@@ -93,7 +93,7 @@ public:
     SignatureStreamHelper ImplOpenSignatureStream(sal_Int32 nStreamOpenMode, bool bTempStream);
     /// Add a new signature, using xCert as a signing certificate, and rDescription as description.
     bool add(svl::crypto::SigningContext& rSigningContext,
-             const cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext>& xSecurityContext,
+             const cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext>& xSecurityContext,
              const OUString& rDescription, sal_Int32& nSecurityId, bool bAdESCompliant,
              const OUString& rSignatureLineId = OUString(),
              const cpo::uno::Reference<css::graphic::XGraphic>& xValidGraphic
@@ -115,8 +115,8 @@ public:
     /// Attempts to initialize the platform-specific crypto.
     bool init();
     /// Get the security environment.
-    cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> getSecurityEnvironment();
-    cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext> const& getSecurityContext() const;
+    cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment> getSecurityEnvironment();
+    cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext> const& getSecurityContext() const;
     void setStore(const cpo::uno::Reference<css::embed::XStorage>& xStore) { mxStore = xStore; }
     XMLSignatureHelper& getSignatureHelper() { return maSignatureHelper; }
     bool hasPDFSignatureHelper() const { return bool(mpPDFSignatureHelper); }

@@ -19,14 +19,14 @@
 
 #pragma once
 
-#include <com/sun/star/xml/crypto/XCipherContext.hpp>
+#include <cpo/xml/crypto/XCipherContext.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <mutex>
 #include <seccomon.h>
 #include <secmodt.h>
 
-class OCipherContext : public cppu::WeakImplHelper< css::xml::crypto::XCipherContext >
+class OCipherContext : public cppu::WeakImplHelper< cpo::xml::crypto::XCipherContext >
 {
 private:
     std::mutex m_aMutex;
@@ -71,7 +71,7 @@ public:
         Dispose();
     }
 
-    static cpo::uno::Reference< css::xml::crypto::XCipherContext > Create( CK_MECHANISM_TYPE nNSSCipherID, const cpo::uno::Sequence< ::sal_Int8 >& aKey, const cpo::uno::Sequence< ::sal_Int8 >& aInitializationVector, bool bEncryption, bool bW3CPadding );
+    static cpo::uno::Reference< cpo::xml::crypto::XCipherContext > Create( CK_MECHANISM_TYPE nNSSCipherID, const cpo::uno::Sequence< ::sal_Int8 >& aKey, const cpo::uno::Sequence< ::sal_Int8 >& aInitializationVector, bool bEncryption, bool bW3CPadding );
 
     // XCipherContext
     virtual cpo::uno::Sequence< ::sal_Int8 > convertWithCipherContext( const cpo::uno::Sequence< ::sal_Int8 >& aData ) override;

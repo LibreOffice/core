@@ -33,8 +33,8 @@
 #include <com/sun/star/i18n/ScriptType.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
-#include <com/sun/star/xml/sax/XSAXSerializable.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XSAXSerializable.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <com/sun/star/awt/XControlModel.hpp>
 #include <com/sun/star/io/XSeekable.hpp>
 #include <com/sun/star/io/XStreamListener.hpp>
@@ -1917,8 +1917,8 @@ void DocxExport::WriteGlossary()
     uno::Reference< io::XOutputStream > xOutputStream = GetFilter().openFragmentStream( u"word/glossary/document.xml"_ustr,
             u"application/vnd.openxmlformats-officedocument.wordprocessingml.document.glossary+xml"_ustr );
 
-    uno::Reference< css::xml::sax::XSAXSerializable > serializer( glossaryDocDom, uno::UNO_QUERY );
-    uno::Reference< css::xml::sax::XWriter > writer = css::xml::sax::Writer::create( comphelper::getProcessComponentContext() );
+    uno::Reference< cpo::xml::sax::XSAXSerializable > serializer( glossaryDocDom, uno::UNO_QUERY );
+    uno::Reference< cpo::xml::sax::XWriter > writer = cpo::xml::sax::Writer::create( comphelper::getProcessComponentContext() );
     writer->setOutputStream( xOutputStream );
     serializer->serialize(writer, cpo::uno::Sequence< beans::StringPair >());
 
@@ -1959,7 +1959,7 @@ void DocxExport::WriteGlossary()
         m_rFilter.addRelation(xOutputStream, gType, gTarget, bExternal);
         if (!xDom)
             continue; // External relation, no stream to write
-        uno::Reference< css::xml::sax::XSAXSerializable > gserializer( xDom, uno::UNO_QUERY );
+        uno::Reference< cpo::xml::sax::XSAXSerializable > gserializer( xDom, uno::UNO_QUERY );
         writer->setOutputStream(GetFilter().openFragmentStream( "word/glossary/" + gTarget, contentType ) );
         gserializer->serialize(writer, cpo::uno::Sequence< beans::StringPair >());
     }
@@ -2070,17 +2070,17 @@ void DocxExport::WriteCustomXml()
                     xItemDom = xCopy;
             }
 
-            uno::Reference<css::xml::sax::XSAXSerializable> xSerializer(xItemDom, uno::UNO_QUERY_THROW);
-            uno::Reference<css::xml::sax::XWriter> xWriter
-                = css::xml::sax::Writer::create(comphelper::getProcessComponentContext());
+            uno::Reference<cpo::xml::sax::XSAXSerializable> xSerializer(xItemDom, uno::UNO_QUERY_THROW);
+            uno::Reference<cpo::xml::sax::XWriter> xWriter
+                = cpo::xml::sax::Writer::create(comphelper::getProcessComponentContext());
             xWriter->setOutputStream(xCustomXmlItemOutStream);
             xSerializer->serialize(xWriter, cpo::uno::Sequence<beans::StringPair>());
         }
 
         if (customXmlDomProps.is())
         {
-            uno::Reference< css::xml::sax::XSAXSerializable > serializer( customXmlDomProps, uno::UNO_QUERY );
-            uno::Reference< css::xml::sax::XWriter > writer = css::xml::sax::Writer::create( comphelper::getProcessComponentContext() );
+            uno::Reference< cpo::xml::sax::XSAXSerializable > serializer( customXmlDomProps, uno::UNO_QUERY );
+            uno::Reference< cpo::xml::sax::XWriter > writer = cpo::xml::sax::Writer::create( comphelper::getProcessComponentContext() );
             writer->setOutputStream( GetFilter().openFragmentStream( "customXml/itemProps"+OUString::number(j+1)+".xml",
                 u"application/vnd.openxmlformats-officedocument.customXmlProperties+xml"_ustr ) );
             serializer->serialize(writer, cpo::uno::Sequence< beans::StringPair >());
@@ -2115,15 +2115,15 @@ void DocxExport::WriteWebSettings()
                           oox::getRelationship(oox::Relationship::WEBSETTINGS),
                           u"webSettings.xml");
 
-    uno::Reference<css::xml::sax::XSAXSerializable> xSerializer(xWebSettingsDom,
+    uno::Reference<cpo::xml::sax::XSAXSerializable> xSerializer(xWebSettingsDom,
                                                             uno::UNO_QUERY_THROW);
-    uno::Reference<css::xml::sax::XWriter> xWriter
-        = css::xml::sax::Writer::create(comphelper::getProcessComponentContext());
+    uno::Reference<cpo::xml::sax::XWriter> xWriter
+        = cpo::xml::sax::Writer::create(comphelper::getProcessComponentContext());
     xWriter->setOutputStream(GetFilter().openFragmentStream(
         u"word/webSettings.xml"_ustr,
         u"application/vnd.openxmlformats-officedocument.wordprocessingml.webSettings+xml"_ustr));
     xSerializer->serialize(
-        uno::Reference<css::xml::sax::XDocumentHandler>(new NamespaceAdjustmentHandler(m_rFilter,
+        uno::Reference<cpo::xml::sax::XDocumentHandler>(new NamespaceAdjustmentHandler(m_rFilter,
             xWriter)), cpo::uno::Sequence<beans::StringPair>());
 }
 

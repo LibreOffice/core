@@ -1743,8 +1743,8 @@ void ExcDocument::WriteXml( XclExpXmlStream& rStrm )
 void ExcDocument::addElemensToAttrList(const rtl::Reference<sax_fastparser::FastAttributeList>& pAttrList,
                                        cpo::uno::Sequence<cpo::uno::Any>& aSeqs)
 {
-    cpo::uno::Sequence<css::xml::FastAttribute> aFastSeq;
-    cpo::uno::Sequence<css::xml::Attribute> aUnkSeq;
+    cpo::uno::Sequence<cpo::xml::FastAttribute> aFastSeq;
+    cpo::uno::Sequence<cpo::xml::Attribute> aUnkSeq;
 
     // TODO: check if aSeqs is empty or not
     for (const auto& a : aSeqs)

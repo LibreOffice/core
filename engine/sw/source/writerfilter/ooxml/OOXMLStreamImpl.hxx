@@ -38,8 +38,8 @@ class OOXMLStreamImpl : public OOXMLStream
     cpo::uno::Reference<css::embed::XStorage> mxStorage;
     cpo::uno::Reference<css::embed::XRelationshipAccess> mxRelationshipAccess;
     cpo::uno::Reference<css::io::XStream> mxDocumentStream;
-    cpo::uno::Reference<css::xml::sax::XFastParser> mxFastParser;
-    cpo::uno::Reference<css::xml::sax::XFastTokenHandler> mxFastTokenHandler;
+    cpo::uno::Reference<cpo::xml::sax::XFastParser> mxFastParser;
+    cpo::uno::Reference<cpo::xml::sax::XFastTokenHandler> mxFastTokenHandler;
 
     StreamType_t mnStreamType;
 
@@ -67,13 +67,13 @@ public:
 
     virtual ~OOXMLStreamImpl() override;
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastParser> getFastParser() override;
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastParser> getFastParser() override;
     virtual cpo::uno::Reference<css::io::XInputStream> getDocumentStream() override;
     virtual cpo::uno::Reference<cpo::uno::XComponentContext> getContext() override;
     virtual OUString getTargetForId(const OUString & rId) override;
     virtual const OUString & getTarget() const override;
 
-    virtual cpo::uno::Reference<css::xml::sax::XFastTokenHandler> getFastTokenHandler() override;
+    virtual cpo::uno::Reference<cpo::xml::sax::XFastTokenHandler> getFastTokenHandler() override;
 
     // Giving access to mxDocumentStream. It is needed by resolving custom xml to get list of customxml's used in document.
     const cpo::uno::Reference<css::io::XStream>& accessDocumentStream() { return mxDocumentStream;}

@@ -31,7 +31,7 @@
 
 #include <cpo/xml/dom/DOMException.hpp>
 #include <cpo/xml/dom/events/XMutationEvent.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
 
 #include <comphelper/servicehelper.hxx>
 
@@ -45,7 +45,7 @@ using namespace css;
 using namespace ::cpo::uno;
 using namespace cpo::xml::dom;
 using namespace cpo::xml::dom::events;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 using namespace ::cpo::uno;
 
 namespace DOM

@@ -1003,6 +1003,6 @@ xmloff/source/chart/SchXMLChartContext.hxx:50
 xmloff/source/chart/SchXMLChartContext.hxx:51
     SeriesDefaultsAndStyles maErrorMarginDefault cpo::uno::Any
 xmlsecurity/inc/documentsignaturemanager.hxx:82
-    DocumentSignatureManager mxGpgSEInitializer cpo::uno::Reference<css::xml::crypto::XSEInitializer>
+    DocumentSignatureManager mxGpgSEInitializer cpo::uno::Reference<cpo::xml::crypto::XSEInitializer>
 xmlsecurity/inc/documentsignaturemanager.hxx:83
-    DocumentSignatureManager mxGpgSecurityContext cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext>
+    DocumentSignatureManager mxGpgSecurityContext cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext>

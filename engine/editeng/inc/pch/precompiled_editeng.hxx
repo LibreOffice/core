@@ -187,9 +187,9 @@
 #include <com/sun/star/util/Time.hpp>
 #include <com/sun/star/util/XAccounting.hpp>
 #include <com/sun/star/util/XCloneable.hpp>
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
-#include <com/sun/star/xml/sax/XFastContextHandler.hpp>
-#include <com/sun/star/xml/sax/XFastTokenHandler.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/sax/XFastContextHandler.hpp>
+#include <cpo/xml/sax/XFastTokenHandler.hpp>
 #include <comphelper/compbase.hxx>
 #include <comphelper/comphelperdllapi.h>
 #include <comphelper/configuration.hxx>

@@ -51,7 +51,7 @@ public:
 
     SvXMLImportContext* CreateTableContext( cpo::uno::Reference< css::table::XColumnRowRange > const & xColumnRowRange );
 
-    SvXMLStyleContext* CreateTableTemplateContext( sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList );
+    SvXMLStyleContext* CreateTableTemplateContext( sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList );
 
     SvXMLImportPropertyMapper* GetCellImportPropertySetMapper() const { return mxCellImportPropertySetMapper.get(); }
     SvXMLImportPropertyMapper* GetRowImportPropertySetMapper() const { return mxRowImportPropertySetMapper.get(); }

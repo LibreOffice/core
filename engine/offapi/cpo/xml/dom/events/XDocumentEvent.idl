@@ -23,6 +23,7 @@ module cpo { module xml { module dom { module events {
 interface XDocumentEvent : cpo::uno::XInterface {
     XEvent createEvent([in] string eventType);
 };
+
 }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

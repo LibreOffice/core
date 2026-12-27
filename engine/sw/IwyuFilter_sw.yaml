@@ -480,7 +480,7 @@ excludelist:
     - com/sun/star/lang/Locale.hpp
     sw/source/core/swg/SwXMLBlockExport.cxx:
     # Actually used
-    - com/sun/star/xml/sax/XDocumentHandler.hpp
+    - cpo/xml/sax/XDocumentHandler.hpp
     sw/source/core/swg/SwXMLSectionList.cxx:
     # Actually used
     - vector

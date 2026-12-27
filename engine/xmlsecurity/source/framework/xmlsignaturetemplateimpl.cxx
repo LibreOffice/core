@@ -28,10 +28,10 @@ using namespace ::cpo::uno;
 using ::com::sun::star::lang::XMultiServiceFactory ;
 
 using ::cpo::xml::wrapper::XXMLElementWrapper ;
-using ::com::sun::star::xml::crypto::XXMLSignatureTemplate ;
+using ::cpo::xml::crypto::XXMLSignatureTemplate ;
 
 XMLSignatureTemplateImpl::XMLSignatureTemplateImpl()
-    :m_nStatus ( css::xml::crypto::SecurityOperationStatus_UNKNOWN )
+    :m_nStatus ( cpo::xml::crypto::SecurityOperationStatus_UNKNOWN )
 {
 }
 
@@ -71,23 +71,23 @@ cpo::uno::Sequence< cpo::uno::Reference< cpo::xml::wrapper::XXMLElementWrapper >
 }
 
 void XMLSignatureTemplateImpl::setBinding(
-    const cpo::uno::Reference< css::xml::crypto::XUriBinding >& aUriBinding )
+    const cpo::uno::Reference< cpo::xml::crypto::XUriBinding >& aUriBinding )
 {
     m_xUriBinding = aUriBinding;
 }
 
-cpo::uno::Reference< css::xml::crypto::XUriBinding > XMLSignatureTemplateImpl::getBinding()
+cpo::uno::Reference< cpo::xml::crypto::XUriBinding > XMLSignatureTemplateImpl::getBinding()
 {
     return m_xUriBinding;
 }
 
 void XMLSignatureTemplateImpl::setStatus(
-    css::xml::crypto::SecurityOperationStatus status )
+    cpo::xml::crypto::SecurityOperationStatus status )
 {
     m_nStatus = status;
 }
 
-css::xml::crypto::SecurityOperationStatus XMLSignatureTemplateImpl::getStatus(  )
+cpo::xml::crypto::SecurityOperationStatus XMLSignatureTemplateImpl::getStatus(  )
 {
     return m_nStatus;
 }
@@ -109,12 +109,12 @@ Sequence< OUString > XMLSignatureTemplateImpl::getSupportedServiceNames() {
 
 //Helper for XServiceInfo
 Sequence< OUString > XMLSignatureTemplateImpl::impl_getSupportedServiceNames() {
-    Sequence<OUString> seqServiceNames { u"com.sun.star.xml.crypto.XMLSignatureTemplate"_ustr };
+    Sequence<OUString> seqServiceNames { u"cpo.xml.crypto.XMLSignatureTemplate"_ustr };
     return seqServiceNames ;
 }
 
 OUString XMLSignatureTemplateImpl::impl_getImplementationName() {
-    return u"com.sun.star.xml.security.framework.XMLSignatureTemplateImpl"_ustr ;
+    return u"cpo.xml.security.framework.XMLSignatureTemplateImpl"_ustr ;
 }
 
 //Helper for registry

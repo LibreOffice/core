@@ -18,8 +18,8 @@
  */
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/xml/sax/XParser.hpp>
-#include <com/sun/star/xml/sax/FastParser.hpp>
+#include <cpo/xml/sax/XParser.hpp>
+#include <cpo/xml/sax/FastParser.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/beans/Pair.hpp>
 #include <comphelper/attributelist.hxx>
@@ -33,7 +33,7 @@
 using namespace ::cppu;
 using namespace css;
 using namespace lang;
-using namespace xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace io;
 using namespace ::cpo;
 using namespace cpo::uno;
@@ -360,7 +360,7 @@ bool SaxLegacyFastParser::supportsService(const OUString& ServiceName)
 
 Sequence< OUString > SaxLegacyFastParser::getSupportedServiceNames()
 {
-    return { u"com.sun.star.xml.sax.LegacyFastParser"_ustr };
+    return { u"cpo.xml.sax.LegacyFastParser"_ustr };
 }
 
 } //namespace

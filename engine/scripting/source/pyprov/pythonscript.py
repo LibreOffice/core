@@ -34,7 +34,7 @@ from com.sun.star.ucb import XCommandEnvironment, XProgressHandler, Command
 from com.sun.star.task import XInteractionHandler
 from com.sun.star.beans import XPropertySet, Property
 from com.sun.star.container import XNameContainer
-from com.sun.star.xml.sax import XDocumentHandler, InputSource
+from cpo.xml.sax import XDocumentHandler, InputSource
 from cpo.uno import Exception as UnoException
 from com.sun.star.script import XInvocation
 from com.sun.star.awt import XActionListener

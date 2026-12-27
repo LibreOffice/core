@@ -43,9 +43,9 @@ XMLChangeElementImportContext::XMLChangeElementImportContext(
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLChangeElementImportContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLChangeElementImportContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContextRef xContext;
 
@@ -74,7 +74,7 @@ cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLChangeElementImport
     return xContext;
 }
 
-void XMLChangeElementImportContext::startFastElement( sal_Int32, const Reference< css::xml::sax::XFastAttributeList >& )
+void XMLChangeElementImportContext::startFastElement( sal_Int32, const Reference< cpo::xml::sax::XFastAttributeList >& )
 {
     if(bAcceptContent)
     {

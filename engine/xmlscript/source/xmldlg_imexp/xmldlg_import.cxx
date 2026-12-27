@@ -1771,7 +1771,7 @@ Reference< xml::sax::XDocumentHandler > importDialogModel(
 {
     // single set of styles and stylenames apply to all containers
     auto xStyleNames = std::make_shared<std::vector< OUString >>();
-    auto xStyles = std::make_shared<std::vector< cpo::uno::Reference< css::xml::input::XElement > >>();
+    auto xStyles = std::make_shared<std::vector< cpo::uno::Reference< cpo::xml::input::XElement > >>();
     return ::xmlscript::createDocumentHandler(
         new DialogImport(xContext, xDialogModel, std::move(xStyleNames), std::move(xStyles), xDocument));
 }

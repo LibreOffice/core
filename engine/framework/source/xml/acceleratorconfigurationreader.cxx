@@ -23,7 +23,7 @@
 #include <accelerators/keymapping.hxx>
 #include <xml/acceleratorconfigurationreader.hxx>
 
-#include <com/sun/star/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
 #include <com/sun/star/awt/KeyModifier.hpp>
 #include <com/sun/star/awt/KeyEvent.hpp>
 
@@ -41,9 +41,9 @@ namespace framework{
  */
 #define THROW_PARSEEXCEPTION(COMMENT)                                   \
     {                                                                   \
-        throw css::xml::sax::SAXException(                              \
+        throw cpo::xml::sax::SAXException(                              \
                 implts_getErrorLineString() + COMMENT,                  \
-                static_cast< css::xml::sax::XDocumentHandler* >(this),  \
+                static_cast< cpo::xml::sax::XDocumentHandler* >(this),  \
                 cpo::uno::Any());                                       \
     }
 
@@ -74,7 +74,7 @@ void AcceleratorConfigurationReader::endDocument()
 }
 
 void AcceleratorConfigurationReader::startElement(const OUString&                                      sElement      ,
-                                                           const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttributeList)
+                                                           const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttributeList)
 {
     EXMLElement eElement = AcceleratorConfigurationReader::implst_classifyElement(sElement);
 
@@ -196,7 +196,7 @@ void AcceleratorConfigurationReader::processingInstruction(const OUString& /*sTa
 {
 }
 
-void AcceleratorConfigurationReader::setDocumentLocator(const cpo::uno::Reference< css::xml::sax::XLocator >& xLocator)
+void AcceleratorConfigurationReader::setDocumentLocator(const cpo::uno::Reference< cpo::xml::sax::XLocator >& xLocator)
 {
     m_xLocator = xLocator;
 }
@@ -212,7 +212,7 @@ AcceleratorConfigurationReader::EXMLElement AcceleratorConfigurationReader::impl
     else
         throw cpo::uno::RuntimeException(
                 u"Unknown XML element detected!"_ustr,
-                cpo::uno::Reference< css::xml::sax::XDocumentHandler >());
+                cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >());
 
     return eElement;
 }
@@ -236,7 +236,7 @@ AcceleratorConfigurationReader::EXMLAttribute AcceleratorConfigurationReader::im
     else
         throw cpo::uno::RuntimeException(
                 u"Unknown XML attribute detected!"_ustr,
-                cpo::uno::Reference< css::xml::sax::XDocumentHandler >());
+                cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >());
 
     return eAttribute;
 }

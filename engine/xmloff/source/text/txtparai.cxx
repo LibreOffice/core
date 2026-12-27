@@ -278,8 +278,8 @@ public:
 
     virtual ~XMLImpHyperlinkContext_Impl() override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     virtual void characters( const OUString& rChars ) override;
 };
@@ -362,7 +362,7 @@ XMLImpHyperlinkContext_Impl::~XMLImpHyperlinkContext_Impl()
                             ->GetCursorAsRange()->getStart() );
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLImpHyperlinkContext_Impl::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLImpHyperlinkContext_Impl::createFastChildContext(
     sal_Int32 nElement,
     const uno::Reference< xml::sax::XFastAttributeList>& xAttrList )
 {
@@ -404,8 +404,8 @@ public:
             XMLHints_Impl& rHints,
             bool& rIgnLeadSpace );
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     virtual void characters( const OUString& rChars ) override;
 };
@@ -424,7 +424,7 @@ XMLImpRubyBaseContext_Impl::XMLImpRubyBaseContext_Impl(
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLImpRubyBaseContext_Impl::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLImpRubyBaseContext_Impl::createFastChildContext(
     sal_Int32 nElement,
     const uno::Reference< xml::sax::XFastAttributeList>& xAttrList )
 {
@@ -462,8 +462,8 @@ public:
 
     virtual void endFastElement(sal_Int32 nElement) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     void SetTextStyleName( const OUString& s ) { m_sTextStyleName = s; }
     void AppendText( std::u16string_view s ) { m_sText += s; }
@@ -549,7 +549,7 @@ void XMLImpRubyContext_Impl::endFastElement(sal_Int32 )
          m_sStyleName, m_sTextStyleName, m_sText );
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLImpRubyContext_Impl::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLImpRubyContext_Impl::createFastChildContext(
     sal_Int32 nElement,
     const uno::Reference< xml::sax::XFastAttributeList>& xAttrList )
 {
@@ -598,8 +598,8 @@ public:
 
     virtual void endFastElement(sal_Int32 nElement) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     virtual void characters( const OUString& i_rChars ) override;
 
@@ -648,7 +648,7 @@ void XMLMetaImportContextBase::endFastElement(sal_Int32 )
     InsertMeta(xInsertionCursor);
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLMetaImportContextBase::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLMetaImportContextBase::createFastChildContext(
     sal_Int32 nElement,
     const uno::Reference< xml::sax::XFastAttributeList>& xAttrList )
 {
@@ -1308,7 +1308,7 @@ void XMLImpSpanContext_Impl::endFastElement(sal_Int32 )
     pHint->SetEnd(xCrsrRange->getStart());
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLImpSpanContext_Impl::CreateSpanContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLImpSpanContext_Impl::CreateSpanContext(
         SvXMLImport& rImport,
         sal_Int32 nElement,
         const Reference< xml::sax::XFastAttributeList > & xAttrList,
@@ -1538,7 +1538,7 @@ cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLImpSpanContext_Impl
     return pContext;
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLImpSpanContext_Impl::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLImpSpanContext_Impl::createFastChildContext(
     sal_Int32 nElement,
     const uno::Reference< xml::sax::XFastAttributeList>& xAttrList )
 {
@@ -2002,9 +2002,9 @@ void XMLParaContext::endFastElement(sal_Int32 )
     m_oHints.reset();
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLParaContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLParaContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     if (!m_oHints)
         m_oHints.emplace();
@@ -2099,8 +2099,8 @@ void XMLNumberedParaContext::endFastElement(sal_Int32 )
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLNumberedParaContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLNumberedParaContext::createFastChildContext(
+    sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     switch (nElement)
     {

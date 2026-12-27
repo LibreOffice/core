@@ -20,7 +20,7 @@
 #include "SvXMLAutoCorrectExport.hxx"
 
 #include <com/sun/star/util/MeasureUnit.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <xmloff/namespacemap.hxx>
 #include <xmloff/xmlnamespace.hxx>
 #include <xmloff/xmltoken.hxx>
@@ -33,7 +33,7 @@ SvXMLAutoCorrectExport::SvXMLAutoCorrectExport(
     const cpo::uno::Reference< cpo::uno::XComponentContext > & xContext,
     const SvxAutocorrWordList *  pNewAutocorr_List,
     const OUString &rFileName,
-    cpo::uno::Reference< css::xml::sax::XDocumentHandler> const &rHandler)
+    cpo::uno::Reference< cpo::xml::sax::XDocumentHandler> const &rHandler)
 :   SvXMLExport( xContext, u""_ustr, rFileName, util::MeasureUnit::CM, rHandler ),
     pAutocorr_List( pNewAutocorr_List )
 {
@@ -73,7 +73,7 @@ SvXMLExceptionListExport::SvXMLExceptionListExport(
     const cpo::uno::Reference< cpo::uno::XComponentContext > & xContext,
     const SvStringsISortDtor &rNewList,
     const OUString &rFileName,
-    cpo::uno::Reference< css::xml::sax::XDocumentHandler> const &rHandler)
+    cpo::uno::Reference< cpo::xml::sax::XDocumentHandler> const &rHandler)
 :   SvXMLExport( xContext, u""_ustr, rFileName, util::MeasureUnit::CM, rHandler ),
     rList( rNewList )
 {

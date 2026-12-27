@@ -22,7 +22,7 @@
 #include "SvgNumber.hxx"
 #include "svgtoken.hxx"
 #include "svgtools.hxx"
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
 #include <drawinglayer/primitive2d/Primitive2DContainer.hxx>
 #include <memory>
 #include <string_view>
@@ -147,7 +147,7 @@ namespace svgio::svgreader
             void readLocalCssStyle(std::u16string_view aContent);
 
             /// style helpers
-            void parseAttributes(const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttribs);
+            void parseAttributes(const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttribs);
             virtual const SvgStyleAttributes* getSvgStyleAttributes() const;
             virtual void parseAttribute(SVGToken aSVGToken, const OUString& aContent);
             virtual void decomposeSvgNode(drawinglayer::primitive2d::Primitive2DContainer& rTarget, bool bReferenced) const;

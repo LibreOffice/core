@@ -29,7 +29,7 @@
 #include <osl/diagnose.h>
 
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::xmloff::token;
 
 class XMLFormPropValueTContext_Impl : public XMLTransformerContext
@@ -42,7 +42,7 @@ public:
     XMLFormPropValueTContext_Impl( XMLTransformerBase& rTransformer,
                            const OUString& rQName );
 
-    virtual void StartElement( const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttrList ) override;
+    virtual void StartElement( const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttrList ) override;
 
     virtual void EndElement() override;
 

@@ -38,9 +38,9 @@ class SchXMLListItemContext : public SvXMLImportContext
 public:
     SchXMLListItemContext( SvXMLImport& rImport, OUString& rText );
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
 private:
     OUString& m_rText;
@@ -56,9 +56,9 @@ SchXMLListItemContext::SchXMLListItemContext(
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SchXMLListItemContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SchXMLListItemContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
 {
     SvXMLImportContext* pContext = nullptr;
     if( nElement == XML_ELEMENT(TEXT, XML_P) ||
@@ -90,9 +90,9 @@ void SchXMLTextListContext::endFastElement(sal_Int32 )
         pTextList[nN]=m_aTextVector[nN];
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SchXMLTextListContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SchXMLTextListContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
 {
     SvXMLImportContext* pContext = nullptr;
     if( nElement == XML_ELEMENT(TEXT, XML_LIST_ITEM) )

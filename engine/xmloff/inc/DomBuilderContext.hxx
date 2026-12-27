@@ -38,7 +38,7 @@ class DomBuilderContext final : public SvXMLImportContext
 {
     cpo::uno::Reference<cpo::xml::dom::XNode> mxNode;
 
-    void HandleAttributes(const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs);
+    void HandleAttributes(const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs);
 
 public:
 
@@ -69,17 +69,17 @@ public:
 
     // implement SvXMLImportContext methods:
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createUnknownChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createUnknownChildContext(
         const OUString& Namespace, const OUString& Name,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& Attribs ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& Attribs ) override;
 
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
     virtual void startUnknownElement(const OUString & Namespace, const OUString & Name,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override;
 
     virtual void characters( const OUString& rChars ) override;
 };

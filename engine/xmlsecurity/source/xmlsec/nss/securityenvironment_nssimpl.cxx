@@ -56,7 +56,7 @@
 #include <cpo/security/NoPasswordException.hpp>
 #include <cpo/security/CertificateCharacters.hpp>
 #include <cpo/security/CertificateValidity.hpp>
-#include <com/sun/star/xml/crypto/NSSInitializer.hpp>
+#include <cpo/xml/crypto/NSSInitializer.hpp>
 
 using namespace ::cpo::security;
 using namespace com::sun::star;
@@ -104,7 +104,7 @@ static char* GetPasswordFunction( PK11SlotInfo* pSlot, PRBool bRetry, void* /*ar
         task::InteractionHandler::createWithParent(xContext, nullptr) );
 
     task::PasswordRequestMode eMode = bRetry ? task::PasswordRequestMode_PASSWORD_REENTER : task::PasswordRequestMode_PASSWORD_ENTER;
-    OUString passwordLabel = css::xml::crypto::NSSInitializer::create(xContext)->getNSSPath();
+    OUString passwordLabel = cpo::xml::crypto::NSSInitializer::create(xContext)->getNSSPath();
     if (!passwordLabel.isEmpty())
         passwordLabel = ": " + passwordLabel;
     passwordLabel = OUString::createFromAscii(PK11_GetTokenName(pSlot)) + passwordLabel;
@@ -147,7 +147,7 @@ SecurityEnvironment_NssImpl::~SecurityEnvironment_NssImpl() {
 
 /* XServiceInfo */
 OUString SecurityEnvironment_NssImpl::getImplementationName() {
-    return u"com.sun.star.xml.crypto.SecurityEnvironment"_ustr;
+    return u"cpo.xml.crypto.SecurityEnvironment"_ustr;
 }
 
 /* XServiceInfo */
@@ -157,7 +157,7 @@ bool SecurityEnvironment_NssImpl::supportsService( const OUString& serviceName) 
 
 /* XServiceInfo */
 Sequence< OUString > SecurityEnvironment_NssImpl::getSupportedServiceNames() {
-    Sequence<OUString> seqServiceNames{ u"com.sun.star.xml.crypto.SecurityEnvironment"_ustr };
+    Sequence<OUString> seqServiceNames{ u"cpo.xml.crypto.SecurityEnvironment"_ustr };
     return seqServiceNames;
 }
 

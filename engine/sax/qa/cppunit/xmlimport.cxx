@@ -24,14 +24,14 @@
 #include <test/bootstrapfixture.hxx>
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/beans/Pair.hpp>
-#include <com/sun/star/xml/sax/SAXException.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/XFastTokenHandler.hpp>
+#include <cpo/xml/sax/SAXException.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XFastTokenHandler.hpp>
 #include <comphelper/processfactory.hxx>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/XParser.hpp>
-#include <com/sun/star/xml/sax/XLocator.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/XParser.hpp>
+#include <cpo/xml/sax/XLocator.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <osl/file.hxx>
 #include <unotools/ucbstreamhelper.hxx>
@@ -47,7 +47,7 @@ namespace {
 
 using namespace css;
 using namespace io;
-using namespace xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::osl;
@@ -351,7 +351,7 @@ void XMLImportTest::setUp()
     m_xParser = Parser::create( xContext );
     m_xParser->setDocumentHandler( m_xDocumentHandler );
     m_xLegacyFastParser.set( xContext->getServiceManager()->createInstanceWithContext
-                    ( u"com.sun.star.xml.sax.LegacyFastParser"_ustr, xContext ), UNO_QUERY );
+                    ( u"cpo.xml.sax.LegacyFastParser"_ustr, xContext ), UNO_QUERY );
     m_xLegacyFastParser->setDocumentHandler( m_xDocumentHandler );
 
     Reference< XFastTokenHandler > xTokenHandler;

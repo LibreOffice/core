@@ -22,8 +22,8 @@
 #include <rtl/ustring.hxx>
 #include <xmlscript/xmlscriptdllapi.h>
 
-namespace com::sun::star::xml::sax { class XDocumentHandler; }
-namespace com::sun::star::xml::sax { class XWriter; }
+namespace cpo::xml::sax { class XDocumentHandler; }
+namespace cpo::xml::sax { class XWriter; }
 
 namespace xmlscript
 {
@@ -43,10 +43,10 @@ struct XMLSCRIPT_DLLPUBLIC ModuleDescriptor
 
 XMLSCRIPT_DLLPUBLIC void
 exportScriptModule(
-    cpo::uno::Reference< css::xml::sax::XWriter > const & xOut,
+    cpo::uno::Reference< cpo::xml::sax::XWriter > const & xOut,
     const ModuleDescriptor& rMod );
 
-XMLSCRIPT_DLLPUBLIC cpo::uno::Reference< css::xml::sax::XDocumentHandler >
+XMLSCRIPT_DLLPUBLIC cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >
 importScriptModule( ModuleDescriptor& rMod );
 
 }

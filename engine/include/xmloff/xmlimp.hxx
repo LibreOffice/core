@@ -29,8 +29,8 @@
 #include <o3tl/deleter.hxx>
 #include <xmloff/dllapi.h>
 #include <sal/types.h>
-#include <com/sun/star/xml/sax/XFastParser.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XFastParser.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/document/XImporter.hpp>
@@ -45,7 +45,7 @@
 #include <rtl/ustring.hxx>
 #include <unordered_map>
 
-#include <com/sun/star/xml/sax/XFastDocumentHandler.hpp>
+#include <cpo/xml/sax/XFastDocumentHandler.hpp>
 #include <o3tl/typed_flags_set.hxx>
 #include <memory>
 #include <optional>
@@ -59,8 +59,8 @@ namespace com::sun::star::graphic { class XGraphic; }
 namespace cpo::task { class XStatusIndicator; }
 namespace cpo::uno { class XComponentContext; }
 namespace com::sun::star::util { class XNumberFormatsSupplier; }
-namespace com::sun::star::xml::sax { class XAttributeList; }
-namespace com::sun::star::xml::sax { class XFastAttributeList; }
+namespace cpo::xml::sax { class XAttributeList; }
+namespace cpo::xml::sax { class XFastAttributeList; }
 namespace com::sun::star {
     namespace frame { class XModel; }
     namespace io { class XOutputStream; }
@@ -123,7 +123,7 @@ namespace o3tl
     template<> struct typed_flags<SvXMLImportFlags> : is_typed_flags<SvXMLImportFlags, 0xffff> {};
 }
 
-class SvXMLImportFastNamespaceHandler final : public ::cppu::WeakImplHelper< css::xml::sax::XFastNamespaceHandler >
+class SvXMLImportFastNamespaceHandler final : public ::cppu::WeakImplHelper< cpo::xml::sax::XFastNamespaceHandler >
 {
 private:
     struct NamespaceDefine
@@ -145,7 +145,7 @@ public:
 };
 
 class XMLOFF_DLLPUBLIC SvXMLLegacyToFastDocHandler final : public ::cppu::WeakImplHelper<
-             css::xml::sax::XDocumentHandler,
+             cpo::xml::sax::XDocumentHandler,
              css::document::XImporter >
 {
 private:
@@ -161,31 +161,31 @@ public:
     // XImporter
     virtual void setTargetDocument( const cpo::uno::Reference< css::lang::XComponent >& xDoc ) override;
 
-    // css::xml::sax::XDocumentHandler
+    // cpo::xml::sax::XDocumentHandler
     virtual void startDocument() override;
     virtual void endDocument() override;
     virtual void startElement(const OUString& aName,
-        const cpo::uno::Reference< css::xml::sax::XAttributeList > & xAttribs) override;
+        const cpo::uno::Reference< cpo::xml::sax::XAttributeList > & xAttribs) override;
     virtual void endElement(const OUString& aName) override;
     virtual void characters(const OUString& aChars) override;
     virtual void ignorableWhitespace(const OUString& aWhitespaces) override;
     virtual void processingInstruction(const OUString& aTarget,
                                                 const OUString& aData) override;
-    virtual void setDocumentLocator(const cpo::uno::Reference< css::xml::sax::XLocator > & xLocator) override;
+    virtual void setDocumentLocator(const cpo::uno::Reference< cpo::xml::sax::XLocator > & xLocator) override;
 };
 
 class XMLOFF_DLLPUBLIC SAL_LOPLUGIN_ANNOTATE("crosscast") SvXMLImport : public cppu::WeakImplHelper<
-             css::xml::sax::XFastDocumentHandler,
+             cpo::xml::sax::XFastDocumentHandler,
              css::lang::XServiceInfo,
              css::lang::XInitialization,
              css::document::XImporter,
              css::document::XFilter,
-             css::xml::sax::XFastParser>
+             cpo::xml::sax::XFastParser>
 {
     friend class SvXMLImportContext;
     friend class SvXMLLegacyToFastDocHandler;
 
-    cpo::uno::Reference< css::xml::sax::XLocator > mxLocator;
+    cpo::uno::Reference< cpo::xml::sax::XLocator > mxLocator;
     cpo::uno::Reference< css::frame::XModel > mxModel;
     cpo::uno::Reference< css::util::XNumberFormatsSupplier > mxNumberFormatsSupplier;
     cpo::uno::Reference< css::document::XGraphicStorageHandler > mxGraphicStorageHandler;
@@ -227,10 +227,10 @@ class XMLOFF_DLLPUBLIC SAL_LOPLUGIN_ANNOTATE("crosscast") SvXMLImport : public c
 
     SvXMLImportFlags  mnImportFlags;
     std::set< OUString > m_embeddedFontUrlsKnown;
-    cpo::uno::Reference< css::xml::sax::XFastParser > mxParser;
+    cpo::uno::Reference< cpo::xml::sax::XFastParser > mxParser;
     rtl::Reference< SvXMLImportFastNamespaceHandler > maNamespaceHandler;
     rtl::Reference < comphelper::AttributeList > maNamespaceAttrList;
-    cpo::uno::Reference< css::xml::sax::XFastDocumentHandler > mxFastDocumentHandler;
+    cpo::uno::Reference< cpo::xml::sax::XFastDocumentHandler > mxFastDocumentHandler;
     static rtl::Reference< xmloff::token::FastTokenHandler > xTokenHandler;
     static std::unordered_map< sal_Int32, std::pair< OUString, OUString > > aNamespaceMap;
     static std::unordered_map< OUString, OUString > aNamespaceURIPrefixMap;
@@ -242,7 +242,7 @@ public:
     static std::optional<SvXMLNamespaceMap> processNSAttributes(
         std::optional<SvXMLNamespaceMap> & rpNamespaceMap,
         SvXMLImport *const pImport,
-        const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttrList);
+        const cpo::uno::Reference< cpo::xml::sax::XAttributeList >& xAttrList);
 private:
 
     cpo::uno::Reference< cpo::task::XStatusIndicator > mxStatusIndicator;
@@ -261,7 +261,7 @@ protected:
     // before a context for the current element has been pushed.
     // This base class implementation returns a context that ignores everything.
     virtual SvXMLImportContext *CreateFastContext( sal_Int32 Element,
-        const ::cpo::uno::Reference< ::css::xml::sax::XFastAttributeList >& xAttrList );
+        const ::cpo::uno::Reference< ::cpo::xml::sax::XFastAttributeList >& xAttrList );
 
     virtual XMLTextImportHelper* CreateTextImport();
     void ClearTextImport() { mxTextImport = nullptr; }
@@ -311,34 +311,34 @@ public:
     virtual void characters(const OUString& aChars) override final;
     virtual void processingInstruction(const OUString& aTarget,
                                                 const OUString& aData) override final;
-    virtual void setDocumentLocator(const cpo::uno::Reference< css::xml::sax::XLocator > & xLocator) override final;
+    virtual void setDocumentLocator(const cpo::uno::Reference< cpo::xml::sax::XLocator > & xLocator) override final;
 
-    // ::css::xml::sax::XFastContextHandler
+    // ::cpo::xml::sax::XFastContextHandler
     virtual void startFastElement(sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override final;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override final;
     virtual void startUnknownElement(const OUString & Namespace,
         const OUString & Name,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override final;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override final;
     virtual void endFastElement(sal_Int32 Element) override final;
     virtual void endUnknownElement(const OUString & Namespace,
         const OUString & Name) override final;
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler >
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >
     createFastChildContext(sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override final;
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler >
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override final;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler >
     createUnknownChildContext(const OUString & Namespace, const OUString & Name,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & Attribs) override final;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & Attribs) override final;
 
     // XFastParser
-    virtual void parseStream( const css::xml::sax::InputSource& aInputSource ) override final;
-    virtual void setFastDocumentHandler( const cpo::uno::Reference< css::xml::sax::XFastDocumentHandler >& Handler ) override final;
-    virtual void setTokenHandler( const cpo::uno::Reference< css::xml::sax::XFastTokenHandler >& Handler ) override final;
+    virtual void parseStream( const cpo::xml::sax::InputSource& aInputSource ) override final;
+    virtual void setFastDocumentHandler( const cpo::uno::Reference< cpo::xml::sax::XFastDocumentHandler >& Handler ) override final;
+    virtual void setTokenHandler( const cpo::uno::Reference< cpo::xml::sax::XFastTokenHandler >& Handler ) override final;
     virtual void registerNamespace( const OUString& NamespaceURL, sal_Int32 NamespaceToken ) override final;
     virtual OUString getNamespaceURL( const OUString& rPrefix ) override final;
-    virtual void setErrorHandler( const cpo::uno::Reference< css::xml::sax::XErrorHandler >& Handler ) override final;
-    virtual void setEntityResolver( const cpo::uno::Reference< css::xml::sax::XEntityResolver >& Resolver ) override final;
+    virtual void setErrorHandler( const cpo::uno::Reference< cpo::xml::sax::XErrorHandler >& Handler ) override final;
+    virtual void setEntityResolver( const cpo::uno::Reference< cpo::xml::sax::XEntityResolver >& Resolver ) override final;
     virtual void setLocale( const css::lang::Locale& rLocale ) override final;
-    virtual void setNamespaceHandler( const cpo::uno::Reference< css::xml::sax::XFastNamespaceHandler >& Handler) override final;
+    virtual void setNamespaceHandler( const cpo::uno::Reference< cpo::xml::sax::XFastNamespaceHandler >& Handler) override final;
     virtual void setCustomEntityNames( const ::cpo::uno::Sequence< ::css::beans::Pair<::rtl::OUString, ::rtl::OUString> >& replacements )  override final;
 
     // XImporter
@@ -393,7 +393,7 @@ public:
     const SvXMLNamespaceMap& GetNamespaceMap() const { return *mxNamespaceMap; }
     const SvXMLUnitConverter& GetMM100UnitConverter() const { return *mpUnitConv; }
         SvXMLUnitConverter& GetMM100UnitConverter() { return *mpUnitConv; }
-    const cpo::uno::Reference< css::xml::sax::XLocator > & GetLocator() const { return mxLocator; }
+    const cpo::uno::Reference< cpo::xml::sax::XLocator > & GetLocator() const { return mxLocator; }
     const cpo::uno::Reference< css::frame::XModel > &
         GetModel() const { return mxModel; }
 
@@ -476,7 +476,7 @@ public:
         /// original exception message (if applicable)
         const OUString& rExceptionMessage,
         /// error location (if applicable)
-        const cpo::uno::Reference< css::xml::sax::XLocator> & rLocator );
+        const cpo::uno::Reference< cpo::xml::sax::XLocator> & rLocator );
 
     void SetError(
         sal_Int32 nId,

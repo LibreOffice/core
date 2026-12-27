@@ -25,12 +25,12 @@
 
 namespace com::sun::star {
     namespace beans { struct PropertyValue;}
-    namespace xml::sax { class XDocumentHandler; }
 }
+namespace cpo::xml::sax { class XDocumentHandler; }
 class ManifestExport
 {
 public:
-    ManifestExport(cpo::uno::Reference < css::xml::sax::XDocumentHandler > const & xHandler, const cpo::uno::Sequence < cpo::uno::Sequence < css::beans::PropertyValue > > &rManList );
+    ManifestExport(cpo::uno::Reference < cpo::xml::sax::XDocumentHandler > const & xHandler, const cpo::uno::Sequence < cpo::uno::Sequence < css::beans::PropertyValue > > &rManList );
 };
 
 #endif

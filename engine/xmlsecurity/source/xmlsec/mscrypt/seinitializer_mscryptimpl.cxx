@@ -24,8 +24,8 @@
 #include "securityenvironment_mscryptimpl.hxx"
 
 #include <xmlsec/mscng/app.h>
-#include <com/sun/star/xml/crypto/SecurityEnvironment.hpp>
-#include <com/sun/star/xml/crypto/XMLSecurityContext.hpp>
+#include <cpo/xml/crypto/SecurityEnvironment.hpp>
+#include <cpo/xml/crypto/XMLSecurityContext.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include <o3tl/char16_t2wchar_t.hxx>
 #include <svl/cryptosign.hxx>
@@ -33,7 +33,7 @@
 using namespace com::sun::star;
 using namespace ::cpo;
 namespace cssl = com::sun::star::lang;
-namespace cssxc = com::sun::star::xml::crypto;
+namespace cssxc = cpo::xml::crypto;
 
 SEInitializer_MSCryptImpl::SEInitializer_MSCryptImpl(
     const uno::Reference< cpo::uno::XComponentContext > &rxContext)
@@ -149,7 +149,7 @@ void SEInitializer_MSCryptImpl::freeSecurityContext( const uno::Reference< cssxc
 /* XServiceInfo */
 OUString SEInitializer_MSCryptImpl::getImplementationName()
 {
-    return u"com.sun.star.xml.crypto.SEInitializer"_ustr;
+    return u"cpo.xml.crypto.SEInitializer"_ustr;
 }
 
 bool SEInitializer_MSCryptImpl::supportsService( const OUString& rServiceName )
@@ -159,7 +159,7 @@ bool SEInitializer_MSCryptImpl::supportsService( const OUString& rServiceName )
 
 cpo::uno::Sequence< OUString > SEInitializer_MSCryptImpl::getSupportedServiceNames()
 {
-    return { u"com.sun.star.xml.crypto.SEInitializer"_ustr };
+    return { u"cpo.xml.crypto.SEInitializer"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

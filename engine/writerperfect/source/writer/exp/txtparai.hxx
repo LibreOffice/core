@@ -25,11 +25,11 @@ public:
 
     rtl::Reference<XMLImportContext> CreateChildContext(
         const OUString& rName,
-        const cpo::uno::Reference<css::xml::sax::XAttributeList>& /*xAttribs*/) override;
+        const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& /*xAttribs*/) override;
 
     void
     startElement(const OUString& rName,
-                 const cpo::uno::Reference<css::xml::sax::XAttributeList>& xAttribs) override;
+                 const cpo::uno::Reference<cpo::xml::sax::XAttributeList>& xAttribs) override;
     void endElement(const OUString& rName) override;
     void characters(const OUString& rChars) override;
 

@@ -30,7 +30,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/task/XStatusIndicator.hpp>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/xml/sax/XWriter.hpp>
+#include <cpo/xml/sax/XWriter.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 
 #include <editeng/flditem.hxx>
@@ -63,7 +63,7 @@ class SVGExport : public SvXMLExport
 public:
 
     SVGExport( const cpo::uno::Reference< cpo::uno::XComponentContext >& rContext,
-                const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& rxHandler,
+                const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& rxHandler,
                 const cpo::uno::Sequence< css::beans::PropertyValue >& rFilterData );
 
     virtual ~SVGExport() override;
@@ -225,7 +225,7 @@ private:
     bool                            implExportWriterOrCalc( const cpo::uno::Reference< css::io::XOutputStream >& rxOStm );
     bool                            implExportWriterTextGraphic( const cpo::uno::Reference< css::view::XSelectionSupplier >& xSelectionSupplier );
 
-    static cpo::uno::Reference< css::xml::sax::XWriter > implCreateExportDocumentHandler( const cpo::uno::Reference< css::io::XOutputStream >& rxOStm );
+    static cpo::uno::Reference< cpo::xml::sax::XWriter > implCreateExportDocumentHandler( const cpo::uno::Reference< css::io::XOutputStream >& rxOStm );
 
     void                            implGetPagePropSet( const cpo::uno::Reference< css::drawing::XDrawPage > & rxPage );
     void                            implGenerateMetaData();

@@ -19,7 +19,7 @@
 
 #include "hyperlinkcontext.hxx"
 
-#include <com/sun/star/xml/sax/XFastContextHandler.hpp>
+#include <cpo/xml/sax/XFastContextHandler.hpp>
 
 #include <oox/helper/attributelist.hxx>
 #include <oox/helper/propertymap.hxx>

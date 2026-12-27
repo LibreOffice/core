@@ -25,8 +25,8 @@
 namespace com::sun::star {
     namespace container { class XNameContainer; }
     namespace document { class XGraphicStorageHandler; }
-    namespace xml::sax { class XDocumentHandler; }
 }
+namespace cpo::xml::sax { class XDocumentHandler; }
 namespace cpo::uno { template<class X> class Reference; }
 
 class SvxXMLXTableExportComponent final : public SvXMLExport
@@ -34,7 +34,7 @@ class SvxXMLXTableExportComponent final : public SvXMLExport
 public:
     SvxXMLXTableExportComponent(
         const cpo::uno::Reference< cpo::uno::XComponentContext >& xContext,
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler > & xHandler,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > & xHandler,
         const cpo::uno::Reference< css::container::XNameContainer > & xTable,
         cpo::uno::Reference<css::document::XGraphicStorageHandler> const & xGraphicStorageHandler);
 

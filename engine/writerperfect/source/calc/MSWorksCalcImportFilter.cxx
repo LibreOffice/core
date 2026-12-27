@@ -326,7 +326,7 @@ bool MSWorksCalcImportFilter::filter(
         = getXContext()->getServiceManager()->createInstanceWithContext(
             writerperfect::DocumentHandlerFor<OdsGenerator>::name(), getXContext());
     assert(xInternalFilter);
-    cpo::uno::Reference<css::xml::sax::XFastDocumentHandler> xInternalHandler(xInternalFilter,
+    cpo::uno::Reference<cpo::xml::sax::XFastDocumentHandler> xInternalHandler(xInternalFilter,
                                                                               cpo::uno::UNO_QUERY);
     assert(xInternalHandler);
 

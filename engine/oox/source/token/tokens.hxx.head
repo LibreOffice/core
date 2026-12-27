@@ -19,6 +19,6 @@
 #ifndef OOX_TOKEN_TOKENS_HXX
 #define OOX_TOKEN_TOKENS_HXX
 
-#include <com/sun/star/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
 
 namespace oox {

@@ -20,7 +20,7 @@
 #pragma once
 
 #include <com/sun/star/util/XCloneable.hpp>
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
@@ -28,10 +28,10 @@
 namespace comphelper { class AttributeList; }
 
 class XMLMutableAttributeList : public ::cppu::WeakImplHelper<
-        css::xml::sax::XAttributeList,
+        cpo::xml::sax::XAttributeList,
         css::util::XCloneable>
 {
-    cpo::uno::Reference< css::xml::sax::XAttributeList> m_xAttrList;
+    cpo::uno::Reference< cpo::xml::sax::XAttributeList> m_xAttrList;
 
     rtl::Reference<comphelper::AttributeList> m_pMutableAttrList;
 
@@ -40,11 +40,11 @@ class XMLMutableAttributeList : public ::cppu::WeakImplHelper<
 public:
     XMLMutableAttributeList();
     XMLMutableAttributeList( const cpo::uno::Reference<
-        css::xml::sax::XAttributeList> & rAttrList,
+        cpo::xml::sax::XAttributeList> & rAttrList,
            bool bClone=false );
     virtual ~XMLMutableAttributeList() override;
 
-    // css::xml::sax::XAttributeList
+    // cpo::xml::sax::XAttributeList
     virtual sal_Int16 getLength() override;
     virtual OUString getNameByIndex(sal_Int16 i) override;
     virtual OUString getTypeByIndex(sal_Int16 i) override;
@@ -61,7 +61,7 @@ public:
 //  void Clear();
     void RemoveAttributeByIndex( sal_Int16 i );
     void RenameAttributeByIndex( sal_Int16 i, const OUString& rNewName );
-    void AppendAttributeList( const cpo::uno::Reference< css::xml::sax::XAttributeList > & );
+    void AppendAttributeList( const cpo::uno::Reference< cpo::xml::sax::XAttributeList > & );
 
     sal_Int16 GetIndexByName( const OUString& rName ) const;
 };

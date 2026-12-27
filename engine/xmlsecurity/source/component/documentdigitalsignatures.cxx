@@ -49,7 +49,7 @@
 #include <sal/log.hxx>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <cpo/security/XDocumentDigitalSignatures.hpp>
-#include <com/sun/star/xml/crypto/XXMLSecurityContext.hpp>
+#include <cpo/xml/crypto/XXMLSecurityContext.hpp>
 #include <sfx2/digitalsignatures.hxx>
 #include <sfx2/viewsh.hxx>
 #include <svl/cryptosign.hxx>
@@ -61,7 +61,7 @@ using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace css::lang;
 using namespace cpo::security;
-using namespace css::xml::crypto;
+using namespace cpo::xml::crypto;
 
 namespace {
 class DocumentDigitalSignatures
@@ -529,7 +529,7 @@ DocumentDigitalSignatures::ImplVerifySignatures(
         rSigInfo.SignatureTime = aTime.GetTime() / tools::Time::nanoPerCenti;
 
         rSigInfo.SignatureIsValid
-            = (rInfo.nStatus == css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED);
+            = (rInfo.nStatus == cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED);
 
         // Signature line info (ID + Images)
         if (!rInfo.ouSignatureLineId.isEmpty())
@@ -579,7 +579,7 @@ void DocumentDigitalSignatures::ImplManageMacroSecurity(const OUString& rStartPa
     // Macro Security also has some options where no security environment is needed, so raise dialog anyway.
     // Later I should change the code so the Dialog creates the SecEnv on demand...
 
-    Reference< css::xml::crypto::XSecurityEnvironment > xSecEnv;
+    Reference< cpo::xml::crypto::XSecurityEnvironment > xSecEnv;
 
     DocumentSignatureManager aSignatureManager(mxCtx, {});
     if (aSignatureManager.init())
@@ -662,7 +662,7 @@ DocumentDigitalSignatures::chooseCertificatesImpl(SfxViewShell* pViewShell,
     }
 #endif
 
-    std::vector< Reference< css::xml::crypto::XXMLSecurityContext > > xSecContexts;
+    std::vector< Reference< cpo::xml::crypto::XXMLSecurityContext > > xSecContexts;
 
     DocumentSignatureManager aSignatureManager(mxCtx, {});
     if (aSignatureManager.init()) {

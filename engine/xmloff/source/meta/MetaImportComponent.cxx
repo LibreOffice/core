@@ -45,7 +45,7 @@ public:
 protected:
 
     virtual SvXMLImportContext *CreateFastContext( sal_Int32 nElement,
-        const ::cpo::uno::Reference< ::css::xml::sax::XFastAttributeList >& xAttrList ) override;
+        const ::cpo::uno::Reference< ::cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
     // XImporter
     virtual void setTargetDocument( const cpo::uno::Reference< css::lang::XComponent >& xDoc ) override;
@@ -70,7 +70,7 @@ XMLMetaImportComponent::XMLMetaImportComponent(
 }
 
 SvXMLImportContext *XMLMetaImportComponent::CreateFastContext( sal_Int32 nElement,
-        const uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+        const uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     if (nElement == XML_ELEMENT( OFFICE, XML_DOCUMENT_META ))
     {

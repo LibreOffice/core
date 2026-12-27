@@ -24,9 +24,9 @@
 #include <cppuhelper/factory.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <com/sun/star/io/IOException.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/Parser.hpp>
 #include <vector>
 
 using namespace ::cpo::uno;
@@ -35,7 +35,7 @@ using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::packages;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 ManifestReader::ManifestReader( const Reference < XComponentContext > & xContext )
 : m_xContext ( xContext )

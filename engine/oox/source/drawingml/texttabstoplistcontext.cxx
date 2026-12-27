@@ -27,7 +27,7 @@
 
 using namespace ::oox::core;
 using namespace ::com::sun::star::style;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 
 namespace oox::drawingml {
 

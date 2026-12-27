@@ -2620,14 +2620,22 @@ module com {
      ::com::sun::star::drawing::XShape getSecondYAxisTitle();
     };
    };
+  };
+ };
+};
+module cpo {
    module xml {
     published service UserDefinedAttributesSupplier {
      [property] ::com::sun::star::container::XNameContainer UserDefinedAttributes;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module chart {
     published service Diagram {
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      interface ::com::sun::star::chart::XDiagram;
      interface ::com::sun::star::beans::XPropertySet;
      [optional] interface ::com::sun::star::chart::XAxisSupplier;
@@ -2837,7 +2845,7 @@ module com {
     published service ChartArea {
      service ::com::sun::star::drawing::FillProperties;
      service ::com::sun::star::drawing::LineProperties;
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      interface ::com::sun::star::beans::XPropertySet;
     };
     published enum ChartAxisArrangeOrderType {
@@ -2977,7 +2985,7 @@ module com {
     published service ChartAxis {
      service ::com::sun::star::drawing::LineProperties;
      service ::com::sun::star::style::CharacterProperties;
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      interface ::com::sun::star::beans::XPropertySet;
      [optional] interface ::com::sun::star::chart::XAxis;
      [property, optional] double Max;
@@ -3078,7 +3086,7 @@ module com {
      service ::com::sun::star::drawing::LineProperties;
      service ::com::sun::star::style::CharacterProperties;
      [optional] service ::com::sun::star::drawing::FillProperties;
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      [optional] service ::com::sun::star::chart::Chart3DBarProperties;
      interface ::com::sun::star::beans::XPropertySet;
      [property] long DataCaption;
@@ -3095,7 +3103,7 @@ module com {
     published service ChartDataRowProperties {
      service ::com::sun::star::chart::ChartDataPointProperties;
      [optional] service ::com::sun::star::chart::ChartStatistics;
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      interface ::com::sun::star::beans::XPropertySet;
      [property] long Axis;
      [property, optional, readonly] ::com::sun::star::beans::XPropertySet DataRegressionProperties;
@@ -3142,7 +3150,7 @@ module com {
    };
    module chart {
     published service ChartDocument {
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      interface ::com::sun::star::chart::XChartDocument;
      interface ::com::sun::star::beans::XPropertySet;
      [optional] interface ::com::sun::star::drawing::XDrawPageSupplier;
@@ -3152,7 +3160,7 @@ module com {
     };
     published service ChartGrid {
      service ::com::sun::star::drawing::LineProperties;
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      interface ::com::sun::star::beans::XPropertySet;
     };
     published enum ChartLegendPosition {
@@ -3217,7 +3225,7 @@ module com {
     published service ChartLegend {
      service ::com::sun::star::drawing::Shape;
      service ::com::sun::star::style::CharacterProperties;
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      [property, optional] boolean AutomaticPosition;
      [property] ::com::sun::star::chart::ChartLegendPosition Alignment;
     };
@@ -3262,7 +3270,7 @@ module com {
     };
     published service ChartTitle {
      service ::com::sun::star::drawing::Shape;
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      [property, optional] boolean AutomaticPosition;
      [property] long TextRotation;
      [property] string String;
@@ -3474,7 +3482,7 @@ module com {
      void setParentStyle([in] string aParentStyle) raises (::com::sun::star::container::NoSuchElementException);
     };
     published service Style {
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      interface ::com::sun::star::style::XStyle;
      interface ::com::sun::star::beans::XPropertySet;
      [optional] interface ::com::sun::star::beans::XMultiPropertySet;
@@ -4518,6 +4526,10 @@ module com {
      string URL;
     };
    };
+  };
+ };
+};
+module cpo {
    module xml {
     module sax {
      published exception SAXException: ::cpo::uno::Exception {
@@ -4525,6 +4537,10 @@ module com {
      };
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module document {
     interface XDocumentEventListener;
    };
@@ -4764,17 +4780,25 @@ module com {
      interface ::com::sun::star::document::XFilter;
     };
    };
+  };
+ };
+};
+module cpo {
    module xml {
     module sax {
      published interface XDocumentHandler;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module document {
     published service XMLBasicExporter: ::com::sun::star::document::XXMLBasicExporter {
-     createWithHandler([in] ::com::sun::star::xml::sax::XDocumentHandler DocumentHandler);
+     createWithHandler([in] ::cpo::xml::sax::XDocumentHandler DocumentHandler);
     };
     published service XMLOasisBasicExporter: ::com::sun::star::document::XXMLBasicExporter {
-     createWithHandler([in] ::com::sun::star::xml::sax::XDocumentHandler DocumentHandler);
+     createWithHandler([in] ::cpo::xml::sax::XDocumentHandler DocumentHandler);
     };
     published interface XMimeTypeInfo {
      interface ::cpo::uno::XInterface;
@@ -12788,16 +12812,24 @@ module com {
      const short TRANSLITERATION = 11;
     };
    };
+  };
+ };
+};
+module cpo {
    module xml {
     published service ParaUserDefinedAttributesSupplier {
      [property] ::com::sun::star::container::XNameContainer ParaUserDefinedAttributes;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module style {
     published service ParagraphStyle {
      service ::com::sun::star::style::Style;
      service ::com::sun::star::style::ParagraphProperties;
-     [optional] service ::com::sun::star::xml::ParaUserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::ParaUserDefinedAttributesSupplier;
      [property] long ParaLeftMarginRelative;
      [property] long ParaRightMarginRelative;
      [property] long ParaTopMarginRelative;
@@ -12834,7 +12866,7 @@ module com {
    module svg {
     /** @deprecated */ published interface XSVGWriter {
      interface ::cpo::uno::XInterface;
-     void write([in] ::com::sun::star::xml::sax::XDocumentHandler aHandler, [in] sequence< byte > aMtf);
+     void write([in] ::cpo::xml::sax::XDocumentHandler aHandler, [in] sequence< byte > aMtf);
     };
    };
    module system {
@@ -13158,7 +13190,7 @@ module com {
     };
     published interface XTextFrame;
     published service BaseFrameProperties {
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      [property] short AnchorPageNo;
      [property] ::com::sun::star::text::XTextFrame AnchorFrame;
      [property] ::com::sun::star::util::Color BackColor;
@@ -13342,7 +13374,7 @@ module com {
      interface ::com::sun::star::container::XIndexAccess;
     };
     published service CellProperties {
-     service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     service ::cpo::xml::UserDefinedAttributesSupplier;
      interface ::com::sun::star::beans::XPropertySet;
      [property] string CellName;
      [property] ::com::sun::star::util::Color BackColor;
@@ -13934,7 +13966,7 @@ module com {
     };
     published service TextTable {
      service ::com::sun::star::text::TextContent;
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      interface ::com::sun::star::text::XTextTable;
      interface ::com::sun::star::container::XNamed;
      interface ::com::sun::star::table::XCellRange;
@@ -14369,7 +14401,7 @@ module com {
     };
     published service TextSection {
      service ::com::sun::star::text::TextContent;
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      interface ::com::sun::star::text::XTextSection;
      interface ::com::sun::star::container::XNamed;
      interface ::com::sun::star::beans::XPropertySet;
@@ -14449,7 +14481,7 @@ module com {
      service ::com::sun::star::style::CharacterPropertiesAsian;
      service ::com::sun::star::style::CharacterPropertiesComplex;
      service ::com::sun::star::style::ParagraphProperties;
-     [optional] service ::com::sun::star::xml::UserDefinedAttributesSupplier;
+     [optional] service ::cpo::xml::UserDefinedAttributesSupplier;
      interface ::com::sun::star::text::XTextTableCursor;
      interface ::com::sun::star::beans::XPropertySet;
     };
@@ -16721,6 +16753,10 @@ module com {
      boolean goRight([in] short nCount, [in] boolean bExpand);
     };
    };
+  };
+ };
+};
+module cpo {
    module xml {
     published service AttributeContainer {
      interface ::com::sun::star::container::XNameContainer;
@@ -16739,26 +16775,26 @@ module com {
      published interface XLocator;
      published interface XDocumentHandler {
       interface ::cpo::uno::XInterface;
-      void startDocument() raises (::com::sun::star::xml::sax::SAXException);
-      void endDocument() raises (::com::sun::star::xml::sax::SAXException);
-      void startElement([in] string aName, [in] ::com::sun::star::xml::sax::XAttributeList xAttribs) raises (::com::sun::star::xml::sax::SAXException);
-      void endElement([in] string aName) raises (::com::sun::star::xml::sax::SAXException);
-      void characters([in] string aChars) raises (::com::sun::star::xml::sax::SAXException);
-      void ignorableWhitespace([in] string aWhitespaces) raises (::com::sun::star::xml::sax::SAXException);
-      void processingInstruction([in] string aTarget, [in] string aData) raises (::com::sun::star::xml::sax::SAXException);
-      void setDocumentLocator([in] ::com::sun::star::xml::sax::XLocator xLocator) raises (::com::sun::star::xml::sax::SAXException);
+      void startDocument() raises (::cpo::xml::sax::SAXException);
+      void endDocument() raises (::cpo::xml::sax::SAXException);
+      void startElement([in] string aName, [in] ::cpo::xml::sax::XAttributeList xAttribs) raises (::cpo::xml::sax::SAXException);
+      void endElement([in] string aName) raises (::cpo::xml::sax::SAXException);
+      void characters([in] string aChars) raises (::cpo::xml::sax::SAXException);
+      void ignorableWhitespace([in] string aWhitespaces) raises (::cpo::xml::sax::SAXException);
+      void processingInstruction([in] string aTarget, [in] string aData) raises (::cpo::xml::sax::SAXException);
+      void setDocumentLocator([in] ::cpo::xml::sax::XLocator xLocator) raises (::cpo::xml::sax::SAXException);
      };
     };
     published service ExportFilter {
-     interface ::com::sun::star::xml::sax::XDocumentHandler;
-     interface ::com::sun::star::xml::XExportFilter;
+     interface ::cpo::xml::sax::XDocumentHandler;
+     interface ::cpo::xml::XExportFilter;
     };
     published interface XImportFilter {
      interface ::cpo::uno::XInterface;
-     boolean importer([in] sequence< ::com::sun::star::beans::PropertyValue > aSourceData, [in] ::com::sun::star::xml::sax::XDocumentHandler xDocHandler, [in] sequence< string > msUserData) raises (::com::sun::star::lang::IllegalArgumentException);
+     boolean importer([in] sequence< ::com::sun::star::beans::PropertyValue > aSourceData, [in] ::cpo::xml::sax::XDocumentHandler xDocHandler, [in] sequence< string > msUserData) raises (::com::sun::star::lang::IllegalArgumentException);
     };
     published service ImportFilter {
-     interface ::com::sun::star::xml::XImportFilter;
+     interface ::cpo::xml::XImportFilter;
     };
     published service NamespaceContainer {
      interface ::com::sun::star::container::XNameContainer;
@@ -16771,7 +16807,7 @@ module com {
     };
     published service XMLImportFilter {
      service ::com::sun::star::document::ImportFilter;
-     interface ::com::sun::star::xml::sax::XDocumentHandler;
+     interface ::cpo::xml::sax::XDocumentHandler;
     };
     module sax {
      published struct InputSource {
@@ -16785,29 +16821,29 @@ module com {
      published interface XErrorHandler;
      published interface XParser {
       interface ::cpo::uno::XInterface;
-      void parseStream([in] ::com::sun::star::xml::sax::InputSource aInputSource) raises (::com::sun::star::xml::sax::SAXException, ::com::sun::star::io::IOException);
-      void setDocumentHandler([in] ::com::sun::star::xml::sax::XDocumentHandler xHandler);
-      void setErrorHandler([in] ::com::sun::star::xml::sax::XErrorHandler xHandler);
-      void setDTDHandler([in] ::com::sun::star::xml::sax::XDTDHandler xHandler);
-      void setEntityResolver([in] ::com::sun::star::xml::sax::XEntityResolver xResolver);
+      void parseStream([in] ::cpo::xml::sax::InputSource aInputSource) raises (::cpo::xml::sax::SAXException, ::com::sun::star::io::IOException);
+      void setDocumentHandler([in] ::cpo::xml::sax::XDocumentHandler xHandler);
+      void setErrorHandler([in] ::cpo::xml::sax::XErrorHandler xHandler);
+      void setDTDHandler([in] ::cpo::xml::sax::XDTDHandler xHandler);
+      void setEntityResolver([in] ::cpo::xml::sax::XEntityResolver xResolver);
       void setLocale([in] ::com::sun::star::lang::Locale locale);
      };
-     published service Parser: ::com::sun::star::xml::sax::XParser;
-     published exception SAXInvalidCharacterException: ::com::sun::star::xml::sax::SAXException {
+     published service Parser: ::cpo::xml::sax::XParser;
+     published exception SAXInvalidCharacterException: ::cpo::xml::sax::SAXException {
      };
-     published exception SAXParseException: ::com::sun::star::xml::sax::SAXException {
+     published exception SAXParseException: ::cpo::xml::sax::SAXException {
       string PublicId;
       string SystemId;
       long LineNumber;
       long ColumnNumber;
      };
      published interface XExtendedDocumentHandler {
-      interface ::com::sun::star::xml::sax::XDocumentHandler;
-      void startCDATA() raises (::com::sun::star::xml::sax::SAXException);
-      void endCDATA() raises (::com::sun::star::xml::sax::SAXException);
-      void comment([in] string sComment) raises (::com::sun::star::xml::sax::SAXException);
-      void allowLineBreak() raises (::com::sun::star::xml::sax::SAXException);
-      void unknown([in] string sString) raises (::com::sun::star::xml::sax::SAXException);
+      interface ::cpo::xml::sax::XDocumentHandler;
+      void startCDATA() raises (::cpo::xml::sax::SAXException);
+      void endCDATA() raises (::cpo::xml::sax::SAXException);
+      void comment([in] string sComment) raises (::cpo::xml::sax::SAXException);
+      void allowLineBreak() raises (::cpo::xml::sax::SAXException);
+      void unknown([in] string sString) raises (::cpo::xml::sax::SAXException);
      };
      published interface XAttributeList {
       interface ::cpo::uno::XInterface;
@@ -16825,13 +16861,13 @@ module com {
      };
      published interface XEntityResolver {
       interface ::cpo::uno::XInterface;
-      ::com::sun::star::xml::sax::InputSource resolveEntity([in] string sPublicId, [in] string sSystemId);
+      ::cpo::xml::sax::InputSource resolveEntity([in] string sPublicId, [in] string sSystemId);
      };
      published interface XErrorHandler {
       interface ::cpo::uno::XInterface;
-      void error([in] any aSAXParseException) raises (::com::sun::star::xml::sax::SAXException);
-      void fatalError([in] any aSAXParseException) raises (::com::sun::star::xml::sax::SAXException);
-      void warning([in] any aSAXParseException) raises (::com::sun::star::xml::sax::SAXException);
+      void error([in] any aSAXParseException) raises (::cpo::xml::sax::SAXException);
+      void fatalError([in] any aSAXParseException) raises (::cpo::xml::sax::SAXException);
+      void warning([in] any aSAXParseException) raises (::cpo::xml::sax::SAXException);
      };
      published interface XLocator {
       interface ::cpo::uno::XInterface;
@@ -16842,6 +16878,4 @@ module com {
      };
     };
    };
-  };
- };
 };

@@ -33,7 +33,7 @@
 #include "LocaleNode.hxx"
 #include <i18npool/reservedconstants.hxx>
 #include <com/sun/star/i18n/NumberFormatIndex.hpp>
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
 
 // NOTE: MUST match the Locale versionDTD attribute defined in data/locale.dtd
 #define LOCALE_VERSION_DTD "2.0.3"
@@ -43,7 +43,7 @@ typedef ::o3tl::sorted_vector< sal_Int16 > ValueSet;
 
 namespace cssi = css::i18n;
 using namespace ::cpo::uno;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 
 LocaleNode::LocaleNode (OUString name, const Reference< XAttributeList > & attr)
     : aName(std::move(name))

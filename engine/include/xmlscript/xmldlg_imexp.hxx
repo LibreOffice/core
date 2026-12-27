@@ -27,18 +27,18 @@ namespace com::sun::star::frame { class XModel; }
 namespace com::sun::star::io { class XInputStream; }
 namespace com::sun::star::io { class XInputStreamProvider; }
 namespace cpo::uno { class XComponentContext; }
-namespace com::sun::star::xml::sax { class XDocumentHandler; }
-namespace com::sun::star::xml::sax { class XExtendedDocumentHandler; }
+namespace cpo::xml::sax { class XDocumentHandler; }
+namespace cpo::xml::sax { class XExtendedDocumentHandler; }
 
 namespace xmlscript
 {
 
 void exportDialogModel(
-    cpo::uno::Reference< css::xml::sax::XExtendedDocumentHandler > const & xOut,
+    cpo::uno::Reference< cpo::xml::sax::XExtendedDocumentHandler > const & xOut,
     cpo::uno::Reference< css::container::XNameContainer > const & xDialogModel,
     cpo::uno::Reference< css::frame::XModel > const & xDocument );
 
-XMLSCRIPT_DLLPUBLIC cpo::uno::Reference< css::xml::sax::XDocumentHandler >
+XMLSCRIPT_DLLPUBLIC cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >
 importDialogModel(
     cpo::uno::Reference< css::container::XNameContainer > const & xDialogModel,
     cpo::uno::Reference< cpo::uno::XComponentContext > const & xContext,

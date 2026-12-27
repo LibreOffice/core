@@ -18,8 +18,8 @@
  */
 
 #include <com/sun/star/io/XInputStreamProvider.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <xmlscript/xml_helper.hxx>

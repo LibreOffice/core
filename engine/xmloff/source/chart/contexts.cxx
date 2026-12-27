@@ -44,8 +44,8 @@ public:
     SchXMLBodyContext_Impl( SchXMLImportHelper& rImpHelper,
                 SvXMLImport& rImport );
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 };
 
 }
@@ -57,8 +57,8 @@ SchXMLBodyContext_Impl::SchXMLBodyContext_Impl(
 {
 }
 
-uno::Reference< css::xml::sax::XFastContextHandler > SchXMLBodyContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+uno::Reference< cpo::xml::sax::XFastContextHandler > SchXMLBodyContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     return new SchXMLBodyContext( mrImportHelper, GetImport(), nElement );
 }
@@ -79,8 +79,8 @@ SchXMLDocContext::~SchXMLDocContext()
 {}
 
 
-uno::Reference< css::xml::sax::XFastContextHandler > SchXMLDocContext::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+uno::Reference< cpo::xml::sax::XFastContextHandler > SchXMLDocContext::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     SvXMLImportFlags nFlags = GetImport().getImportFlags();
     switch (nElement)
@@ -120,8 +120,8 @@ SchXMLFlatDocContext_Impl::SchXMLFlatDocContext_Impl(
 {
 }
 
-uno::Reference< css::xml::sax::XFastContextHandler > SchXMLFlatDocContext_Impl::createFastChildContext(
-    sal_Int32 nElement, const uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+uno::Reference< cpo::xml::sax::XFastContextHandler > SchXMLFlatDocContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // behave like meta base class iff we encounter office:meta
     if ( nElement == XML_ELEMENT( OFFICE, XML_META ) ) {
@@ -145,11 +145,11 @@ SchXMLBodyContext::SchXMLBodyContext( SchXMLImportHelper& rImpHelper,
 SchXMLBodyContext::~SchXMLBodyContext()
 {}
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SchXMLBodyContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SchXMLBodyContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > xContext;
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > xContext;
 
     // <chart:chart> element
     if( nElement == XML_ELEMENT(CHART, XML_CHART) )

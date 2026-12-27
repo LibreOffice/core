@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/xml/AttributeData.hpp>
+#include <cpo/xml/AttributeData.hpp>
 #include <com/sun/star/beans/XMultiPropertySet.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/lang/WrappedTargetException.hpp>
@@ -49,8 +49,8 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::xml;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml;
+using namespace ::cpo::xml::sax;
 
 using namespace ::xmloff::token;
 using ::com::sun::star::lang::IllegalArgumentException;
@@ -139,8 +139,8 @@ void SvXMLImportPropertyMapper::importXML(
             sAttrName, aNamespaceURI, sValue);
     }
 
-    const cpo::uno::Sequence< css::xml::Attribute > unknownAttribs = xAttrList->getUnknownAttributes();
-    for (const css::xml::Attribute& rAttribute : unknownAttribs)
+    const cpo::uno::Sequence< cpo::xml::Attribute > unknownAttribs = xAttrList->getUnknownAttributes();
+    for (const cpo::xml::Attribute& rAttribute : unknownAttribs)
     {
         int nSepIndex = rAttribute.Name.indexOf(SvXMLImport::aNamespaceSeparator);
         if (nSepIndex != -1)

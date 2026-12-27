@@ -48,7 +48,7 @@ XMLAutoMarkFileContext::~XMLAutoMarkFileContext()
 
 void XMLAutoMarkFileContext::startFastElement(
     sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // scan for text:alphabetical-index-auto-mark-file attribute, and if
     // found set value with the document

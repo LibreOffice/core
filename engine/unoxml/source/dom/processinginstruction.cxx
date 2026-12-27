@@ -21,11 +21,11 @@
 
 #include <string.h>
 
-#include <com/sun/star/xml/sax/XExtendedDocumentHandler.hpp>
+#include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
 
 using namespace ::cpo::uno;
 using namespace cpo::xml::dom;
-using namespace css::xml::sax;
+using namespace cpo::xml::sax;
 
 namespace DOM
 {

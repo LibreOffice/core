@@ -27,10 +27,10 @@
 namespace xmloff
 {
 
+    using namespace ::cpo;
     using namespace ::cpo::uno;
     using namespace ::com::sun::star::beans;
     using namespace ::com::sun::star::drawing;
-    using namespace ::com::sun::star;
 
     OFormLayerXMLImport::OFormLayerXMLImport(SvXMLImport& _rImporter)
         : m_pImpl( new OFormLayerXMLImport_Impl(_rImporter) )

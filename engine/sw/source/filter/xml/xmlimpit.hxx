@@ -19,7 +19,7 @@
 #ifndef INCLUDED_SW_SOURCE_FILTER_XML_XMLIMPIT_HXX
 #define INCLUDED_SW_SOURCE_FILTER_XML_XMLIMPIT_HXX
 
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
 #include "xmlitmap.hxx"
 
 class SvXMLUnitConverter;
@@ -38,7 +38,7 @@ public:
 
     /** fills the given itemset with the attributes in the given list */
     void importXML( SfxItemSet& rSet,
-                    cpo::uno::Reference< css::xml::sax::XFastAttributeList > const & xAttrList,
+                    cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > const & xAttrList,
                     const SvXMLUnitConverter& rUnitConverter,
                     const SvXMLNamespaceMap& rNamespaceMap );
 
@@ -75,7 +75,7 @@ public:
         const SvXMLUnitConverter& rUnitConverter );
 private:
     void importXMLUnknownAttributes( SfxItemSet& rSet,
-                    cpo::uno::Reference< css::xml::sax::XFastAttributeList > const & xAttrList,
+                    cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > const & xAttrList,
                     const SvXMLUnitConverter& rUnitConverter,
                     std::unique_ptr<SvXMLAttrContainerItem>& pUnknownItem );
 

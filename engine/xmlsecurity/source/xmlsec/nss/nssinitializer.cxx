@@ -19,8 +19,8 @@
 
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/mozilla/XMozillaBootstrap.hpp>
-#include <com/sun/star/xml/crypto/DigestID.hpp>
-#include <com/sun/star/xml/crypto/CipherID.hpp>
+#include <cpo/xml/crypto/DigestID.hpp>
+#include <cpo/xml/crypto/CipherID.hpp>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
 
 #include <cppuhelper/supportsservice.hxx>
@@ -246,11 +246,11 @@ const OUString & ONSSInitializer::getMozillaCurrentProfile(const cpo::uno::Refer
     return m_sNSSPath;
 }
 
-cpo::uno::Sequence<css::xml::crypto::NSSProfile> ONSSInitializer::getNSSProfiles()
+cpo::uno::Sequence<cpo::xml::crypto::NSSProfile> ONSSInitializer::getNSSProfiles()
 {
     ONSSInitializer::getMozillaCurrentProfile(m_xContext);
 
-    std::vector<css::xml::crypto::NSSProfile> aProfileList;
+    std::vector<cpo::xml::crypto::NSSProfile> aProfileList;
     aProfileList.reserve(10);
 
     mozilla::MozillaProductType productTypes[3] = {
@@ -541,31 +541,31 @@ bool ONSSInitializer::initNSS( const cpo::uno::Reference< cpo::uno::XComponentCo
     return gbInitialized;
 }
 
-cpo::uno::Reference< css::xml::crypto::XDigestContext > ONSSInitializer::getDigestContext( ::sal_Int32 nDigestID, const cpo::uno::Sequence< css::beans::NamedValue >& aParams )
+cpo::uno::Reference< cpo::xml::crypto::XDigestContext > ONSSInitializer::getDigestContext( ::sal_Int32 nDigestID, const cpo::uno::Sequence< css::beans::NamedValue >& aParams )
 {
     SECOidTag nNSSDigestID = SEC_OID_UNKNOWN;
     sal_Int32 nDigestLength = 0;
     bool b1KData = false;
-    if ( nDigestID == css::xml::crypto::DigestID::SHA256
-      || nDigestID == css::xml::crypto::DigestID::SHA256_1K )
+    if ( nDigestID == cpo::xml::crypto::DigestID::SHA256
+      || nDigestID == cpo::xml::crypto::DigestID::SHA256_1K )
     {
         nNSSDigestID = SEC_OID_SHA256;
         nDigestLength = 32;
-        b1KData = ( nDigestID == css::xml::crypto::DigestID::SHA256_1K );
+        b1KData = ( nDigestID == cpo::xml::crypto::DigestID::SHA256_1K );
     }
-    else if ( nDigestID == css::xml::crypto::DigestID::SHA1
-           || nDigestID == css::xml::crypto::DigestID::SHA1_1K )
+    else if ( nDigestID == cpo::xml::crypto::DigestID::SHA1
+           || nDigestID == cpo::xml::crypto::DigestID::SHA1_1K )
     {
         nNSSDigestID = SEC_OID_SHA1;
         nDigestLength = 20;
-        b1KData = ( nDigestID == css::xml::crypto::DigestID::SHA1_1K );
+        b1KData = ( nDigestID == cpo::xml::crypto::DigestID::SHA1_1K );
     }
-    else if ( nDigestID == css::xml::crypto::DigestID::SHA512
-           || nDigestID == css::xml::crypto::DigestID::SHA512_1K )
+    else if ( nDigestID == cpo::xml::crypto::DigestID::SHA512
+           || nDigestID == cpo::xml::crypto::DigestID::SHA512_1K )
     {
         nNSSDigestID = SEC_OID_SHA512;
         nDigestLength = 64;
-        b1KData = ( nDigestID == css::xml::crypto::DigestID::SHA512_1K );
+        b1KData = ( nDigestID == cpo::xml::crypto::DigestID::SHA512_1K );
     }
     else
         throw css::lang::IllegalArgumentException(u"Unexpected digest requested."_ustr, cpo::uno::Reference< cpo::uno::XInterface >(), 1 );
@@ -583,17 +583,17 @@ cpo::uno::Reference< css::xml::crypto::XDigestContext > ONSSInitializer::getDige
     return new ODigestContext( pContext, nDigestLength, b1KData );
 }
 
-cpo::uno::Reference< css::xml::crypto::XCipherContext > ONSSInitializer::getCipherContext( ::sal_Int32 nCipherID, const cpo::uno::Sequence< ::sal_Int8 >& aKey, const cpo::uno::Sequence< ::sal_Int8 >& aInitializationVector, bool bEncryption, const cpo::uno::Sequence< css::beans::NamedValue >& aParams )
+cpo::uno::Reference< cpo::xml::crypto::XCipherContext > ONSSInitializer::getCipherContext( ::sal_Int32 nCipherID, const cpo::uno::Sequence< ::sal_Int8 >& aKey, const cpo::uno::Sequence< ::sal_Int8 >& aInitializationVector, bool bEncryption, const cpo::uno::Sequence< css::beans::NamedValue >& aParams )
 {
     CK_MECHANISM_TYPE nNSSCipherID = 0;
     bool bW3CPadding = false;
     switch (nCipherID)
     {
-        case css::xml::crypto::CipherID::AES_CBC_W3C_PADDING:
+        case cpo::xml::crypto::CipherID::AES_CBC_W3C_PADDING:
             nNSSCipherID = CKM_AES_CBC;
             bW3CPadding = true;
             break;
-        case css::xml::crypto::CipherID::AES_GCM_W3C:
+        case cpo::xml::crypto::CipherID::AES_GCM_W3C:
             nNSSCipherID = CKM_AES_GCM;
             break;
         default:
@@ -606,7 +606,7 @@ cpo::uno::Reference< css::xml::crypto::XCipherContext > ONSSInitializer::getCiph
     if ( aParams.hasElements() )
         throw css::lang::IllegalArgumentException(u"Unexpected arguments provided for cipher creation."_ustr, cpo::uno::Reference< cpo::uno::XInterface >(), 5 );
 
-    cpo::uno::Reference< css::xml::crypto::XCipherContext > xResult;
+    cpo::uno::Reference< cpo::xml::crypto::XCipherContext > xResult;
     if( initNSS( m_xContext ) )
     {
         if ( aInitializationVector.getLength() != PK11_GetIVLength( nNSSCipherID ) )
@@ -622,7 +622,7 @@ cpo::uno::Reference< css::xml::crypto::XCipherContext > ONSSInitializer::getCiph
 /* XServiceInfo */
 OUString ONSSInitializer::getImplementationName()
 {
-    return u"com.sun.star.xml.crypto.NSSInitializer"_ustr;
+    return u"cpo.xml.crypto.NSSInitializer"_ustr;
 }
 
 bool ONSSInitializer::supportsService( const OUString& rServiceName )

@@ -20,9 +20,9 @@
 
 #include <com/sun/star/svg/XSVGWriter.hpp>
 #include <cpo/uri/UriReferenceFactory.hpp>
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <comphelper/propertyvalue.hxx>
 #include <rtl/uri.hxx>
 #include <tools/gen.hxx>

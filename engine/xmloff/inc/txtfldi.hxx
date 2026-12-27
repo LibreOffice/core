@@ -71,7 +71,7 @@ public:
     /// parses attributes and calls ProcessAttribute
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList> & xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> & xAttrList) override;
 
     /// create XTextField and insert into document; calls PrepareTextField
     virtual void endFastElement(sal_Int32 nElement) override;
@@ -132,7 +132,7 @@ protected:
     /// start element
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList> & xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> & xAttrList) override;
 
     /// process attribute values
     virtual void ProcessAttribute( sal_Int32 nAttrToken,
@@ -160,7 +160,7 @@ private:
     /// start element
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList> & xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> & xAttrList) override;
 
     /// process attribute values
     virtual void ProcessAttribute( sal_Int32 nAttrToken,
@@ -338,9 +338,9 @@ public:
         const cpo::uno::Reference< css::beans::XPropertySet> & xPropertySet) override;
 
     /// handle database-location children
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 };
 
 /** import database name fields (<text:database-name>) */
@@ -772,9 +772,9 @@ public:
 
 private:
     /// for <office:events> children
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
     /// process attribute values
     virtual void ProcessAttribute( sal_Int32 nAttrToken,
@@ -808,7 +808,7 @@ private:
     /// start element
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList> & xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> & xAttrList) override;
 
     /// process attribute values
     virtual void ProcessAttribute( sal_Int32 nAttrToken,
@@ -826,9 +826,9 @@ public:
 
     XMLDdeFieldDeclsImportContext(SvXMLImport& rImport);
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 };
 
 /** import dde field declaration (<text:dde-connection-decl>) */
@@ -841,7 +841,7 @@ public:
     // create fieldmaster
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference<css::xml::sax::XFastAttributeList> & xAttrList) override;
+        const cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> & xAttrList) override;
 };
 
 /** import dde fields (<text:dde-connection>) */
@@ -946,7 +946,7 @@ private:
     /// process attributes (fill aValues)
     virtual void startFastElement(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 
     /// empty method; all attributes are handled in StartElement
     virtual void ProcessAttribute( sal_Int32 nAttrToken,
@@ -994,9 +994,9 @@ private:
     virtual void PrepareField(
         const cpo::uno::Reference< css::beans::XPropertySet > & xPropertySet) override;
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
         sal_Int32 nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
     virtual void endFastElement(sal_Int32 nElement) override;
 };
 
@@ -1060,8 +1060,8 @@ public:
     XMLDropDownFieldImportContext(SvXMLImport& rImport,
                                     XMLTextImportHelper& rHlp);
 
-    virtual cpo::uno::Reference< css::xml::sax::XFastContextHandler > createFastChildContext(
-        sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& AttrList ) override;
+    virtual cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > createFastChildContext(
+        sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& AttrList ) override;
 
 private:
     /// process attribute values

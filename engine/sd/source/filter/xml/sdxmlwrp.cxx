@@ -23,7 +23,7 @@
 #include <com/sun/star/container/XChild.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <com/sun/star/embed/ElementModes.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertysequence.hxx>
 #include <o3tl/string_view.hxx>
@@ -44,9 +44,9 @@
 
 #include <sdxmlwrp.hxx>
 #include <svx/xmleohlp.hxx>
-#include <com/sun/star/xml/sax/Parser.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/XFastParser.hpp>
+#include <cpo/xml/sax/Parser.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XFastParser.hpp>
 #include <com/sun/star/document/XFilter.hpp>
 #include <com/sun/star/document/XImporter.hpp>
 #include <com/sun/star/document/XExporter.hpp>
@@ -57,8 +57,8 @@
 #include <com/sun/star/packages/WrongPasswordException.hpp>
 #include <com/sun/star/packages/zip/ZipIOException.hpp>
 
-#include <com/sun/star/xml/sax/InputSource.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/InputSource.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <comphelper/genericpropertyset.hxx>
 #include <comphelper/propertysetinfo.hxx>
 #include <editeng/eeitem.hxx>
@@ -190,7 +190,7 @@ ErrCodeMsg ReadThroughComponent(
     SAL_INFO( "sd.filter", "ReadThroughComponent" );
 
     // prepare ParserInputSource
-    css::xml::sax::InputSource aParserInput;
+    cpo::xml::sax::InputSource aParserInput;
     aParserInput.sSystemId = rName;
     aParserInput.aInputStream = xInputStream;
 
@@ -203,8 +203,8 @@ ErrCodeMsg ReadThroughComponent(
     SAL_WARN_IF(!xFilter.is(), "sd.filter", "Can't instantiate filter component: " << aFilterName);
     if( !xFilter.is() )
         return SD_XML_READERROR;
-    Reference< css::xml::sax::XFastParser > xFastParser(xFilter, UNO_QUERY);
-    Reference< css::xml::sax::XDocumentHandler > xDocumentHandler;
+    Reference< cpo::xml::sax::XFastParser > xFastParser(xFilter, UNO_QUERY);
+    Reference< cpo::xml::sax::XDocumentHandler > xDocumentHandler;
     if (!xFastParser)
         xDocumentHandler.set(xFilter, UNO_QUERY);
     if (!xFastParser && !xDocumentHandler)
@@ -227,23 +227,23 @@ ErrCodeMsg ReadThroughComponent(
             xFastParser->parseStream( aParserInput );
         else
         {
-            Reference< css::xml::sax::XParser > xParser = css::xml::sax::Parser::create(rxContext);
+            Reference< cpo::xml::sax::XParser > xParser = cpo::xml::sax::Parser::create(rxContext);
             // connect parser and filter
             xParser->setDocumentHandler( xDocumentHandler );
             xParser->parseStream( aParserInput );
         }
     }
-    catch (const css::xml::sax::SAXParseException& r)
+    catch (const cpo::xml::sax::SAXParseException& r)
     {
         cpo::uno::Any ex( cppu::getCaughtException() );
         // sax parser sends wrapped exceptions,
         // try to find the original one
-        css::xml::sax::SAXException aSaxEx = *static_cast<css::xml::sax::SAXException const *>(&r);
+        cpo::xml::sax::SAXException aSaxEx = *static_cast<cpo::xml::sax::SAXException const *>(&r);
         bool bTryChild = true;
 
         while( bTryChild )
         {
-            css::xml::sax::SAXException aTmp;
+            cpo::xml::sax::SAXException aTmp;
             if ( aSaxEx.WrappedException >>= aTmp )
                 aSaxEx = std::move(aTmp);
             else
@@ -277,7 +277,7 @@ ErrCodeMsg ReadThroughComponent(
                              DialogMask::ButtonsOk | DialogMask::MessageError );
         }
     }
-    catch (const css::xml::sax::SAXException& r)
+    catch (const cpo::xml::sax::SAXException& r)
     {
         cpo::uno::Any ex( cppu::getCaughtException() );
         packages::zip::ZipIOException aBrokenPackage;
@@ -785,7 +785,7 @@ bool SdXMLFilter::Export()
 
         const uno::Reference<cpo::uno::XComponentContext>& xContext( ::comphelper::getProcessComponentContext() );
 
-        uno::Reference< css::xml::sax::XWriter > xWriter = css::xml::sax::Writer::create( xContext );
+        uno::Reference< cpo::xml::sax::XWriter > xWriter = cpo::xml::sax::Writer::create( xContext );
 
         /** property map for export info set */
         static PropertyMapEntry const aExportInfoMap[] =

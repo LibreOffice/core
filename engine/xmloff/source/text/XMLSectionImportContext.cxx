@@ -41,7 +41,7 @@
 
 using ::com::sun::star::beans::XPropertySet;
 using ::cpo::uno::Reference;
-using ::com::sun::star::xml::sax::XFastAttributeList;
+using ::cpo::xml::sax::XFastAttributeList;
 using ::com::sun::star::lang::XMultiServiceFactory;
 using ::com::sun::star::container::XNamed;
 
@@ -74,7 +74,7 @@ XMLSectionImportContext::~XMLSectionImportContext()
 }
 
 void XMLSectionImportContext::startFastElement( sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // process attributes
     ProcessAttributes(xAttrList);
@@ -292,9 +292,9 @@ void XMLSectionImportContext::endFastElement(sal_Int32 )
     rHelper->RedlineAdjustStartNodeCursor();
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLSectionImportContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLSectionImportContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // section-source (-dde) elements
     if ( nElement == XML_ELEMENT(TEXT, XML_SECTION_SOURCE) )

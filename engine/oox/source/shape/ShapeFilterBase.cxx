@@ -28,7 +28,7 @@
 
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
+#include <cpo/xml/sax/XFastSAXSerializable.hpp>
 
 namespace oox::shape {
 

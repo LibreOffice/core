@@ -186,11 +186,11 @@
 #include <cpo/uno/XInterface.hpp>
 #include <cpo/uno/genfunc.hxx>
 #include <com/sun/star/util/DateTime.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
-#include <com/sun/star/xml/sax/XFastAttributeList.hpp>
-#include <com/sun/star/xml/sax/XFastContextHandler.hpp>
-#include <com/sun/star/xml/sax/XFastDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/XFastAttributeList.hpp>
+#include <cpo/xml/sax/XFastContextHandler.hpp>
+#include <cpo/xml/sax/XFastDocumentHandler.hpp>
+#include <cpo/xml/sax/XFastSAXSerializable.hpp>
 #include <comphelper/comphelperdllapi.h>
 #include <comphelper/diagnose_ex.hxx>
 #include <comphelper/processfactory.hxx>

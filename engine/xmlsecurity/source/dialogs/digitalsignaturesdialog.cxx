@@ -546,7 +546,7 @@ void DigitalSignaturesDialog::AddButtonHdlImpl()
                 // In the PDF case the signature information is only available after parsing.
                 nStatus = maSignatureManager.getSignatureHelper().GetSignatureInformation( nSecurityId ).nStatus;
 
-            if ( nStatus == css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED )
+            if ( nStatus == cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED )
             {
                 mbSignaturesChanged = true;
 
@@ -729,7 +729,7 @@ void DigitalSignaturesDialog::ImplFillSignaturesBox()
                     aType = u"PDF"_ustr;
             }
 
-            bool bSigValid = rInfo.nStatus == css::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED;
+            bool bSigValid = rInfo.nStatus == cpo::xml::crypto::SecurityOperationStatus_OPERATION_SUCCEEDED;
 
             if ( bSigValid )
             {

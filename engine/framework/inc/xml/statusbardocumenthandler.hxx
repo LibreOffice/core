@@ -21,7 +21,7 @@
 
 #include <statusbarconfiguration.hxx>
 
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 #include <rtl/ustring.hxx>
 #include <rtl/ref.hxx>
@@ -35,7 +35,7 @@ namespace framework{
 // Hash code function for using in all hash maps of follow implementation.
 
 // workaround for incremental linking bugs in MSVC2015
-class SAL_DLLPUBLIC_TEMPLATE OReadStatusBarDocumentHandler_Base : public cppu::WeakImplHelper< css::xml::sax::XDocumentHandler > {};
+class SAL_DLLPUBLIC_TEMPLATE OReadStatusBarDocumentHandler_Base : public cppu::WeakImplHelper< cpo::xml::sax::XDocumentHandler > {};
 
 class OReadStatusBarDocumentHandler final : public OReadStatusBarDocumentHandler_Base
 {
@@ -72,7 +72,7 @@ class OReadStatusBarDocumentHandler final : public OReadStatusBarDocumentHandler
 
         virtual void startElement(
             const OUString& aName,
-            const cpo::uno::Reference< css::xml::sax::XAttributeList > &xAttribs) override;
+            const cpo::uno::Reference< cpo::xml::sax::XAttributeList > &xAttribs) override;
 
         virtual void endElement(const OUString& aName) override;
 
@@ -84,7 +84,7 @@ class OReadStatusBarDocumentHandler final : public OReadStatusBarDocumentHandler
                                                     const OUString& aData) override;
 
         virtual void setDocumentLocator(
-            const cpo::uno::Reference< css::xml::sax::XLocator > &xLocator) override;
+            const cpo::uno::Reference< cpo::xml::sax::XLocator > &xLocator) override;
 
     private:
         OUString getErrorLineString();
@@ -93,7 +93,7 @@ class OReadStatusBarDocumentHandler final : public OReadStatusBarDocumentHandler
         bool                                                      m_bStatusBarItemStartFound;
         std::unordered_map<OUString, StatusBar_XML_Entry >        m_aStatusBarMap;
         cpo::uno::Reference< css::container::XIndexContainer >    m_aStatusBarItems;
-        cpo::uno::Reference< css::xml::sax::XLocator >            m_xLocator;
+        cpo::uno::Reference< cpo::xml::sax::XLocator >            m_xLocator;
 };
 
 class OWriteStatusBarDocumentHandler final
@@ -101,15 +101,15 @@ class OWriteStatusBarDocumentHandler final
     public:
         OWriteStatusBarDocumentHandler(
             const cpo::uno::Reference< css::container::XIndexAccess >& rStatusBarItems,
-            const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& rWriteDocHandler );
+            const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& rWriteDocHandler );
         ~OWriteStatusBarDocumentHandler();
 
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteStatusBarDocument();
 
     private:
-        /// @throws css::xml::sax::SAXException
+        /// @throws cpo::xml::sax::SAXException
         /// @throws cpo::uno::RuntimeException
         void WriteStatusBarItem(
             const OUString& rCommandURL,
@@ -118,7 +118,7 @@ class OWriteStatusBarDocumentHandler final
             sal_Int16            nWidth );
 
         cpo::uno::Reference< css::container::XIndexAccess >       m_aStatusBarItems;
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler >    m_xWriteDocumentHandler;
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >    m_xWriteDocumentHandler;
         OUString                                                  m_aXMLStatusBarNS;
         OUString                                                  m_aXMLXlinkNS;
         OUString                                                  m_aAttributeURL;

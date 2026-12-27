@@ -19,7 +19,7 @@
 
 #include <com/sun/star/packages/zip/ZipConstants.hpp>
 #include <com/sun/star/packages/zip/ZipIOException.hpp>
-#include <com/sun/star/xml/crypto/CipherID.hpp>
+#include <cpo/xml/crypto/CipherID.hpp>
 
 #include "XUnbufferedStream.hxx"
 #include <EncryptionData.hxx>

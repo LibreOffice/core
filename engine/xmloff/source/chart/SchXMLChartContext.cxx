@@ -340,7 +340,7 @@ void setDataProvider(uno::Reference<chart2::XChartDocument> const & xChartDoc, O
 }
 
 void SchXMLChartContext::startFastElement( sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // parse attributes
 
@@ -1091,9 +1091,9 @@ void SchXMLChartContext::MergeSeriesForStockChart()
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SchXMLChartContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SchXMLChartContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SvXMLImportContext* pContext = nullptr;
     uno::Reference< chart::XChartDocument > xDoc = mrImportHelper.GetChartDocument();
@@ -1242,7 +1242,7 @@ SchXMLTitleContext::~SchXMLTitleContext()
 {}
 
 void SchXMLTitleContext::startFastElement( sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     css::awt::Point aPosition;
     bool bHasXPosition=false;
@@ -1285,9 +1285,9 @@ void SchXMLTitleContext::startFastElement( sal_Int32 /*nElement*/,
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SchXMLTitleContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SchXMLTitleContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
     SvXMLImportContext* pContext = nullptr;
 

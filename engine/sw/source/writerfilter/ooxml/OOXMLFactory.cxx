@@ -31,7 +31,7 @@ OOXMLFactory_ns::~OOXMLFactory_ns()
 
 
 void OOXMLFactory::attributes(OOXMLFastContextHandler * pHandler,
-                              const uno::Reference< css::xml::sax::XFastAttributeList > & xAttribs)
+                              const uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttribs)
 {
     Id nDefine = pHandler->getDefine();
     OOXMLFactory_ns::Pointer_t pFactory = getFactoryForNamespace(nDefine);
@@ -110,7 +110,7 @@ void OOXMLFactory::attributes(OOXMLFastContextHandler * pHandler,
     }
 }
 
-uno::Reference< css::xml::sax::XFastContextHandler>
+uno::Reference< cpo::xml::sax::XFastContextHandler>
 OOXMLFactory::createFastChildContext(OOXMLFastContextHandler * pHandler,
                                      Token_t Element)
 {
@@ -118,7 +118,7 @@ OOXMLFactory::createFastChildContext(OOXMLFastContextHandler * pHandler,
 
     OOXMLFactory_ns::Pointer_t pFactory = getFactoryForNamespace(nDefine);
 
-    uno::Reference< css::xml::sax::XFastContextHandler> ret;
+    uno::Reference< cpo::xml::sax::XFastContextHandler> ret;
 
     //Avoid handling unknown tokens and recursing to death
     if ((Element & 0xffff) < oox::XML_TOKEN_COUNT)

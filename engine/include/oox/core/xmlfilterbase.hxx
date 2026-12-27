@@ -35,8 +35,8 @@ namespace com::sun::star {
     namespace document { class XDocumentProperties; }
     namespace drawing { class XShape; }
     namespace io { class XOutputStream; }
-    namespace xml::sax { class XFastSAXSerializable; }
 }
+namespace cpo::xml::sax { class XFastSAXSerializable; }
 namespace cpo::xml::dom { class XDocument; }
 namespace cpo::uno { class XComponentContext; }
 
@@ -136,7 +136,7 @@ public:
         @return true, if the fragment could be imported.
      */
     bool importFragment( const ::rtl::Reference< FragmentHandler >& rxHandler,
-                         const cpo::uno::Reference< css::xml::sax::XFastSAXSerializable >& rxSerializer );
+                         const cpo::uno::Reference< cpo::xml::sax::XFastSAXSerializable >& rxSerializer );
 
     /** Imports the relations fragment associated with the specified fragment.
 

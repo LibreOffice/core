@@ -20,10 +20,10 @@
 #pragma once
 
 #include "elementmark.hxx"
-#include <com/sun/star/xml/crypto/sax/ElementMarkPriority.hpp>
+#include <cpo/xml/crypto/sax/ElementMarkPriority.hpp>
 #include <cpo/uno/Reference.hxx>
 
-namespace com::sun::star::xml::crypto::sax { class XReferenceResolvedListener; }
+namespace cpo::xml::crypto::sax { class XReferenceResolvedListener; }
 
 class ElementCollector : public ElementMark
 /****** elementcollector.hxx/CLASS ElementCollector ***************************
@@ -45,7 +45,7 @@ private:
      * BEFOREMODIFY - this ElementCollector must notify before any
      *                    internal modification happens.
      */
-    css::xml::crypto::sax::ElementMarkPriority const m_nPriority;
+    cpo::xml::crypto::sax::ElementMarkPriority const m_nPriority;
 
     /*
      * the modify flag, representing whether which elementcollector will
@@ -60,20 +60,20 @@ private:
     bool m_bNotified;
 
     /* the listener to be notified */
-    cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > m_xReferenceResolvedListener;
+    cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener > m_xReferenceResolvedListener;
 
 public:
     ElementCollector(
         sal_Int32 nBufferId,
-        css::xml::crypto::sax::ElementMarkPriority nPriority,
+        cpo::xml::crypto::sax::ElementMarkPriority nPriority,
         bool bToModify,
-        cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > xReferenceResolvedListener);
+        cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener > xReferenceResolvedListener);
 
-    css::xml::crypto::sax::ElementMarkPriority getPriority() const { return m_nPriority;}
+    cpo::xml::crypto::sax::ElementMarkPriority getPriority() const { return m_nPriority;}
     bool getModify() const { return m_bToModify;}
     void notifyListener();
     void setReferenceResolvedListener(
-        const cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener >& referenceResolvedListener);
+        const cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener >& referenceResolvedListener);
     void doNotify();
 };
 

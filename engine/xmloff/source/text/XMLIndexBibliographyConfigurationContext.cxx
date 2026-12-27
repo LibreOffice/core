@@ -37,7 +37,7 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::xmloff::token;
 
-using ::com::sun::star::xml::sax::XFastAttributeList;
+using ::cpo::xml::sax::XFastAttributeList;
 using ::com::sun::star::beans::PropertyValue;
 using ::com::sun::star::beans::XPropertySet;
 using ::com::sun::star::lang::XMultiServiceFactory;
@@ -111,9 +111,9 @@ void XMLIndexBibliographyConfigurationContext::SetAttribute(
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLIndexBibliographyConfigurationContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLIndexBibliographyConfigurationContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // process children here and use default context!
     if ( nElement == XML_ELEMENT(TEXT, XML_SORT_KEY) )

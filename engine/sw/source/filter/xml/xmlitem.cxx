@@ -51,7 +51,7 @@ SwXMLItemSetContext::~SwXMLItemSetContext()
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > SwXMLItemSetContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > SwXMLItemSetContext::createFastChildContext(
     sal_Int32 nElement,
     const uno::Reference< xml::sax::XFastAttributeList >& xAttrList )
 {

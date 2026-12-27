@@ -18,8 +18,8 @@
  */
 #pragma once
 
-#include <com/sun/star/xml/input/XRoot.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/input/XRoot.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 
 namespace xmlscript
 {
@@ -37,8 +37,8 @@ namespace xmlscript
     @return
             document handler for parser
 */
-cpo::uno::Reference<css::xml::sax::XDocumentHandler>
-createDocumentHandler(cpo::uno::Reference<css::xml::input::XRoot> const& xRoot);
+cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>
+createDocumentHandler(cpo::uno::Reference<cpo::xml::input::XRoot> const& xRoot);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

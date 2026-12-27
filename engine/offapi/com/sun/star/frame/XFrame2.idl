@@ -24,7 +24,7 @@ published interface XFrame2
 {
     /** contains user defined attributes.
 
-        @see com::sun::star::xml::AttributeContainer
+        @see cpo::xml::AttributeContainer
      */
     [attribute, readonly] com::sun::star::container::XNameContainer UserDefinedAttributes;
 

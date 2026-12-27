@@ -29,7 +29,7 @@ private:
 
     virtual SvXMLImportContext* CreateFastContext(
         sal_Int32 nElement,
-        const ::cpo::uno::Reference<::css::xml::sax::XFastAttributeList>& xAttrList) override;
+        const ::cpo::uno::Reference<::cpo::xml::sax::XFastAttributeList>& xAttrList) override;
 
 public:
     SchXMLImport(const cpo::uno::Reference<cpo::uno::XComponentContext>& xContext,

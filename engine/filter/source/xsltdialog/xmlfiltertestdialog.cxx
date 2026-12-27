@@ -33,9 +33,9 @@
 #include <com/sun/star/system/SystemShellExecuteFlags.hpp>
 #include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/xml/XImportFilter.hpp>
-#include <com/sun/star/xml/XExportFilter.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/XImportFilter.hpp>
+#include <cpo/xml/XExportFilter.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 
 #include <comphelper/oslfile2streamwrap.hxx>
 #include <comphelper/propertyvalue.hxx>
@@ -65,8 +65,8 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::io;
 using namespace com::sun::star::system;
-using namespace com::sun::star::xml;
-using namespace com::sun::star::xml::sax;
+using namespace ::cpo::xml;
+using namespace cpo::xml::sax;
 
 class GlobalEventListenerImpl : public ::cppu::WeakImplHelper< css::document::XDocumentEventListener >
 {

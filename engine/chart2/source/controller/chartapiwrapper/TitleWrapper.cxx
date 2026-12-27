@@ -568,7 +568,7 @@ cpo::uno::Sequence< OUString > TitleWrapper::getSupportedServiceNames()
     return {
         u"com.sun.star.chart.ChartTitle"_ustr,
         u"com.sun.star.drawing.Shape"_ustr,
-        u"com.sun.star.xml.UserDefinedAttributesSupplier"_ustr,
+        u"cpo.xml.UserDefinedAttributesSupplier"_ustr,
          u"com.sun.star.style.CharacterProperties"_ustr
     };
 }

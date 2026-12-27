@@ -29,9 +29,9 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/xml/sax/XExtendedDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/XParser.hpp>
-#include <com/sun/star/xml/sax/SAXParseException.hpp>
+#include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
+#include <cpo/xml/sax/XParser.hpp>
+#include <cpo/xml/sax/SAXParseException.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/io/XSeekable.hpp>
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
@@ -48,7 +48,7 @@
 
 using namespace ::cppu;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::io;
 
 
@@ -539,7 +539,7 @@ bool SaxExpatParser::supportsService(const OUString& ServiceName)
 // XServiceInfo
 cpo::uno::Sequence< OUString > SaxExpatParser::getSupportedServiceNames()
 {
-    return { u"com.sun.star.xml.sax.Parser"_ustr };
+    return { u"cpo.xml.sax.Parser"_ustr };
 }
 
 

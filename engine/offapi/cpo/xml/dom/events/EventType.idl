@@ -158,6 +158,7 @@ enum EventType
     * Context Info: prevValue, newValue
     */
 };
+
 }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

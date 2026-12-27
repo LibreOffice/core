@@ -33,6 +33,7 @@ interface XUIEvent : XEvent {
                      [in] cpo::xml::dom::views::XAbstractView viewArg,
                      [in] long detailArg);
 };
+
 }; }; }; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

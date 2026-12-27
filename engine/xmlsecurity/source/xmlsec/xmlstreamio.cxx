@@ -31,12 +31,12 @@
 #include <comphelper/scopeguard.hxx>
 #include <sal/log.hxx>
 
-#include <com/sun/star/xml/crypto/XUriBinding.hpp>
+#include <cpo/xml/crypto/XUriBinding.hpp>
 
 static bool g_bInputCallbacksEnabled = false;
 static bool g_bInputCallbacksRegistered = false;
 
-static cpo::uno::Reference< css::xml::crypto::XUriBinding > m_xUriBinding ;
+static cpo::uno::Reference< cpo::xml::crypto::XUriBinding > m_xUriBinding ;
 
 extern "C" {
 
@@ -214,7 +214,7 @@ int xmlEnableStreamInputCallbacks()
 }
 
 int xmlRegisterStreamInputCallbacks(
-    cpo::uno::Reference< css::xml::crypto::XUriBinding > const & aUriBinding
+    cpo::uno::Reference< cpo::xml::crypto::XUriBinding > const & aUriBinding
 ) {
     if (!g_bInputCallbacksEnabled)
     {

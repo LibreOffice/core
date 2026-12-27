@@ -30,9 +30,9 @@ XMLFootnoteBodyImportContext::XMLFootnoteBodyImportContext( SvXMLImport& rImport
 {
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLFootnoteBodyImportContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLFootnoteBodyImportContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // return text context
     return

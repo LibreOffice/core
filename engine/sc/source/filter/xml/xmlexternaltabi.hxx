@@ -56,7 +56,7 @@ public:
 
     virtual cpo::uno::Reference< XFastContextHandler > createFastChildContext(
                         sal_Int32 nElement,
-                        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+                        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
 private:
     ScXMLExternalTabData&   mrExternalRefInfo;
@@ -75,7 +75,7 @@ public:
 
     virtual cpo::uno::Reference< XFastContextHandler > createFastChildContext(
                                         sal_Int32 nElement,
-                                        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+                                        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
 private:
     ScXMLImport&            mrScImport;
@@ -96,7 +96,7 @@ public:
 
     virtual cpo::uno::Reference< XFastContextHandler > createFastChildContext(
                         sal_Int32 nElement,
-                        const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList ) override;
+                        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList ) override;
 
     void SetCellString(const OUString& rStr);
 

@@ -31,7 +31,7 @@ namespace dbaxml
     using namespace ::com::sun::star::beans;
     using namespace ::cpo::uno;
 using namespace cpo::uno;
-    using namespace ::com::sun::star::xml::sax;
+    using namespace ::cpo::xml::sax;
     using namespace xmloff::token;
 
 OXMLFileBasedDatabase::OXMLFileBasedDatabase( ODBFilter& rImport,

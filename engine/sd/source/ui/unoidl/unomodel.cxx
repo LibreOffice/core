@@ -5730,7 +5730,7 @@ cpo::uno::Reference<cpo::uno::XInterface> SdXImpressDocument::create(
         return cppu::getXWeak(new SvxUnoTextField(text::textfield::Type::DOCINFO_CUSTOM));
     }
 
-    if( aServiceSpecifier == "com.sun.star.xml.NamespaceMap" )
+    if( aServiceSpecifier == "cpo.xml.NamespaceMap" )
     {
         static const sal_uInt16 aWhichIds[] = { SDRATTR_XMLATTRIBUTES, EE_CHAR_XMLATTRIBS, EE_PARA_XMLATTRIBS, 0 };
 
@@ -5925,7 +5925,7 @@ cpo::uno::Sequence< OUString > SdXImpressDocument::getAvailableServiceNames()
                                            sUNO_Service_ImageMapRectangleObject,
                                            sUNO_Service_ImageMapCircleObject,
                                            sUNO_Service_ImageMapPolygonObject,
-                                           u"com.sun.star.xml.NamespaceMap"_ustr,
+                                           u"cpo.xml.NamespaceMap"_ustr,
 
                                            // Support creation of GraphicStorageHandler and EmbeddedObjectResolver
                                            u"com.sun.star.document.ExportGraphicStorageHandler"_ustr,

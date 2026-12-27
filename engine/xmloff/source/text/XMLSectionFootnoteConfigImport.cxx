@@ -59,7 +59,7 @@ XMLSectionFootnoteConfigImport::~XMLSectionFootnoteConfigImport()
 
 void XMLSectionFootnoteConfigImport::startFastElement(
     sal_Int32 /*nElement*/,
-    const Reference<css::xml::sax::XFastAttributeList> & xAttrList)
+    const Reference<cpo::xml::sax::XFastAttributeList> & xAttrList)
 {
     bool bNumOwn = false;
     bool bNumRestart = false;

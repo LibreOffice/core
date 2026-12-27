@@ -28,10 +28,8 @@ namespace com::sun::star {
     namespace beans { struct PropertyValue; }
     namespace frame { class XModel; }
     namespace embed { class XStorage; }
-    namespace xml {
-        namespace sax { struct InputSource; class XWriter; }
-    }
 }
+namespace cpo::xml::sax { struct InputSource; class XWriter; }
 namespace cpo::task { class XStatusIndicator; }
 namespace cpo::uno { template <class E> class Sequence; }
 namespace cpo::uno { class XComponentContext; }
@@ -69,14 +67,14 @@ class ScXMLImportWrapper
 
     ErrCodeMsg ImportFromComponent(const cpo::uno::Reference<cpo::uno::XComponentContext>& xContext,
         const cpo::uno::Reference<css::frame::XModel>& xModel,
-        css::xml::sax::InputSource& aParserInput,
+        cpo::xml::sax::InputSource& aParserInput,
         const OUString& sComponentName, const OUString& sDocName,
         const cpo::uno::Sequence<cpo::uno::Any>& aArgs,
         bool bMustBeSuccessful);
 
     bool ExportToComponent(const cpo::uno::Reference<cpo::uno::XComponentContext>& xContext,
         const cpo::uno::Reference<css::frame::XModel>& xModel,
-        const cpo::uno::Reference<css::xml::sax::XWriter>& xWriter,
+        const cpo::uno::Reference<cpo::xml::sax::XWriter>& xWriter,
         const cpo::uno::Sequence<css::beans::PropertyValue>& aDescriptor,
         const OUString& sName, const OUString& sMediaType, const OUString& sComponentName,
         const cpo::uno::Sequence<cpo::uno::Any>& aArgs,

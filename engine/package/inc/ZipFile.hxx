@@ -19,8 +19,8 @@
 #ifndef INCLUDED_PACKAGE_INC_ZIPFILE_HXX
 #define INCLUDED_PACKAGE_INC_ZIPFILE_HXX
 
-#include <com/sun/star/xml/crypto/XCipherContext.hpp>
-#include <com/sun/star/xml/crypto/XDigestContext.hpp>
+#include <cpo/xml/crypto/XCipherContext.hpp>
+#include <cpo/xml/crypto/XDigestContext.hpp>
 
 #include <comphelper/refcountedmutex.hxx>
 #include <package/Inflater.hxx>
@@ -122,11 +122,11 @@ public:
             const rtl::Reference<comphelper::RefCountedMutex>& aMutexHolder,
             const bool bUseBufferedStream = true );
 
-    static cpo::uno::Reference< css::xml::crypto::XDigestContext > StaticGetDigestContextForChecksum(
+    static cpo::uno::Reference< cpo::xml::crypto::XDigestContext > StaticGetDigestContextForChecksum(
             const cpo::uno::Reference< cpo::uno::XComponentContext >& xArgContext,
             const ::rtl::Reference< EncryptionData >& xEncryptionData );
 
-    static cpo::uno::Reference< css::xml::crypto::XCipherContext > StaticGetCipher(
+    static cpo::uno::Reference< cpo::xml::crypto::XCipherContext > StaticGetCipher(
             const cpo::uno::Reference< cpo::uno::XComponentContext >& xArgContext,
             const ::rtl::Reference< EncryptionData >& xEncryptionData,
             bool bEncrypt );

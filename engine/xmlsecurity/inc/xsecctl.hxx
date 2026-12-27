@@ -21,9 +21,9 @@
 
 #include <svl/sigstruct.hxx>
 
-#include <com/sun/star/xml/crypto/sax/XSAXEventKeeperStatusChangeListener.hpp>
-#include <com/sun/star/xml/crypto/sax/XSignatureCreationResultListener.hpp>
-#include <com/sun/star/xml/crypto/sax/XSignatureVerifyResultListener.hpp>
+#include <cpo/xml/crypto/sax/XSAXEventKeeperStatusChangeListener.hpp>
+#include <cpo/xml/crypto/sax/XSignatureCreationResultListener.hpp>
+#include <cpo/xml/crypto/sax/XSignatureVerifyResultListener.hpp>
 
 #include <rtl/ref.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -38,11 +38,11 @@ namespace com::sun::star::io { class XInputStream; }
 namespace com::sun::star::lang { class XInitialization; }
 namespace cpo::uno { class XComponentContext; }
 namespace cpo::security { class XCertificate; }
-namespace com::sun::star::xml::crypto { class XSecurityEnvironment; }
-namespace com::sun::star::xml::crypto { class XXMLSecurityContext; }
-namespace com::sun::star::xml::crypto { class XXMLSignature; }
-namespace com::sun::star::xml::crypto:: sax { class XReferenceResolvedListener; }
-namespace com::sun::star::xml::sax { class XDocumentHandler; }
+namespace cpo::xml::crypto { class XSecurityEnvironment; }
+namespace cpo::xml::crypto { class XXMLSecurityContext; }
+namespace cpo::xml::crypto { class XXMLSignature; }
+namespace cpo::xml::crypto:: sax { class XReferenceResolvedListener; }
+namespace cpo::xml::sax { class XDocumentHandler; }
 
 inline constexpr OUString NS_XMLDSIG = u"http://www.w3.org/2000/09/xmldsig#"_ustr;
 inline constexpr OUString NS_DC = u"http://purl.org/dc/elements/1.1/"_ustr;
@@ -72,7 +72,7 @@ class InternalSignatureInformation
 public:
     SignatureInformation signatureInfor;
 
-    cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > xReferenceResolvedListener;
+    cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener > xReferenceResolvedListener;
 
     ::std::vector< sal_Int32 > vKeeperIds;
     bool isXAdES{false};
@@ -83,7 +83,7 @@ public:
 
     InternalSignatureInformation(
         sal_Int32 nId,
-        cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > const & xListener)
+        cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener > const & xListener)
         :signatureInfor(nId)
     {
         xReferenceResolvedListener = xListener;
@@ -99,9 +99,9 @@ public:
 
 class XSecController final : public cppu::WeakImplHelper
 <
-    css::xml::crypto::sax::XSAXEventKeeperStatusChangeListener,
-    css::xml::crypto::sax::XSignatureCreationResultListener,
-    css::xml::crypto::sax::XSignatureVerifyResultListener
+    cpo::xml::crypto::sax::XSAXEventKeeperStatusChangeListener,
+    cpo::xml::crypto::sax::XSignatureCreationResultListener,
+    cpo::xml::crypto::sax::XSignatureVerifyResultListener
 >
 /****** XSecController.hxx/CLASS XSecController *******************************
  *
@@ -133,12 +133,12 @@ private:
     /*
      * the bridge component which creates/verifies signature
      */
-    cpo::uno::Reference< css::xml::crypto::XXMLSignature > m_xXMLSignature;
+    cpo::uno::Reference< cpo::xml::crypto::XXMLSignature > m_xXMLSignature;
 
     /*
      * the Security Context
      */
-    cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext > m_xSecurityContext;
+    cpo::uno::Reference< cpo::xml::crypto::XXMLSecurityContext > m_xSecurityContext;
 
     /*
      * the security id incrementer, in order to make any security id unique
@@ -208,7 +208,7 @@ private:
     /*
      * the XSecParser which is used to parse the signature stream
      */
-    cpo::uno::Reference<css::xml::sax::XDocumentHandler> m_xSecParser;
+    cpo::uno::Reference<cpo::xml::sax::XDocumentHandler> m_xSecParser;
 
     /*
      * the caller assigned signature id for the next signature in the
@@ -246,7 +246,7 @@ private:
      * For signature generation
      */
     static OUString createId();
-    cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > prepareSignatureToWrite(
+    cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener > prepareSignatureToWrite(
         InternalSignatureInformation& signatureInfo,
         sal_Int32 nStorageFormat,
         bool bXAdESCompliantIfODF );
@@ -298,7 +298,7 @@ public:
 private:
     void setId( OUString const & ouId );
 
-    cpo::uno::Reference< css::xml::crypto::sax::XReferenceResolvedListener > prepareSignatureToRead(
+    cpo::uno::Reference< cpo::xml::crypto::sax::XReferenceResolvedListener > prepareSignatureToRead(
         sal_Int32 nSecurityId );
 
 public:
@@ -307,7 +307,7 @@ public:
 
     sal_Int32 getNewSecurityId(  );
 
-    void startMission(const rtl::Reference<UriBindingHelper>& xUriBinding, const cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext>& xSecurityContext);
+    void startMission(const rtl::Reference<UriBindingHelper>& xUriBinding, const cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext>& xSecurityContext);
 
     void setSAXChainConnector(const cpo::uno::Reference< css::lang::XInitialization >& xInitialization);
 
@@ -321,7 +321,7 @@ public:
             std::vector<SignatureInformation::X509Data> && rDatas);
 
     static void exportSignature(
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xDocumentHandler,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xDocumentHandler,
         const SignatureInformation& signatureInfo,
         bool bXAdESCompliantIfODF );
 
@@ -372,7 +372,7 @@ public:
         sal_Int32 nSecurityId, const cpo::uno::Reference<css::graphic::XGraphic>& xInvalidGraphic);
 
     bool WriteSignature(
-        const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& xDocumentHandler,
+        const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& xDocumentHandler,
         bool bXAdESCompliantIfODF);
 
     /*
@@ -380,7 +380,7 @@ public:
      */
     void collectToVerify( std::u16string_view referenceId );
     void addSignature( sal_Int32 nSignatureId );
-    cpo::uno::Reference< css::xml::sax::XDocumentHandler > const & createSignatureReader(XMLSignatureHelper& rXMLSignatureHelper, sal_Int32 nType = 0);
+    cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > const & createSignatureReader(XMLSignatureHelper& rXMLSignatureHelper, sal_Int32 nType = 0);
     void releaseSignatureReader();
 
 public:
@@ -397,17 +397,17 @@ public:
     /*
      * XSignatureCreationResultListener
      */
-    virtual void signatureCreated( sal_Int32 securityId, css::xml::crypto::SecurityOperationStatus nResult ) override;
+    virtual void signatureCreated( sal_Int32 securityId, cpo::xml::crypto::SecurityOperationStatus nResult ) override;
 
     /*
      * XSignatureVerifyResultListener
      */
-    virtual void signatureVerified( sal_Int32 securityId, css::xml::crypto::SecurityOperationStatus nResult ) override;
+    virtual void signatureVerified( sal_Int32 securityId, cpo::xml::crypto::SecurityOperationStatus nResult ) override;
 
     /// Writes XML elements inside a single OOXML signature's <Signature> element.
-    bool WriteOOXMLSignature(const cpo::uno::Reference<css::embed::XStorage>& xRootStorage, const cpo::uno::Reference<css::xml::sax::XDocumentHandler>& xDocumentHandler);
+    bool WriteOOXMLSignature(const cpo::uno::Reference<css::embed::XStorage>& xRootStorage, const cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>& xDocumentHandler);
     /// Exports an OOXML signature, called by WriteOOXMLSignature().
-    void exportOOXMLSignature(const cpo::uno::Reference<css::embed::XStorage>& xRootStorage, const cpo::uno::Reference<css::xml::sax::XDocumentHandler>& xDocumentHandler, const SignatureInformation& rInformation);
+    void exportOOXMLSignature(const cpo::uno::Reference<css::embed::XStorage>& xRootStorage, const cpo::uno::Reference<cpo::xml::sax::XDocumentHandler>& xDocumentHandler, const SignatureInformation& rInformation);
 };
 
 
@@ -415,7 +415,7 @@ namespace xmlsecurity
 {
 
 auto CheckX509Data(
-    cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> const& xSecEnv,
+    cpo::uno::Reference<cpo::xml::crypto::XSecurityEnvironment> const& xSecEnv,
     std::vector<SignatureInformation::X509CertInfo> const& rX509CertInfos,
     std::vector<cpo::uno::Reference<cpo::security::XCertificate>> & rCerts,
     std::vector<SignatureInformation::X509CertInfo> & rSorted) -> bool;

@@ -28,7 +28,7 @@
 #include <sal/log.hxx>
 
 using ::cpo::uno::Reference;
-using namespace ::com::sun::star::xml::sax;
+using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::beans;
 using namespace css;
 using namespace ::cpo;
@@ -78,9 +78,9 @@ void XMLReplacementImageContext::endFastElement(sal_Int32 )
     }
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLReplacementImageContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLReplacementImageContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
 {
     if( nElement == XML_ELEMENT(OFFICE, XML_BINARY_DATA) &&
         !m_xBase64Stream.is() )

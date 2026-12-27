@@ -30,8 +30,8 @@
 #include <com/sun/star/container/XIndexReplace.hpp>
 
 using namespace ::com::sun::star;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 
 XMLShapePropertySetContext::XMLShapePropertySetContext(
@@ -64,9 +64,9 @@ void XMLShapePropertySetContext::endFastElement(sal_Int32 )
     mrProperties.push_back( aPropState );
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > XMLShapePropertySetContext::createFastChildContext(
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > XMLShapePropertySetContext::createFastChildContext(
     sal_Int32 nElement,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList,
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList,
     ::std::vector< XMLPropertyState > &rProperties,
     const XMLPropertyState& rProp )
 {

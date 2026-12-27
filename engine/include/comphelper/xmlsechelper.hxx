@@ -25,7 +25,7 @@
 
 #include <vector>
 
-namespace com::sun::star::xml::crypto
+namespace cpo::xml::crypto
 {
 class XXMLSecurityContext;
 }
@@ -62,7 +62,7 @@ COMPHELPER_DLLPUBLIC OUString GetHexString(const cpo::uno::Sequence<sal_Int8>& _
                                            const char* _pSep, sal_uInt16 _nLineBreak = 0xFFFF);
 
 COMPHELPER_DLLPUBLIC cpo::uno::Reference<cpo::security::XCertificate> FindCertInContext(
-    const cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext>& xSecurityContext,
+    const cpo::uno::Reference<cpo::xml::crypto::XXMLSecurityContext>& xSecurityContext,
     const OUString& rSHA1Thumbprint);
 }
 

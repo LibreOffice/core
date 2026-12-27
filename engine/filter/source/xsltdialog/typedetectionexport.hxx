@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/sax/XWriter.hpp>
+#include <cpo/xml/sax/XWriter.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 
 #include "xmlfilterjar.hxx"
@@ -32,8 +32,8 @@ public:
     void doExport(const cpo::uno::Reference < css::io::XOutputStream >& xOS,  const std::vector<filter_info_impl*>& rFilters );
 
 private:
-    static void addProperty( const cpo::uno::Reference< css::xml::sax::XWriter >& xWriter, const OUString& rName, const OUString& rValue );
-    static void addLocaleProperty( const cpo::uno::Reference< css::xml::sax::XWriter >& xWriter, const OUString& rName, const OUString& rValue );
+    static void addProperty( const cpo::uno::Reference< cpo::xml::sax::XWriter >& xWriter, const OUString& rName, const OUString& rValue );
+    static void addLocaleProperty( const cpo::uno::Reference< cpo::xml::sax::XWriter >& xWriter, const OUString& rName, const OUString& rValue );
 
     cpo::uno::Reference< cpo::uno::XComponentContext > mxContext;
 };

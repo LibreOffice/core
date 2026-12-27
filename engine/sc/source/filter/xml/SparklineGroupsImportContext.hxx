@@ -53,21 +53,21 @@ private:
     Color maMarkersColor = COL_TRANSPARENT;
 
     void
-    fillSparklineGroupID(cpo::uno::Reference<css::xml::sax::XFastAttributeList> const& xAttrList);
+    fillSparklineGroupID(cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> const& xAttrList);
     void fillSparklineGroupAttributes(
-        cpo::uno::Reference<css::xml::sax::XFastAttributeList> const& xAttrList);
+        cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> const& xAttrList);
     void fillSparklineAttributes(
         SparklineImportData& rImportData,
-        cpo::uno::Reference<css::xml::sax::XFastAttributeList> const& xAttrList);
+        cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> const& xAttrList);
 
     void insertSparklines();
 
 public:
     SparklineGroupsImportContext(ScXMLImport& rImport);
 
-    cpo::uno::Reference<css::xml::sax::XFastContextHandler> createFastChildContext(
+    cpo::uno::Reference<cpo::xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement,
-        cpo::uno::Reference<css::xml::sax::XFastAttributeList> const& xAttrList) override;
+        cpo::uno::Reference<cpo::xml::sax::XFastAttributeList> const& xAttrList) override;
 
     void endFastElement(sal_Int32 nElement) override;
 };

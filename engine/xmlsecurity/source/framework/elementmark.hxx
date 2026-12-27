@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/xml/crypto/sax/ElementMarkType.hpp>
+#include <cpo/xml/crypto/sax/ElementMarkType.hpp>
 
 class BufferNode;
 
@@ -50,7 +50,7 @@ protected:
      *                     not changed
      * TYPEOFELEMENTCOLLECTOR - represents an ElementCollector
      */
-    css::xml::crypto::sax::ElementMarkType m_type;
+    cpo::xml::crypto::sax::ElementMarkType m_type;
 
 public:
     ElementMark(sal_Int32 nSecurityId, sal_Int32 nBufferId);
@@ -60,7 +60,7 @@ public:
     void setBufferNode(const BufferNode* pBufferNode);
     sal_Int32 getSecurityId() const { return m_nSecurityId; }
     void setSecurityId(sal_Int32 nSecurityId);
-    css::xml::crypto::sax::ElementMarkType getType() const { return m_type; }
+    cpo::xml::crypto::sax::ElementMarkType getType() const { return m_type; }
     sal_Int32 getBufferId() const { return m_nBufferId; }
 };
 

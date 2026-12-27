@@ -38,8 +38,8 @@
 #include <cpo/xml/dom/NodeType.hpp>
 #include <cpo/xml/dom/events/XEventTarget.hpp>
 #include <cpo/xml/dom/events/XEvent.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/XFastDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XFastDocumentHandler.hpp>
 
 #include <unordered_map>
 
@@ -47,7 +47,7 @@ namespace DOM
 {
     struct Context
     {
-        Context( const cpo::uno::Reference< css::xml::sax::XFastDocumentHandler >& i_xHandler,
+        Context( const cpo::uno::Reference< cpo::xml::sax::XFastDocumentHandler >& i_xHandler,
                  sax_fastparser::FastTokenHandlerBase* pTokenHandler ) :
             maNamespaces( 1, std::vector<Namespace>() ),
             maNamespaceMap(101),
@@ -72,8 +72,8 @@ namespace DOM
         NamespaceVectorType                 maNamespaces;
         NamespaceMapType                    maNamespaceMap;
         ::rtl::Reference<sax_fastparser::FastAttributeList> mxAttribList;
-        cpo::uno::Reference<css::xml::sax::XFastContextHandler>      mxCurrentHandler;
-        cpo::uno::Reference<css::xml::sax::XFastDocumentHandler>     mxDocHandler;
+        cpo::uno::Reference<cpo::xml::sax::XFastContextHandler>      mxCurrentHandler;
+        cpo::uno::Reference<cpo::xml::sax::XFastDocumentHandler>     mxDocHandler;
         rtl::Reference<sax_fastparser::FastTokenHandlerBase>         mxTokenHandler;
     };
 
@@ -128,7 +128,7 @@ namespace DOM
         virtual CDocument & GetOwnerDocument();
 
         // recursively create SAX events
-        virtual void saxify(const cpo::uno::Reference< css::xml::sax::XDocumentHandler >& i_xHandler);
+        virtual void saxify(const cpo::uno::Reference< cpo::xml::sax::XDocumentHandler >& i_xHandler);
 
         // recursively create SAX events
         virtual void fastSaxify( Context& io_rContext );

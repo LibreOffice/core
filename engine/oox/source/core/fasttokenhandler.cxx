@@ -43,7 +43,7 @@ bool FastTokenHandler::supportsService( const OUString& rServiceName )
 
 Sequence< OUString > FastTokenHandler::getSupportedServiceNames()
 {
-    Sequence<OUString> aServiceNames { u"com.sun.star.xml.sax.FastTokenHandler"_ustr };
+    Sequence<OUString> aServiceNames { u"cpo.xml.sax.FastTokenHandler"_ustr };
     return aServiceNames;
 }
 

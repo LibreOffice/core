@@ -67,7 +67,7 @@ XMLFootnoteSeparatorImport::~XMLFootnoteSeparatorImport()
 
 void XMLFootnoteSeparatorImport::startFastElement(
     sal_Int32 /*nElement*/,
-    const Reference<css::xml::sax::XFastAttributeList> & xAttrList)
+    const Reference<cpo::xml::sax::XFastAttributeList> & xAttrList)
 {
     // get the values from the properties
     sal_Int16 nLineWeight = 0;

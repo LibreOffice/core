@@ -20,8 +20,8 @@
 #pragma once
 
 #include <com/sun/star/util/MeasureUnit.hpp>
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/xml/sax/FastToken.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/FastToken.hpp>
 #include <comphelper/processfactory.hxx>
 #include <xmloff/xmlexp.hxx>
 #include <xmloff/xmlimp.hxx>
@@ -41,7 +41,7 @@ class ConvDicXMLExport : public SvXMLExport
 public:
     ConvDicXMLExport( ConvDic &rConvDic,
         const OUString &rFileName,
-        cpo::uno::Reference< css::xml::sax::XDocumentHandler > const &rHandler) :
+        cpo::uno::Reference< cpo::xml::sax::XDocumentHandler > const &rHandler) :
         SvXMLExport ( comphelper::getProcessComponentContext(), u"com.sun.star.lingu2.ConvDicXMLExport"_ustr, rFileName,
                       css::util::MeasureUnit::CM, rHandler ),
         rDic        ( rConvDic ),
@@ -61,9 +61,9 @@ public:
 
 enum ConvDicXMLToken : sal_Int32
 {
-    TEXT_CONVERSION_DICTIONARY = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_TCD | ::xmloff::token::XML_BLOCK_LIST,
-    RIGHT_TEXT = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_TCD | ::xmloff::token::XML_RIGHT_TEXT,
-    ENTRY = css::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_TCD | ::xmloff::token::XML_ENTRY,
+    TEXT_CONVERSION_DICTIONARY = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_TCD | ::xmloff::token::XML_BLOCK_LIST,
+    RIGHT_TEXT = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_TCD | ::xmloff::token::XML_RIGHT_TEXT,
+    ENTRY = cpo::xml::sax::FastToken::NAMESPACE | XML_NAMESPACE_TCD | ::xmloff::token::XML_ENTRY,
 };
 
 class ConvDicXMLImport : public SvXMLImport
@@ -92,7 +92,7 @@ public:
 
 private:
     virtual SvXMLImportContext *CreateFastContext( sal_Int32 Element,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList > & xAttrList ) override;
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList > & xAttrList ) override;
 };
 
 

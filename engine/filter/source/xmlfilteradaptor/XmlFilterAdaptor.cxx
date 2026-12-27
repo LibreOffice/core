@@ -24,9 +24,9 @@
 #include <tools/urlobj.hxx>
 #include "XmlFilterAdaptor.hxx"
 #include <com/sun/star/io/XActiveDataSource.hpp>
-#include <com/sun/star/xml/XImportFilter.hpp>
-#include <com/sun/star/xml/XImportFilter2.hpp>
-#include <com/sun/star/xml/XExportFilter.hpp>
+#include <cpo/xml/XImportFilter.hpp>
+#include <cpo/xml/XImportFilter2.hpp>
+#include <cpo/xml/XExportFilter.hpp>
 #include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
 #include <com/sun/star/style/XStyleLoader.hpp>
@@ -53,8 +53,8 @@ using namespace com::sun::star::beans;
 using namespace com::sun::star::container;
 using namespace com::sun::star::document;
 using namespace com::sun::star::style;
-using namespace com::sun::star::xml;
-using namespace com::sun::star::xml::sax;
+using namespace ::cpo::xml;
+using namespace cpo::xml::sax;
 using namespace com::sun::star::frame;
 using namespace ::cpo::task;
 
@@ -237,7 +237,7 @@ bool XmlFilterAdaptor::exportImpl( const Sequence< css::beans::PropertyValue >& 
        xStatusIndicator->start(FilterResId(STR_FILTER_DOC_SAVING), 3);
 
     // Set up converter bridge.
-    Reference< css::xml::XExportFilter > xConverter(mxContext->getServiceManager()->createInstanceWithContext( udConvertClass, mxContext ), UNO_QUERY);
+    Reference< cpo::xml::XExportFilter > xConverter(mxContext->getServiceManager()->createInstanceWithContext( udConvertClass, mxContext ), UNO_QUERY);
     if (!xConverter.is()) {
         SAL_WARN("filter.xmlfa", "XmlFilterAdaptor: unable to create service " << udConvertClass);
         return false;

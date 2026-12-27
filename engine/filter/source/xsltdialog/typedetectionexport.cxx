@@ -21,8 +21,8 @@
 
 #include <string_view>
 
-#include <com/sun/star/xml/sax/XAttributeList.hpp>
-#include <com/sun/star/xml/sax/Writer.hpp>
+#include <cpo/xml/sax/XAttributeList.hpp>
+#include <cpo/xml/sax/Writer.hpp>
 #include <com/sun/star/io/XActiveDataSource.hpp>
 #include <tools/urlobj.hxx>
 #include <comphelper/diagnose_ex.hxx>
@@ -36,7 +36,7 @@
 using namespace ::cpo::uno;
 using namespace com::sun::star::io;
 using namespace com::sun::star::lang;
-using namespace com::sun::star::xml::sax;
+using namespace cpo::xml::sax;
 
 
 TypeDetectionExporter::TypeDetectionExporter( Reference< cpo::uno::XComponentContext > const & xContext )

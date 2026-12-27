@@ -36,9 +36,9 @@ namespace xmloff
     using namespace ::cpo::uno;
 using namespace cpo::uno;
     using namespace ::com::sun::star::beans;
-    using namespace ::com::sun::star::xml;
+    using namespace ::cpo::xml;
     using ::xmloff::token::XML_FORMS;
-    using ::com::sun::star::xml::sax::XFastAttributeList;
+    using ::cpo::xml::sax::XFastAttributeList;
 
     //= OFormsRootImport
     OFormsRootImport::OFormsRootImport( SvXMLImport& rImport )
@@ -50,9 +50,9 @@ using namespace cpo::uno;
     {
     }
 
-    cpo::uno::Reference< css::xml::sax::XFastContextHandler > OFormsRootImport::createFastChildContext(
+    cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > OFormsRootImport::createFastChildContext(
         sal_Int32 _nElement,
-        const cpo::uno::Reference< css::xml::sax::XFastAttributeList>& xAttrList )
+        const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList>& xAttrList )
     {
         SvXMLImportContext* pRet = nullptr;
         try

@@ -18,7 +18,7 @@
  */
 
 #include "XMLAutoTextEventExport.hxx"
-#include <com/sun/star/xml/sax/XDocumentHandler.hpp>
+#include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <com/sun/star/util/MeasureUnit.hpp>
 #include <com/sun/star/document/XEventsSupplier.hpp>
 #include <com/sun/star/container/XNameReplace.hpp>
@@ -34,6 +34,7 @@
 #include <tools/debug.hxx>
 
 
+using namespace ::cpo;
 using namespace ::com::sun::star;
 using namespace ::xmloff::token;
 
@@ -45,7 +46,7 @@ using ::cpo::uno::Reference;
 using ::cpo::uno::Sequence;
 using ::cpo::uno::XInterface;
 using ::cpo::uno::UNO_QUERY;
-using ::com::sun::star::xml::sax::XDocumentHandler;
+using ::cpo::xml::sax::XDocumentHandler;
 
 
 XMLAutoTextEventExport::XMLAutoTextEventExport(

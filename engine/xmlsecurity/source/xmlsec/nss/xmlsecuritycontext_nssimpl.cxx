@@ -22,7 +22,7 @@
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/xml/crypto/XXMLSecurityContext.hpp>
+#include <cpo/xml/crypto/XXMLSecurityContext.hpp>
 #include <o3tl/safeint.hxx>
 
 namespace cpo::uno { class XComponentContext; }
@@ -31,16 +31,16 @@ using namespace ::com::sun::star;
 using namespace ::com::sun::star::lang ;
 using namespace ::cpo;
 
-using ::com::sun::star::xml::crypto::XSecurityEnvironment ;
-using ::com::sun::star::xml::crypto::XXMLSecurityContext ;
+using ::cpo::xml::crypto::XSecurityEnvironment ;
+using ::cpo::xml::crypto::XXMLSecurityContext ;
 
 namespace {
 
 class XMLSecurityContext_NssImpl
-    : public ::cppu::WeakImplHelper<css::xml::crypto::XXMLSecurityContext, lang::XServiceInfo>
+    : public ::cppu::WeakImplHelper<cpo::xml::crypto::XXMLSecurityContext, lang::XServiceInfo>
 {
 private:
-    std::vector<uno::Reference<css::xml::crypto::XSecurityEnvironment>> m_vSecurityEnvironments;
+    std::vector<uno::Reference<cpo::xml::crypto::XSecurityEnvironment>> m_vSecurityEnvironments;
 
     sal_Int32 m_nDefaultEnvIndex;
 
@@ -49,14 +49,14 @@ public:
 
     //XXMLSecurityContext
     virtual sal_Int32 addSecurityEnvironment(
-        const uno::Reference<css::xml::crypto::XSecurityEnvironment>& aSecurityEnvironment) override;
+        const uno::Reference<cpo::xml::crypto::XSecurityEnvironment>& aSecurityEnvironment) override;
 
     virtual ::sal_Int32 getSecurityEnvironmentNumber() override;
 
-    virtual uno::Reference<css::xml::crypto::XSecurityEnvironment>
+    virtual uno::Reference<cpo::xml::crypto::XSecurityEnvironment>
         getSecurityEnvironmentByIndex(::sal_Int32 index) override;
 
-    virtual uno::Reference<css::xml::crypto::XSecurityEnvironment>
+    virtual uno::Reference<cpo::xml::crypto::XSecurityEnvironment>
         getSecurityEnvironment() override;
 
     virtual ::sal_Int32 getDefaultSecurityEnvironmentIndex() override;
@@ -79,7 +79,7 @@ XMLSecurityContext_NssImpl::XMLSecurityContext_NssImpl()
 }
 
 sal_Int32 XMLSecurityContext_NssImpl::addSecurityEnvironment(
-    const uno::Reference< css::xml::crypto::XSecurityEnvironment >& aSecurityEnvironment)
+    const uno::Reference< cpo::xml::crypto::XSecurityEnvironment >& aSecurityEnvironment)
 {
     if( !aSecurityEnvironment.is() )
     {
@@ -97,17 +97,17 @@ sal_Int32 XMLSecurityContext_NssImpl::getSecurityEnvironmentNumber(  )
     return m_vSecurityEnvironments.size();
 }
 
-uno::Reference< css::xml::crypto::XSecurityEnvironment >
+uno::Reference< cpo::xml::crypto::XSecurityEnvironment >
     XMLSecurityContext_NssImpl::getSecurityEnvironmentByIndex( sal_Int32 index )
 {
     if (index < 0 || o3tl::make_unsigned(index) >= m_vSecurityEnvironments.size())
         throw cpo::uno::RuntimeException();
 
-    uno::Reference< css::xml::crypto::XSecurityEnvironment > xSecurityEnvironment = m_vSecurityEnvironments[index];
+    uno::Reference< cpo::xml::crypto::XSecurityEnvironment > xSecurityEnvironment = m_vSecurityEnvironments[index];
     return xSecurityEnvironment;
 }
 
-uno::Reference< css::xml::crypto::XSecurityEnvironment >
+uno::Reference< cpo::xml::crypto::XSecurityEnvironment >
     XMLSecurityContext_NssImpl::getSecurityEnvironment(  )
 {
     if (m_nDefaultEnvIndex < 0 || o3tl::make_unsigned(m_nDefaultEnvIndex) >= m_vSecurityEnvironments.size())
@@ -128,7 +128,7 @@ void XMLSecurityContext_NssImpl::setDefaultSecurityEnvironmentIndex( sal_Int32 n
 
 /* XServiceInfo */
 OUString XMLSecurityContext_NssImpl::getImplementationName() {
-    return u"com.sun.star.xml.crypto.XMLSecurityContext"_ustr;
+    return u"cpo.xml.crypto.XMLSecurityContext"_ustr;
 }
 
 /* XServiceInfo */
@@ -138,7 +138,7 @@ bool XMLSecurityContext_NssImpl::supportsService( const OUString& serviceName) {
 
 /* XServiceInfo */
 cpo::uno::Sequence< OUString > XMLSecurityContext_NssImpl::getSupportedServiceNames() {
-    return { u"com.sun.star.xml.crypto.XMLSecurityContext"_ustr };
+    return { u"cpo.xml.crypto.XMLSecurityContext"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

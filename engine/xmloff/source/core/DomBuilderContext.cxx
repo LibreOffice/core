@@ -113,15 +113,15 @@ Reference<XDocument> DomBuilderContext::getTree()
     return mxNode->getOwnerDocument();
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > DomBuilderContext::createFastChildContext(
-    sal_Int32 nElement, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > DomBuilderContext::createFastChildContext(
+    sal_Int32 nElement, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
 {
     // create DomBuilder for subtree
     return new DomBuilderContext( GetImport(), nElement, mxNode );
 }
 
-cpo::uno::Reference< css::xml::sax::XFastContextHandler > DomBuilderContext::createUnknownChildContext(
-    const OUString & rNamespace, const OUString &rName, const cpo::uno::Reference< css::xml::sax::XFastAttributeList >&  )
+cpo::uno::Reference< cpo::xml::sax::XFastContextHandler > DomBuilderContext::createUnknownChildContext(
+    const OUString & rNamespace, const OUString &rName, const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >&  )
 {
     // create DomBuilder for subtree
     return new DomBuilderContext( GetImport(), rNamespace, rName, mxNode );
@@ -129,7 +129,7 @@ cpo::uno::Reference< css::xml::sax::XFastContextHandler > DomBuilderContext::cre
 
 void DomBuilderContext::startFastElement(
     sal_Int32 /*nElement*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SAL_WARN_IF( !mxNode.is(), "xmloff", "empty XNode not allowed" );
     SAL_WARN_IF( !mxNode->getOwnerDocument().is(), "xmloff", "XNode must have XDocument" );
@@ -139,7 +139,7 @@ void DomBuilderContext::startFastElement(
 
 void DomBuilderContext::startUnknownElement(
     const OUString & /*rNamespace*/, const OUString & /*rName*/,
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     SAL_WARN_IF( !mxNode.is(), "xmloff", "empty XNode not allowed" );
     SAL_WARN_IF( !mxNode->getOwnerDocument().is(), "xmloff", "XNode must have XDocument" );
@@ -147,7 +147,7 @@ void DomBuilderContext::startUnknownElement(
 }
 
 void DomBuilderContext::HandleAttributes(
-    const cpo::uno::Reference< css::xml::sax::XFastAttributeList >& xAttrList )
+    const cpo::uno::Reference< cpo::xml::sax::XFastAttributeList >& xAttrList )
 {
     // add attribute nodes to new node
     for( auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList) )
@@ -188,7 +188,7 @@ void DomBuilderContext::HandleAttributes(
             break;
         }
     }
-    const cpo::uno::Sequence< css::xml::Attribute > unknownAttribs = xAttrList->getUnknownAttributes();
+    const cpo::uno::Sequence< cpo::xml::Attribute > unknownAttribs = xAttrList->getUnknownAttributes();
     for ( const auto& rUnknownAttrib : unknownAttribs )
     {
         // create attribute node and set value
