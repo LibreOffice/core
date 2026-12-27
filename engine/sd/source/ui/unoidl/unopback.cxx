@@ -68,6 +68,8 @@ SdUnoPageBackground::~SdUnoPageBackground() noexcept
 
     if( mpDoc )
         EndListening( *mpDoc );
+
+    mpSet.reset(); // call explicitly within SolarMutexGuard
 }
 
 void SdUnoPageBackground::Notify( SfxBroadcaster&, const SfxHint& rHint )
