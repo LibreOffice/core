@@ -451,7 +451,7 @@ void SwTextFrame::RemoveFootnote(TextFrameIndex const nStart, TextFrameIndex con
         if (nStart > nIdx)
             break;
 
-        if (nEnd >= nIdx)
+        if (nIdx < nEnd)
         {
             SwTextFootnote const*const pFootnote(static_cast<SwTextFootnote const*>(pHt));
             const bool bEndn = pFootnote->GetFootnote().IsEndNote();
@@ -488,7 +488,10 @@ void SwTextFrame::RemoveFootnote(TextFrameIndex const nStart, TextFrameIndex con
             //    -> Footnote moves into the PrevFollow
             //
             // Both need to be on one Page/in one Column
-            SwFootnoteFrame *pFootnoteFrame = SwFootnoteBossFrame::FindFootnote(pSource, pFootnote);
+            // The text that moves back can be from more than one follow
+            SwTextFrame* pRef = bRollBack ? pSource->FindFootnoteRef(pFootnote) : pSource;
+            SwFootnoteFrame* pFootnoteFrame
+                = pRef ? SwFootnoteBossFrame::FindFootnote(pRef, pFootnote) : nullptr;
 
             if (pFootnoteFrame)
             {
