@@ -454,7 +454,8 @@ private:
     rtl::Reference<sax_fastparser::FastAttributeList> m_pFlyAttrList;
     rtl::Reference<sax_fastparser::FastAttributeList> m_pTextboxAttrList;
     OStringBuffer m_aTextFrameStyle;
-    bool m_bDrawingOpen;
+    /// The w:drawing of a text frame can contain that of a picture in its text.
+    sal_Int32 m_nDrawingsOpen;
     bool m_bParagraphSdtOpen;
     rtl::Reference<sax_fastparser::FastAttributeList> m_pFlyFillAttrList;
     rtl::Reference<sax_fastparser::FastAttributeList> m_pFlyWrapAttrList;
@@ -478,7 +479,7 @@ public:
         , m_pFlyFrameSize(nullptr)
         , m_bTextFrameSyntax(false)
         , m_bDMLTextFrameSyntax(false)
-        , m_bDrawingOpen(false)
+        , m_nDrawingsOpen(0)
         , m_bParagraphSdtOpen(false)
         , m_bDMLAndVMLDrawingOpen(false)
         , m_nDiagramId(1)
@@ -535,9 +536,11 @@ public:
 
     OStringBuffer& getTextFrameStyle() { return m_aTextFrameStyle; }
 
-    void setDrawingOpen(bool bDrawingOpen) { m_bDrawingOpen = bDrawingOpen; }
+    void startDrawing() { ++m_nDrawingsOpen; }
 
-    bool getDrawingOpen() const { return m_bDrawingOpen; }
+    void endDrawing() { --m_nDrawingsOpen; }
+
+    bool isDrawingOpen() const { return m_nDrawingsOpen > 0; }
 
     void setParagraphSdtOpen(bool bParagraphSdtOpen) { m_bParagraphSdtOpen = bParagraphSdtOpen; }
 
@@ -623,7 +626,7 @@ rtl::Reference<sax_fastparser::FastAttributeList>& DocxSdrExport::getTextboxAttr
 
 OStringBuffer& DocxSdrExport::getTextFrameStyle() { return m_pImpl->getTextFrameStyle(); }
 
-bool DocxSdrExport::IsDrawingOpen() const { return m_pImpl->getDrawingOpen(); }
+bool DocxSdrExport::IsDrawingOpen() const { return m_pImpl->isDrawingOpen(); }
 
 void DocxSdrExport::setParagraphSdtOpen(bool bParagraphSdtOpen)
 {
@@ -659,7 +662,7 @@ void DocxSdrExport::startDMLAnchorInline(const SwFrameFormat* pFrameFormat, cons
 
     // Word uses size excluding right edge. Caller writeDMLDrawing and writeDiagram are changed for
     // now. ToDo: Look whether the other callers give the size this way.
-    m_pImpl->setDrawingOpen(true);
+    m_pImpl->startDrawing();
     m_pImpl->getSerializer()->startElementNS(XML_w, XML_drawing);
     const SdrObject* pObj = pFrameFormat->FindRealSdrObject();
 
@@ -1338,7 +1341,7 @@ void DocxSdrExport::endDMLAnchorInline(const SwFrameFormat* pFrameFormat)
     m_pImpl->getSerializer()->endElementNS(XML_wp, isAnchor ? XML_anchor : XML_inline);
 
     m_pImpl->getSerializer()->endElementNS(XML_w, XML_drawing);
-    m_pImpl->setDrawingOpen(false);
+    m_pImpl->endDrawing();
 }
 
 void DocxSdrExport::writeVMLDrawing(const SdrObject* sdrObj, const SwFrameFormat& rFrameFormat)

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
+  <office:styles>
+    <style:style style:name="Frame" style:family="graphic"/>
+  </office:styles>
+  <office:automatic-styles>
+    <style:style style:name="fr1" style:family="graphic" style:parent-style-name="Frame">
+      <style:graphic-properties fo:padding="0.2in" fo:border="none"/>
+    </style:style>
+    <style:style style:name="gr1" style:family="graphic" style:parent-style-name="Frame"/>
+  </office:automatic-styles>
+  <office:body>
+    <office:text>
+      <text:p>
+        <draw:frame draw:style-name="fr1" draw:name="Frame1" text:anchor-type="paragraph" svg:width="3in" svg:height="2in">
+          <draw:text-box>
+            <text:p>
+              <draw:frame draw:style-name="Frame" draw:name="Image1" text:anchor-type="as-char" svg:width="0.1in" svg:height="0.1in">
+                <draw:image draw:mime-type="image/png">
+                  <office:binary-data>iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==</office:binary-data>
+                </draw:image>
+              </draw:frame>
+              <draw:custom-shape draw:style-name="gr1" draw:name="Shape1" text:anchor-type="char" svg:width="1in" svg:height="0.5in">
+                <text:p>inner</text:p>
+                <draw:enhanced-geometry svg:viewBox="0 0 21600 21600" draw:type="rectangle" draw:enhanced-path="M 0 0 L 21600 0 21600 21600 0 21600 0 0 Z N"/>
+              </draw:custom-shape>
+            </text:p>
+          </draw:text-box>
+        </draw:frame>
+      </text:p>
+    </office:text>
+  </office:body>
+</office:document>
