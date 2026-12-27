@@ -413,6 +413,7 @@ CPPUNIT_TEST_FIXTURE(Test, testOutsidePicturesListedWithoutOpening)
           + aAbsoluteUrl.toUtf8()
           + "\"/></g>"
             "<image width=\"10\" height=\"10\" xlink:href=\"externalImage.png\"/>"
+            "<image width=\"10\" height=\"10\" xlink:href=\"vnd.sun.star.tdoc:/1/a.png\"/>"
             "<image width=\"10\" height=\"10\" xlink:href=\"#r\"/>"
             "<image width=\"10\" height=\"10\""
             " xlink:href=\"data:image/png;base64,iVBORw0KGgo=\"/></svg>";
@@ -420,8 +421,9 @@ CPPUNIT_TEST_FIXTURE(Test, testOutsidePicturesListedWithoutOpening)
     const Reference<XSvgParser> xSvgParser = SvgTools::create(m_xContext);
     Sequence<sal_Int8> aData(reinterpret_cast<const sal_Int8*>(aSvg.getStr()), aSvg.getLength());
 
-    // Each outside picture is listed once, resolved against the location. The data URL and the
-    // reference to an element of the SVG are not listed.
+    // Each outside picture is listed once, resolved against the location. The URL of a
+    // stream in an open document, the data URL and the reference to an element of the SVG are not
+    // listed.
     const Sequence<OUString> aUrls
         = xSvgParser->getExternalImageUrls(new comphelper::SequenceInputStream(aData), aLocation);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(3), aUrls.getLength());

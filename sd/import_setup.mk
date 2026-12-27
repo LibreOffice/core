@@ -113,6 +113,7 @@ $(eval $(call gb_CppunitTest_use_components,sd_import_tests$(1),\
     ucb/source/ucp/file/ucpfile1 \
     ucb/source/ucp/package/ucppkg1 \
     ucb/source/ucp/tdoc/ucptdoc1 \
+    ucb/source/ucp/webdav-curl/ucpdav1 \
     unotools/util/utl \
     unoxml/source/rdf/unordf \
     unoxml/source/service/unoxml \

@@ -22,8 +22,13 @@
 #include <rtl/uri.hxx>
 #include <tools/color.hxx>
 #include <rtl/character.hxx>
+#include <tools/stream.hxx>
 #include <tools/urlobj.hxx>
+#include <unotools/mediadescriptor.hxx>
 #include <unotools/securityoptions.hxx>
+#include <unotools/ucbstreamhelper.hxx>
+#include <com/sun/star/io/XInputStream.hpp>
+#include <comphelper/sequenceashashmap.hxx>
 #include <rtl/math.hxx>
 #include <o3tl/numeric.hxx>
 #include <o3tl/string_view.hxx>
@@ -1392,6 +1397,15 @@ namespace svgio::svgreader
                 return OUString();
             }
 
+            // not, for example, a stream of another open document
+            const INetProtocol eProtocol = INetURLObject(aAbsoluteUrl).GetProtocol();
+            if (eProtocol != INetProtocol::File && eProtocol != INetProtocol::Http
+                && eProtocol != INetProtocol::Https)
+            {
+                SAL_WARN("svg", "ignore unsupported protocol: " << rUrl);
+                return OUString();
+            }
+
             // An SVG inside a document is read from a stream and has no location, so it opens no
             // picture outside itself.
             if (rDocumentPath.isEmpty())
@@ -1414,6 +1428,19 @@ namespace svgio::svgreader
             if (!rData.empty() || rUrl.isEmpty())
                 return OUString();
             return resolveImageUrl(rDocumentPath, rUrl);
+        }
+
+        std::unique_ptr<SvStream> openExternalImage(const OUString& rAbsoluteUrl)
+        {
+            comphelper::SequenceAsHashMap aDescriptor;
+            aDescriptor[utl::MediaDescriptor::PROP_URL] <<= rAbsoluteUrl;
+            aDescriptor[utl::MediaDescriptor::PROP_READONLY] <<= true;
+            if (!utl::MediaDescriptor::addInputStreamOwnLock(aDescriptor))
+                return nullptr;
+
+            return utl::UcbStreamHelper::CreateStream(aDescriptor.getUnpackedValueOrDefault(
+                utl::MediaDescriptor::PROP_INPUTSTREAM,
+                css::uno::Reference<css::io::XInputStream>()));
         }
 
         // #i125325#
