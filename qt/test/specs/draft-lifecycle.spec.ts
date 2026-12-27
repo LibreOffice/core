@@ -136,7 +136,7 @@ describe('Draft lifecycle', () => {
 				pill: tab.querySelector('.draft')?.textContent ?? null,
 			})),
 		);
-		const draftTab = tabs.find((t) => t.title === 'PromptTest.odt');
+		const draftTab = tabs.find((t) => t.title === 'PromptTest');
 		const anchorTab = tabs.find((t) => t.title === 'simple.odt');
 		expect(draftTab?.pill).toBe('Draft');
 		expect(anchorTab?.pill).toBeNull();
@@ -192,7 +192,7 @@ describe('Draft lifecycle', () => {
 		const question = await browser.webEngine.execute(
 			() => document.getElementById('info-modal-label1')?.textContent,
 		);
-		expect(question).toContain('"PromptTest.odt"');
+		expect(question).toContain('"PromptTest"');
 		await draft.answerClosePrompt(browser.webEngine, 'cancel');
 
 		// Give a close that went on anyway the time to take the tab away.
@@ -291,7 +291,7 @@ describe('Draft lifecycle', () => {
 			{ timeout: 10000, timeoutMsg: 'the draft tab did not go to the back' },
 		);
 
-		await onStripTab('Background.odt', 'close');
+		await onStripTab('Background', 'close');
 		await browser.webEngine.switchToWindow(handle);
 		// The prompt is a page dialog, which a hidden page does not draw.
 		await draft.waitForClosePrompt(browser.webEngine);
@@ -308,7 +308,7 @@ describe('Draft lifecycle', () => {
 				'hidden',
 			{ timeout: 10000, timeoutMsg: 'the draft tab did not go to the back' },
 		);
-		await onStripTab('Background.odt', 'close');
+		await onStripTab('Background', 'close');
 		await browser.webEngine.switchToWindow(handle);
 		await browser.webEngine.waitUntil(
 			async () =>
@@ -344,7 +344,7 @@ describe('Draft lifecycle', () => {
 			});
 		});
 
-		await onStripTab('BackUntouched.odt', 'close');
+		await onStripTab('BackUntouched', 'close');
 		await draft.waitGone(browser.webEngine, handle);
 		await browser.webEngine.switchToWindow(anchorHandle);
 		expect(
@@ -362,7 +362,7 @@ describe('Draft lifecycle', () => {
 		// The draft gets a window of its own, which the quit reaches first as
 		// the newest window.
 		const stripsBefore = (await browser.webEngine.getWindowHandles()).length;
-		await onStripTab('QuitCancel.odt', 'moveToNewWindow');
+		await onStripTab('QuitCancel', 'moveToNewWindow');
 		await browser.webEngine.waitUntil(
 			async () =>
 				(await browser.webEngine.getWindowHandles()).length > stripsBefore,

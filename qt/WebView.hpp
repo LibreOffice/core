@@ -197,9 +197,11 @@ public:
     const QImage& thumbnail() const { return _thumbnail; }
     QString composedWindowTitle() const;
 
-    QString documentTitle() const { return _docTitle; }
+    // The name of the document, as the user sees it. The file of a draft is in the format of its
+    // template, which the user did not choose, so a draft is shown without the extension.
+    QString documentTitle() const;
     // The full path of the local file the document is in. Empty for the starter screen, the
-    // welcome slideshow and a remote document.
+    // welcome slideshow, a remote document, and a draft, whose file is in a folder of the app.
     QString documentPath() const;
     // "writer" / "calc" / "impress" / "draw" / "starter" / "welcome" / "other"
     QString documentType() const { return _docType; }

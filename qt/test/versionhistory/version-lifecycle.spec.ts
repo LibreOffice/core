@@ -132,13 +132,14 @@ describe('Local version history', () => {
 		expect(draftsAfter.length).toBe(1);
 		expect(draftsAfter[0]).toMatch(/^simple \(.+\)\.odt$/);
 
+		// The tab of a draft shows its name without the extension.
 		await draft.findTabStripHandle(browser.webEngine);
 		const pill = await browser.webEngine.execute((title: string) => {
 			const tab = Array.from(document.querySelectorAll('.tab')).find(
 				(candidate) => candidate.querySelector('.title')?.textContent === title,
 			);
 			return tab?.querySelector('.draft')?.textContent ?? null;
-		}, draftsAfter[0]);
+		}, draftsAfter[0].replace(/\.odt$/, ''));
 		expect(pill).toBe('Draft');
 		await browser.webEngine.switchToWindow(newHandle);
 	});

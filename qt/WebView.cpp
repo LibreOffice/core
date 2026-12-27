@@ -1266,9 +1266,15 @@ void WebView::updateThumbnail(const std::string& dataUrl)
         _onThumbnailChange(isFirstThumbnail);
 }
 
+QString WebView::documentTitle() const
+{
+    const qsizetype dot = _docTitle.lastIndexOf(QLatin1Char('.'));
+    return isDraft() && dot > 0 ? _docTitle.left(dot) : _docTitle;
+}
+
 QString WebView::documentPath() const
 {
-    if (isStarterScreen() || _isWelcome || _document._remoteInfo
+    if (isStarterScreen() || _isWelcome || _document._remoteInfo || isDraft()
         || _document._fileURL.getScheme() != "file")
         return QString();
     return QString::fromStdString(Poco::Path(_document._fileURL.getPath()).toString());
@@ -1279,7 +1285,7 @@ QString WebView::composedWindowTitle() const
     if (_docTitle.isEmpty())
         return QStringLiteral(APP_NAME);
     const QString docPart =
-        isDraft() ? QObject::tr("%1 (Draft)").arg(_docTitle) : _docTitle;
+        isDraft() ? QObject::tr("%1 (Draft)").arg(documentTitle()) : _docTitle;
     return docPart + QStringLiteral(" - ") + QStringLiteral(APP_NAME);
 }
 

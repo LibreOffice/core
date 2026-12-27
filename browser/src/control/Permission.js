@@ -1201,7 +1201,12 @@ window.L.Map.include({
 		var cancel = function () {
 			window.postMobileMessage('CLOSE_CANCELLED');
 		};
+		// The file of a draft is in the format of its template, which the
+		// user did not choose, so the name goes without the extension.
 		var fileName = (this['wopi'] && this['wopi'].BaseFileName) || '';
+		var dot = fileName.lastIndexOf('.');
+		if (dot > 0)
+			fileName = fileName.substring(0, dot);
 		this.uiManager.showModalWithCustomButtons(
 			promptId,
 			_('Save Changes?'),
