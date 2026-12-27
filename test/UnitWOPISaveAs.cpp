@@ -204,10 +204,68 @@ public:
     }
 };
 
+/// A user who may not write the document hears that a Save As failed, and the host gets no file.
+class UnitWOPISaveAsReadOnly : public WopiTestServer
+{
+    STATE_ENUM(Phase, LoadAndSaveAs, WaitError, Done)
+    _phase;
+
+public:
+    UnitWOPISaveAsReadOnly()
+        : WopiTestServer("UnitWOPISaveAsReadOnly")
+        , _phase(Phase::LoadAndSaveAs)
+    {
+    }
+
+    void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
+                             Poco::JSON::Object::Ptr& fileInfo) override
+    {
+        fileInfo->set("UserCanWrite", "false");
+    }
+
+    void assertPutRelativeFileRequest(const Poco::Net::HTTPRequest& /*request*/) override
+    {
+        LOK_ASSERT_FAIL("Unexpected new file from a read-only user");
+    }
+
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /* code */,
+                                      const bool /* flush */, int& /*unitReturn*/) override
+    {
+        if (_phase == Phase::WaitError && message == "error: cmd=storage kind=savefailed")
+        {
+            TRANSITION_STATE(_phase, Phase::Done);
+            passTest("The read-only user hears that the Save As failed");
+        }
+
+        return false;
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::LoadAndSaveAs:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitError);
+
+                initWebsocket("/wopi/files/0?access_token=anything");
+
+                WSD_CMD("load url=" + getWopiSrc());
+                WSD_CMD("saveas url=wopi:///path/to/copy.odt");
+                break;
+            }
+            case Phase::WaitError:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase*[4]{ new UnitWOPISaveAs(), new UnitWOPISaveAsWithEncodedFileName(),
-                             new UnitWOPISaveAsWithoutExtension(), nullptr };
+    return new UnitBase*[5]{ new UnitWOPISaveAs(), new UnitWOPISaveAsWithEncodedFileName(),
+                             new UnitWOPISaveAsWithoutExtension(), new UnitWOPISaveAsReadOnly(),
+                             nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

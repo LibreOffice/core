@@ -4416,11 +4416,25 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
     ASSERT_CORRECT_THREAD();
     LOG_ASSERT_MSG(session, "Must have a valid ClientSession");
 
+    const bool isSaveAs = !saveAsPath.empty();
+
+    // The view that asked for a Save As or an export shows that it is saving until it hears the
+    // result, so it is told when the file is not uploaded.
+    const auto reportSaveAsFailed = [&](const std::string& kind)
+    {
+        if (!isSaveAs)
+            return;
+
+        removeThumbnails(listThumbnails(saveAsPath));
+        session->sendTextFrameAndLogError("error: cmd=storage kind=" + kind);
+    };
+
     const std::string sessionId = session->getId();
     if (!session->isEditable())
     {
         LOG_WRN("Session [" << sessionId << "] is read-only and cannot upload docKey [" << _docKey
                             << ']');
+        reportSaveAsFailed("savefailed");
         return;
     }
 
@@ -4429,13 +4443,13 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
     {
         LOG_WRN("Session [" << sessionId << "] has an expired access token, which already failed "
                             "to upload docKey [" << _docKey << "]. Not uploading again");
+        reportSaveAsFailed("saveunauthorized");
         return;
     }
 
     LOG_DBG("Uploading to storage docKey [" << _docKey << "] for session [" << sessionId
                                             << "]. Force: " << force);
 
-    const bool isSaveAs = !saveAsPath.empty();
     const std::string uri = isSaveAs ? saveAsPath : session->getPublicUri().toString();
 
     // Map the FileId from the docKey to the new filename to anonymize the new filename as the FileId.
@@ -4452,6 +4466,7 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
     if (!_storage)
     {
         LOG_WRN("Expected to have a valid Storage instance, but doesn't have one");
+        reportSaveAsFailed("savefailed");
         return;
     }
 
@@ -4468,10 +4483,9 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
             _uploadWaiting = true;
             _uploadWaitingForced = _uploadWaitingForced || force;
         }
-        else if (isSaveAs)
+        else
         {
-            removeThumbnails(listThumbnails(saveAsPath));
-            session->sendTextFrameAndLogError("error: cmd=storage kind=saveasfailed");
+            reportSaveAsFailed("saveasfailed");
         }
 
         return;
