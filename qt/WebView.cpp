@@ -26,6 +26,7 @@
 #include <common/CODAConfig.hpp>
 #include <common/FileExtensions.hpp>
 #include <qt/DBusService.hpp>
+#include <common/DocumentMessages.hpp>
 #include <common/DraftStore.hpp>
 #include <net/FakeSocket.hpp>
 #include <wsd/DocumentBroker.hpp>
@@ -1218,11 +1219,8 @@ void WebView::discardDraft()
         return;
     // Closing the last session saves a modified document; unmodified, the save is skipped.
     if (_document._fakeClientFd != -1)
-    {
-        const std::string unmodified =
-            "uno .uno:Modified {\"Modified\":{\"type\":\"boolean\",\"value\":\"false\"}}";
-        fakeSocketWriteQueue(_document._fakeClientFd, unmodified.data(), unmodified.size());
-    }
+        fakeSocketWriteQueue(_document._fakeClientFd, DocumentMessages::MARK_UNMODIFIED.data(),
+                             DocumentMessages::MARK_UNMODIFIED.size());
     drafts::discard(_draftPath.toStdString());
     _draftPath.clear();
 }

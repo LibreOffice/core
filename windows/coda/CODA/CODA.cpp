@@ -5286,11 +5286,8 @@ static void discardDraft(DocumentTab& tab)
 
     // The end of the last session of a modified document saves it, here to the draft.
     if (tab.fakeClientFd != -1 && tab.app2js.joinable())
-    {
-        const std::string unmodified =
-            "uno .uno:Modified {\"Modified\":{\"type\":\"boolean\",\"value\":\"false\"}}";
-        fakeSocketWriteQueue(tab.fakeClientFd, unmodified.c_str(), unmodified.size());
-    }
+        fakeSocketWriteQueue(tab.fakeClientFd, DocumentMessages::MARK_UNMODIFIED.data(),
+                             DocumentMessages::MARK_UNMODIFIED.size());
     drafts::discard(fileUriToWindowsPath(tab.filenameAndUri.uri));
 }
 

@@ -15,9 +15,14 @@
 #include <utility>
 
 /// The messages between the page of a document and the server that the native code of CODA-Q and
-/// CODA-W looks for, as it forwards them.
+/// CODA-W looks for, as it forwards them, and the messages that it sends to the server itself.
 namespace DocumentMessages
 {
+/// Tells the engine that the document has no changes to save. The end of the last session of a
+/// document saves it only when it has changes.
+inline constexpr std::string_view MARK_UNMODIFIED =
+    "uno .uno:Modified {\"Modified\":{\"type\":\"boolean\",\"value\":\"false\"}}";
+
 /// Each engine command whose answer is remembered, with the name of the query item for its values.
 inline constexpr std::pair<std::string_view, const char*> ENGINE_SETTINGS_COMMANDS[] = {
     { ".uno:SentenceCheckingPackages", "sentence_checking" },
