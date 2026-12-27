@@ -28,7 +28,7 @@
 published service TextViewCursor
 {
     service com::sun::star::text::TextLayoutCursor;
-    interface com::sun::star::view::XScreenCursor;
+    interface cpo::view::XScreenCursor;
 
 };
 

@@ -22,7 +22,7 @@
 #include <com/sun/star/text/XReferenceMarksSupplier.hpp>
 #include <com/sun/star/text/XTextFieldsSupplier.hpp>
 #include <com/sun/star/util/XRefreshable.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <officecfg/Office/Common.hxx>
 
@@ -898,7 +898,7 @@ CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testSingleOleExport)
     auto xDrawPageSupplier(mxComponent.queryThrow<css::drawing::XDrawPageSupplier>());
     auto xDrawPage(xDrawPageSupplier->getDrawPage());
     auto xModel(mxComponent.queryThrow<css::frame::XModel>());
-    auto xController(xModel->getCurrentController().queryThrow<css::view::XSelectionSupplier>());
+    auto xController(xModel->getCurrentController().queryThrow<cpo::view::XSelectionSupplier>());
     xController->select(Any(xDrawPage->getShapeByIndex(0)));
 
     // Store only the selection
@@ -941,7 +941,7 @@ CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testSingleOleExportAsChar)
 
     // When storing only that object, selected:
     auto xModel(mxComponent.queryThrow<css::frame::XModel>());
-    auto xController(xModel->getCurrentController().queryThrow<css::view::XSelectionSupplier>());
+    auto xController(xModel->getCurrentController().queryThrow<cpo::view::XSelectionSupplier>());
     xController->select(cpo::uno::Any(xShape));
     cpo::uno::Sequence<css::beans::PropertyValue> aStoreProperties = {
         comphelper::makePropertyValue(u"FilterOptions"_ustr, u"xhtmlns=reqif-xhtml"_ustr),

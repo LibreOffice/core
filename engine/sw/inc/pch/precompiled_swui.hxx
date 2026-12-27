@@ -335,7 +335,7 @@
 #include <com/sun/star/util/Time.hpp>
 #include <com/sun/star/util/XAccounting.hpp>
 #include <com/sun/star/util/XModeChangeBroadcaster.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <comphelper/OAccessible.hxx>
 #include <comphelper/accessibleeventnotifier.hxx>
 #include <comphelper/compbase.hxx>

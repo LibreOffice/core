@@ -25,12 +25,12 @@
  */
 published service TextDocumentView
 {
-    service com::sun::star::view::OfficeDocumentView;
+    service cpo::view::OfficeDocumentView;
 
 
     /** This interface permits access to the properties of the view.
      */
-    interface com::sun::star::view::XViewSettingsSupplier;
+    interface cpo::view::XViewSettingsSupplier;
 
 
     /** This interface makes it possible to access the cursor which belongs

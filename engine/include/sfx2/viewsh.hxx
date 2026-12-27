@@ -79,7 +79,7 @@ namespace com::sun::star::frame { class XController; }
 namespace com::sun::star::frame { class XModel; }
 namespace com::sun::star::ui { class XContextMenuInterceptor; }
 namespace com::sun::star::ui { struct ContextMenuExecuteEvent; }
-namespace com::sun::star::view { class XRenderable; }
+namespace cpo::view { class XRenderable; }
 namespace cpo::security { class XCertificate; }
 namespace svtools { enum ColorConfigEntry : int; }
 namespace svl::crypto { class CertificateOrName; }
@@ -415,7 +415,7 @@ public:
 
     /** get an XRenderable instance that can render this document
     */
-    virtual cpo::uno::Reference< css::view::XRenderable > GetRenderable();
+    virtual cpo::uno::Reference< cpo::view::XRenderable > GetRenderable();
 
 
     virtual void                MarginChanged();

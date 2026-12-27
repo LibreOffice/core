@@ -38,7 +38,7 @@
 #include <com/sun/star/drawing/DrawViewMode.hpp>
 #include <com/sun/star/drawing/ShapeCollection.hpp>
 #include <com/sun/star/drawing/XLayerManager.hpp>
-#include <com/sun/star/view/DocumentZoomType.hpp>
+#include <cpo/view/DocumentZoomType.hpp>
 
 #include <vector>
 
@@ -271,11 +271,11 @@ Any SdUnoDrawView::getSelection()
 }
 
 void SdUnoDrawView::addSelectionChangeListener (
-    const cpo::uno::Reference<css::view::XSelectionChangeListener>&)
+    const cpo::uno::Reference<cpo::view::XSelectionChangeListener>&)
 {}
 
 void SdUnoDrawView::removeSelectionChangeListener (
-    const cpo::uno::Reference<css::view::XSelectionChangeListener>&)
+    const cpo::uno::Reference<cpo::view::XSelectionChangeListener>&)
 {}
 
 void SdUnoDrawView::setFastPropertyValue (
@@ -366,7 +366,7 @@ Any SdUnoDrawView::getFastPropertyValue (
             aValue <<= GetZoom();
             break;
         case DrawController::PROPERTY_ZOOMTYPE:
-            aValue <<= sal_Int16(css::view::DocumentZoomType::BY_VALUE);
+            aValue <<= sal_Int16(cpo::view::DocumentZoomType::BY_VALUE);
             break;
         case DrawController::PROPERTY_VIEWOFFSET:
             aValue <<= GetViewOffset();
@@ -476,16 +476,16 @@ void SdUnoDrawView::SetZoomType ( sal_Int16 nType )
     SvxZoomType eZoomType;
     switch( nType )
     {
-        case css::view::DocumentZoomType::OPTIMAL:
+        case cpo::view::DocumentZoomType::OPTIMAL:
             eZoomType = SvxZoomType::OPTIMAL;
             break;
 
-        case css::view::DocumentZoomType::PAGE_WIDTH:
-        case css::view::DocumentZoomType::PAGE_WIDTH_EXACT:
+        case cpo::view::DocumentZoomType::PAGE_WIDTH:
+        case cpo::view::DocumentZoomType::PAGE_WIDTH_EXACT:
             eZoomType = SvxZoomType::PAGEWIDTH;
             break;
 
-        case css::view::DocumentZoomType::ENTIRE_PAGE:
+        case cpo::view::DocumentZoomType::ENTIRE_PAGE:
             eZoomType = SvxZoomType::WHOLEPAGE;
             break;
 

@@ -39,7 +39,7 @@ service OfficeDatabaseDocument
 {
     /** specifies basic functionality of a document in OpenOffice.org
 
-        <p>Note that a database document actually does not support the com::sun::star::view::XPrintable interface.
+        <p>Note that a database document actually does not support the cpo::view::XPrintable interface.
         The non-optional requirement of this interface in the com::sun::star::document::OfficeDocument
         service is considered a documentation error.</p>
     */

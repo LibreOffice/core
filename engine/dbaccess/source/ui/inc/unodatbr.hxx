@@ -24,7 +24,7 @@
 #include <com/sun/star/frame/XStatusListener.hpp>
 #include <com/sun/star/frame/XDispatch.hpp>
 #include <com/sun/star/i18n/XCollator.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/awt/XWindow.hpp>
 #include <com/sun/star/document/XScriptInvocationContext.hpp>
 #include <com/sun/star/ui/XContextMenuInterception.hpp>
@@ -50,7 +50,7 @@ namespace dbaui
     class ImageProvider;
 
     typedef ::cppu::ImplHelper5 <   css::frame::XStatusListener
-                                ,   css::view::XSelectionSupplier
+                                ,   cpo::view::XSelectionSupplier
                                 ,   css::document::XScriptInvocationContext
                                 ,   css::ui::XContextMenuInterception
                                 ,   css::sdb::XDatabaseRegistrationsListener
@@ -156,8 +156,8 @@ namespace dbaui
         // XSelectionSupplier
         virtual bool select( const cpo::uno::Any& aSelection ) override;
         virtual cpo::uno::Any getSelection(  ) override;
-        virtual void addSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
-        virtual void removeSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
+        virtual void addSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
+        virtual void removeSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
 
         // XServiceInfo
         virtual OUString getImplementationName() override;

@@ -246,7 +246,7 @@ OUString getSeriesLabel(const rtl::Reference<::chart::ChartModel>& xModel, std::
 OUString getCID(const cpo::uno::Reference<css::frame::XModel>& xModel)
 {
     cpo::uno::Reference<css::frame::XController> xController(xModel->getCurrentController());
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
     if (!xSelectionSupplier.is())
         return OUString();
 
@@ -315,7 +315,7 @@ ChartSeriesPanel::~ChartSeriesPanel()
 void ChartSeriesPanel::Initialize()
 {
     mxModel->addModifyListener(mxListener);
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
     if (xSelectionSupplier.is())
         xSelectionSupplier->addSelectionChangeListener(mxSelectionListener);
 
@@ -407,7 +407,7 @@ void ChartSeriesPanel::doUpdateModel(const rtl::Reference<::chart::ChartModel>& 
         mxModel->removeModifyListener(mxListener);
     }
 
-    cpo::uno::Reference<css::view::XSelectionSupplier> oldSelectionSupplier(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> oldSelectionSupplier(
         mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
     if (oldSelectionSupplier.is()) {
         oldSelectionSupplier->removeSelectionChangeListener(mxSelectionListener);
@@ -421,7 +421,7 @@ void ChartSeriesPanel::doUpdateModel(const rtl::Reference<::chart::ChartModel>& 
 
     mxModel->addModifyListener(mxListener);
 
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
     if (xSelectionSupplier.is())
         xSelectionSupplier->addSelectionChangeListener(mxSelectionListener);
 }

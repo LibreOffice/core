@@ -20,6 +20,7 @@
 #include <WeakListenerAdapter.hxx>
 
 using namespace ::com::sun::star;
+using namespace ::cpo;
 
 using ::cpo::uno::Reference;
 

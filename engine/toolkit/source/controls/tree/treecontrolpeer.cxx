@@ -20,7 +20,7 @@
 
 #include <com/sun/star/graphic/GraphicProvider.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
-#include <com/sun/star/view/SelectionType.hpp>
+#include <cpo/view/SelectionType.hpp>
 #include <com/sun/star/util/VetoException.hpp>
 #include <o3tl/any.hxx>
 #include <helper/property.hxx>
@@ -50,7 +50,7 @@ using namespace cpo::uno;
 using namespace css::lang;
 using namespace css::awt::tree;
 using namespace css::beans;
-using namespace css::view;
+using namespace cpo::view;
 using namespace css::container;
 using namespace css::util;
 using namespace css::graphic;
@@ -435,7 +435,7 @@ void TreeControlPeer::ChangeNodesSelection( const Any& rSelection, bool bSelect,
 }
 
 
-// css::view::XSelectionSupplier
+// cpo::view::XSelectionSupplier
 
 
 bool TreeControlPeer::select( const Any& rSelection )
@@ -493,7 +493,7 @@ void TreeControlPeer::removeSelectionChangeListener( const Reference< XSelection
 }
 
 
-// css::view::XMultiSelectionSupplier
+// cpo::view::XMultiSelectionSupplier
 
 
 bool TreeControlPeer::addSelection( const Any& rSelection )

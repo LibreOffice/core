@@ -135,14 +135,14 @@ published service SpreadsheetViewSettings
 
     /** This property defines the zoom type for the document.
 
-        @see com::sun::star::view::DocumentZoomType
+        @see cpo::view::DocumentZoomType
     */
     [property] short ZoomType;
 
 
     /** Defines the zoom value to use.
         Valid only if the ZoomType is set to
-        com::sun::star::view::DocumentZoomType::BY_VALUE.
+        cpo::view::DocumentZoomType::BY_VALUE.
     */
     [property] short ZoomValue;
 

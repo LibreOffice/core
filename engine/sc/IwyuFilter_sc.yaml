@@ -107,7 +107,7 @@ excludelist:
     sc/inc/dispuno.hxx:
     # base class has to be a complete type
     - com/sun/star/frame/XDispatchProviderInterceptor.hpp
-    - com/sun/star/view/XSelectionChangeListener.hpp
+    - cpo/view/XSelectionChangeListener.hpp
     sc/inc/docuno.hxx:
     # base class has to be a complete type
     - com/sun/star/container/XEnumerationAccess.hpp
@@ -426,7 +426,7 @@ excludelist:
     # base class has to be a complete type
     - com/sun/star/accessibility/XAccessibleSelection.hpp
     - com/sun/star/accessibility/XAccessibleExtendedAttributes.hpp
-    - com/sun/star/view/XSelectionChangeListener.hpp
+    - cpo/view/XSelectionChangeListener.hpp
     sc/source/ui/inc/AccessiblePreviewTable.hxx:
     # base class has to be a complete type
     - com/sun/star/accessibility/XAccessibleTable.hpp
@@ -441,7 +441,7 @@ excludelist:
     sc/source/ui/inc/ChartRangeSelectionListener.hxx:
     # base class has to be a complete type
     - com/sun/star/lang/XServiceInfo.hpp
-    - com/sun/star/view/XSelectionChangeListener.hpp
+    - cpo/view/XSelectionChangeListener.hpp
     sc/source/ui/inc/AnalysisOfVarianceDialog.hxx:
     # base class has to be a complete type
     - viewdata.hxx

@@ -80,7 +80,7 @@ enum class SelectionType : sal_Int32;
 class SwNode;
 class SwMarkName;
 
-namespace com::sun::star::view { class XSelectionSupplier; }
+namespace cpo::view { class XSelectionSupplier; }
 namespace sfx2 { class FileDialogHelper; }
 namespace weld { class Scrollbar; }
 
@@ -430,7 +430,7 @@ public:
                                         SfxPrinterChangeFlags nDiff = SFX_PRINTER_ALL) override;
     ShellMode               GetShellMode() const;
 
-    css::view::XSelectionSupplier*       GetUNOObject();
+    cpo::view::XSelectionSupplier*       GetUNOObject();
 
     OUString                GetSelectionTextParam( bool bCompleteWords,
                                                    bool bEraseTrail );

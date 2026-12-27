@@ -58,11 +58,11 @@ Any SdUnoOutlineView::getSelection()
 }
 
 void SdUnoOutlineView::addSelectionChangeListener (
-    const cpo::uno::Reference<css::view::XSelectionChangeListener>&)
+    const cpo::uno::Reference<cpo::view::XSelectionChangeListener>&)
 {}
 
 void SdUnoOutlineView::removeSelectionChangeListener (
-    const cpo::uno::Reference<css::view::XSelectionChangeListener>&)
+    const cpo::uno::Reference<cpo::view::XSelectionChangeListener>&)
 {}
 
 //----- XDrawView -------------------------------------------------------------

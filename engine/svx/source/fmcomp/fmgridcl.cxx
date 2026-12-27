@@ -51,7 +51,7 @@
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
 #include <com/sun/star/util/XURLTransformer.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/property.hxx>
 #include <comphelper/string.hxx>
@@ -73,7 +73,7 @@
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::view;
+using namespace ::cpo::view;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::sdbcx;
@@ -667,7 +667,7 @@ void FmGridHeader::PreExecuteColumnContextMenu(sal_uInt16 nColId, weld::Menu& rM
 
         Reference< css::container::XIndexContainer >  xColumns(static_cast<FmGridControl*>(GetParent())->GetPeer()->getColumns());
         Reference< css::beans::XPropertySet>          xColumn( xColumns->getByIndex(nPos2), cpo::uno::UNO_QUERY);
-        Reference< css::view::XSelectionSupplier >    xSelSupplier(xColumns, UNO_QUERY);
+        Reference< cpo::view::XSelectionSupplier >    xSelSupplier(xColumns, UNO_QUERY);
         if (xSelSupplier.is())
             xSelSupplier->select(Any(xColumn));
     }
@@ -1136,7 +1136,7 @@ void FmGridControl::SetDesignMode(bool bMode)
     else
     {
         Reference< css::container::XIndexContainer >  xColumns(GetPeer()->getColumns());
-        Reference< css::view::XSelectionSupplier >  xSelSupplier(xColumns, UNO_QUERY);
+        Reference< cpo::view::XSelectionSupplier >  xSelSupplier(xColumns, UNO_QUERY);
         if (xSelSupplier.is())
         {
             Any aSelection = xSelSupplier->getSelection();
@@ -1763,7 +1763,7 @@ bool FmGridControl::isColumnSelected(DbGridColumn const * _pColumn) const
     assert(_pColumn && "Column can not be null!");
     bool bSelected = false;
     // if the column which is shown here is selected ...
-    Reference< css::view::XSelectionSupplier >  xSelSupplier(GetPeer()->getColumns(), UNO_QUERY);
+    Reference< cpo::view::XSelectionSupplier >  xSelSupplier(GetPeer()->getColumns(), UNO_QUERY);
     if ( xSelSupplier.is() )
     {
         Reference< css::beans::XPropertySet >  xColumn;

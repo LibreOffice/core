@@ -19,13 +19,13 @@
 #pragma once
 
 #include <comphelper/compbase.hxx>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 
 class ScTabViewShell;
 
 typedef comphelper::WeakComponentImplHelper<
-        css::view::XSelectionChangeListener,
+        cpo::view::XSelectionChangeListener,
         css::lang::XServiceInfo >
     ScChartRangeSelectionListener_Base;
 

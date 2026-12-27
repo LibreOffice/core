@@ -24,8 +24,8 @@
 #include <svl/itemprop.hxx>
 #include <svl/lstner.hxx>
 #include <tools/gen.hxx>
-#include <com/sun/star/view/XFormLayerAccess.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XFormLayerAccess.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/sheet/XCellRangeReferrer.hpp>
 #include <com/sun/star/sheet/XViewSplitable.hpp>
 #include <com/sun/star/sheet/XViewFreezable.hpp>
@@ -40,7 +40,7 @@
 #include <com/sun/star/container/XEnumerationAccess.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/datatransfer/XTransferableSupplier.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <comphelper/interfacecontainer3.hxx>
 #include <comphelper/servicehelper.hxx>
 
@@ -57,7 +57,7 @@ class ScTableSheetObj;
 
 class ScViewPaneBase : public css::sheet::XViewPane,
                        public css::sheet::XCellRangeReferrer,
-                       public css::view::XFormLayerAccess,
+                       public cpo::view::XFormLayerAccess,
                        public css::lang::XServiceInfo,
                        public css::lang::XTypeProvider,
                        public SfxListener
@@ -133,7 +133,7 @@ class ScTabViewObj final : public ScViewPaneBase,
                      public css::sheet::XActivationBroadcaster,
                      public css::container::XEnumerationAccess,
                      public css::container::XIndexAccess,
-                     public css::view::XSelectionSupplier,
+                     public cpo::view::XSelectionSupplier,
                      public css::beans::XPropertySet,
                      public css::sheet::XViewSplitable,
                      public css::sheet::XViewFreezable,
@@ -146,7 +146,7 @@ private:
     typedef std::vector<cpo::uno::Reference<css::sheet::XRangeSelectionListener>> RangeSelListeners;
 
     SfxItemPropertySet                      aPropSet;
-    ::comphelper::OInterfaceContainerHelper3<css::view::XSelectionChangeListener>
+    ::comphelper::OInterfaceContainerHelper3<cpo::view::XSelectionChangeListener>
                                             aSelectionChgListeners;
     RangeSelListeners                       aRangeSelListeners;
     std::vector<cpo::uno::Reference<css::sheet::XRangeSelectionChangeListener> >
@@ -197,8 +197,8 @@ public:
                             // XSelectionSupplier
     virtual bool select( const cpo::uno::Any& aSelection ) override;
     virtual cpo::uno::Any getSelection() override;
-    virtual void   addSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
-    virtual void   removeSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
+    virtual void   addSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
+    virtual void   removeSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
 
                             // XSheetRange
     virtual cpo::uno::Any getSelectionFromString( const OUString& aStrRange ) override;

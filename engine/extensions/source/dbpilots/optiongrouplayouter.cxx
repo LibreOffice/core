@@ -25,7 +25,7 @@
 #include <com/sun/star/drawing/XShapes.hpp>
 #include <com/sun/star/drawing/XShapeGrouper.hpp>
 #include <com/sun/star/text/TextContentAnchorType.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include "groupboxwiz.hxx"
 #include "dbptools.hxx"
 #include <comphelper/diagnose_ex.hxx>
@@ -48,7 +48,7 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::container;
     using namespace ::com::sun::star::lang;
     using namespace ::com::sun::star::text;
-    using namespace ::com::sun::star::view;
+    using namespace ::cpo::view;
 
     OOptionGroupLayouter::OOptionGroupLayouter(const Reference< XComponentContext >& _rxContext)
         :mxContext(_rxContext)

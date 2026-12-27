@@ -66,7 +66,7 @@ published service Controller
 
     /** makes it possible to access and change the selection in a view
      */
-    [optional] interface com::sun::star::view::XSelectionSupplier;
+    [optional] interface cpo::view::XSelectionSupplier;
 
     /** makes it possible to work with clipboard data
      */

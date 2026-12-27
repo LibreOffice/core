@@ -46,8 +46,8 @@
 #include <com/sun/star/ui/dialogs/FilePicker.hpp>
 #include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
 #include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/view/DuplexMode.hpp>
-#include <com/sun/star/view/PaperOrientation.hpp>
+#include <cpo/view/DuplexMode.hpp>
+#include <cpo/view/PaperOrientation.hpp>
 
 #include <unordered_map>
 #include <unordered_set>
@@ -168,7 +168,7 @@ public:
     bool                                                        mbPapersizeFromUser;
     bool                                                        mbOrientationFromUser;
     bool                                                        mbPrinterModified;
-    css::view::PrintableState                                   meJobState;
+    cpo::view::PrintableState                                   meJobState;
 
     vcl::PrinterController::MultiPageSetup                      maMultiPage;
 
@@ -210,7 +210,7 @@ public:
         mbPapersizeFromUser( false ),
         mbOrientationFromUser( false ),
         mbPrinterModified( false ),
-        meJobState( css::view::PrintableState_JOB_STARTED ),
+        meJobState( cpo::view::PrintableState_JOB_STARTED ),
         meUserOrientation( Orientation::Portrait ),
         mnDefaultPaperBin( -1 ),
         mnFixedPaperBin( -1 )
@@ -703,7 +703,7 @@ bool Printer::StartJob( const OUString& i_rJobName, std::shared_ptr<vcl::Printer
     {
         // possibly a dialog has been shown
         // now the real job starts
-        i_xController->setJobState( css::view::PrintableState_JOB_STARTED );
+        i_xController->setJobState( cpo::view::PrintableState_JOB_STARTED );
         i_xController->jobStarted();
 
         int nJobs = 1;
@@ -763,7 +763,7 @@ bool Printer::StartJob( const OUString& i_rJobName, std::shared_ptr<vcl::Printer
                                 i_xController->abortJob();
                             }
                             if (i_xController->getJobState() ==
-                                    css::view::PrintableState_JOB_ABORTED)
+                                    cpo::view::PrintableState_JOB_ABORTED)
                             {
                                 bAborted = true;
                             }
@@ -792,8 +792,8 @@ bool Printer::StartJob( const OUString& i_rJobName, std::shared_ptr<vcl::Printer
                 if ( !mnError )
                     mnError = PRINTER_GENERALERROR;
                 i_xController->setJobState( mnError == PRINTER_ABORT
-                                            ? css::view::PrintableState_JOB_ABORTED
-                                            : css::view::PrintableState_JOB_FAILED );
+                                            ? cpo::view::PrintableState_JOB_ABORTED
+                                            : cpo::view::PrintableState_JOB_FAILED );
                 mbPrinting = false;
                 mpPrinter.reset();
 
@@ -801,8 +801,8 @@ bool Printer::StartJob( const OUString& i_rJobName, std::shared_ptr<vcl::Printer
             }
         }
 
-        if (i_xController->getJobState() == css::view::PrintableState_JOB_STARTED)
-            i_xController->setJobState(css::view::PrintableState_JOB_SPOOLED);
+        if (i_xController->getJobState() == cpo::view::PrintableState_JOB_STARTED)
+            i_xController->setJobState(cpo::view::PrintableState_JOB_SPOOLED);
     }
 
     // make last used printer persistent for UI jobs
@@ -820,12 +820,12 @@ PrinterController::~PrinterController()
 {
 }
 
-css::view::PrintableState PrinterController::getJobState() const
+cpo::view::PrintableState PrinterController::getJobState() const
 {
     return mpImplData->meJobState;
 }
 
-void PrinterController::setJobState( css::view::PrintableState i_eState )
+void PrinterController::setJobState( cpo::view::PrintableState i_eState )
 {
     mpImplData->meJobState = i_eState;
 }
@@ -1001,9 +1001,9 @@ PrinterController::PageSize vcl::ImplPrinterControllerData::modifyJobSetup( cons
         }
         else if ( rProp.Name == "PaperOrientation" )
         {
-            css::view::PaperOrientation nOrientation = css::view::PaperOrientation::PaperOrientation_PORTRAIT;
+            cpo::view::PaperOrientation nOrientation = cpo::view::PaperOrientation::PaperOrientation_PORTRAIT;
             rProp.Value >>= nOrientation;
-            mxPrinter->SetOrientation( nOrientation == css::view::PaperOrientation::PaperOrientation_LANDSCAPE ? Orientation::Landscape : Orientation::Portrait );
+            mxPrinter->SetOrientation( nOrientation == cpo::view::PaperOrientation::PaperOrientation_LANDSCAPE ? Orientation::Landscape : Orientation::Portrait );
         }
     }
 
@@ -1190,7 +1190,7 @@ PrinterController::PageSize PrinterController::getFilteredPageFile( int i_nFilte
         rMPS.nTopMargin == 0 && rMPS.nBottomMargin == 0 )
     {
         PrinterController::PageSize aPageSize = getPageFile( i_nFilteredPage, o_rMtf, i_bMayUseCache );
-        if (mpImplData->meJobState != css::view::PrintableState_JOB_STARTED)
+        if (mpImplData->meJobState != cpo::view::PrintableState_JOB_STARTED)
         {   // rhbz#657394: check that we are still printing...
             return PrinterController::PageSize();
         }
@@ -1250,7 +1250,7 @@ PrinterController::PageSize PrinterController::getFilteredPageFile( int i_nFilte
     o_rMtf.AddAction( new MetaMapModeAction( MapMode( MapUnit::Map100thMM ) ) );
 
     int nDocPages = getPageCountProtected();
-    if (mpImplData->meJobState != css::view::PrintableState_JOB_STARTED)
+    if (mpImplData->meJobState != cpo::view::PrintableState_JOB_STARTED)
     {   // rhbz#657394: check that we are still printing...
         return PrinterController::PageSize();
     }
@@ -1394,7 +1394,7 @@ DrawModeFlags PrinterController::removeTransparencies( GDIMetaFile const & i_rIn
 
 void PrinterController::printFilteredPage( int i_nPage )
 {
-    if( mpImplData->meJobState != css::view::PrintableState_JOB_STARTED )
+    if( mpImplData->meJobState != cpo::view::PrintableState_JOB_STARTED )
         return; // rhbz#657394: check that we are still printing...
 
     GDIMetaFile aPageFile;
@@ -1405,7 +1405,7 @@ void PrinterController::printFilteredPage( int i_nPage )
         // do nothing if printing is canceled
         if( mpImplData->mxProgress->isCanceled() )
         {
-            setJobState( css::view::PrintableState_JOB_ABORTED );
+            setJobState( cpo::view::PrintableState_JOB_ABORTED );
             return;
         }
     }
@@ -1450,13 +1450,13 @@ void PrinterController::jobStarted()
 {
 }
 
-void PrinterController::jobFinished( css::view::PrintableState )
+void PrinterController::jobFinished( cpo::view::PrintableState )
 {
 }
 
 void PrinterController::abortJob()
 {
-    setJobState( css::view::PrintableState_JOB_ABORTED );
+    setJobState( cpo::view::PrintableState_JOB_ABORTED );
     // applications (well, sw) depend on a page request with "IsLastPage" = true
     // to free resources, else they (well, sw) will crash eventually
     setLastPage( true );
@@ -1860,13 +1860,13 @@ void PrinterController::pushPropertiesToPrinter()
     pVal = getValue( u"DuplexMode"_ustr );
     if( pVal )
     {
-        sal_Int16 nDuplex = css::view::DuplexMode::UNKNOWN;
+        sal_Int16 nDuplex = cpo::view::DuplexMode::UNKNOWN;
         pVal->Value >>= nDuplex;
         switch( nDuplex )
         {
-            case css::view::DuplexMode::OFF: mpImplData->mxPrinter->SetDuplexMode( DuplexMode::Off ); break;
-            case css::view::DuplexMode::LONGEDGE: mpImplData->mxPrinter->SetDuplexMode( DuplexMode::LongEdge ); break;
-            case css::view::DuplexMode::SHORTEDGE: mpImplData->mxPrinter->SetDuplexMode( DuplexMode::ShortEdge ); break;
+            case cpo::view::DuplexMode::OFF: mpImplData->mxPrinter->SetDuplexMode( DuplexMode::Off ); break;
+            case cpo::view::DuplexMode::LONGEDGE: mpImplData->mxPrinter->SetDuplexMode( DuplexMode::LongEdge ); break;
+            case cpo::view::DuplexMode::SHORTEDGE: mpImplData->mxPrinter->SetDuplexMode( DuplexMode::ShortEdge ); break;
         }
     }
 }

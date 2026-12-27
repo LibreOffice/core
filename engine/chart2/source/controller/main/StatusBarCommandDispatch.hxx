@@ -23,10 +23,10 @@
 #include <CommandDispatch.hxx>
 #include <ObjectIdentifier.hxx>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <rtl/ref.hxx>
 
-namespace com::sun::star::view { class XSelectionSupplier; }
+namespace cpo::view { class XSelectionSupplier; }
 
 namespace chart
 {
@@ -40,7 +40,7 @@ namespace impl
 {
 typedef ::cppu::ImplInheritanceHelper<
         CommandDispatch,
-        css::view::XSelectionChangeListener >
+        cpo::view::XSelectionChangeListener >
     StatusBarCommandDispatch_Base;
 }
 
@@ -50,7 +50,7 @@ public:
     explicit StatusBarCommandDispatch(
         const cpo::uno::Reference< cpo::uno::XComponentContext > & xContext,
         rtl::Reference<::chart::ChartModel> xModel,
-        const cpo::uno::Reference< css::view::XSelectionSupplier > & xSelSupp );
+        const cpo::uno::Reference< cpo::view::XSelectionSupplier > & xSelSupp );
     virtual ~StatusBarCommandDispatch() override;
 
     // late initialisation, especially for adding as listener
@@ -84,7 +84,7 @@ protected:
 
 private:
     rtl::Reference<::chart::ChartModel> m_xChartModel;
-    cpo::uno::Reference< css::view::XSelectionSupplier > m_xSelectionSupplier;
+    cpo::uno::Reference< cpo::view::XSelectionSupplier > m_xSelectionSupplier;
     bool m_bIsModified;
     ObjectIdentifier m_aSelectedOID;
 };

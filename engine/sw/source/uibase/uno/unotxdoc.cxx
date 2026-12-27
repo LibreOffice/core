@@ -113,8 +113,8 @@
 #include <com/sun/star/frame/XController.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/script/XInvocation.hpp>
-#include <com/sun/star/view/PaperOrientation.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/PaperOrientation.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <sfx2/linkmgr.hxx>
 #include <svx/unofill.hxx>
 #include <swmodule.hxx>
@@ -2983,7 +2983,7 @@ cpo::uno::Sequence< beans::PropertyValue > SwXTextDocument::getRenderer(
         Size aTmpSize;
 #ifdef MACOSX
         bool bChangeOrientation = false;
-        css::view::PaperOrientation nNewOrientation = css::view::PaperOrientation::PaperOrientation_PORTRAIT;
+        cpo::view::PaperOrientation nNewOrientation = cpo::view::PaperOrientation::PaperOrientation_PORTRAIT;
 #endif
         if (bIsSwSrcView || bPrintProspect)
         {
@@ -3043,9 +3043,9 @@ cpo::uno::Sequence< beans::PropertyValue > SwXTextDocument::getRenderer(
                     // the native printing code in vcl.
                     bChangeOrientation = true;
                     if( aPageSize.Width < aPageSize.Height )
-                        nNewOrientation = css::view::PaperOrientation::PaperOrientation_PORTRAIT;
+                        nNewOrientation = cpo::view::PaperOrientation::PaperOrientation_PORTRAIT;
                     else
-                        nNewOrientation = css::view::PaperOrientation::PaperOrientation_LANDSCAPE;
+                        nNewOrientation = cpo::view::PaperOrientation::PaperOrientation_LANDSCAPE;
                 }
 #else
                 // #i115048# it seems users didn't like getting double the formatted page size

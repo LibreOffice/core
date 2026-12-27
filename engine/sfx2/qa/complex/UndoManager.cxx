@@ -53,8 +53,8 @@
 #include <com/sun/star/util/CloseVetoException.hpp>
 #include <com/sun/star/util/NotLockedException.hpp>
 #include <com/sun/star/util/XCloseable.hpp>
-#include <com/sun/star/view/XControlAccess.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XControlAccess.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <salhelper/thread.hxx>
@@ -82,7 +82,7 @@ using namespace css::table;
 using namespace cpo::task;
 using namespace css::text;
 using namespace css::util;
-using namespace css::view;
+using namespace cpo::view;
 
 #include "DocumentTest.hxx"
 #include "DocumentTestBase.hxx"

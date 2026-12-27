@@ -109,7 +109,7 @@ module org.libreoffice.uno
     exports com.sun.star.uno;
     exports cpo.uri;
     exports com.sun.star.util;
-    exports com.sun.star.view;
+    exports cpo.view;
     exports cpo.xforms;
     exports cpo.xml;
     exports cpo.xml.crypto;

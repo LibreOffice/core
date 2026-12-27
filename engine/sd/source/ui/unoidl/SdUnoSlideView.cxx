@@ -104,11 +104,11 @@ Any SdUnoSlideView::getSelection()
 }
 
 void SdUnoSlideView::addSelectionChangeListener (
-    const cpo::uno::Reference<css::view::XSelectionChangeListener>&)
+    const cpo::uno::Reference<cpo::view::XSelectionChangeListener>&)
 {}
 
 void SdUnoSlideView::removeSelectionChangeListener (
-    const cpo::uno::Reference<css::view::XSelectionChangeListener>&)
+    const cpo::uno::Reference<cpo::view::XSelectionChangeListener>&)
 {}
 
 //----- XDrawView -------------------------------------------------------------

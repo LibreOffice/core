@@ -27,7 +27,7 @@ sw.SwXCell::com::sun::star::beans::XPropertySet
 sw.SwXTableColumns::com::sun::star::table::XTableColumns
 
 ### i85580 ###
-sw.SwXTextView::com::sun::star::view::XSelectionSupplier
+sw.SwXTextView::cpo::view::XSelectionSupplier
 #-> disabled in sw.scw
 
 ### i23394 ###
@@ -52,7 +52,7 @@ sw.PageStyle::com::sun::star::style::XStyle
 sw.CharacterStyle::com::sun::star::style::CharacterPropertiesAsian
 
 ### i34456 ###
-sw.SwXTextDocument::com::sun::star::view::XPrintJobBroadcaster
+sw.SwXTextDocument::cpo::view::XPrintJobBroadcaster
 
 ### i37272 ###
 sw.SwXDrawPage::com::sun::star::drawing::XShapeGrouper
@@ -128,7 +128,7 @@ sw.DocumentSettings::com::sun::star::beans::XPropertySet
 sw.ConditionalParagraphStyle::com::sun::star::beans::XPropertySet
 
 ### i88242 ###
-sw.SwXTextDocument::com::sun::star::view::XPrintable
+sw.SwXTextDocument::cpo::view::XPrintable
 sw.SwXTextDocument::com::sun::star::text::XPagePrintable
 
 ### i88257 ###
@@ -188,4 +188,4 @@ sw.SwAccessibleParagraphView::com::sun::star::accessibility::XAccessibleEditable
 sw.SwAccessibleParagraphView::com::sun::star::accessibility::XAccessibleText
 
 ### i114889 ###
-sw.SwXTextViewCursor::com::sun::star::view::XScreenCursor
+sw.SwXTextViewCursor::cpo::view::XScreenCursor

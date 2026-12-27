@@ -33,7 +33,7 @@ module com {  module sun {  module star {  module drawing {
 interface XDrawSubController
 {
     interface com::sun::star::drawing::XDrawView;
-    interface com::sun::star::view::XSelectionSupplier;
+    interface cpo::view::XSelectionSupplier;
 
     /** This narrow interface is used to pass property values to and from
         the sub controller.  Property change listeners are handled by the

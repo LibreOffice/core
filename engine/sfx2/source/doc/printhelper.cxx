@@ -20,14 +20,14 @@
 
 #include "printhelper.hxx"
 
-#include <com/sun/star/view/XPrintJob.hpp>
+#include <cpo/view/XPrintJob.hpp>
 #include <com/sun/star/awt/Size.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/view/PaperFormat.hpp>
-#include <com/sun/star/view/PaperOrientation.hpp>
+#include <cpo/view/PaperFormat.hpp>
+#include <cpo/view/PaperOrientation.hpp>
 #include <com/sun/star/ucb/NameClash.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/view/DuplexMode.hpp>
+#include <cpo/view/DuplexMode.hpp>
 #include <comphelper/extract.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertyvalue.hxx>
@@ -51,11 +51,11 @@
 #include <sfx2/objsh.hxx>
 #include <sfx2/event.hxx>
 
-#define SFX_PRINTABLESTATE_CANCELJOB    css::view::PrintableState(-2)
+#define SFX_PRINTABLESTATE_CANCELJOB    cpo::view::PrintableState(-2)
 
 using namespace ::com::sun::star;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 namespace {
 class SfxPrintJob_Impl;
 }
@@ -97,7 +97,7 @@ namespace {
 
 class SfxPrintJob_Impl : public cppu::WeakImplHelper
 <
-    css::view::XPrintJob
+    cpo::view::XPrintJob
 >
 {
     IMPL_PrintListener_DataContainer* m_pData;
@@ -106,7 +106,7 @@ public:
     explicit SfxPrintJob_Impl( IMPL_PrintListener_DataContainer* pData );
     virtual Sequence< css::beans::PropertyValue > getPrintOptions(  ) override;
     virtual Sequence< css::beans::PropertyValue > getPrinter(  ) override;
-    virtual Reference< css::view::XPrintable > getPrintable(  ) override;
+    virtual Reference< cpo::view::XPrintable > getPrintable(  ) override;
     virtual void cancelJob() override;
 };
 
@@ -133,7 +133,7 @@ Sequence< css::beans::PropertyValue > SfxPrintJob_Impl::getPrinter()
     return Sequence< css::beans::PropertyValue >();
 }
 
-Reference< css::view::XPrintable > SfxPrintJob_Impl::getPrintable()
+Reference< cpo::view::XPrintable > SfxPrintJob_Impl::getPrintable()
 {
     Reference < view::XPrintable > xPrintable( m_pData->m_pObjectShell.is() ? m_pData->m_pObjectShell->GetModel() : nullptr, UNO_QUERY );
     return xPrintable;
@@ -558,7 +558,7 @@ void SfxPrintHelper::print(const cpo::uno::Sequence< beans::PropertyValue >& rOp
     auto pCheckedArgs = aCheckedArgs.getArray();
     sal_Int32 nProps = 0;
     bool  bWaitUntilEnd = false;
-    sal_Int16 nDuplexMode = css::view::DuplexMode::UNKNOWN;
+    sal_Int16 nDuplexMode = cpo::view::DuplexMode::UNKNOWN;
     for ( const beans::PropertyValue &rProp : rOptions )
     {
         // get Property-Value from options
@@ -760,7 +760,7 @@ void IMPL_PrintListener_DataContainer::Notify( SfxBroadcaster& rBC, const SfxHin
         || pPrintHint->GetWhich() == SFX_PRINTABLESTATE_CANCELJOB )
         return;
 
-    if ( pPrintHint->GetWhich() == css::view::PrintableState_JOB_STARTED )
+    if ( pPrintHint->GetWhich() == cpo::view::PrintableState_JOB_STARTED )
     {
         if ( !m_xPrintJob.is() )
             m_xPrintJob = new SfxPrintJob_Impl( this );
@@ -780,13 +780,13 @@ void IMPL_PrintListener_DataContainer::Notify( SfxBroadcaster& rBC, const SfxHin
         pIterator.next()->printJobEvent( aEvent );
 }
 
-void SfxPrintHelper::addPrintJobListener( const cpo::uno::Reference< css::view::XPrintJobListener >& xListener )
+void SfxPrintHelper::addPrintJobListener( const cpo::uno::Reference< cpo::view::XPrintJobListener >& xListener )
 {
     std::unique_lock aGuard(m_pData->m_aMutex);
     m_pData->m_aJobListeners.addInterface( aGuard, xListener );
 }
 
-void SfxPrintHelper::removePrintJobListener( const cpo::uno::Reference< css::view::XPrintJobListener >& xListener )
+void SfxPrintHelper::removePrintJobListener( const cpo::uno::Reference< cpo::view::XPrintJobListener >& xListener )
 {
     std::unique_lock aGuard(m_pData->m_aMutex);
     m_pData->m_aJobListeners.removeInterface( aGuard, xListener );

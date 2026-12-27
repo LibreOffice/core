@@ -24,7 +24,7 @@
 #include <o3tl/typed_flags_set.hxx>
 
 
-// appears to be a copy of css::view::DuplexMode
+// appears to be a copy of cpo::view::DuplexMode
 enum class DuplexMode { Unknown, Off, LongEdge, ShortEdge };
 
 

@@ -36,7 +36,7 @@
 #include <com/sun/star/text/ControlCharacter.hpp>
 #include <com/sun/star/text/XParagraphCursor.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
-#include <com/sun/star/view/XViewCursor.hpp>
+#include <cpo/view/XViewCursor.hpp>
 #include <comphelper/sequenceashashmap.hxx>
 #include <tools/stream.hxx>
 

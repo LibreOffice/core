@@ -22,7 +22,7 @@
 #include "AccessibleDocumentBase.hxx"
 #include "viewdata.hxx"
 #include <com/sun/star/accessibility/XAccessibleSelection.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <cppuhelper/implbase3.hxx>
 #include <com/sun/star/accessibility/XAccessibleExtendedAttributes.hpp>
 #include <svx/IAccessibleViewForwarder.hxx>
@@ -41,7 +41,7 @@ namespace utl
 class ScAccessibleDocument final
     : public cppu::ImplInheritanceHelper<
           ScAccessibleDocumentBase, css::accessibility::XAccessibleSelection,
-          css::accessibility::XAccessibleExtendedAttributes, css::view::XSelectionChangeListener>,
+          css::accessibility::XAccessibleExtendedAttributes, cpo::view::XSelectionChangeListener>,
       public accessibility::IAccessibleViewForwarder
 {
 public:

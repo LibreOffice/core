@@ -36,7 +36,7 @@
 
 #include <com/sun/star/util/SearchAlgorithms2.hpp>
 #include <com/sun/star/util/SearchFlags.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <comphelper/kit.hxx>
 #include <comphelper/propertysequence.hxx>
@@ -864,7 +864,7 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest9, testTdf159565)
 
     // Check that the selection covers the whole visible text
     auto xModel(mxComponent.queryThrow<css::frame::XModel>());
-    auto xSelSupplier(xModel->getCurrentController().queryThrow<css::view::XSelectionSupplier>());
+    auto xSelSupplier(xModel->getCurrentController().queryThrow<cpo::view::XSelectionSupplier>());
     auto xSelections(xSelSupplier->getSelection().queryThrow<css::container::XIndexAccess>());
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xSelections->getCount());
     auto xSelection(xSelections->getByIndex(0).queryThrow<css::text::XTextRange>());

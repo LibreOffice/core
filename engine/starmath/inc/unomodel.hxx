@@ -20,7 +20,7 @@
 #pragma once
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XRenderable.hpp>
 
 #include <sfx2/sfxbasemodel.hxx>
 #include <comphelper/propertysethelper.hxx>
@@ -46,7 +46,7 @@ class SmDocShell;
 class SmModel final : public SfxBaseModel,
                 public comphelper::PropertySetHelper,
                 public css::lang::XServiceInfo,
-                public css::view::XRenderable,
+                public cpo::view::XRenderable,
                 public oox::FormulaImExportBase
 {
     std::unique_ptr<SmPrintUIOptions> m_pPrintUIOptions;

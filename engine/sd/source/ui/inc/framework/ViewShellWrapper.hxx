@@ -20,7 +20,7 @@
 #pragma once
 
 #include <framework/AbstractView.hxx>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/awt/XWindowListener.hpp>
 #include <comphelper/compbase.hxx>
 #include <rtl/ref.hxx>
@@ -36,7 +36,7 @@ namespace sd::framework {
 typedef cppu::ImplInheritanceHelper<
                                         sd::framework::AbstractView
                                     ,   css::awt::XWindowListener
-                                    ,   css::view::XSelectionSupplier
+                                    ,   cpo::view::XSelectionSupplier
                                     >   ViewShellWrapperInterfaceBase;
 
 /** This class wraps ViewShell objects and makes them look like an XView.
@@ -83,8 +83,8 @@ public:
 
     virtual bool select( const cpo::uno::Any& aSelection ) override;
     virtual cpo::uno::Any getSelection() override;
-    virtual void addSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
-    virtual void removeSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
+    virtual void addSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
+    virtual void removeSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
 
     // XRelocatableResource
 

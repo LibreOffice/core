@@ -28,7 +28,7 @@
 #include <cpo/task/XStatusIndicator.hpp>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XRenderable.hpp>
 
 class GDIMetaFile;
 class Size;
@@ -76,7 +76,7 @@ public:
                         ~PDFExport();
 
     bool                ExportSelection( vcl::pdf::PDFWriter& rPDFWriter,
-                                    cpo::uno::Reference< css::view::XRenderable > const & rRenderable,
+                                    cpo::uno::Reference< cpo::view::XRenderable > const & rRenderable,
                                     const cpo::uno::Any& rSelection,
                                     const StringRangeEnumerator& rRangeEnum,
                                     cpo::uno::Sequence< css::beans::PropertyValue >& rRenderOptions,

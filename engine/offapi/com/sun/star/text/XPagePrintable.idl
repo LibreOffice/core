@@ -52,7 +52,7 @@ published interface XPagePrintable: cpo::uno::XInterface
 
     /** prints the pages according to the PagePrintSettings.
 
-    @see com::sun::star::view::PrintOptions
+    @see cpo::view::PrintOptions
      */
     void printPages( [in] sequence<com::sun::star::beans::PropertyValue> xOptions )
             raises( com::sun::star::lang::IllegalArgumentException );

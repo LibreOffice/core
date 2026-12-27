@@ -61,7 +61,7 @@ published service SpreadsheetView
         com::sun::star::drawing::Shapes object.
     </p>
      */
-    interface com::sun::star::view::XSelectionSupplier;
+    interface cpo::view::XSelectionSupplier;
 
     /** allows to split the view.
      */

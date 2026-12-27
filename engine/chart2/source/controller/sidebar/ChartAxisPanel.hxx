@@ -18,7 +18,7 @@
 #include "ChartSidebarSelectionListener.hxx"
 
 namespace com::sun::star::util { class XModifyListener; }
-namespace com::sun::star::view { class XSelectionChangeListener; }
+namespace cpo::view { class XSelectionChangeListener; }
 
 namespace chart {
 
@@ -87,7 +87,7 @@ private:
 
     rtl::Reference<::chart::ChartModel> mxModel;
     cpo::uno::Reference<css::util::XModifyListener> mxModifyListener;
-    cpo::uno::Reference<css::view::XSelectionChangeListener> mxSelectionListener;
+    cpo::uno::Reference<cpo::view::XSelectionChangeListener> mxSelectionListener;
 
     bool mbModelValid;
     // True while the panel is writing widget values from the model.

@@ -56,7 +56,7 @@
 #include <IDocumentStylePoolAccess.hxx>
 
 #include <com/sun/star/text/GraphicCrop.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <comphelper/propertysequence.hxx>
 
@@ -388,7 +388,7 @@ CPPUNIT_TEST_FIXTURE(SwCoreUndoTest, testCropImageSingleUndo)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0), getCrop().Top);
 
     // Select the image and enter crop mode.
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(
         pTextDoc->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
     xSelectionSupplier->select(aImage);
     getSwDocShell()->GetView()->StopShellTimer();

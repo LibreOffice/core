@@ -30,7 +30,7 @@
 #include <com/sun/star/text/XText.hpp>
 #include <com/sun/star/text/XTextCursor.hpp>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <cpo/uno/RuntimeException.hpp>
 #include <comphelper/processfactory.hxx>
 #include <cool.hpp>
@@ -756,7 +756,7 @@ CPPUNIT_TEST_FIXTURE(Test, testSelectionRanges)
     auto const xShape = xSlide->insertTextBoxAt(u"pick me"_ustr, 36, 36, 288, 72);
     cpo::uno::Reference<css::frame::XModel> const xModel(xPresentation->getuno(),
                                                          cpo::uno::UNO_QUERY_THROW);
-    cpo::uno::Reference<css::view::XSelectionSupplier> const xSupplier(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> const xSupplier(
         xModel->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
     CPPUNIT_ASSERT(xSupplier->select(cpo::uno::Any(xShape->getuno())));
     CPPUNIT_ASSERT_EQUAL(scriptinterop::SelectionType_PAGE_ELEMENT,
@@ -782,7 +782,7 @@ CPPUNIT_TEST_FIXTURE(Test, testSelectionTextCursor)
     auto const xShape = xSlide->insertTextBoxAt(u"Hello"_ustr, 36, 36, 288, 72);
     cpo::uno::Reference<css::frame::XModel> const xModel(xPresentation->getuno(),
                                                          cpo::uno::UNO_QUERY_THROW);
-    cpo::uno::Reference<css::view::XSelectionSupplier> const xSupplier(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> const xSupplier(
         xModel->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
     CPPUNIT_ASSERT(xSupplier->select(cpo::uno::Any(xShape->getuno())));
     // Editing the text of the shape with a cursor in it and nothing highlighted is a text

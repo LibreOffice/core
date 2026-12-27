@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <cppuhelper/implbase.hxx>
 
 #include <ObjectIdentifier.hxx>
@@ -27,7 +27,7 @@ public:
 };
 
 class ChartSidebarSelectionListener
-    : public cppu::WeakImplHelper<css::view::XSelectionChangeListener>
+    : public cppu::WeakImplHelper<cpo::view::XSelectionChangeListener>
 {
 public:
     // listen to all chart selection changes

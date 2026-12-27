@@ -27,7 +27,7 @@
 #include <com/sun/star/chart2/XInternalDataProvider.hpp>
 #include <com/sun/star/util/XCloneable.hpp>
 #include <com/sun/star/chart2/XChartDocument.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/chart2/data/XLabeledDataSequence.hpp>
 
 #include <comphelper/property.hxx>
@@ -46,7 +46,7 @@ namespace chart
     using ::com::sun::star::chart2::XChartDocument;
     using ::com::sun::star::chart2::XInternalDataProvider;
     using ::com::sun::star::chart2::XAnyDescriptionAccess;
-    using ::com::sun::star::view::XSelectionSupplier;
+    using ::cpo::view::XSelectionSupplier;
     using ::com::sun::star::chart2::data::XLabeledDataSequence;
 
     // = helper

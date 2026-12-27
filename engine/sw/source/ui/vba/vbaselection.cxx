@@ -37,8 +37,8 @@
 #include <unotbl.hxx>
 #include <unocoll.hxx>
 #include "vbatable.hxx"
-#include <com/sun/star/view/XViewCursor.hpp>
-#include <com/sun/star/view/XLineCursor.hpp>
+#include <cpo/view/XViewCursor.hpp>
+#include <cpo/view/XLineCursor.hpp>
 #include <com/sun/star/text/XWordCursor.hpp>
 #include <com/sun/star/text/XParagraphCursor.hpp>
 #include <ooo/vba/word/WdInformation.hpp>

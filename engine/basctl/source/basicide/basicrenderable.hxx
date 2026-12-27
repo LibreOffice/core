@@ -18,7 +18,7 @@
  */
 #pragma once
 
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XRenderable.hpp>
 #include <cppuhelper/compbase.hxx>
 
 #include <vcl/print.hxx>
@@ -29,7 +29,7 @@ namespace basctl
 class BaseWindow;
 
 class Renderable :
-    public cppu::WeakComponentImplHelper< css::view::XRenderable >,
+    public cppu::WeakComponentImplHelper< cpo::view::XRenderable >,
     public vcl::PrinterOptionsHelper
 {
     VclPtr<BaseWindow>      mpWindow;

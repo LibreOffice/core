@@ -403,7 +403,7 @@ $internal.installGasServices = function(uiStub, menuItems, pendingAlerts) {
     }
     const listeners = {
         selectionChanged: {
-            type: () => uno.idl.com.sun.star.view.XSelectionChangeListener,
+            type: () => uno.idl.cpo.view.XSelectionChangeListener,
             attach: proxy => controller().addSelectionChangeListener(proxy),
             detach: proxy => controller().removeSelectionChangeListener(proxy)
         },

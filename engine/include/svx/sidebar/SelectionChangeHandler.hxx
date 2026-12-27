@@ -22,7 +22,7 @@
 #include <svx/svxdllapi.h>
 #include <vcl/EnumContext.hxx>
 #include <com/sun/star/frame/XController.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 
 #include <comphelper/compbase.hxx>
 
@@ -32,7 +32,7 @@
 namespace svx::sidebar {
 
 typedef comphelper::WeakComponentImplHelper<
-    css::view::XSelectionChangeListener
+    cpo::view::XSelectionChangeListener
     > SelectionChangeHandlerInterfaceBase;
 
 class SVX_DLLPUBLIC SelectionChangeHandler final

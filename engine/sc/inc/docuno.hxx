@@ -25,7 +25,7 @@
 #include <sfx2/sfxbasemodel.hxx>
 #include <svl/lstner.hxx>
 #include <svx/fmdmod.hxx>
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XRenderable.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
 #include <com/sun/star/document/XActionLockable.hpp>
 #include <com/sun/star/document/XLinkTargetSupplier.hpp>
@@ -88,7 +88,7 @@ class SAL_DLLPUBLIC_RTTI ScModelObj : public SfxBaseModel,
                     public css::sheet::XConsolidatable,
                     public css::sheet::XDocumentAuditing,
                     public css::style::XStyleFamiliesSupplier,
-                    public css::view::XRenderable,
+                    public cpo::view::XRenderable,
                     public css::document::XLinkTargetSupplier,
                     public css::beans::XPropertySet,
                     public SvxFmMSFactory,  ///< derived from XMultiServiceFactory

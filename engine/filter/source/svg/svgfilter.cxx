@@ -31,7 +31,7 @@
 #include <com/sun/star/frame/XController.hpp>
 #include <com/sun/star/graphic/SvgTools.hpp>
 #include <com/sun/star/io/IOException.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/drawing/XSlideSorterSelectionSupplier.hpp>
 
 #include <unotools/mediadescriptor.hxx>

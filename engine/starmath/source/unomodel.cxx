@@ -62,7 +62,7 @@ using namespace ::cpo::uno;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::formula;
-using namespace ::com::sun::star::view;
+using namespace ::cpo::view;
 using namespace ::com::sun::star::script;
 
 SmPrintUIOptions::SmPrintUIOptions()

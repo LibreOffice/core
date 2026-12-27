@@ -61,7 +61,7 @@
 #include <com/sun/star/document/XDocumentProperties2.hpp>
 #include <com/sun/star/document/XDocumentPropertiesSupplier.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
-#include <com/sun/star/view/XViewSettingsSupplier.hpp>
+#include <cpo/view/XViewSettingsSupplier.hpp>
 #include <cpo/task/XInteractionRequest.hpp>
 #include <cpo/task/PDFExportException.hpp>
 #include <com/sun/star/io/IOException.hpp>
@@ -86,7 +86,7 @@ using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
-using namespace ::com::sun::star::view;
+using namespace ::cpo::view;
 
 namespace
 {
@@ -130,7 +130,7 @@ PDFExport::~PDFExport()
 
 
 bool PDFExport::ExportSelection( vcl::pdf::PDFWriter& rPDFWriter,
-    Reference< css::view::XRenderable > const & rRenderable,
+    Reference< cpo::view::XRenderable > const & rRenderable,
     const Any& rSelection,
     const StringRangeEnumerator& rRangeEnum,
     Sequence< PropertyValue >& rRenderOptions,

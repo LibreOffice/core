@@ -17,7 +17,7 @@
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/drawing/XShapes.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/view/XControlAccess.hpp>
+#include <cpo/view/XControlAccess.hpp>
 
 #include <cpo/uno/Reference.hxx>
 

@@ -22,8 +22,8 @@
 #include <sddllapi.h>
 #include <cppuhelper/propshlp.hxx>
 #include <sfx2/sfxbasecontroller.hxx>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
-#include <com/sun/star/view/XFormLayerAccess.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
+#include <cpo/view/XFormLayerAccess.hpp>
 #include <com/sun/star/drawing/XDrawView.hpp>
 #include <com/sun/star/drawing/XSlideSorterSelectionSupplier.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -46,11 +46,11 @@ namespace sd {
 
 typedef ::cppu::ImplInheritanceHelper <
     SfxBaseController,
-    css::view::XSelectionSupplier,
+    cpo::view::XSelectionSupplier,
     css::lang::XServiceInfo,
     css::drawing::XDrawView,
-    css::view::XSelectionChangeListener,
-    css::view::XFormLayerAccess,
+    cpo::view::XSelectionChangeListener,
+    cpo::view::XFormLayerAccess,
     css::drawing::XSlideSorterSelectionSupplier
     > DrawControllerInterfaceBase;
 
@@ -173,8 +173,8 @@ public:
     // XSelectionSupplier
     virtual bool select( const cpo::uno::Any& aSelection ) override;
     virtual cpo::uno::Any getSelection(  ) override;
-    virtual void addSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
-    virtual void removeSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
+    virtual void addSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
+    virtual void removeSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
 
     // XPropertySet
     virtual cpo::uno::Reference< css::beans::XPropertySetInfo > getPropertySetInfo(  ) override;

@@ -1431,7 +1431,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/util,\
 	SortDescriptor2 \
 	Sortable \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/view,\
+$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,cpo/view,\
 	OfficeDocumentView \
 	PrintOptions \
 	PrintSettings \
@@ -3823,7 +3823,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/util,\
 	XUpdatable \
 	XUpdatable2 \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/view,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/view,\
 	DocumentZoomType \
 	DuplexMode \
 	PaperFormat \

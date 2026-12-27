@@ -29,9 +29,9 @@ service TreeControlModel
     service ::com::sun::star::awt::UnoControlModel;
 
     /** Specifies the selection mode that is enabled for this tree.
-        <p>The default value is com::sun::star::view::SelectionType::NONE</p>
+        <p>The default value is cpo::view::SelectionType::NONE</p>
     */
-    [property] ::com::sun::star::view::SelectionType SelectionType;
+    [property] ::cpo::view::SelectionType SelectionType;
 
     /** Specifies the XTreeDataModel that is providing the hierarchical data.
 

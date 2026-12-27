@@ -104,9 +104,9 @@ published service UnoControlGridModel
     [property] boolean Tabstop;
 
     /** Specifies the selection mode that is enabled for this grid control.
-        <p>The default value is com::sun::star::view::SelectionType::SINGLE</p>
+        <p>The default value is cpo::view::SelectionType::SINGLE</p>
     */
-    [property] ::com::sun::star::view::SelectionType SelectionModel;
+    [property] ::cpo::view::SelectionType SelectionModel;
 
     /** controls whether or not to paint horizontal and vertical lines between the grid cells.
 

@@ -38,13 +38,13 @@ interface XRangeHighlighter : ::cpo::uno::XInterface
     /** registers an event listener, which is called when the
         selection is changed and affects different source ranges
      */
-    void addSelectionChangeListener( [in] com::sun::star::view::XSelectionChangeListener xListener );
+    void addSelectionChangeListener( [in] cpo::view::XSelectionChangeListener xListener );
 
     /** unregisters an event listener which was registered with
         XRangeHighlighter::addSelectionChangeListener()
         before.
      */
-    void removeSelectionChangeListener( [in] com::sun::star::view::XSelectionChangeListener xListener );
+    void removeSelectionChangeListener( [in] cpo::view::XSelectionChangeListener xListener );
 };
 
 }; // data

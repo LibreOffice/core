@@ -40,12 +40,12 @@
     <p>
     If there is at least one controller, there is by definition a
     current controller. And if that controller supports the interface
-    com::sun::star::view::XSelectionSupplier, it has a current selection too.
+    cpo::view::XSelectionSupplier, it has a current selection too.
     </p>
 
     @see com::sun::star::document::MediaDescriptor
     @see Controller
-    @see com::sun::star::view::XSelectionSupplier
+    @see cpo::view::XSelectionSupplier
  */
 published interface XModel: com::sun::star::lang::XComponent
 {

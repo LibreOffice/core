@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XRenderable.hpp>
 #include <comphelper/compbase.hxx>
 #include <memory>
 
@@ -28,7 +28,7 @@ namespace sd { class ViewShellBase; }
 namespace sd {
 
 typedef comphelper::WeakComponentImplHelper <
-    css::view::XRenderable
+    cpo::view::XRenderable
     > DocumentRendererInterfaceBase;
 
 class DocumentRenderer final

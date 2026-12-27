@@ -31,8 +31,8 @@
 #include <cpo/task/XInteractionHandler.hpp>
 #include <cpo/task/ErrorCodeIOException.hpp>
 #include <cpo/task/ErrorCodeRequest2.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
-#include <com/sun/star/view/XPrintJobListener.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
+#include <cpo/view/XPrintJobListener.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/lang/NoSupportException.hpp>

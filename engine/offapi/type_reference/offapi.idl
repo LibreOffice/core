@@ -2345,6 +2345,10 @@ module com {
      };
     };
    };
+  };
+ };
+};
+module cpo {
    module view {
     published enum SelectionType {
      NONE = 0,
@@ -2353,6 +2357,10 @@ module com {
      RANGE = 3
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module awt {
     module grid {
      published service UnoControlGridModel {
@@ -2367,7 +2375,7 @@ module com {
       [property] boolean HScroll;
       [property] boolean VScroll;
       [property] boolean Tabstop;
-      [property] ::com::sun::star::view::SelectionType SelectionModel;
+      [property] ::cpo::view::SelectionType SelectionModel;
       [property] boolean UseGridLines;
       [property, maybevoid] ::com::sun::star::util::Color GridLineColor;
       [property, maybevoid] ::com::sun::star::util::Color HeaderBackgroundColor;
@@ -2465,16 +2473,24 @@ module com {
      };
     };
    };
+  };
+ };
+};
+module cpo {
    module view {
     published interface XSelectionChangeListener;
     published interface XSelectionSupplier {
      interface ::cpo::uno::XInterface;
      boolean select([in] any xSelection) raises (::com::sun::star::lang::IllegalArgumentException);
      any getSelection();
-     void addSelectionChangeListener([in] ::com::sun::star::view::XSelectionChangeListener xListener);
-     void removeSelectionChangeListener([in] ::com::sun::star::view::XSelectionChangeListener xListener);
+     void addSelectionChangeListener([in] ::cpo::view::XSelectionChangeListener xListener);
+     void removeSelectionChangeListener([in] ::cpo::view::XSelectionChangeListener xListener);
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module drawing {
     published interface XShape;
    };
@@ -3720,12 +3736,20 @@ module com {
      void removeRowSetListener([in] ::com::sun::star::sdbc::XRowSetListener listener);
     };
    };
+  };
+ };
+};
+module cpo {
    module view {
     published interface XSelectionChangeListener {
      interface ::com::sun::star::lang::XEventListener;
      void selectionChanged([in] ::com::sun::star::lang::EventObject aEvent);
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module configuration {
     published service HierarchyElement {
      interface ::com::sun::star::container::XHierarchicalName;
@@ -4608,12 +4632,16 @@ module com {
      void setModified([in] boolean bModified) raises (::com::sun::star::beans::PropertyVetoException);
     };
    };
+  };
+ };
+};
+module cpo {
    module view {
     published interface XPrintJobListener;
     published interface XPrintJobBroadcaster {
      interface ::cpo::uno::XInterface;
-     void addPrintJobListener([in] ::com::sun::star::view::XPrintJobListener xListener);
-     void removePrintJobListener([in] ::com::sun::star::view::XPrintJobListener xListener);
+     void addPrintJobListener([in] ::cpo::view::XPrintJobListener xListener);
+     void removePrintJobListener([in] ::cpo::view::XPrintJobListener xListener);
     };
     published interface XPrintable {
      interface ::cpo::uno::XInterface;
@@ -4622,17 +4650,21 @@ module com {
      void print([in] sequence< ::com::sun::star::beans::PropertyValue > xOptions) raises (::com::sun::star::lang::IllegalArgumentException);
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module document {
     published service OfficeDocument {
      interface ::com::sun::star::frame::XModel;
      interface ::com::sun::star::util::XModifiable;
      interface ::com::sun::star::frame::XStorable;
-     interface ::com::sun::star::view::XPrintable;
+     interface ::cpo::view::XPrintable;
      /** @deprecated */ [optional] interface ::com::sun::star::document::XEventBroadcaster;
      [optional] interface ::com::sun::star::document::XDocumentEventBroadcaster;
      [optional] interface ::com::sun::star::document::XEventsSupplier;
      [optional] interface ::com::sun::star::document::XViewDataSupplier;
-     [optional] interface ::com::sun::star::view::XPrintJobBroadcaster;
+     [optional] interface ::cpo::view::XPrintJobBroadcaster;
      [optional] interface ::com::sun::star::document::XEmbeddedScripts;
      [optional] interface ::com::sun::star::document::XDocumentPropertiesSupplier;
      [optional] interface ::com::sun::star::document::XUndoManagerSupplier;
@@ -5175,12 +5207,20 @@ module com {
      XShape getShapeByIndex( [in] long Index ) raises( com::sun::star::lang::IndexOutOfBoundsException, com::sun::star::lang::WrappedTargetException );
     };
    };
+  };
+ };
+};
+module cpo {
    module view {
     published enum PaperOrientation {
      PORTRAIT = 0,
      LANDSCAPE = 1
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module drawing {
     published service GenericDrawPage {
      interface ::com::sun::star::drawing::XShapes;
@@ -5194,7 +5234,7 @@ module com {
      [property, optional] long Height;
      [property, optional] long Width;
      [property, optional, readonly] short Number;
-     [property, optional] ::com::sun::star::view::PaperOrientation Orientation;
+     [property, optional] ::cpo::view::PaperOrientation Orientation;
      [property, optional] ::com::sun::star::container::XNameContainer UserDefinedAttributes;
      [property, optional, readonly] boolean IsBackgroundDark;
      [property, optional] ::com::sun::star::container::XIndexAccess NavigationOrder;
@@ -5320,38 +5360,54 @@ module com {
      interface ::com::sun::star::frame::XController;
      interface ::com::sun::star::frame::XDispatchProvider;
      [optional] interface ::com::sun::star::ui::XContextMenuInterception;
-     [optional] interface ::com::sun::star::view::XSelectionSupplier;
+     [optional] interface ::cpo::view::XSelectionSupplier;
      [optional] interface ::com::sun::star::datatransfer::XTransferableSupplier;
     };
    };
+  };
+ };
+};
+module cpo {
    module view {
     published interface XControlAccess {
      interface ::cpo::uno::XInterface;
      ::com::sun::star::awt::XControl getControl([in] ::com::sun::star::awt::XControlModel xModel) raises (::com::sun::star::container::NoSuchElementException);
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module form {
     published interface XForm;
     module runtime {
      interface XFormController;
     };
    };
+  };
+ };
+};
+module cpo {
    module view {
     interface XFormLayerAccess {
-     interface ::com::sun::star::view::XControlAccess;
+     interface ::cpo::view::XControlAccess;
      ::com::sun::star::form::runtime::XFormController getFormController([in] ::com::sun::star::form::XForm Form);
      boolean isFormDesignMode();
      void setFormDesignMode([in] boolean DesignMode);
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module drawing {
     published service DrawingDocumentDrawView {
      service ::com::sun::star::frame::Controller;
      interface ::com::sun::star::drawing::XDrawView;
      interface ::com::sun::star::beans::XPropertySet;
-     interface ::com::sun::star::view::XSelectionSupplier;
+     interface ::cpo::view::XSelectionSupplier;
      [optional] interface ::com::sun::star::awt::XWindow;
-     [optional] interface ::com::sun::star::view::XFormLayerAccess;
+     [optional] interface ::cpo::view::XFormLayerAccess;
      [property] boolean IsMasterPageMode;
      [property] boolean IsLayerMode;
      [property] ::com::sun::star::drawing::XDrawPage CurrentPage;
@@ -5681,7 +5737,7 @@ module com {
      interface ::com::sun::star::awt::XKeyHandler;
      interface ::com::sun::star::awt::XMouseClickHandler;
      interface ::com::sun::star::awt::XMouseMotionHandler;
-     interface ::com::sun::star::view::XSelectionChangeListener;
+     interface ::cpo::view::XSelectionChangeListener;
     };
    };
    module embed {
@@ -6874,7 +6930,7 @@ module com {
       service ::com::sun::star::form::FormControlModel;
       service ::com::sun::star::form::FormComponents;
       interface ::com::sun::star::form::XGridColumnFactory;
-      /** @deprecated */ interface ::com::sun::star::view::XSelectionSupplier;
+      /** @deprecated */ interface ::cpo::view::XSelectionSupplier;
       interface ::com::sun::star::form::XReset;
       [property] short Border;
       [property, optional] long BorderColor;
@@ -6965,7 +7021,7 @@ module com {
       [optional] interface ::com::sun::star::form::XGridControl;
       [optional] interface ::com::sun::star::form::XGridFieldDataSupplier;
       [optional] interface ::com::sun::star::util::XModeSelector;
-      [optional] interface ::com::sun::star::view::XSelectionSupplier;
+      [optional] interface ::cpo::view::XSelectionSupplier;
       [optional] interface ::com::sun::star::frame::XDispatchProviderInterception;
      };
      published service GroupBox {
@@ -12186,7 +12242,7 @@ module com {
     published service SpreadsheetViewPane {
      interface ::com::sun::star::sheet::XViewPane;
      interface ::com::sun::star::sheet::XCellRangeReferrer;
-     [optional] interface ::com::sun::star::view::XControlAccess;
+     [optional] interface ::cpo::view::XControlAccess;
     };
     published service SpreadsheetViewSettings {
      interface ::com::sun::star::beans::XPropertySet;
@@ -12260,7 +12316,7 @@ module com {
      interface ::com::sun::star::sheet::XSpreadsheetView;
      interface ::com::sun::star::container::XIndexAccess;
      interface ::com::sun::star::container::XEnumerationAccess;
-     interface ::com::sun::star::view::XSelectionSupplier;
+     interface ::cpo::view::XSelectionSupplier;
      interface ::com::sun::star::sheet::XViewSplitable;
      interface ::com::sun::star::sheet::XViewFreezable;
      interface ::com::sun::star::sheet::XRangeSelection;
@@ -13756,6 +13812,10 @@ module com {
      [property, optional] short TwoDigitYear;
     };
    };
+  };
+ };
+};
+module cpo {
    module view {
     published interface XPrintSettingsSupplier {
      interface ::cpo::uno::XInterface;
@@ -13766,10 +13826,14 @@ module com {
      ::com::sun::star::beans::XPropertySet getViewSettings();
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module text {
     published service GlobalSettings {
-     interface ::com::sun::star::view::XPrintSettingsSupplier;
-     interface ::com::sun::star::view::XViewSettingsSupplier;
+     interface ::cpo::view::XPrintSettingsSupplier;
+     interface ::cpo::view::XViewSettingsSupplier;
     };
     published constants HoriOrientation {
      const short CENTER = 2;
@@ -14269,17 +14333,25 @@ module com {
      ::com::sun::star::text::XTextViewCursor getViewCursor();
     };
    };
+  };
+ };
+};
+module cpo {
    module view {
     published service OfficeDocumentView {
-     interface ::com::sun::star::view::XSelectionSupplier;
-     [optional] interface ::com::sun::star::view::XViewSettingsSupplier;
-     [optional] interface ::com::sun::star::view::XControlAccess;
+     interface ::cpo::view::XSelectionSupplier;
+     [optional] interface ::cpo::view::XViewSettingsSupplier;
+     [optional] interface ::cpo::view::XControlAccess;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module text {
     published service TextDocumentView {
-     service ::com::sun::star::view::OfficeDocumentView;
-     interface ::com::sun::star::view::XViewSettingsSupplier;
+     service ::cpo::view::OfficeDocumentView;
+     interface ::cpo::view::XViewSettingsSupplier;
      interface ::com::sun::star::text::XTextViewCursorSupplier;
      [optional] interface ::com::sun::star::beans::XPropertySet;
      [property, optional, readonly] long PageCount;
@@ -14505,6 +14577,10 @@ module com {
      interface ::com::sun::star::container::XNameAccess;
     };
    };
+  };
+ };
+};
+module cpo {
    module view {
     published interface XScreenCursor {
      interface ::cpo::uno::XInterface;
@@ -14512,10 +14588,14 @@ module com {
      boolean screenUp();
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module text {
     published service TextViewCursor {
      service ::com::sun::star::text::TextLayoutCursor;
-     interface ::com::sun::star::view::XScreenCursor;
+     interface ::cpo::view::XScreenCursor;
     };
     /** @deprecated */ published constants TimeDisplayFormat {
      const short HHMM = 1;
@@ -16042,7 +16122,7 @@ module com {
      ::com::sun::star::awt::XWindow SourceWindow;
      ::com::sun::star::awt::Point ExecutePosition;
      ::com::sun::star::container::XIndexContainer ActionTriggerContainer;
-     ::com::sun::star::view::XSelectionSupplier Selection;
+     ::cpo::view::XSelectionSupplier Selection;
     };
     published enum ContextMenuInterceptorAction {
      IGNORED = 0,
@@ -16625,6 +16705,10 @@ module com {
     published singleton theOfficeInstallationDirectories: ::com::sun::star::util::XOfficeInstallationDirectories;
     published singleton thePathSettings: ::com::sun::star::util::XPathSettings;
    };
+  };
+ };
+};
+module cpo {
    module view {
     published constants DocumentZoomType {
      const short BY_VALUE = 3;
@@ -16653,7 +16737,7 @@ module com {
      JOB_SPOOLING_FAILED = 5
     };
     published struct PrintJobEvent: ::com::sun::star::lang::EventObject {
-     ::com::sun::star::view::PrintableState State;
+     ::cpo::view::PrintableState State;
     };
     published service PrintOptions {
      [property] short CopyCount;
@@ -16681,12 +16765,12 @@ module com {
      [property] short PrintAnnotationMode;
     };
     published struct PrintableStateEvent: ::com::sun::star::lang::EventObject {
-     ::com::sun::star::view::PrintableState State;
+     ::cpo::view::PrintableState State;
     };
     published service PrinterDescriptor {
      [property] string Name;
-     [property] ::com::sun::star::view::PaperOrientation PaperOrientation;
-     [property] ::com::sun::star::view::PaperFormat PaperFormat;
+     [property] ::cpo::view::PaperOrientation PaperOrientation;
+     [property] ::cpo::view::PaperFormat PaperFormat;
      [property] ::com::sun::star::awt::Size PaperSize;
      [property, readonly] boolean IsBusy;
      [property, readonly] boolean CanSetPaperOrientation;
@@ -16722,22 +16806,22 @@ module com {
      interface ::cpo::uno::XInterface;
      sequence< ::com::sun::star::beans::PropertyValue > getPrintOptions();
      sequence< ::com::sun::star::beans::PropertyValue > getPrinter();
-     ::com::sun::star::view::XPrintable getPrintable();
+     ::cpo::view::XPrintable getPrintable();
      void cancelJob();
     };
     published interface XPrintJobListener {
      interface ::com::sun::star::lang::XEventListener;
-     void printJobEvent([in] ::com::sun::star::view::PrintJobEvent Event);
+     void printJobEvent([in] ::cpo::view::PrintJobEvent Event);
     };
     published interface XPrintableListener;
     published interface XPrintableBroadcaster {
      interface ::cpo::uno::XInterface;
-     void addPrintableListener([in] ::com::sun::star::view::XPrintableListener xListener);
-     void removePrintableListener([in] ::com::sun::star::view::XPrintableListener xListener);
+     void addPrintableListener([in] ::cpo::view::XPrintableListener xListener);
+     void removePrintableListener([in] ::cpo::view::XPrintableListener xListener);
     };
     published interface XPrintableListener {
      interface ::com::sun::star::lang::XEventListener;
-     void stateChanged([in] ::com::sun::star::view::PrintableStateEvent Event);
+     void stateChanged([in] ::cpo::view::PrintableStateEvent Event);
     };
     published interface XRenderable {
      interface ::cpo::uno::XInterface;
@@ -16753,10 +16837,6 @@ module com {
      boolean goRight([in] short nCount, [in] boolean bExpand);
     };
    };
-  };
- };
-};
-module cpo {
    module xml {
     published service AttributeContainer {
      interface ::com::sun::star::container::XNameContainer;

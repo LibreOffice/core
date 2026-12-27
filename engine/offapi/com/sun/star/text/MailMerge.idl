@@ -178,7 +178,7 @@ published service MailMerge
 
         <p>This property is only evaluated for printer output.</p>
 
-        @deprecated since 24.8, use ::com::sun::star::view::PrintOptions::SinglePrintJobs instead.
+        @deprecated since 24.8, use ::cpo::view::PrintOptions::SinglePrintJobs instead.
      */
     [property] boolean SinglePrintJobs;
 
@@ -307,7 +307,7 @@ published service MailMerge
     [property, optional] string SaveFilter;
 
 
-    /** contains the properties that are defined in <com::sun::star::view::PrintOptions>.
+    /** contains the properties that are defined in <cpo::view::PrintOptions>.
 
         <p>This property is only evaluated for printer output.</p>
     */

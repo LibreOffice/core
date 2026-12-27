@@ -49,13 +49,13 @@ public:
 
     vcl::Window* createVclControl( vcl::Window* pParent, sal_Int64 nWinStyle );
 
-    // css::view::XSelectionSupplier
+    // cpo::view::XSelectionSupplier
     virtual bool select( const cpo::uno::Any& xSelection ) override;
     virtual cpo::uno::Any getSelection(  ) override;
-    virtual void addSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
-    virtual void removeSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
+    virtual void addSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
+    virtual void removeSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
 
-    // css::view::XMultiSelectionSupplier
+    // cpo::view::XMultiSelectionSupplier
     virtual bool addSelection( const cpo::uno::Any& Selection ) override;
     virtual void removeSelection( const cpo::uno::Any& Selection ) override;
     virtual void clearSelection(  ) override;

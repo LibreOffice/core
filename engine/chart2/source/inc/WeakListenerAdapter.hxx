@@ -18,7 +18,7 @@
  */
 #pragma once
 
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <cppuhelper/weakref.hxx>
 #include <cppuhelper/implbase.hxx>
 
@@ -38,11 +38,11 @@ namespace chart
     member in the adapted class for later use.</p>
  */
 class WeakSelectionChangeListenerAdapter final :
-        public ::cppu::WeakImplHelper< css::view::XSelectionChangeListener >
+        public ::cppu::WeakImplHelper< cpo::view::XSelectionChangeListener >
 {
 public:
     explicit WeakSelectionChangeListenerAdapter(
-        const cpo::uno::Reference< css::view::XSelectionChangeListener > & xListener )
+        const cpo::uno::Reference< cpo::view::XSelectionChangeListener > & xListener )
             : m_xListener( xListener ) {}
     virtual ~WeakSelectionChangeListenerAdapter() override;
 
@@ -55,13 +55,13 @@ protected:
     virtual void disposing(
         const css::lang::EventObject& Source ) override
     {
-        cpo::uno::Reference< css::view::XSelectionChangeListener > xEventListener( m_xListener );
+        cpo::uno::Reference< cpo::view::XSelectionChangeListener > xEventListener( m_xListener );
         if( xEventListener.is())
             xEventListener->disposing( Source );
     }
 
 private:
-    cpo::uno::WeakReference< css::view::XSelectionChangeListener > m_xListener;
+    cpo::uno::WeakReference< cpo::view::XSelectionChangeListener > m_xListener;
 };
 
 } //  namespace chart

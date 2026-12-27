@@ -218,7 +218,7 @@ excludelist:
     - com/sun/star/util/XLinkUpdate.hpp
     - com/sun/star/util/XRefreshable.hpp
     - com/sun/star/util/XReplaceable.hpp
-    - com/sun/star/view/XRenderable.hpp
+    - cpo/view/XRenderable.hpp
     - cpo/xforms/XFormsSupplier.hpp
     # sw::UnoImplPtr typedef
     - unobaseclass.hxx

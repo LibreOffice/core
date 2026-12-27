@@ -19,7 +19,7 @@
 #include <svx/sidebar/SelectionChangeHandler.hxx>
 #include <svx/sidebar/ContextChangeEventMultiplexer.hxx>
 
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <utility>
 #include <vcl/EnumContext.hxx>

@@ -36,7 +36,7 @@ published struct  ContextMenuExecuteEvent
     ::com::sun::star::container::XIndexContainer  ActionTriggerContainer;
     /** provides the current selection inside the source window.
      */
-    ::com::sun::star::view::XSelectionSupplier Selection;
+    ::cpo::view::XSelectionSupplier Selection;
 };
 
 }; }; }; };

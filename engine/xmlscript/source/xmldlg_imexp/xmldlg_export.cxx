@@ -54,7 +54,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/Locale.hpp>
 
-#include <com/sun/star/view/SelectionType.hpp>
+#include <cpo/view/SelectionType.hpp>
 
 #include <com/sun/star/form/binding/XListEntrySink.hpp>
 #include <com/sun/star/form/binding/XBindableValue.hpp>

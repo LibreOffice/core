@@ -85,7 +85,7 @@ const sal_uInt8 BIFF12_WBVIEW_SHOWHORSCROLL         = 0x08;
 const sal_uInt8 BIFF12_WBVIEW_SHOWVERSCROLL         = 0x10;
 const sal_uInt8 BIFF12_WBVIEW_SHOWTABBAR            = 0x20;
 
-// Attention: view settings in Calc do not use com.sun.star.view.DocumentZoomType!
+// Attention: view settings in Calc do not use cpo.view.DocumentZoomType!
 const sal_Int16 API_ZOOMTYPE_PERCENT                = 0;        /// Zoom value in percent.
 
 const sal_Int32 API_ZOOMVALUE_MIN                   = 20;       /// Minimum zoom in Calc.

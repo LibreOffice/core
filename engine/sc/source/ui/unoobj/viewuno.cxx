@@ -22,7 +22,7 @@
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 #include <com/sun/star/script/vba/XVBAEventProcessor.hpp>
 #include <com/sun/star/util/VetoException.hpp>
-#include <com/sun/star/view/DocumentZoomType.hpp>
+#include <cpo/view/DocumentZoomType.hpp>
 
 #include <editeng/outliner.hxx>
 #include <svx/svditer.hxx>

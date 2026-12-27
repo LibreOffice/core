@@ -146,7 +146,7 @@ include/sfx2/basedlgs.hxx:129
     SfxSingleTabDialogController m_xSfxPage std::unique_ptr<SfxTabPage>
     SfxMacroTabPage
 include/sfx2/devtools/DevelopmentToolDockingWindow.hxx:42
-    DevelopmentToolDockingWindow mxSelectionListener cpo::uno::Reference<css::view::XSelectionChangeListener>
+    DevelopmentToolDockingWindow mxSelectionListener cpo::uno::Reference<cpo::view::XSelectionChangeListener>
     SelectionChangeHandler
 include/sfx2/sfxstatuslistener.hxx:69
     SfxStatusListener m_xDispatch cpo::uno::Reference<css::frame::XDispatch>

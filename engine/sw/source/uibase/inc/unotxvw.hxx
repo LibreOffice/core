@@ -25,12 +25,12 @@
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
 #include <com/sun/star/text/XTextViewTextRangeSupplier.hpp>
 #include <com/sun/star/text/XRubySelection.hpp>
-#include <com/sun/star/view/XFormLayerAccess.hpp>
-#include <com/sun/star/view/XScreenCursor.hpp>
-#include <com/sun/star/view/XViewSettingsSupplier.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
-#include <com/sun/star/view/XLineCursor.hpp>
-#include <com/sun/star/view/XViewCursor.hpp>
+#include <cpo/view/XFormLayerAccess.hpp>
+#include <cpo/view/XScreenCursor.hpp>
+#include <cpo/view/XViewSettingsSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
+#include <cpo/view/XLineCursor.hpp>
+#include <cpo/view/XViewCursor.hpp>
 #include <com/sun/star/text/XPageCursor.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
@@ -53,20 +53,20 @@ class SwXTextViewCursor;
 
 typedef cppu::ImplInheritanceHelper<
             SfxBaseController,
-            css::view::XSelectionSupplier,
+            cpo::view::XSelectionSupplier,
             css::lang::XServiceInfo,
-            css::view::XFormLayerAccess,
+            cpo::view::XFormLayerAccess,
             css::text::XTextViewCursorSupplier,
             css::text::XTextViewTextRangeSupplier,
             css::text::XRubySelection,
-            css::view::XViewSettingsSupplier,
+            cpo::view::XViewSettingsSupplier,
             css::beans::XPropertySet,
             css::datatransfer::XTransferableSupplier,
             css::datatransfer::XTransferableTextSupplier,
             css::qa::XDumper> SwXTextView_Base;
 class SwXTextView final : public SwXTextView_Base
 {
-    ::comphelper::OInterfaceContainerHelper3<css::view::XSelectionChangeListener> m_SelChangedListeners;
+    ::comphelper::OInterfaceContainerHelper3<cpo::view::XSelectionChangeListener> m_SelChangedListeners;
 
     SwView*                     m_pView;
     const SfxItemPropertySet*   m_pPropSet;   // property map for SwXTextView properties
@@ -86,8 +86,8 @@ public:
     //XSelectionSupplier
     virtual cpo::uno::Any getSelection() override;
     virtual bool select(const cpo::uno::Any& rInterface) override;
-    virtual void addSelectionChangeListener(const cpo::uno::Reference< css::view::XSelectionChangeListener > & xListener) override;
-    virtual void removeSelectionChangeListener(const cpo::uno::Reference< css::view::XSelectionChangeListener > & xListener) override;
+    virtual void addSelectionChangeListener(const cpo::uno::Reference< cpo::view::XSelectionChangeListener > & xListener) override;
+    virtual void removeSelectionChangeListener(const cpo::uno::Reference< cpo::view::XSelectionChangeListener > & xListener) override;
 
     // XFormLayerAccess
     virtual cpo::uno::Reference< css::form::runtime::XFormController > getFormController( const cpo::uno::Reference< css::form::XForm >& Form ) override;
@@ -154,9 +154,9 @@ typedef cppu::ImplInheritanceHelper<
                             css::text::XTextViewCursor,
                             css::lang::XServiceInfo,
                             css::text::XPageCursor,
-                            css::view::XScreenCursor,
-                            css::view::XViewCursor,
-                            css::view::XLineCursor,
+                            cpo::view::XScreenCursor,
+                            cpo::view::XViewCursor,
+                            cpo::view::XLineCursor,
                             css::beans::XPropertyState
                             > SwXTextViewCursor_Base;
 

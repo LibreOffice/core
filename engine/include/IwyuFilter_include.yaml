@@ -537,8 +537,8 @@ excludelist:
     - com/sun/star/document/XEmbeddedScripts.hpp
     - com/sun/star/document/XScriptInvocationContext.hpp
     - com/sun/star/util/XModifiable2.hpp
-    - com/sun/star/view/XPrintable.hpp
-    - com/sun/star/view/XPrintJobBroadcaster.hpp
+    - cpo/view/XPrintable.hpp
+    - cpo/view/XPrintJobBroadcaster.hpp
     - com/sun/star/frame/XStorable2.hpp
     - com/sun/star/frame/XLoadable.hpp
     - com/sun/star/script/XStarBasicAccess.hpp
@@ -701,7 +701,7 @@ excludelist:
     - com/sun/star/sdb/XRowSetSupplier.hpp
     - com/sun/star/util/XModeSelector.hpp
     - com/sun/star/util/XModifyBroadcaster.hpp
-    - com/sun/star/view/XSelectionSupplier.hpp
+    - cpo/view/XSelectionSupplier.hpp
     include/svx/fmsrcimp.hxx:
     # base class has to be a complete type
     - com/sun/star/beans/XPropertyChangeListener.hpp

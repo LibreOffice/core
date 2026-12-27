@@ -24,7 +24,7 @@ sch.ChXChartDocument::com::sun::star::chart::XChartDocument
 sch.ChXChartDocument::com::sun::star::chart::ChartTableAddressSupplier
 
 #i83852
-sch.ChXChartView::com::sun::star::view::XSelectionSupplier
+sch.ChXChartView::cpo::view::XSelectionSupplier
 
 #i83855
 sch.ChXDiagram::com::sun::star::chart::LineDiagram

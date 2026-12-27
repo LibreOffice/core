@@ -36,7 +36,7 @@ published service SpreadsheetViewPane
 
     /** provides access to a control model's control for the view pane.
      */
-    [optional] interface com::sun::star::view::XControlAccess;
+    [optional] interface cpo::view::XControlAccess;
 };
 
 

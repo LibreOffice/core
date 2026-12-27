@@ -20,7 +20,7 @@
 #include <awt/vclxwindows.hxx>
 #include <cppuhelper/implbase.hxx>
 #include <toolkit/helper/listenermultiplexer.hxx>
-#include <com/sun/star/view/SelectionType.hpp>
+#include <cpo/view/SelectionType.hpp>
 #include <controls/table/tablecontrol.hxx>
 #include <controls/table/tablecontrolinterface.hxx>
 #include <controls/table/gridtablerenderer.hxx>
@@ -49,11 +49,11 @@ using cpo::uno::Sequence;
 using css::awt::grid::XGridSelectionListener;
 using css::style::VerticalAlignment;
 using css::style::VerticalAlignment_TOP;
-using css::view::SelectionType;
-using css::view::SelectionType_NONE;
-using css::view::SelectionType_RANGE;
-using css::view::SelectionType_SINGLE;
-using css::view::SelectionType_MULTI;
+using cpo::view::SelectionType;
+using cpo::view::SelectionType_NONE;
+using cpo::view::SelectionType_RANGE;
+using cpo::view::SelectionType_SINGLE;
+using cpo::view::SelectionType_MULTI;
 using css::awt::grid::XGridDataModel;
 using css::awt::grid::GridInvalidDataException;
 using css::lang::EventObject;

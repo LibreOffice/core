@@ -213,7 +213,7 @@ void setValue(const rtl::Reference<::chart::ChartModel>& xModel,
 OUString getCID(const rtl::Reference<::chart::ChartModel>& xModel)
 {
     cpo::uno::Reference<css::frame::XController> xController(xModel->getCurrentController());
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
     if (!xSelectionSupplier.is())
         return OUString();
 

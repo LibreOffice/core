@@ -25,8 +25,8 @@
 #include <sfx2/viewsh.hxx>
 #include <sal/types.h>
 
-#include <com/sun/star/view/XPrintable.hpp>
-#include <com/sun/star/view/XPrintJobBroadcaster.hpp>
+#include <cpo/view/XPrintable.hpp>
+#include <cpo/view/XPrintJobBroadcaster.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/Any.hxx>
@@ -38,8 +38,8 @@ class SfxViewShell;
 class SfxPrinter;
 
 class SfxPrintHelper : public cppu::WeakImplHelper
-        < css::view::XPrintable
-        , css::view::XPrintJobBroadcaster
+        < cpo::view::XPrintable
+        , cpo::view::XPrintJobBroadcaster
         , css::lang::XInitialization >
 {
 public:
@@ -48,8 +48,8 @@ public:
     virtual ~SfxPrintHelper() override ;
 
     void initialize( const cpo::uno::Sequence< cpo::uno::Any >& aArguments ) override;
-    virtual void addPrintJobListener( const cpo::uno::Reference< css::view::XPrintJobListener >& xListener ) override;
-    virtual void removePrintJobListener( const cpo::uno::Reference< css::view::XPrintJobListener >& xListener ) override;
+    virtual void addPrintJobListener( const cpo::uno::Reference< cpo::view::XPrintJobListener >& xListener ) override;
+    virtual void removePrintJobListener( const cpo::uno::Reference< cpo::view::XPrintJobListener >& xListener ) override;
     virtual cpo::uno::Sequence< css::beans::PropertyValue > getPrinter() override;
     virtual void setPrinter( const cpo::uno::Sequence< css::beans::PropertyValue >& seqPrinter ) override;
     virtual void print( const cpo::uno::Sequence< css::beans::PropertyValue >& seqOptions ) override;

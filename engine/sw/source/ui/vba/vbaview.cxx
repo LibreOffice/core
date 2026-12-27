@@ -21,7 +21,7 @@
 #include <vbahelper/vbahelper.hxx>
 #include <basic/sberrors.hxx>
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/view/XViewSettingsSupplier.hpp>
+#include <cpo/view/XViewSettingsSupplier.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
 #include <com/sun/star/text/XText.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>

@@ -38,7 +38,7 @@
 
 #include <cppuhelper/implbase.hxx>
 #include <svx/svdotable.hxx>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 
 using namespace ::accessibility;

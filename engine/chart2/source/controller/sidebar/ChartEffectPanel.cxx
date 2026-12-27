@@ -26,7 +26,7 @@ namespace
 OUString getCID(const rtl::Reference<::chart::ChartModel>& xModel)
 {
     cpo::uno::Reference<css::frame::XController> xController(xModel->getCurrentController());
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(xController,
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(xController,
                                                                           cpo::uno::UNO_QUERY);
     if (!xSelectionSupplier.is())
         return OUString();
@@ -40,7 +40,7 @@ OUString getCID(const rtl::Reference<::chart::ChartModel>& xModel)
         {
             pController->select(
                 cpo::uno::Any(ObjectIdentifier::createClassifiedIdentifier(OBJECTTYPE_PAGE, u"")));
-            xSelectionSupplier = cpo::uno::Reference<css::view::XSelectionSupplier>(
+            xSelectionSupplier = cpo::uno::Reference<cpo::view::XSelectionSupplier>(
                 xController, cpo::uno::UNO_QUERY);
             if (xSelectionSupplier.is())
                 aAny = xSelectionSupplier->getSelection();
@@ -123,7 +123,7 @@ void ChartEffectPanel::Initialize()
 {
     mxModel->addModifyListener(mxListener);
 
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(
         mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
     if (xSelectionSupplier.is())
         xSelectionSupplier->addSelectionChangeListener(mxSelectionListener);
@@ -203,7 +203,7 @@ void ChartEffectPanel::doUpdateModel(const rtl::Reference<::chart::ChartModel>& 
     {
         mxModel->removeModifyListener(mxListener);
 
-        cpo::uno::Reference<css::view::XSelectionSupplier> oldSelectionSupplier(
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> oldSelectionSupplier(
             mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
         if (oldSelectionSupplier.is())
         {
@@ -219,7 +219,7 @@ void ChartEffectPanel::doUpdateModel(const rtl::Reference<::chart::ChartModel>& 
 
     mxModel->addModifyListener(mxListener);
 
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(
         mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
     if (xSelectionSupplier.is())
         xSelectionSupplier->addSelectionChangeListener(mxSelectionListener);

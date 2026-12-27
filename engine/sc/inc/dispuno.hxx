@@ -20,7 +20,7 @@
 #pragma once
 
 #include <com/sun/star/frame/XDispatchProviderInterceptor.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <svl/lstner.hxx>
 #include "global.hxx"
@@ -77,7 +77,7 @@ public:
 
 class ScDispatch final : public cppu::WeakImplHelper<
                                     css::frame::XDispatch,
-                                    css::view::XSelectionChangeListener >,
+                                    cpo::view::XSelectionChangeListener >,
                                 public SfxListener
 {
     ScTabViewShell*         pViewShell;

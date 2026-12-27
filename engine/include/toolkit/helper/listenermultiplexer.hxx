@@ -40,7 +40,7 @@
 #include <com/sun/star/awt/XMenuListener.hpp>
 #include <com/sun/star/awt/tree/XTreeExpansionListener.hpp>
 #include <com/sun/star/awt/tree/XTreeEditListener.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <cppuhelper/queryinterface.hxx>
 #include <cppuhelper/weak.hxx>
 #include <comphelper/interfacecontainer4.hxx>
@@ -267,7 +267,7 @@ DECL_LISTENERMULTIPLEXER_END
 
 //  class TreeSelectionListenerMultiplexer
 
-DECL_LISTENERMULTIPLEXER_START( TreeSelectionListenerMultiplexer, css::view::XSelectionChangeListener )
+DECL_LISTENERMULTIPLEXER_START( TreeSelectionListenerMultiplexer, cpo::view::XSelectionChangeListener )
     virtual void selectionChanged( const css::lang::EventObject& aEvent ) override;
 DECL_LISTENERMULTIPLEXER_END
 

@@ -11,7 +11,7 @@
 
 #include <memory>
 
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XRenderable.hpp>
 
 #include <comphelper/propertyvalue.hxx>
 
@@ -52,7 +52,7 @@ CPPUNIT_TEST_FIXTURE(Test, testFootnotesFollowTheMasterWhenTheFollowIsJoined)
         comphelper::makePropertyValue(u"View"_ustr, xModel->getCurrentController()),
         comphelper::makePropertyValue(u"RenderToGraphic"_ustr, true),
     };
-    cpo::uno::Reference<css::view::XRenderable> xRenderable(mxComponent, cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XRenderable> xRenderable(mxComponent, cpo::uno::UNO_QUERY);
 
     // Without the accompanying fix in place, one footnote frame was left pointing at a text frame
     // that had already been destroyed, and laying out from that dead reference read freed memory

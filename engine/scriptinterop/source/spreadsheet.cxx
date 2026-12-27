@@ -71,7 +71,7 @@
 #include <cpo/uno/Reference.hxx>
 #include <com/sun/star/util/XNumberFormats.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Exception.hpp>
 #include <cpo/uno/Reference.hxx>
@@ -1522,7 +1522,7 @@ private:
     // on this sheet rather than silently handing back another sheet's range.
     cpo::uno::Reference<css::table::XCellRange> activeCellRange()
     {
-        cpo::uno::Reference<css::view::XSelectionSupplier> const sup(
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> const sup(
             model_->getCurrentController(), cpo::uno::UNO_QUERY);
         cpo::uno::Reference<css::table::XCellRange> range;
         if (sup.is())

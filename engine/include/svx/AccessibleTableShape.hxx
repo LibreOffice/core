@@ -27,7 +27,7 @@
 
 #include <svx/AccessibleShape.hxx>
 #include <svx/svxdllapi.h>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <com/sun/star/accessibility/XAccessibleTableSelection.hpp>
 
 namespace sdr::table { class SvxTableController; }
@@ -39,7 +39,7 @@ namespace accessibility
 
     typedef ::cppu::ImplInheritanceHelper< AccessibleShape,
                                             css::accessibility::XAccessibleTable,
-                                            css::view::XSelectionChangeListener
+                                            cpo::view::XSelectionChangeListener
                                           > AccessibleTableShape_Base;
 class SVX_DLLPUBLIC AccessibleTableShape : public AccessibleTableShape_Base, public css::accessibility::XAccessibleTableSelection
 {

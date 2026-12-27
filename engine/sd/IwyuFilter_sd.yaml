@@ -134,13 +134,13 @@ excludelist:
     - fupoor.hxx
     sd/source/ui/inc/DocumentRenderer.hxx:
     # base class has to be a complete type
-    - com/sun/star/view/XRenderable.hpp
+    - cpo/view/XRenderable.hpp
     sd/source/ui/inc/DrawController.hxx:
     # base class has to be a complete type
     - com/sun/star/drawing/XDrawView.hpp
     - com/sun/star/lang/XServiceInfo.hpp
-    - com/sun/star/view/XFormLayerAccess.hpp
-    - com/sun/star/view/XSelectionSupplier.hpp
+    - cpo/view/XFormLayerAccess.hpp
+    - cpo/view/XSelectionSupplier.hpp
     - sfx2/sfxbasecontroller.hxx
     sd/source/ui/inc/fupage.hxx:
     # base class has to be a complete type
@@ -165,7 +165,7 @@ excludelist:
     sd/source/ui/inc/framework/ViewShellWrapper.hxx:
     # base class has to be a complete type
     - com/sun/star/awt/XWindowListener.hpp
-    - com/sun/star/view/XSelectionSupplier.hpp
+    - cpo/view/XSelectionSupplier.hpp
     sd/source/ui/presenter/PresenterCanvas.hxx:
     # base class has to be a complete type
     - com/sun/star/rendering/XBitmap.hpp

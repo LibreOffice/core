@@ -33,7 +33,7 @@
 #include <cpo/security/XDocumentDigitalSignatures.hpp>
 #include <cpo/xml/crypto/SEInitializer.hpp>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertysequence.hxx>

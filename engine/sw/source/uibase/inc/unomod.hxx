@@ -20,8 +20,8 @@
 #pragma once
 
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/view/XPrintSettingsSupplier.hpp>
-#include <com/sun/star/view/XViewSettingsSupplier.hpp>
+#include <cpo/view/XPrintSettingsSupplier.hpp>
+#include <cpo/view/XViewSettingsSupplier.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <cppuhelper/implbase.hxx>
@@ -39,8 +39,8 @@ cpo::uno::Reference< cpo::uno::XInterface >  SwXModule_CreateInstance(const cpo:
 
 class SwXModule final : public cppu::WeakImplHelper
 <
-    css::view::XViewSettingsSupplier,
-    css::view::XPrintSettingsSupplier,
+    cpo::view::XViewSettingsSupplier,
+    cpo::view::XPrintSettingsSupplier,
     css::lang::XServiceInfo
 >
 {

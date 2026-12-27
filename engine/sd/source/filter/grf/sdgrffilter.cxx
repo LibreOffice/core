@@ -45,7 +45,7 @@
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/beans/PropertyValues.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <cpo/task/XInteractionHandler.hpp>
 #include <cpo/task/XInteractionRequest.hpp>

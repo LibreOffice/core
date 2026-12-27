@@ -20,7 +20,7 @@
 #include <sfx2/weldutils.hxx>
 #include <vcl/svapp.hxx>
 
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/chart2/XDiagram.hpp>
 
 #include <comphelper/kit.hxx>
@@ -48,7 +48,7 @@ SvxColorToolBoxControl* getColorToolBoxControl(const ToolbarUnoDispatcher& rTool
 OUString getCID(const rtl::Reference<::chart::ChartModel>& xModel)
 {
     cpo::uno::Reference<css::frame::XController> xController(xModel->getCurrentController());
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
     if (!xSelectionSupplier.is())
         return OUString();
 
@@ -146,7 +146,7 @@ void ChartLinePanel::Initialize()
 {
     mxModel->addModifyListener(mxListener);
 
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
     if (xSelectionSupplier.is())
         xSelectionSupplier->addSelectionChangeListener(mxSelectionListener);
 
@@ -201,7 +201,7 @@ void ChartLinePanel::doUpdateModel(const rtl::Reference<::chart::ChartModel>& xM
     {
         mxModel->removeModifyListener(mxListener);
 
-        cpo::uno::Reference<css::view::XSelectionSupplier> oldSelectionSupplier(
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> oldSelectionSupplier(
             mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
         if (oldSelectionSupplier.is()) {
             oldSelectionSupplier->removeSelectionChangeListener(mxSelectionListener);
@@ -219,7 +219,7 @@ void ChartLinePanel::doUpdateModel(const rtl::Reference<::chart::ChartModel>& xM
 
     mxModel->addModifyListener(mxListener);
 
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
     if (xSelectionSupplier.is())
         xSelectionSupplier->addSelectionChangeListener(mxSelectionListener);
 }

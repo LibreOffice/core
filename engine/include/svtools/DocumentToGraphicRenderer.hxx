@@ -29,7 +29,7 @@
 namespace com::sun::star::awt { class XToolkit; }
 namespace com::sun::star::frame { class XModel; }
 namespace com::sun::star::lang { class XComponent; }
-namespace com::sun::star::view { class XRenderable; }
+namespace cpo::view { class XRenderable; }
 
 namespace com::sun::star {
     namespace drawing {
@@ -54,7 +54,7 @@ class SVT_DLLPUBLIC DocumentToGraphicRenderer
 
     cpo::uno::Reference<css::frame::XModel>         mxModel;
     cpo::uno::Reference<css::frame::XController>    mxController;
-    cpo::uno::Reference<css::view::XRenderable>     mxRenderable;
+    cpo::uno::Reference<cpo::view::XRenderable>     mxRenderable;
     cpo::uno::Reference<css::awt::XToolkit>         mxToolkit;
     cpo::uno::Any                                   maSelection;
     DocType                                         meDocType;
@@ -89,7 +89,7 @@ public:
     Graphic renderToGraphic( sal_Int32 nCurrentPage, Size aDocumentSizePixel,
                             Size aTargetSizePixel, Color aPageColor, bool bExtOutDevData);
 
-    /** Determine whether rxController has a css::view::XSelectionSupplier at
+    /** Determine whether rxController has a cpo::view::XSelectionSupplier at
         which either a css::drawing::XShapes or css::drawing::XShape is
         selected. XShapes has precedence over XShape.
 

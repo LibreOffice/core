@@ -30,7 +30,7 @@
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/sdbc/XRowSet.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/types.hxx>
 #include <com/sun/star/sdb/CommandType.hpp>
@@ -1601,7 +1601,7 @@ namespace {
 //update. Its probably that listening to statusChanged at some other level is
 //equivalent to this. See the other call to SwXDispatch::GetDBChangeURL for
 //the broadcaster of the event.
-class DBChangeListener : public cppu::WeakImplHelper<css::view::XSelectionChangeListener, css::frame::XDispatch>
+class DBChangeListener : public cppu::WeakImplHelper<cpo::view::XSelectionChangeListener, css::frame::XDispatch>
 {
     SwMailMergeConfigItem& m_rParent;
 public:

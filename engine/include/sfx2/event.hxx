@@ -32,7 +32,7 @@
 
 #include <cpo/uno/Sequence.hxx>
 #include <com/sun/star/frame/XController2.hpp>
-#include <com/sun/star/view/PrintableState.hpp>
+#include <cpo/view/PrintableState.hpp>
 #include <utility>
 
 namespace com::sun::star::beans { struct PropertyValue; }
@@ -235,11 +235,11 @@ public:
 
 class SfxPrintingHint final : public SfxViewEventHint
 {
-    css::view::PrintableState mnPrintableState;
+    cpo::view::PrintableState mnPrintableState;
     cpo::uno::Sequence < css::beans::PropertyValue > aOpts;
 public:
         SfxPrintingHint(
-                css::view::PrintableState nState,
+                cpo::view::PrintableState nState,
                 const cpo::uno::Sequence < css::beans::PropertyValue >& rOpts,
                 SfxObjectShell *pObj,
                 const cpo::uno::Reference< css::frame::XController2 >& xController )
@@ -252,7 +252,7 @@ public:
         , aOpts( rOpts )
         {}
 
-        SfxPrintingHint( css::view::PrintableState nState )
+        SfxPrintingHint( cpo::view::PrintableState nState )
         : SfxViewEventHint(
             SfxEventHintId::PrintDoc,
             GlobalEventConfig::GetEventName( GlobalEventId::PRINTDOC ),
@@ -261,7 +261,7 @@ public:
         , mnPrintableState( nState )
         {}
 
-    css::view::PrintableState GetWhich() const { return mnPrintableState; }
+    cpo::view::PrintableState GetWhich() const { return mnPrintableState; }
     const cpo::uno::Sequence < css::beans::PropertyValue >& GetOptions() const { return aOpts; }
 };
 

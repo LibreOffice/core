@@ -28,7 +28,7 @@ namespace com::sun::star::util { class CloseVetoException; }
 namespace com::sun::star::util { class XCloseListener; }
 namespace com::sun::star::util { class XCloseable; }
 namespace com::sun::star::util { class XModifyListener; }
-namespace com::sun::star::view { class XSelectionChangeListener; }
+namespace cpo::view { class XSelectionChangeListener; }
 
 namespace apphelper
 {
@@ -48,7 +48,7 @@ public:
     ::comphelper::OInterfaceContainerHelper4<css::util::XCloseListener> m_aCloseListeners;
     ::comphelper::OInterfaceContainerHelper4<css::util::XModifyListener> m_aModifyListeners;
     ::comphelper::OInterfaceContainerHelper4<css::lang::XEventListener> m_aEventListeners;
-    ::comphelper::OInterfaceContainerHelper4<css::view::XSelectionChangeListener> m_aSelectionChangeListeners;
+    ::comphelper::OInterfaceContainerHelper4<cpo::view::XSelectionChangeListener> m_aSelectionChangeListeners;
 
 protected:
     virtual bool impl_canStartApiCall();

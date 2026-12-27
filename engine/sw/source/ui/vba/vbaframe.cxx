@@ -18,7 +18,7 @@
  */
 #include "vbaframe.hxx"
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <unotxdoc.hxx>
 #include <utility>
 

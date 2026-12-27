@@ -12,7 +12,7 @@
 
 #include <DevelopmentToolDockingWindow.hxx>
 
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <sfx2/dispatch.hxx>
 #include <sfx2/objsh.hxx>

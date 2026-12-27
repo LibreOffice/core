@@ -73,7 +73,7 @@ published service GridControl
 
         @deprecated
     */
-    interface com::sun::star::view::XSelectionSupplier;
+    interface cpo::view::XSelectionSupplier;
 
     /** resets the control.
 

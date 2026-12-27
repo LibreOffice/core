@@ -36,13 +36,13 @@
 #include <com/sun/star/awt/XToolkit.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
 #include <com/sun/star/style/LineSpacing.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
 #include <com/sun/star/container/XEnumerationAccess.hpp>
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <com/sun/star/container/XNamed.hpp>
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XRenderable.hpp>
 #include <com/sun/star/text/XBookmarksSupplier.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
 #include <com/sun/star/text/XTextTable.hpp>
@@ -1282,7 +1282,7 @@ CPPUNIT_TEST_FIXTURE(SwUnoWriter, testMultiSelect)
 
     // Select them all
     auto xController = xTextDocument->getCurrentController();
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(
         xController, cpo::uno::UNO_QUERY_THROW);
     xSelectionSupplier->select(cpo::uno::Any(xSearchResult));
     cpo::uno::Reference<css::container::XIndexAccess> xSelection(xSelectionSupplier->getSelection(),
@@ -1718,7 +1718,7 @@ CPPUNIT_TEST_FIXTURE(SwUnoWriter, testSelectSingleTableCell) {
         cpo::uno::UNO_QUERY_THROW);
     table->initialize(2, 2);
     doc->getText()->insertTextContent(doc->getText()->createTextCursor(), table, false);
-    cpo::uno::Reference<css::view::XSelectionSupplier> const controller(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> const controller(
         doc->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
     controller->select(cpo::uno::Any(
         cpo::uno::Reference<css::table::XCellRange>(table, cpo::uno::UNO_QUERY_THROW)
@@ -1771,7 +1771,7 @@ CPPUNIT_TEST_FIXTURE(SwUnoWriter, testSelectCellsWithNestedTables) {
         cpo::uno::Reference<css::text::XTextTablesSupplier>(mxComponent, cpo::uno::UNO_QUERY_THROW)
             ->getTextTables()->getByName(u"Outer"_ustr),
         cpo::uno::UNO_QUERY_THROW);
-    cpo::uno::Reference<css::view::XSelectionSupplier> const controller(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> const controller(
         cpo::uno::Reference<css::frame::XModel>(mxComponent, cpo::uno::UNO_QUERY_THROW)
             ->getCurrentController(),
         cpo::uno::UNO_QUERY_THROW);
@@ -1948,7 +1948,7 @@ CPPUNIT_TEST_FIXTURE(SwUnoWriter, testSelectSeveralTextRanges) {
     first->goRight(3, true);
     auto const last = text->createTextCursorByRange(text->getEnd());
     last->goLeft(5, true);
-    cpo::uno::Reference<css::view::XSelectionSupplier> const controller(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> const controller(
         doc->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
     CPPUNIT_ASSERT(controller->select(cpo::uno::Any(
         cpo::uno::Sequence<cpo::uno::Reference<css::text::XTextRange>>{first, last})));

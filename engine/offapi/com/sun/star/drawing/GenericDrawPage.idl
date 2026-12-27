@@ -96,7 +96,7 @@ published service GenericDrawPage
 
     /** This is the orientation of this page.
      */
-        [optional, property] com::sun::star::view::PaperOrientation Orientation;
+        [optional, property] cpo::view::PaperOrientation Orientation;
 
 
     /** this property stores xml attributes.

@@ -157,7 +157,7 @@ void setReverse(const rtl::Reference<::chart::ChartModel>& xModel,
 OUString getCID(const cpo::uno::Reference<css::frame::XModel>& xModel)
 {
     cpo::uno::Reference<css::frame::XController> xController(xModel->getCurrentController());
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
     if (!xSelectionSupplier.is())
         return OUString();
 
@@ -259,7 +259,7 @@ void ChartAxisPanel::Initialize()
 {
     mxModel->addModifyListener(mxModifyListener);
 
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
     if (xSelectionSupplier.is())
         xSelectionSupplier->addSelectionChangeListener(mxSelectionListener);
 
@@ -392,7 +392,7 @@ void ChartAxisPanel::doUpdateModel(const rtl::Reference<::chart::ChartModel>& xM
     {
         mxModel->removeModifyListener(mxModifyListener);
 
-        cpo::uno::Reference<css::view::XSelectionSupplier> oldSelectionSupplier(
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> oldSelectionSupplier(
             mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
         if (oldSelectionSupplier.is()) {
             oldSelectionSupplier->removeSelectionChangeListener(mxSelectionListener);
@@ -407,7 +407,7 @@ void ChartAxisPanel::doUpdateModel(const rtl::Reference<::chart::ChartModel>& xM
 
     mxModel->addModifyListener(mxModifyListener);
 
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
     if (xSelectionSupplier.is())
         xSelectionSupplier->addSelectionChangeListener(mxSelectionListener);
 }

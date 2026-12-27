@@ -26,7 +26,7 @@
 #include "sdxmlimp_impl.hxx"
 #include "ximppage.hxx"
 #include <xmloff/xmlstyle.hxx>
-#include <com/sun/star/view/PaperOrientation.hpp>
+#include <cpo/view/PaperOrientation.hpp>
 #include <com/sun/star/drawing/XDrawPages2.hpp>
 #include <memory>
 #include <vector>
@@ -41,7 +41,7 @@ class SdXMLPageMasterStyleContext: public SvXMLStyleContext
     sal_Int32                   mnBorderTop;
     sal_Int32                   mnWidth;
     sal_Int32                   mnHeight;
-    css::view::PaperOrientation meOrientation;
+    cpo::view::PaperOrientation meOrientation;
 
     const SdXMLImport& GetSdImport() const { return static_cast<const SdXMLImport&>(GetImport()); }
     SdXMLImport& GetSdImport() { return static_cast<SdXMLImport&>(GetImport()); }
@@ -60,7 +60,7 @@ public:
     sal_Int32 GetBorderTop() const { return mnBorderTop; }
     sal_Int32 GetWidth() const { return mnWidth; }
     sal_Int32 GetHeight() const { return mnHeight; }
-    css::view::PaperOrientation GetOrientation() const { return meOrientation; }
+    cpo::view::PaperOrientation GetOrientation() const { return meOrientation; }
 };
 
 // style:page-master context

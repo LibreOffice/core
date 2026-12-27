@@ -34,7 +34,7 @@ module data
  */
 service RangeHighlightListener
 {
-    interface ::com::sun::star::view::XSelectionChangeListener;
+    interface ::cpo::view::XSelectionChangeListener;
 };
 
 }; // data

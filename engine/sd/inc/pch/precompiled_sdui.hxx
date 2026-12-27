@@ -311,9 +311,9 @@
 #include <com/sun/star/util/XAccounting.hpp>
 #include <com/sun/star/util/XCloseable.hpp>
 #include <com/sun/star/util/XModifiable2.hpp>
-#include <com/sun/star/view/XPrintJobBroadcaster.hpp>
-#include <com/sun/star/view/XPrintable.hpp>
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XPrintJobBroadcaster.hpp>
+#include <cpo/view/XPrintable.hpp>
+#include <cpo/view/XRenderable.hpp>
 #include <comphelper/OAccessible.hxx>
 #include <comphelper/accessibleeventnotifier.hxx>
 #include <comphelper/compbase.hxx>

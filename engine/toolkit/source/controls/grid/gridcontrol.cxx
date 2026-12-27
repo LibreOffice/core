@@ -22,7 +22,7 @@
 #include "grideventforwarder.hxx"
 
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/view/SelectionType.hpp>
+#include <cpo/view/SelectionType.hpp>
 #include <com/sun/star/awt/grid/XGridControl.hpp>
 #include <com/sun/star/awt/grid/XGridDataModel.hpp>
 #include <com/sun/star/awt/grid/XGridRowSelection.hpp>
@@ -48,7 +48,7 @@ using namespace ::com::sun::star::awt::grid;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::view;
+using namespace ::cpo::view;
 using namespace ::com::sun::star::util;
 
 namespace toolkit {

@@ -57,7 +57,7 @@
 #include <svl/numuno.hxx>
 #include <com/sun/star/awt/Gradient2.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/embed/EmbedMapUnits.hpp>
 #include <com/sun/star/embed/Aspects.hpp>
 #include <com/sun/star/datatransfer/UnsupportedFlavorException.hpp>

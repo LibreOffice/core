@@ -22,7 +22,7 @@
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/sheet/XSpreadsheet.hpp>
 #include <com/sun/star/table/XCellRange.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <comphelper/propertysequence.hxx>
 #include <comphelper/sequence.hxx>
 #include <unotools/tempfile.hxx>

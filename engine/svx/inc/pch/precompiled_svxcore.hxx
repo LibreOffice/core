@@ -318,7 +318,7 @@
 #include <com/sun/star/util/XCloneable.hpp>
 #include <com/sun/star/util/XComplexColor.hpp>
 #include <com/sun/star/util/XUpdatable.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <cpo/xml/sax/XFastAttributeList.hpp>
 #include <cpo/xml/sax/XFastTokenHandler.hpp>
 #include <comphelper/OAccessible.hxx>

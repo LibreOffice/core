@@ -254,7 +254,7 @@
 #include <com/sun/star/util/NumberFormat.hpp>
 #include <com/sun/star/util/Time.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
-#include <com/sun/star/view/PrintableState.hpp>
+#include <cpo/view/PrintableState.hpp>
 #include <comphelper/OAccessible.hxx>
 #include <comphelper/accessiblecontexthelper.hxx>
 #include <comphelper/accessibleeventnotifier.hxx>

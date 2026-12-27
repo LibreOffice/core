@@ -77,7 +77,7 @@
 #include <unordered_map>
 
 #include <com/sun/star/frame/XController.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <boost/property_tree/json_parser.hpp>
 
@@ -1213,7 +1213,7 @@ void SdrMarkView::SetMarkHandlesForKit(tools::Rectangle const & rRect, const Sfx
             {
                 KitChartHelper aChartHelper(pViewShell);
                 cpo::uno::Reference<css::frame::XController>& xChartController = aChartHelper.GetXController();
-                cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier( xChartController, uno::UNO_QUERY);
+                cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier( xChartController, uno::UNO_QUERY);
                 if (xSelectionSupplier.is())
                 {
                     cpo::uno::Any aSel = xSelectionSupplier->getSelection();

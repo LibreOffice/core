@@ -47,7 +47,7 @@
 #include <com/sun/star/util/DateTime.hpp>
 #include <com/sun/star/util/XTheme.hpp>
 #include <com/sun/star/util/XComplexColor.hpp>
-#include <com/sun/star/view/PaperOrientation.hpp>
+#include <cpo/view/PaperOrientation.hpp>
 #include <com/sun/star/script/XLibraryContainer.hpp>
 #include <com/sun/star/drawing/HomogenMatrix3.hpp>
 #include <osl/diagnose.h>
@@ -63,8 +63,8 @@
 
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::lang;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::beans;
 
 #define COMMON_FLDTYP_PROPERTIES \

@@ -33,7 +33,7 @@
 #include <com/sun/star/sdb/XDocumentDataSource.hpp>
 #include <cpo/task/XJobExecutor.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/sdb/application/DatabaseObjectContainer.hpp>
 #include <com/sun/star/sdb/application/NamedDatabaseObject.hpp>
 #include <com/sun/star/frame/XLoadable.hpp>
@@ -378,7 +378,7 @@ void DBContentLoader::load(const Reference< XFrame > & rFrame, const OUString& _
 
         if ( nInitialSelection != -1 )
         {
-            Reference< css::view::XSelectionSupplier >  xDocView( xModel->getCurrentController(), UNO_QUERY );
+            Reference< cpo::view::XSelectionSupplier >  xDocView( xModel->getCurrentController(), UNO_QUERY );
             if ( xDocView.is() )
             {
                 NamedDatabaseObject aSelection;

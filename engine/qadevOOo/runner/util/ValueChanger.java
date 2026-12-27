@@ -99,9 +99,9 @@ public class ValueChanger {
                 newValue = AO4;
             if (oldValue.equals(AO4))
                 newValue = AO1;
-        } else if (oldValue instanceof com.sun.star.view.PaperOrientation) {
-            Object OR1 = com.sun.star.view.PaperOrientation.LANDSCAPE;
-            Object OR2 = com.sun.star.view.PaperOrientation.PORTRAIT;
+        } else if (oldValue instanceof cpo.view.PaperOrientation) {
+            Object OR1 = cpo.view.PaperOrientation.LANDSCAPE;
+            Object OR2 = cpo.view.PaperOrientation.PORTRAIT;
 
             if (oldValue.equals(OR1))
                 newValue = OR2;

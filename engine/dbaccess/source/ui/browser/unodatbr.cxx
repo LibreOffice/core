@@ -112,7 +112,7 @@ using namespace ::com::sun::star::ui::dialogs;
 using namespace ::cpo::task;
 using namespace ::com::sun::star::form;
 using namespace ::com::sun::star::i18n;
-using namespace ::com::sun::star::view;
+using namespace ::cpo::view;
 using namespace ::com::sun::star::datatransfer;
 using namespace ::com::sun::star::document;
 using namespace ::com::sun::star::ui;

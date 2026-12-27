@@ -1037,8 +1037,8 @@ include/sfx2/docfile.hxx:182
     _Bool bDisableFileSync
     1
 include/sfx2/event.hxx:241
-    void SfxPrintingHint::SfxPrintingHint(enum com::sun::star::view::PrintableState,const class cpo::uno::Sequence<struct com::sun::star::beans::PropertyValue> &,class SfxObjectShell *,const class cpo::uno::Reference<class com::sun::star::frame::XController2> &)
-    enum com::sun::star::view::PrintableState nState
+    void SfxPrintingHint::SfxPrintingHint(enum cpo::view::PrintableState,const class cpo::uno::Sequence<struct com::sun::star::beans::PropertyValue> &,class SfxObjectShell *,const class cpo::uno::Reference<class com::sun::star::frame::XController2> &)
+    enum cpo::view::PrintableState nState
     0
 include/sfx2/fcontnr.hxx:109
     void SfxFilterMatcherIter::SfxFilterMatcherIter(const class SfxFilterMatcher &,enum SfxFilterFlags,enum SfxFilterFlags)

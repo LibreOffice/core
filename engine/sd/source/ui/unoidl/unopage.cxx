@@ -29,7 +29,7 @@
 #include <com/sun/star/presentation/AnimationSpeed.hpp>
 #include <com/sun/star/presentation/XSoundReference.hpp>
 #include <xmloff/SoundReference.hxx>
-#include <com/sun/star/view/PaperOrientation.hpp>
+#include <cpo/view/PaperOrientation.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/util/XTheme.hpp>
 #include <cppuhelper/implbase.hxx>

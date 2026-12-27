@@ -41,7 +41,7 @@
 #include <com/sun/star/frame/XDispatch.hpp>
 #include <com/sun/star/frame/XNotifyingDispatch.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/view/XPrintable.hpp>
+#include <cpo/view/XPrintable.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
 #include <com/sun/star/util/XURLTransformer.hpp>
 #include <com/sun/star/document/MacroExecMode.hpp>
@@ -75,7 +75,7 @@ using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::frame;
 using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::beans;
-using namespace ::com::sun::star::view;
+using namespace ::cpo::view;
 using namespace ::cpo::task;
 using namespace ::com::sun::star::document;
 

@@ -27,7 +27,7 @@
 #include <com/sun/star/text/XTextFramesSupplier.hpp>
 #include <com/sun/star/text/XTextTablesSupplier.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
-#include <com/sun/star/view/XViewCursor.hpp>
+#include <cpo/view/XViewCursor.hpp>
 #include <comphelper/sequenceashashmap.hxx>
 #include <unoprnms.hxx>
 #include <o3tl/string_view.hxx>

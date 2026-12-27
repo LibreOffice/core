@@ -48,7 +48,7 @@ import com.sun.star.uno.UnoRuntime;
 import cpo.uno.XInterface;
 import com.sun.star.util.XCloseable;
 import com.sun.star.util.XModifiable;
-import com.sun.star.view.XViewSettingsSupplier;
+import cpo.view.XViewSettingsSupplier;
 
 /**
  * contains helper methods for the Desktop
@@ -389,7 +389,7 @@ public class DesktopTools
             XInterface oViewSettings = oVSSupp.getViewSettings();
             XPropertySet oViewProp = UnoRuntime.queryInterface(XPropertySet.class, oViewSettings);
             oViewProp.setPropertyValue("ZoomType",
-                    Short.valueOf(com.sun.star.view.DocumentZoomType.ENTIRE_PAGE));
+                    Short.valueOf(cpo.view.DocumentZoomType.ENTIRE_PAGE));
 
             util.utils.waitForEventIdle(xMSF);
         }

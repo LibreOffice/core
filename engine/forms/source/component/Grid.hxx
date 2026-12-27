@@ -27,7 +27,7 @@
 #include <com/sun/star/form/XGridColumnFactory.hpp>
 #include <com/sun/star/sdb/XRowSetSupplier.hpp>
 #include <com/sun/star/sdb/XRowSetChangeBroadcaster.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <comphelper/interfacecontainer3.hxx>
 #include <cppuhelper/implbase7.hxx>
@@ -41,7 +41,7 @@ namespace frm
 typedef ::cppu::ImplHelper7 <   css::awt::XControlModel
                             ,   css::form::XGridColumnFactory
                             ,   css::form::XReset
-                            ,   css::view::XSelectionSupplier
+                            ,   cpo::view::XSelectionSupplier
                             ,   css::sdb::XSQLErrorListener
                             ,   css::sdb::XRowSetSupplier
                             ,   css::sdb::XRowSetChangeBroadcaster
@@ -53,7 +53,7 @@ class OGridControlModel final :public OControlModel
                         ,public FontControlModel
                         ,public OGridControlModel_BASE
 {
-    ::comphelper::OInterfaceContainerHelper3<css::view::XSelectionChangeListener> m_aSelectListeners;
+    ::comphelper::OInterfaceContainerHelper3<cpo::view::XSelectionChangeListener> m_aSelectListeners;
     ::comphelper::OInterfaceContainerHelper3<css::form::XResetListener> m_aResetListeners;
     ::comphelper::OInterfaceContainerHelper3<css::sdb::XRowSetChangeListener> m_aRowSetChangeListeners;
 
@@ -125,8 +125,8 @@ public:
     // XSelectionSupplier
     virtual bool select(const cpo::uno::Any& aElement) override;
     virtual cpo::uno::Any getSelection() override;
-    virtual void addSelectionChangeListener(const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener) override;
-    virtual void removeSelectionChangeListener(const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener) override;
+    virtual void addSelectionChangeListener(const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener) override;
+    virtual void removeSelectionChangeListener(const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener) override;
 
     // XGridColumnFactory
     virtual cpo::uno::Reference< css::beans::XPropertySet> createColumn(const OUString& ColumnType) override;

@@ -38,7 +38,7 @@
 
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <cpo/uno/Sequence.hxx>
-#include <com/sun/star/view/PrintableState.hpp>
+#include <cpo/view/PrintableState.hpp>
 
 #include <memory>
 #include <unordered_map>
@@ -452,9 +452,9 @@ public:
 
     /// Will be called after a possible dialog has been shown and the real printjob starts
     SAL_DLLPRIVATE virtual void         jobStarted();
-    SAL_DLLPRIVATE virtual void         jobFinished( css::view::PrintableState );
+    SAL_DLLPRIVATE virtual void         jobFinished( cpo::view::PrintableState );
 
-    SAL_DLLPRIVATE css::view::PrintableState getJobState() const;
+    SAL_DLLPRIVATE cpo::view::PrintableState getJobState() const;
 
     SAL_DLLPRIVATE void                 abortJob();
 
@@ -489,7 +489,7 @@ public:
     SAL_DLLPRIVATE    bool              getPrinterModified() const;
     SAL_DLLPRIVATE    void              pushPropertiesToPrinter();
     SAL_DLLPRIVATE    void              resetPaperToLastConfigured();
-                      void              setJobState( css::view::PrintableState );
+                      void              setJobState( cpo::view::PrintableState );
     SAL_DLLPRIVATE    void              setupPrinter( weld::Window* i_pDlgParent );
 
     SAL_DLLPRIVATE    int               getPageCountProtected() const;

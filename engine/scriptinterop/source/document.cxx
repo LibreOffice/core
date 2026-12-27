@@ -90,7 +90,7 @@
 #include <cpo/uno/RuntimeException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <cpo/uno/XInterface.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <comphelper/diagnose_ex.hxx>
 #include <comphelper/processfactory.hxx>
 #include <cpo/uno/Any.hxx>
@@ -5834,7 +5834,7 @@ public:
         }
         cpo::uno::Reference<css::text::XTextDocument> const doc(
             model_->uno(), cpo::uno::UNO_QUERY_THROW);
-        cpo::uno::Reference<css::view::XSelectionSupplier> const sup(
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> const sup(
             doc->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
         cpo::uno::Reference<css::lang::XServiceInfo> const info{
             sup->getSelection(), cpo::uno::UNO_QUERY};
@@ -6040,7 +6040,7 @@ public:
             position->getuno(), cpo::uno::UNO_QUERY_THROW);
         // Selecting the collapsed range also ends a selection of a graphic or other object, which
         // the view cursor cannot move out of on its own:
-        cpo::uno::Reference<css::view::XSelectionSupplier> const sup(
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> const sup(
             model_->uno()->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
         if (!sup->select(cpo::uno::Any(range->getStart()))) {
             throw cpo::uno::RuntimeException(
@@ -6062,7 +6062,7 @@ public:
             throw cpo::uno::RuntimeException(
                 u"setSelection: Writer cannot select exactly the elements of this range"_ustr);
         }
-        cpo::uno::Reference<css::view::XSelectionSupplier> const sup(
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> const sup(
             model_->uno()->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
         cpo::uno::Any selected(selection->getuno());
         cpo::uno::Reference<css::container::XIndexAccess> const idx(
@@ -6162,7 +6162,7 @@ private:
     // The view has a text cursor while text is selected, and none while table cells, a shape, a
     // frame or some other object are selected:
     bool hasTextCursor() {
-        cpo::uno::Reference<css::view::XSelectionSupplier> const sup(
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> const sup(
             model_->uno()->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
         cpo::uno::Reference<css::lang::XServiceInfo> const info{
             sup->getSelection(), cpo::uno::UNO_QUERY};
@@ -6172,7 +6172,7 @@ private:
     // Whether Writer's selection is still the one that it made for the range given to setSelection,
     // the same text ranges or the same cells of the same table:
     bool stillSelected() {
-        cpo::uno::Reference<css::view::XSelectionSupplier> const sup(
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> const sup(
             model_->uno()->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
         cpo::uno::Reference<cpo::uno::XInterface> const now(
             sup->getSelection(), cpo::uno::UNO_QUERY);

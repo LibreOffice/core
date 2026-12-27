@@ -11,7 +11,7 @@
 
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/drawing/XDrawView.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <cpo/xml/crypto/SEInitializer.hpp>
 
 #include <comphelper/propertyvalue.hxx>

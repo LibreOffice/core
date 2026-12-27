@@ -13,12 +13,12 @@
 #include <DevelopmentToolDockingWindow.hxx>
 
 #include <com/sun/star/frame/XController.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <comphelper/compbase.hxx>
 #include <utility>
 
-typedef comphelper::WeakComponentImplHelper<css::view::XSelectionChangeListener>
+typedef comphelper::WeakComponentImplHelper<cpo::view::XSelectionChangeListener>
     SelectionChangeHandlerInterfaceBase;
 
 /** Selection change handler to listen to document selection changes.
@@ -38,7 +38,7 @@ public:
         : mxController(std::move(xController))
         , mpDockingWindow(pDockingWindow)
     {
-        cpo::uno::Reference<css::view::XSelectionSupplier> xSupplier(mxController,
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> xSupplier(mxController,
                                                                      cpo::uno::UNO_QUERY);
         xSupplier->addSelectionChangeListener(this);
     }
@@ -47,7 +47,7 @@ public:
 
     virtual void selectionChanged(const css::lang::EventObject& /*rEvent*/) override
     {
-        cpo::uno::Reference<css::view::XSelectionSupplier> xSupplier(mxController,
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> xSupplier(mxController,
                                                                      cpo::uno::UNO_QUERY);
         if (xSupplier.is())
         {
@@ -59,7 +59,7 @@ public:
 
     void stopListening()
     {
-        cpo::uno::Reference<css::view::XSelectionSupplier> xSupplier(mxController,
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> xSupplier(mxController,
                                                                      cpo::uno::UNO_QUERY);
         xSupplier->removeSelectionChangeListener(this);
     }

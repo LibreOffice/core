@@ -20,8 +20,8 @@
 #include <memory>
 
 #include <com/sun/star/document/XDocumentProperties.hpp>
-#include <com/sun/star/view/XRenderable.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XRenderable.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <comphelper/propertyvalue.hxx>
 #include <officecfg/Office/Common.hxx>
@@ -97,7 +97,7 @@ public:
     virtual Sequence< beans::PropertyValue > getPageParameters( int i_nPage ) const override;
     virtual void printPage( int i_nPage ) const override;
     virtual void jobStarted() override;
-    virtual void jobFinished( css::view::PrintableState ) override;
+    virtual void jobFinished( cpo::view::PrintableState ) override;
 };
 
 SfxPrinterController::SfxPrinterController( const VclPtr<Printer>& i_rPrinter,
@@ -328,7 +328,7 @@ void SfxPrinterController::jobStarted()
         view::PrintableState_JOB_STARTED, aOpts, mpObjectShell, xController ) );
 }
 
-void SfxPrinterController::jobFinished( css::view::PrintableState nState )
+void SfxPrinterController::jobFinished( cpo::view::PrintableState nState )
 {
     if ( !mpObjectShell )
         return;
@@ -615,7 +615,7 @@ void SfxViewShell::StartPrint( const cpo::uno::Sequence < beans::PropertyValue >
                                                                                ));
     pImpl->m_xPrinterController = xNewController;
 
-    // When no JobName was specified via com::sun::star::view::PrintOptions::JobName ,
+    // When no JobName was specified via cpo::view::PrintOptions::JobName ,
     // use the document title as default job name
     css::beans::PropertyValue* pJobNameVal = xNewController->getValue(u"JobName"_ustr);
     if (!pJobNameVal)

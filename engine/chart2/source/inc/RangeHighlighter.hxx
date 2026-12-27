@@ -21,7 +21,7 @@
 #include <comphelper/compbase.hxx>
 #include <comphelper/interfacecontainer4.hxx>
 #include <com/sun/star/chart2/data/XRangeHighlighter.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <rtl/ref.hxx>
 
 namespace com::sun::star {
@@ -31,7 +31,7 @@ namespace com::sun::star {
     }
 }
 namespace com::sun::star::beans { class XPropertySet; }
-namespace com::sun::star::view { class XSelectionSupplier; }
+namespace cpo::view { class XSelectionSupplier; }
 
 namespace chart
 {
@@ -43,7 +43,7 @@ namespace impl
 {
 typedef comphelper::WeakComponentImplHelper<
         css::chart2::data::XRangeHighlighter,
-        css::view::XSelectionChangeListener
+        cpo::view::XSelectionChangeListener
     >
     RangeHighlighter_Base;
 }
@@ -60,9 +60,9 @@ protected:
     // ____ XRangeHighlighter ____
     virtual cpo::uno::Sequence< css::chart2::data::HighlightedRange > getSelectedRanges() override;
     virtual void addSelectionChangeListener(
-        const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
+        const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
     virtual void removeSelectionChangeListener(
-        const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
+        const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
 
     // ____ XSelectionChangeListener ____
     virtual void selectionChanged(
@@ -89,16 +89,16 @@ private:
     void fillRangesForErrorBars( const cpo::uno::Reference< css::beans::XPropertySet > & xErrorBar,
                                  const cpo::uno::Reference< css::chart2::XDataSeries > & xDataSeries );
 
-    cpo::uno::Reference< css::view::XSelectionSupplier >
+    cpo::uno::Reference< cpo::view::XSelectionSupplier >
         m_xSelectionSupplier;
     rtl::Reference< ::chart::ChartModel > m_xChartModel;
-    cpo::uno::Reference< css::view::XSelectionChangeListener >
+    cpo::uno::Reference< cpo::view::XSelectionChangeListener >
         m_xListener;
     cpo::uno::Sequence< css::chart2::data::HighlightedRange >
         m_aSelectedRanges;
     sal_Int32 m_nAddedListenerCount;
     bool m_bIncludeHiddenCells;
-    comphelper::OInterfaceContainerHelper4<css::view::XSelectionChangeListener> maSelectionChangeListeners;
+    comphelper::OInterfaceContainerHelper4<cpo::view::XSelectionChangeListener> maSelectionChangeListeners;
 };
 
 } //  namespace chart

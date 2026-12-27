@@ -48,7 +48,7 @@
 #include <cpo/uno/Reference.hxx>
 #include <com/sun/star/util/XReplaceDescriptor.hpp>
 #include <com/sun/star/util/XReplaceable.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <cpo/uno/RuntimeException.hpp>
 #include <cpo/uno/XInterface.hpp>
 #include <cpo/uno/Any.hxx>
@@ -2200,7 +2200,7 @@ private:
     // pages as a sequence of interfaces.
     cpo::uno::Any currentSelection()
     {
-        cpo::uno::Reference<css::view::XSelectionSupplier> const supplier(
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> const supplier(
             model_->getCurrentController(), cpo::uno::UNO_QUERY);
         return supplier.is() ? supplier->getSelection() : cpo::uno::Any();
     }

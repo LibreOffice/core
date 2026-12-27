@@ -30,7 +30,7 @@
 #include <com/sun/star/form/XFormComponent.hpp>
 #include <com/sun/star/form/NavigationBarMode.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <com/sun/star/beans/XPropertyChangeListener.hpp>
 #include <com/sun/star/beans/PropertyChangeEvent.hpp>
 #include <com/sun/star/form/runtime/FeatureState.hpp>
@@ -124,7 +124,7 @@ struct FmLoadAction
 class SfxViewFrame;
 typedef ::cppu::WeakComponentImplHelper<   css::beans::XPropertyChangeListener
                                         ,   css::container::XContainerListener
-                                        ,   css::view::XSelectionChangeListener
+                                        ,   cpo::view::XSelectionChangeListener
                                         ,   css::form::XFormControllerListener
                                         >   FmXFormShell_BD_BASE;
 

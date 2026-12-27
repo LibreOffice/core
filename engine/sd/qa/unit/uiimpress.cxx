@@ -61,7 +61,7 @@
 #include <com/sun/star/text/XTextRange.hpp>
 #include <com/sun/star/text/VertOrientation.hpp>
 #include <com/sun/star/text/WritingMode2.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <comphelper/propertysequence.hxx>
 #include <comphelper/sequence.hxx>

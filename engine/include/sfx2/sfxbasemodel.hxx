@@ -42,8 +42,8 @@
 #include <com/sun/star/frame/XModel3.hpp>
 #include <com/sun/star/util/XModifiable2.hpp>
 #include <com/sun/star/util/XCloseable.hpp>
-#include <com/sun/star/view/XPrintable.hpp>
-#include <com/sun/star/view/XPrintJobBroadcaster.hpp>
+#include <cpo/view/XPrintable.hpp>
+#include <cpo/view/XPrintJobBroadcaster.hpp>
 #include <com/sun/star/frame/XStorable2.hpp>
 #include <com/sun/star/frame/XLoadable.hpp>
 //#include <com/sun/star/lang/EventObject.hpp>
@@ -115,8 +115,8 @@ typedef ::cppu::WeakImplHelper  <   css::container::XChild
                                         ,   css::document::XScriptInvocationContext
                                         ,   css::frame::XModel3
                                         ,   css::util::XModifiable2
-                                        ,   css::view::XPrintable
-                                        ,   css::view::XPrintJobBroadcaster
+                                        ,   cpo::view::XPrintable
+                                        ,   cpo::view::XPrintJobBroadcaster
                                         ,   css::frame::XStorable2
                                         ,   css::frame::XLoadable
                                         ,   css::script::XStarBasicAccess
@@ -352,8 +352,8 @@ public:
     //  XPrintJobBroadcaster
 
 
-    virtual void addPrintJobListener( const cpo::uno::Reference< css::view::XPrintJobListener >& xListener ) override;
-    virtual void removePrintJobListener( const cpo::uno::Reference< css::view::XPrintJobListener >& xListener ) override;
+    virtual void addPrintJobListener( const cpo::uno::Reference< cpo::view::XPrintJobListener >& xListener ) override;
+    virtual void removePrintJobListener( const cpo::uno::Reference< cpo::view::XPrintJobListener >& xListener ) override;
 
 
     //  XPrintable

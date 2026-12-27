@@ -9,7 +9,7 @@
 
 #include "ChartSidebarSelectionListener.hxx"
 
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/frame/XController.hpp>
 
 #include <ObjectIdentifier.hxx>
@@ -48,7 +48,7 @@ void ChartSidebarSelectionListener::selectionChanged(const css::lang::EventObjec
     cpo::uno::Reference<css::frame::XController> xController(rEvent.Source, cpo::uno::UNO_QUERY);
     if (xController.is())
     {
-        cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
         if (xSelectionSupplier.is())
         {
             cpo::uno::Any aAny = xSelectionSupplier->getSelection();

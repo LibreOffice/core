@@ -50,7 +50,7 @@
 #include <com/sun/star/datatransfer/clipboard/XClipboardListener.hpp>
 #include <com/sun/star/datatransfer/clipboard/XClipboardNotifier.hpp>
 #include <com/sun/star/drawing/XShapes.hpp>
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XRenderable.hpp>
 #include <cpo/uno/Reference.hxx>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
@@ -6400,7 +6400,7 @@ bool SfxViewShell::TryContextMenuInterception(const rtl::Reference<VCLXPopupMenu
         rPopupMenu, &rMenuIdentifier);
 
     // get selection from controller
-    aEvent.Selection = cpo::uno::Reference< css::view::XSelectionSupplier >( GetController(), cpo::uno::UNO_QUERY );
+    aEvent.Selection = cpo::uno::Reference< cpo::view::XSelectionSupplier >( GetController(), cpo::uno::UNO_QUERY );
 
     // call interceptors
     std::unique_lock g(pImpl->aMutex);

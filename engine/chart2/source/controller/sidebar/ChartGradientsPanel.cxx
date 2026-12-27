@@ -50,7 +50,7 @@ OUString getCID(const uno::Reference<frame::XModel>& xModel)
             pController->select(
                 cpo::uno::Any(ObjectIdentifier::createClassifiedIdentifier(OBJECTTYPE_PAGE, u"")));
             xSelectionSupplier
-                = uno::Reference<css::view::XSelectionSupplier>(xController, uno::UNO_QUERY);
+                = uno::Reference<cpo::view::XSelectionSupplier>(xController, uno::UNO_QUERY);
             if (xSelectionSupplier.is())
                 aAny = xSelectionSupplier->getSelection();
         }

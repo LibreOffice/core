@@ -33,8 +33,8 @@ import com.sun.star.lang.XMultiServiceFactory;
 import com.sun.star.uno.UnoRuntime;
 import com.sun.star.util.URL;
 import com.sun.star.util.XURLTransformer;
-import com.sun.star.view.XControlAccess;
-import com.sun.star.view.XFormLayerAccess;
+import cpo.view.XControlAccess;
+import cpo.view.XFormLayerAccess;
 import org.openoffice.xforms.XMLDocument;
 
 /**************************************************************************/

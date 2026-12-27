@@ -26,7 +26,7 @@
 #include <com/sun/star/text/ReferenceFieldPart.hpp>
 #include <com/sun/star/text/ReferenceFieldSource.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/view/XFormLayerAccess.hpp>
+#include <cpo/view/XFormLayerAccess.hpp>
 #include <comphelper/diagnose_ex.hxx>
 #include <unotxdoc.hxx>
 #include <unofieldcoll.hxx>

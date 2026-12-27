@@ -45,7 +45,7 @@
 #include <com/sun/star/table/XTableChart.hpp>
 #include <com/sun/star/util/XNumberFormats.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <comphelper/processfactory.hxx>
 #include <cool.hpp>
 #include <cpo/uno/Any.hxx>
@@ -275,7 +275,7 @@ CPPUNIT_TEST_FIXTURE(Test, testActiveRangeRejectsSelectionOnOtherSheet)
     xView->setActiveSheet(xOtherRaw);
     cpo::uno::Reference<css::table::XCellRange> const xOtherRange(xOtherRaw,
                                                                    cpo::uno::UNO_QUERY_THROW);
-    cpo::uno::Reference<css::view::XSelectionSupplier> const xSelectionSupplier(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> const xSelectionSupplier(
         xModel->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
     CPPUNIT_ASSERT(
         xSelectionSupplier->select(cpo::uno::Any(xOtherRange->getCellRangeByName(u"A1"_ustr))));
@@ -295,7 +295,7 @@ CPPUNIT_TEST_FIXTURE(Test, testActiveRangeAndCell)
     xSheets->getByIndex(0) >>= xRawSheet;
     auto const xRawRange = xRawSheet->getCellRangeByName(u"B2:C3"_ustr);
     cpo::uno::Reference<css::frame::XModel> const xModel(mxComponent, cpo::uno::UNO_QUERY_THROW);
-    cpo::uno::Reference<css::view::XSelectionSupplier> const xSelectionSupplier(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> const xSelectionSupplier(
         xModel->getCurrentController(), cpo::uno::UNO_QUERY_THROW);
     CPPUNIT_ASSERT(xSelectionSupplier->select(cpo::uno::Any(xRawRange)));
     auto const xActive = xSheet->getActiveRange();

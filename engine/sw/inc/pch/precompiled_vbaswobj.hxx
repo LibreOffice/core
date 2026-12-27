@@ -244,7 +244,7 @@
 #include <com/sun/star/util/MeasureUnit.hpp>
 #include <com/sun/star/util/Time.hpp>
 #include <com/sun/star/util/thePathSettings.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <comphelper/comphelperdllapi.h>
 #include <comphelper/errcode.hxx>
 #include <comphelper/interfacecontainer4.hxx>

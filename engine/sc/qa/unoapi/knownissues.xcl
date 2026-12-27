@@ -45,7 +45,7 @@ sc.ScDocumentConfiguration::com::sun::star::document::Settings
 sc.ScHeaderFooterTextObj::com::sun::star::text::XTextRangeMover
 
 ### i34066 ###
-sc.ScModelObj::com::sun::star::view::XPrintable::setPrinter()
+sc.ScModelObj::cpo::view::XPrintable::setPrinter()
 
 ### i34878 ###
 sc.ScTableSheetObj::com::sun::star::sheet::XPrintAreas
@@ -68,7 +68,7 @@ sc.XMLMetaImporter::com::sun::star::document::XFilter
 sc.ScModelObj::com::sun::star::frame::XStorable
 
 ### i34456 ###
-sc.ScModelObj::com::sun::star::view::XPrintJobBroadcaster
+sc.ScModelObj::cpo::view::XPrintJobBroadcaster
 
 ### i73994 ###
 sc.ScAnnotationShapeObj::com::sun::star::style::ParagraphProperties
@@ -111,7 +111,7 @@ sc.AccessibleEditableTextPara_HeaderFooter
 #-> disabled in sc.sce
 
 ### i88242 ###
-sc.ScModelObj::com::sun::star::view::XPrintable
+sc.ScModelObj::cpo::view::XPrintable
 
 ### i88330 ###
 sc.ScAccessibleDocument

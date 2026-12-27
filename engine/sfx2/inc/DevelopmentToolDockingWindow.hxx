@@ -20,8 +20,8 @@
 
 #include <cpo/uno/XInterface.hpp>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 /** Development tool main docking window
  *
@@ -39,8 +39,8 @@ private:
     cpo::uno::Reference<cpo::uno::XInterface> mxRoot;
     // Stores the current selected object in the document
     cpo::uno::Reference<cpo::uno::XInterface> mxCurrentSelection;
-    cpo::uno::Reference<css::view::XSelectionChangeListener> mxSelectionListener;
-    cpo::uno::Reference<css::view::XSelectionSupplier> mxSelectionSupplier;
+    cpo::uno::Reference<cpo::view::XSelectionChangeListener> mxSelectionListener;
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> mxSelectionSupplier;
 
     // Handler for the DOM tree
     DocumentModelTreeHandler maDocumentModelTreeHandler;

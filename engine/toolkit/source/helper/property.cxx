@@ -25,7 +25,7 @@
 #include <com/sun/star/awt/tree/XTreeDataModel.hpp>
 #include <com/sun/star/awt/grid/XGridDataModel.hpp>
 #include <com/sun/star/awt/grid/XGridColumnModel.hpp>
-#include <com/sun/star/view/SelectionType.hpp>
+#include <cpo/view/SelectionType.hpp>
 #include <com/sun/star/style/VerticalAlignment.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
 #include <com/sun/star/util/Date.hpp>
@@ -239,7 +239,7 @@ static const ImpPropertyInfoMap & ImplGetPropertyInfos()
         DECL_PROP_2     ( u"StepTime"_ustr,               STEP_TIME,              sal_Int32,      BOUND, MAYBEDEFAULT ),
         DECL_PROP_2     ( u"Decoration"_ustr,             DECORATION,             bool,       BOUND, MAYBEDEFAULT ),
 
-        DECL_PROP_2     ( u"SelectionType"_ustr,          TREE_SELECTIONTYPE,     css::view::SelectionType, BOUND, MAYBEDEFAULT ),
+        DECL_PROP_2     ( u"SelectionType"_ustr,          TREE_SELECTIONTYPE,     cpo::view::SelectionType, BOUND, MAYBEDEFAULT ),
         DECL_PROP_2     ( u"Editable"_ustr,               TREE_EDITABLE,          bool,           BOUND, MAYBEDEFAULT ),
         DECL_PROP_3     ( u"DataModel"_ustr,              TREE_DATAMODEL,         Reference< css::awt::tree::XTreeDataModel >,BOUND, MAYBEDEFAULT, MAYBEVOID ),
         DECL_PROP_2     ( u"RootDisplayed"_ustr,          TREE_ROOTDISPLAYED,     bool,           BOUND, MAYBEDEFAULT ),
@@ -257,7 +257,7 @@ static const ImpPropertyInfoMap & ImplGetPropertyInfos()
         DECL_PROP_3     ( u"ColumnHeaderHeight"_ustr,     COLUMN_HEADER_HEIGHT,   sal_Int32,          BOUND, MAYBEDEFAULT, MAYBEVOID ),
         DECL_PROP_1     ( u"GridDataModel"_ustr,          GRID_DATAMODEL,         Reference< css::awt::grid::XGridDataModel >, BOUND ),
         DECL_PROP_1     ( u"ColumnModel"_ustr,            GRID_COLUMNMODEL,       Reference< css::awt::grid::XGridColumnModel >, BOUND ),
-        DECL_PROP_3     ( u"SelectionModel"_ustr,         GRID_SELECTIONMODE,     css::view::SelectionType, BOUND, MAYBEDEFAULT, MAYBEVOID ),
+        DECL_PROP_3     ( u"SelectionModel"_ustr,         GRID_SELECTIONMODE,     cpo::view::SelectionType, BOUND, MAYBEDEFAULT, MAYBEVOID ),
         DECL_PROP_2     ( u"EnableVisible"_ustr,          ENABLEVISIBLE,          bool,           BOUND, MAYBEDEFAULT ),
         DECL_PROP_3     ( u"ReferenceDevice"_ustr,        REFERENCE_DEVICE,       Reference< XDevice >,BOUND, MAYBEDEFAULT, TRANSIENT ),
         DECL_PROP_3     ( u"HeaderBackgroundColor"_ustr,  GRID_HEADER_BACKGROUND, sal_Int32,          BOUND, MAYBEDEFAULT, MAYBEVOID ),

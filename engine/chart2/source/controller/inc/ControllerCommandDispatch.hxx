@@ -19,13 +19,13 @@
 #pragma once
 
 #include "CommandDispatch.hxx"
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
 
 #include <memory>
 
-namespace com::sun::star::view { class XSelectionSupplier; }
+namespace cpo::view { class XSelectionSupplier; }
 
 namespace chart
 {
@@ -42,7 +42,7 @@ struct ControllerState;
 // to update the ControllerState when the selection changes.
 typedef ::cppu::ImplInheritanceHelper<
         CommandDispatch,
-        css::view::XSelectionChangeListener >
+        cpo::view::XSelectionChangeListener >
     ControllerCommandDispatch_Base;
 }
 
@@ -104,7 +104,7 @@ private:
     bool isShapeControllerCommandAvailable( const OUString& rCommand );
 
     rtl::Reference<ChartController> m_xChartController;
-    cpo::uno::Reference< css::view::XSelectionSupplier > m_xSelectionSupplier;
+    cpo::uno::Reference< cpo::view::XSelectionSupplier > m_xSelectionSupplier;
     cpo::uno::Reference< css::frame::XDispatch > m_xDispatch;
 
     std::unique_ptr< impl::ModelState > m_apModelState;

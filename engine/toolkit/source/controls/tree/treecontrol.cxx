@@ -23,7 +23,7 @@
 #include <com/sun/star/awt/tree/XTreeControl.hpp>
 #include <com/sun/star/awt/tree/XTreeDataModel.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/view/SelectionType.hpp>
+#include <cpo/view/SelectionType.hpp>
 #include <toolkit/controls/unocontrolbase.hxx>
 #include <helper/property.hxx>
 #include <osl/diagnose.h>
@@ -39,7 +39,7 @@ using namespace ::com::sun::star::awt::tree;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::view;
+using namespace ::cpo::view;
 
 namespace toolkit
 {
@@ -134,13 +134,13 @@ public:
     // css::awt::XControl
     void createPeer( const cpo::uno::Reference< css::awt::XToolkit >& Toolkit, const cpo::uno::Reference< css::awt::XWindowPeer >& Parent ) override;
 
-    // css::view::XSelectionSupplier
+    // cpo::view::XSelectionSupplier
     virtual bool select( const cpo::uno::Any& xSelection ) override;
     virtual cpo::uno::Any getSelection(  ) override;
-    virtual void addSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
-    virtual void removeSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
+    virtual void addSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
+    virtual void removeSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
 
-    // css::view::XMultiSelectionSupplier
+    // cpo::view::XMultiSelectionSupplier
     virtual bool addSelection( const cpo::uno::Any& Selection ) override;
     virtual void removeSelection( const cpo::uno::Any& Selection ) override;
     virtual void clearSelection(  ) override;
@@ -194,7 +194,7 @@ OUString UnoTreeControl::GetComponentServiceName() const
 }
 
 
-// css::view::XSelectionSupplier
+// cpo::view::XSelectionSupplier
 
 
 bool UnoTreeControl::select( const Any& rSelection )
@@ -233,7 +233,7 @@ void UnoTreeControl::removeSelectionChangeListener( const Reference< XSelectionC
 }
 
 
-// css::view::XMultiSelectionSupplier
+// cpo::view::XMultiSelectionSupplier
 
 
 bool UnoTreeControl::addSelection( const Any& rSelection )

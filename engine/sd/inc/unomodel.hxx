@@ -31,7 +31,7 @@
 #include <com/sun/star/drawing/XDrawPages.hpp>
 #include <com/sun/star/ucb/XAnyCompareFactory.hpp>
 #include <com/sun/star/presentation/XHandoutMasterSupplier.hpp>
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XRenderable.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 
 #include <basegfx/matrix/b2dhommatrix.hxx>
@@ -114,7 +114,7 @@ class SAL_DLLPUBLIC_RTTI SdXImpressDocument final : public SfxBaseModel, // impl
                            public css::lang::XServiceInfo,
                            public css::ucb::XAnyCompareFactory,
                            public css::presentation::XHandoutMasterSupplier,
-                           public css::view::XRenderable,
+                           public cpo::view::XRenderable,
                            public vcl::ITiledRenderable,
                            public vcl::IVectorParts,
                            public CacheOwner

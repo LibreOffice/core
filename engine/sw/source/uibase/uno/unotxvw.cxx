@@ -83,7 +83,7 @@ using namespace ::cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::text;
-using namespace ::com::sun::star::view;
+using namespace ::cpo::view;
 using namespace ::com::sun::star::frame;
 
 using ::com::sun::star::util::URL;
@@ -879,7 +879,7 @@ bool SwXTextView::supportsService(const OUString& rServiceName)
 
 Sequence< OUString > SwXTextView::getSupportedServiceNames()
 {
-    return { u"com.sun.star.text.TextDocumentView"_ustr, u"com.sun.star.view.OfficeDocumentView"_ustr };
+    return { u"com.sun.star.text.TextDocumentView"_ustr, u"cpo.view.OfficeDocumentView"_ustr };
 }
 
 SwXTextViewCursor::SwXTextViewCursor(SwView* pVw) :

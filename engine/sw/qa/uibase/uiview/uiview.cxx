@@ -33,7 +33,7 @@
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/packages/zip/ZipFileAccess.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/text/ControlCharacter.hpp>
 #include <com/sun/star/text/TextContentAnchorType.hpp>
 #include <com/sun/star/text/XParagraphCursor.hpp>
@@ -767,7 +767,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseUiviewTest, testChangeWhileProtectedOleIsSelected) 
         text->getEnd(), css::text::ControlCharacter::PARAGRAPH_BREAK, false);
     cpo::uno::Reference<css::beans::XPropertySet>(section, cpo::uno::UNO_QUERY_THROW)
         ->setPropertyValue(u"IsProtected"_ustr, cpo::uno::Any(true));
-    cpo::uno::Reference<css::view::XSelectionSupplier> selection(
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> selection(
         cpo::uno::Reference<css::frame::XModel>(mxComponent, cpo::uno::UNO_QUERY_THROW)
             ->getCurrentController(),
         cpo::uno::UNO_QUERY_THROW);

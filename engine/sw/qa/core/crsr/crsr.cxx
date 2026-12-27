@@ -11,7 +11,7 @@
 
 #include <com/sun/star/awt/FontWeight.hpp>
 #include <com/sun/star/text/ControlCharacter.hpp>
-#include <com/sun/star/view/XLineCursor.hpp>
+#include <cpo/view/XLineCursor.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
 #include <com/sun/star/text/XTextViewCursor.hpp>

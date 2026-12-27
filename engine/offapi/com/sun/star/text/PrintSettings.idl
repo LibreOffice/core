@@ -59,14 +59,14 @@ published service PrintSettings
      *
      * @deprecated since 24.8.
      *
-     * The functionality behind this property is removed. Use com::sun::star::view::PrintSettings::PrintReversed instead.
+     * The functionality behind this property is removed. Use cpo::view::PrintSettings::PrintReversed instead.
      */
     [property] boolean PrintReversed;
 
     /** specifies if the printer paper tray selection of the system
         printer is used.
 
-        <p>If com::sun::star::view::PrintSettings::PaperFromSetup is `FALSE`,
+        <p>If cpo::view::PrintSettings::PaperFromSetup is `FALSE`,
         then the paper tray selection of the page styles is used.</p>
      */
     [property] boolean PrintPaperFromSetup;

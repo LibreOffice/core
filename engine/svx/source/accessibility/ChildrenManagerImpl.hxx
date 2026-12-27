@@ -33,7 +33,7 @@
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/drawing/XShapes.hpp>
 #include <com/sun/star/document/XEventListener.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <com/sun/star/accessibility/XAccessible.hpp>
 
 namespace accessibility {
@@ -75,7 +75,7 @@ typedef ::std::vector<ChildDescriptor> ChildDescriptorListType;
 class ChildrenManagerImpl final
     :   public comphelper::WeakComponentImplHelper<
             css::document::XEventListener,
-            css::view::XSelectionChangeListener>,
+            cpo::view::XSelectionChangeListener>,
         public IAccessibleViewForwarderListener,
         public IAccessibleParent
 {

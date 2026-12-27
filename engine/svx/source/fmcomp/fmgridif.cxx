@@ -45,7 +45,7 @@
 #include <com/sun/star/sdbcx/XColumnsSupplier.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
 #include <com/sun/star/util/XURLTransformer.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/sdbcx/XRowLocate.hpp>
 
 #include <comphelper/enumhelper.hxx>
@@ -68,7 +68,7 @@ using namespace ::com::sun::star::sdb;
 using namespace ::com::sun::star::sdbc;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::view;
+using namespace ::cpo::view;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::form;
@@ -2211,7 +2211,7 @@ void FmXGridPeer::selectionChanged(const EventObject& evt)
     if (!pGrid)
         return;
 
-    Reference< css::view::XSelectionSupplier >  xSelSupplier(evt.Source, UNO_QUERY);
+    Reference< cpo::view::XSelectionSupplier >  xSelSupplier(evt.Source, UNO_QUERY);
     Any aSelection = xSelSupplier->getSelection();
     DBG_ASSERT(aSelection.getValueTypeClass() == TypeClass_INTERFACE, "FmXGridPeer::selectionChanged : invalid selection !");
     Reference< XPropertySet >  xSelection;

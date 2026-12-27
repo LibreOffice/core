@@ -74,7 +74,7 @@
 #include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
 #include <com/sun/star/util/XModeSelector.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <comphelper/evtmethodhelper.hxx>
 #include <comphelper/kit.hxx>
@@ -266,7 +266,7 @@ using namespace ::com::sun::star::form;
 using namespace ::com::sun::star::form::binding;
 using namespace ::com::sun::star::form::runtime;
 using namespace ::com::sun::star::awt;
-using namespace ::com::sun::star::view;
+using namespace ::cpo::view;
 using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::script;
 using namespace ::svxform;
@@ -2559,7 +2559,7 @@ void FmXFormShell::impl_AddElement_nothrow(const Reference< XInterface>& Element
             xCont->addContainerListener(this);
     }
 
-    const Reference< css::view::XSelectionSupplier> xSelSupplier(Element, UNO_QUERY);
+    const Reference< cpo::view::XSelectionSupplier> xSelSupplier(Element, UNO_QUERY);
     if (xSelSupplier.is())
         xSelSupplier->addSelectionChangeListener(this);
 }
@@ -2574,7 +2574,7 @@ void FmXFormShell::RemoveElement_Lock(const Reference<XInterface>& Element)
 
 void FmXFormShell::impl_RemoveElement_nothrow_Lock(const Reference<XInterface>& Element)
 {
-    const Reference< css::view::XSelectionSupplier> xSelSupplier(Element, UNO_QUERY);
+    const Reference< cpo::view::XSelectionSupplier> xSelSupplier(Element, UNO_QUERY);
     if (xSelSupplier.is())
         xSelSupplier->removeSelectionChangeListener(this);
 

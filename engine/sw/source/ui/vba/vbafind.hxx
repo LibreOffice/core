@@ -25,7 +25,7 @@
 #include <com/sun/star/util/XReplaceable.hpp>
 #include <com/sun/star/util/XPropertyReplace.hpp>
 #include <com/sun/star/text/XTextViewCursor.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <rtl/ref.hxx>
 
 class SwXTextDocument;
@@ -39,7 +39,7 @@ private:
     cpo::uno::Reference< css::text::XTextRange > mxTextRange;
     cpo::uno::Reference< css::util::XPropertyReplace> mxPropertyReplace;
     cpo::uno::Reference< css::text::XTextViewCursor> mxTVC;
-    cpo::uno::Reference< css::view::XSelectionSupplier> mxSelSupp;
+    cpo::uno::Reference< cpo::view::XSelectionSupplier> mxSelSupp;
     bool mbReplace;
     sal_Int32 mnReplaceType;
     sal_Int32 mnWrap;

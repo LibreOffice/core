@@ -21,7 +21,7 @@
 
 #include <svx/svxdllapi.h>
 
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/beans/XPropertyChangeListener.hpp>
 #include <com/sun/star/container/XEnumerationAccess.hpp>
 #include <com/sun/star/container/XContainer.hpp>
@@ -36,7 +36,7 @@
 #include <com/sun/star/frame/XDispatchProvider.hpp>
 #include <com/sun/star/frame/XStatusListener.hpp>
 #include <com/sun/star/frame/XDispatchProviderInterception.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <com/sun/star/util/XModeSelector.hpp>
 #include <com/sun/star/util/XModifyListener.hpp>
 #include <com/sun/star/util/XModifyBroadcaster.hpp>
@@ -112,8 +112,8 @@ public:
 // FmXSelectionMultiplexer
 
 class SAL_WARN_UNUSED FmXSelectionMultiplexer final : public OWeakSubObject
-                                ,public ::comphelper::OInterfaceContainerHelper3<css::view::XSelectionChangeListener>
-                                ,public css::view::XSelectionChangeListener
+                                ,public ::comphelper::OInterfaceContainerHelper3<cpo::view::XSelectionChangeListener>
+                                ,public cpo::view::XSelectionChangeListener
 {
 public:
     FmXSelectionMultiplexer( ::cppu::OWeakObject& rSource, ::osl::Mutex& rMutex );
@@ -124,7 +124,7 @@ public:
 // css::lang::XEventListener
     virtual void disposing(const css::lang::EventObject& Source) override;
 
-// css::view::XSelectionChangeListener
+// cpo::view::XSelectionChangeListener
     virtual void selectionChanged( const css::lang::EventObject& aEvent ) override;
 };
 
@@ -144,7 +144,7 @@ public:
 // css::lang::XEventListener
     virtual void disposing(const css::lang::EventObject& Source) override;
 
-// css::view::XSelectionChangeListener
+// cpo::view::XSelectionChangeListener
     virtual void columnChanged( const css::lang::EventObject& _event ) override;
 };
 
@@ -181,7 +181,7 @@ typedef ::cppu::ImplHelper10<   css::form::XBoundComponent,
                                 css::container::XContainer,
                                 css::frame::XDispatchProvider,
                                 css::frame::XDispatchProviderInterception,
-                                css::view::XSelectionSupplier
+                                cpo::view::XSelectionSupplier
                             >   FmXGridControl_BASE;
 
 class FmXGridPeer;
@@ -280,11 +280,11 @@ public:
     virtual void registerDispatchProviderInterceptor(const cpo::uno::Reference< css::frame::XDispatchProviderInterceptor >& xInterceptor) override;
     virtual void releaseDispatchProviderInterceptor(const cpo::uno::Reference< css::frame::XDispatchProviderInterceptor >& xInterceptor) override;
 
-// css::view::XSelectionSupplier
+// cpo::view::XSelectionSupplier
     virtual bool select( const cpo::uno::Any& aSelection ) override;
     virtual cpo::uno::Any getSelection(  ) override;
-    virtual void addSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
-    virtual void removeSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
+    virtual void addSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
+    virtual void removeSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
 
 // css::awt::XWindow
     virtual void setFocus() override;
@@ -308,7 +308,7 @@ class SAL_WARN_UNUSED UNLESS_MERGELIBS(SVXCORE_DLLPUBLIC) FmXGridPeer:
         css::container::XContainerListener,
         css::sdbc::XRowSetListener,
         css::form::XLoadListener,
-        css::view::XSelectionChangeListener,
+        cpo::view::XSelectionChangeListener,
         css::container::XIndexAccess,
         css::container::XEnumerationAccess,
         css::util::XModeSelector,
@@ -317,7 +317,7 @@ class SAL_WARN_UNUSED UNLESS_MERGELIBS(SVXCORE_DLLPUBLIC) FmXGridPeer:
         css::frame::XDispatchProvider,
         css::frame::XDispatchProviderInterception,
         css::form::XResetListener,
-        css::view::XSelectionSupplier>
+        cpo::view::XSelectionSupplier>
 {
 protected:
     cpo::uno::Reference< cpo::uno::XComponentContext >    m_xContext;
@@ -329,7 +329,7 @@ private:
     ::comphelper::OInterfaceContainerHelper4<css::util::XModifyListener> m_aModifyListeners;
     ::comphelper::OInterfaceContainerHelper4<css::form::XUpdateListener> m_aUpdateListeners;
     ::comphelper::OInterfaceContainerHelper4<css::container::XContainerListener> m_aContainerListeners;
-    ::comphelper::OInterfaceContainerHelper4<css::view::XSelectionChangeListener> m_aSelectionListeners;
+    ::comphelper::OInterfaceContainerHelper4<cpo::view::XSelectionChangeListener> m_aSelectionListeners;
     ::comphelper::OInterfaceContainerHelper4<css::form::XGridControlListener> m_aGridControlListeners;
 
     OUString                m_aMode;
@@ -431,7 +431,7 @@ public:
     virtual void setDesignMode(bool bOn) override;
     virtual bool isDesignMode() override;
 
-// css::view::XSelectionChangeListener
+// cpo::view::XSelectionChangeListener
     virtual void selectionChanged(const css::lang::EventObject& aEvent) override;
 
     void CellModified();
@@ -472,11 +472,11 @@ public:
     virtual bool approveReset(const css::lang::EventObject& rEvent) override;
     virtual void resetted(const css::lang::EventObject& rEvent) override;
 
-// css::view::XSelectionSupplier
+// cpo::view::XSelectionSupplier
     virtual bool select( const cpo::uno::Any& aSelection ) override;
     virtual cpo::uno::Any getSelection(  ) override;
-    virtual void addSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
-    virtual void removeSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener >& xListener ) override;
+    virtual void addSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
+    virtual void removeSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener >& xListener ) override;
 
 protected:
     virtual VclPtr<FmGridControl>  imp_CreateControl(vcl::Window* pParent, WinBits nStyle);

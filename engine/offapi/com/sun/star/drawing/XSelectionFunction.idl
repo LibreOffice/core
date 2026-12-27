@@ -29,7 +29,7 @@ published interface XSelectionFunction
     interface ::com::sun::star::awt::XKeyHandler;
     interface ::com::sun::star::awt::XMouseClickHandler;
     interface ::com::sun::star::awt::XMouseMotionHandler;
-    interface ::com::sun::star::view::XSelectionChangeListener;
+    interface ::cpo::view::XSelectionChangeListener;
 };
 
 

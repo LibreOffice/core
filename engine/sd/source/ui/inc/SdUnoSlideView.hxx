@@ -43,10 +43,10 @@ public:
     virtual cpo::uno::Any getSelection() override;
 
     virtual void addSelectionChangeListener (
-        const cpo::uno::Reference<css::view::XSelectionChangeListener>& rxListener) override;
+        const cpo::uno::Reference<cpo::view::XSelectionChangeListener>& rxListener) override;
 
     virtual void removeSelectionChangeListener (
-        const cpo::uno::Reference<css::view::XSelectionChangeListener>& rxListener) override;
+        const cpo::uno::Reference<cpo::view::XSelectionChangeListener>& rxListener) override;
 
     // XDrawView
 

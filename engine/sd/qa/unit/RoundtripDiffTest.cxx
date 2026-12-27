@@ -68,7 +68,7 @@
 #include <com/sun/star/text/XTextRange.hpp>
 
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XRenderable.hpp>
 
 #include <comphelper/anytostring.hxx>
 #include <comphelper/propertyvalue.hxx>

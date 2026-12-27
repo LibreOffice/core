@@ -27,8 +27,8 @@
 #include <com/sun/star/text/XTextTablesSupplier.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
 #include <com/sun/star/linguistic2/XHyphenator.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
-#include <com/sun/star/view/XViewSettingsSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
+#include <cpo/view/XViewSettingsSupplier.hpp>
 
 #include <comphelper/kit.hxx>
 #include <comphelper/scopeguard.hxx>

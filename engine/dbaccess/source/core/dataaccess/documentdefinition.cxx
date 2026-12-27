@@ -73,7 +73,7 @@
 #include <connectivity/dbtools.hxx>
 #include <vcl/svapp.hxx>
 #include <osl/mutex.hxx>
-#include <com/sun/star/view/XViewSettingsSupplier.hpp>
+#include <cpo/view/XViewSettingsSupplier.hpp>
 #include <core_resource.hxx>
 #include <strings.hrc>
 #include <strings.hxx>
@@ -90,9 +90,9 @@
 #include <com/sun/star/util/XModifiable2.hpp>
 
 using namespace ::com::sun::star;
-using namespace view;
 using namespace ::cpo;
 using namespace ::cpo::uno;
+using namespace ::cpo::view;
 using namespace util;
 using namespace ucb;
 using namespace beans;

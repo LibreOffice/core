@@ -53,7 +53,7 @@ namespace com::sun::star::frame { class XDispatch; }
 namespace com::sun::star::frame { class XLayoutManagerEventBroadcaster; }
 namespace com::sun::star::graphic { class XGraphic; }
 namespace cpo::uno { class XComponentContext; }
-namespace com::sun::star::view { class XSelectionSupplier; }
+namespace cpo::view { class XSelectionSupplier; }
 
 class SdrModel;
 
@@ -90,7 +90,7 @@ enum ChartDrawMode { CHARTDRAW_INSERT, CHARTDRAW_SELECT };
 class ChartController final : public ::cppu::WeakImplHelper <
          css::frame::XController2   //comprehends XComponent (css::frame::XController is required interface)
         ,css::frame::XDispatchProvider     //(required interface)
-        ,css::view::XSelectionSupplier     //(optional interface)
+        ,cpo::view::XSelectionSupplier     //(optional interface)
         ,css::ui::XContextMenuInterception //(optional interface)
         ,css::util::XCloseListener         //(needed for communication with XModel)
         ,css::frame::XDispatch
@@ -155,7 +155,7 @@ public:
     virtual cpo::uno::Sequence< cpo::uno::Reference< css::frame::XDispatch > >
         queryDispatches( const cpo::uno::Sequence< css::frame::DispatchDescriptor > & xDescripts) override;
 
-    // css::view::XSelectionSupplier (optional interface)
+    // cpo::view::XSelectionSupplier (optional interface)
     virtual bool
         select( const cpo::uno::Any& rSelection ) override;
 
@@ -163,10 +163,10 @@ public:
         getSelection() override;
 
     virtual void
-        addSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener > & xListener ) override;
+        addSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener > & xListener ) override;
 
     virtual void
-        removeSelectionChangeListener( const cpo::uno::Reference< css::view::XSelectionChangeListener > & xListener ) override;
+        removeSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener > & xListener ) override;
 
     // css::ui::XContextMenuInterception (optional interface)
     virtual void

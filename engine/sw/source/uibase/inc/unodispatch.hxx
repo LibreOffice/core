@@ -21,7 +21,7 @@
 
 #include <com/sun/star/frame/XDispatchProviderInterception.hpp>
 #include <com/sun/star/frame/XDispatchProviderInterceptor.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <com/sun/star/frame/XDispatch.hpp>
 #include <com/sun/star/frame/XInterceptorInfo.hpp>
 #include <cppuhelper/implbase.hxx>
@@ -93,7 +93,7 @@ struct StatusStruct_Impl
 class SwXDispatch final : public cppu::WeakImplHelper
 <
     css::frame::XDispatch,
-    css::view::XSelectionChangeListener
+    cpo::view::XSelectionChangeListener
 >
 {
     SwView*             m_pView;

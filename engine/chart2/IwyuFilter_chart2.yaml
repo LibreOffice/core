@@ -111,7 +111,7 @@ excludelist:
     chart2/source/inc/RangeHighlighter.hxx:
     # base class has to be a complete type
     - com/sun/star/chart2/data/XRangeHighlighter.hpp
-    - com/sun/star/view/XSelectionChangeListener.hpp
+    - cpo/view/XSelectionChangeListener.hpp
     chart2/source/inc/RegressionCurveCalculator.hxx:
     # base class has to be a complete type
     - com/sun/star/chart2/XRegressionCurveCalculator.hpp
@@ -132,7 +132,7 @@ excludelist:
     - com/sun/star/util/XModifiable.hpp
     chart2/source/inc/WeakListenerAdapter.hxx:
     # base class has to be a complete type
-    - com/sun/star/view/XSelectionChangeListener.hpp
+    - cpo/view/XSelectionChangeListener.hpp
     chart2/source/inc/WrappedProperty.hxx:
     # Needed for implicit dtor
     - cpo/uno/Any.hxx
@@ -288,7 +288,7 @@ excludelist:
     # Needed for template
     - com/sun/star/drawing/XShape.hpp
     # Actually used
-    - com/sun/star/view/XSelectionSupplier.hpp
+    - cpo/view/XSelectionSupplier.hpp
     chart2/source/tools/RegressionCurveHelper.cxx:
     # Actually used
     - com/sun/star/chart2/XRegressionCurveCalculator.hpp
@@ -371,7 +371,7 @@ excludelist:
     chart2/source/controller/inc/AccessibleChartView.hxx:
     # base class has to be a complete type
     - com/sun/star/lang/XInitialization.hpp
-    - com/sun/star/view/XSelectionChangeListener.hpp
+    - cpo/view/XSelectionChangeListener.hpp
     chart2/source/controller/inc/AccessibleBase.hxx:
     # base class has to be a complete type
     - com/sun/star/accessibility/XAccessible.hpp
@@ -427,7 +427,7 @@ excludelist:
     - AccessibleBase.hxx
     chart2/source/controller/accessibility/AccessibleChartView.cxx:
     # Actually used
-    - com/sun/star/view/XSelectionSupplier.hpp
+    - cpo/view/XSelectionSupplier.hpp
     chart2/source/controller/chartapiwrapper/DiagramWrapper.cxx:
     # Needed for complex variable type
     - com/sun/star/util/XRefreshable.hpp
@@ -509,7 +509,7 @@ excludelist:
     chart2/source/controller/main/StatusBarCommandDispatch.hxx:
     # base class has to be a complete type
     - CommandDispatch.hxx
-    - com/sun/star/view/XSelectionChangeListener.hpp
+    - cpo/view/XSelectionChangeListener.hpp
     chart2/source/controller/main/ChartController_Insert.cxx:
     # Needed for implicit dtor
     - Legend.hxx
@@ -541,7 +541,7 @@ excludelist:
     - Diagram.hxx
     chart2/source/controller/main/StatusBarCommandDispatch.cxx:
     # Actually used
-    - com/sun/star/view/XSelectionSupplier.hpp
+    - cpo/view/XSelectionSupplier.hpp
     chart2/source/controller/main/UndoGuard.cxx:
     # Actually used
     - com/sun/star/document/XUndoManager.hpp
@@ -560,7 +560,7 @@ excludelist:
     - com/sun/star/util/XModifyListener.hpp
     chart2/source/controller/sidebar/ChartSidebarSelectionListener.hxx:
     # base class has to be a complete type
-    - com/sun/star/view/XSelectionChangeListener.hpp
+    - cpo/view/XSelectionChangeListener.hpp
     chart2/source/controller/chartapiwrapper/ChartDataWrapper.hxx:
     # base class has to be a complete type
     - com/sun/star/chart2/XAnyDescriptionAccess.hpp

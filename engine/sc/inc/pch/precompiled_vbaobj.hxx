@@ -204,8 +204,8 @@
 #include <com/sun/star/util/XProtectable.hpp>
 #include <com/sun/star/util/XReplaceable.hpp>
 #include <com/sun/star/util/XSortable.hpp>
-#include <com/sun/star/view/DocumentZoomType.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/DocumentZoomType.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <cpo/xml/AttributeData.hpp>
 #include <comphelper/diagnose_ex.hxx>
 #include <comphelper/documentinfo.hxx>

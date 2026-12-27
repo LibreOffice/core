@@ -21,7 +21,7 @@
 #include <config_fuzzers.h>
 
 #include <com/sun/star/frame/XFrame.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <sfx2/viewfrm.hxx>
 #include <sfx2/dispatch.hxx>

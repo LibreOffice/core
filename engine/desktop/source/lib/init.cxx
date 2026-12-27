@@ -224,7 +224,7 @@
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/util/XModifiable.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <editeng/acorrcfg.hxx>
 #include <editeng/flstitem.hxx>
@@ -5862,7 +5862,7 @@ void COKitDocumentImpl::selectObjects(const char* pObjectIds)
         if (SdrObject* pPart = svx::vector::chartPartById(aId.toUInt64()))
         {
             KitChartHelper aChart(pViewShell);
-            cpo::uno::Reference<css::view::XSelectionSupplier> xSelection(
+            cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelection(
                 aChart.GetXController(), cpo::uno::UNO_QUERY);
             // a part the chart names is selected by its name, a shape added to the chart as shape
             const OUString aName(svx::vector::chartPartNameOf(*pPart));

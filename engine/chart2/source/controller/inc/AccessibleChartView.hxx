@@ -23,7 +23,7 @@
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/weakref.hxx>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 
 #include <memory>
 
@@ -39,7 +39,7 @@ namespace chart
 class ChartView;
 
 class AccessibleChartView final
-    : public cppu::ImplInheritanceHelper<chart::AccessibleBase, css::view::XSelectionChangeListener>
+    : public cppu::ImplInheritanceHelper<chart::AccessibleBase, cpo::view::XSelectionChangeListener>
 {
 public:
     AccessibleChartView( SdrView* pView );

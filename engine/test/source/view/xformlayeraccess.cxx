@@ -10,7 +10,7 @@
 #include <test/view/xformlayeraccess.hxx>
 
 #include <com/sun/star/form/runtime/XFormController.hpp>
-#include <com/sun/star/view/XFormLayerAccess.hpp>
+#include <cpo/view/XFormLayerAccess.hpp>
 
 #include <cpo/uno/Reference.hxx>
 

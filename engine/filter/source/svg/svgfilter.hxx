@@ -31,7 +31,7 @@
 #include <cpo/task/XStatusIndicator.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <cpo/xml/sax/XWriter.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 
 #include <editeng/flditem.hxx>
 #include <vcl/gdimtf.hxx>
@@ -223,7 +223,7 @@ private:
     bool                            implExport( const cpo::uno::Sequence< css::beans::PropertyValue >& rDescriptor );
     bool                            implExportImpressOrDraw( const cpo::uno::Reference< css::io::XOutputStream >& rxOStm );
     bool                            implExportWriterOrCalc( const cpo::uno::Reference< css::io::XOutputStream >& rxOStm );
-    bool                            implExportWriterTextGraphic( const cpo::uno::Reference< css::view::XSelectionSupplier >& xSelectionSupplier );
+    bool                            implExportWriterTextGraphic( const cpo::uno::Reference< cpo::view::XSelectionSupplier >& xSelectionSupplier );
 
     static cpo::uno::Reference< cpo::xml::sax::XWriter > implCreateExportDocumentHandler( const cpo::uno::Reference< css::io::XOutputStream >& rxOStm );
 

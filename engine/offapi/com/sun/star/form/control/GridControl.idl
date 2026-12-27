@@ -75,12 +75,12 @@ published service GridControl
 
     /** used to control the selection of rows in the grid control.
 
-        <p>The selection used with the methods com::sun::star::view::XSelectionSupplier::getSelection()
-        and com::sun::star::view::XSelectionSupplier::select() is a sequence of Any's.<br/>
+        <p>The selection used with the methods cpo::view::XSelectionSupplier::getSelection()
+        and cpo::view::XSelectionSupplier::select() is a sequence of Any's.<br/>
         Here the elements of the Sequence are the bookmarks (in the com::sun::star::sdb::RowSet)
         of the (to-be-) selected rows.</p>
     */
-    [optional] interface com::sun::star::view::XSelectionSupplier;
+    [optional] interface cpo::view::XSelectionSupplier;
 
     /** allows external components to register dispatchers for some common form actions.
 

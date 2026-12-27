@@ -39,6 +39,7 @@
 
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::lang;
+using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::drawing::framework;
 
@@ -52,7 +53,7 @@ typedef cppu::ImplInheritanceHelper<
       sd::framework::ConfigurationChangeListener,
       css::beans::XPropertyChangeListener,
       css::frame::XFrameActionListener,
-      css::view::XSelectionChangeListener
+      cpo::view::XSelectionChangeListener
     > EventMultiplexerImplementationInterfaceBase;
 
 class EventMultiplexer::Implementation

@@ -43,7 +43,7 @@ published service DrawingDocumentDrawView
 
     /** let's you access the view part of the form layer contained in the document's view
     */
-    [optional] interface com::sun::star::view::XFormLayerAccess;
+    [optional] interface cpo::view::XFormLayerAccess;
 
 
     /** lets you set/get the current page displayed by this
@@ -62,7 +62,7 @@ published service DrawingDocumentDrawView
     /** gives you access to the selected entities of this
                 view.
      */
-    interface com::sun::star::view::XSelectionSupplier;
+    interface cpo::view::XSelectionSupplier;
 
 
     /** If the view is in master page mode, the view shows the master pages
@@ -89,12 +89,12 @@ published service DrawingDocumentDrawView
 
 
     /** This property defines the zoom type for the document.
-        @see com::sun::star::view::DocumentZoomType
+        @see cpo::view::DocumentZoomType
 
         Note: After setting other types then
-        com::sun::star::view::DocumentZoomType::BY_VALUE,
+        cpo::view::DocumentZoomType::BY_VALUE,
         implementations may calculate the required zoom value and set the type
-        to com::sun::star::view::DocumentZoomType::BY_VALUE
+        to cpo::view::DocumentZoomType::BY_VALUE
         afterwards.
     */
        [optional, property] short ZoomType;
@@ -102,7 +102,7 @@ published service DrawingDocumentDrawView
 
        /** Defines the zoom value to use.
         Valid only if the ZoomType is set to
-        com::sun::star::view::DocumentZoomType::BY_VALUE.
+        cpo::view::DocumentZoomType::BY_VALUE.
     */
        [optional, property] short ZoomValue;
 

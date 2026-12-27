@@ -22,7 +22,7 @@
 #include <view.hxx>
 
 #include <sfx2/objsh.hxx>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/datatransfer/clipboard/XClipboardListener.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/weakref.hxx>
@@ -119,7 +119,7 @@ public:
 
     void                            SetShellMode(ShellMode eSet);
 
-    css::view::XSelectionSupplier* GetUNOObject();
+    cpo::view::XSelectionSupplier* GetUNOObject();
     SwXTextView*                    GetUNOObject_Impl();
     void                            Invalidate();
 

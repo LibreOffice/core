@@ -21,7 +21,7 @@
 
 #include <cpo/uno/Sequence.hxx>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
 #include <memory>
 #include <set>
 #include <vector>
@@ -59,7 +59,7 @@ class SW_DLLPUBLIC SwMailMergeConfigItem
     sal_uInt32 m_nBegin;
     sal_uInt32 m_nEnd;
     std::set<sal_Int32> m_aExcludedRecords;
-    cpo::uno::Reference<css::view::XSelectionChangeListener> m_xDBChangedListener;
+    cpo::uno::Reference<cpo::view::XSelectionChangeListener> m_xDBChangedListener;
 
     OUString m_sSelectedPrinter;
 

@@ -37,8 +37,8 @@
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
 #include <com/sun/star/text/RubyAdjust.hpp>
-#include <com/sun/star/view/XSelectionChangeListener.hpp>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionChangeListener.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/i18n/BreakIterator.hpp>
 #include <com/sun/star/i18n/CharacterIteratorMode.hpp>
 #include <cppuhelper/implbase.hxx>
@@ -55,7 +55,7 @@ using namespace css::frame;
 using namespace css::text;
 using namespace css::beans;
 using namespace css::style;
-using namespace css::view;
+using namespace cpo::view;
 using namespace css::lang;
 using namespace css::container;
 
@@ -83,7 +83,7 @@ SvxRubyChildWindow::SvxRubyChildWindow(vcl::Window* _pParent, sal_uInt16 nId,
 
 SfxChildWinInfo SvxRubyChildWindow::GetInfo() const { return SfxChildWindow::GetInfo(); }
 
-class SvxRubyData_Impl : public cppu::WeakImplHelper<css::view::XSelectionChangeListener>
+class SvxRubyData_Impl : public cppu::WeakImplHelper<cpo::view::XSelectionChangeListener>
 {
     Reference<css::i18n::XBreakIterator> xBreak;
     Reference<XModel> xModel;

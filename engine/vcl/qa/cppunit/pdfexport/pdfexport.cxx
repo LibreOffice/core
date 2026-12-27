@@ -16,7 +16,7 @@
 #include <config_fonts.h>
 #include <config_vclplug.h>
 
-#include <com/sun/star/view/XPrintable.hpp>
+#include <cpo/view/XPrintable.hpp>
 
 #include <comphelper/kit.hxx>
 #include <comphelper/propertysequence.hxx>

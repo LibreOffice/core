@@ -50,7 +50,7 @@
 #include <com/sun/star/util/XReplaceable.hpp>
 #include <com/sun/star/util/XRefreshable.hpp>
 #include <com/sun/star/util/XLinkUpdate.hpp>
-#include <com/sun/star/view/XRenderable.hpp>
+#include <cpo/view/XRenderable.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/beans/XPropertyState.hpp>
@@ -166,7 +166,7 @@ typedef cppu::ImplInheritanceHelper
     css::document::XRedlinesSupplier,
     css::util::XRefreshable,
     css::util::XLinkUpdate,
-    css::view::XRenderable,
+    cpo::view::XRenderable,
     cpo::xforms::XFormsSupplier,
     css::text::XFlatParagraphIteratorProvider,
     css::document::XDocumentLanguages,
@@ -418,7 +418,7 @@ public:
     // css::util::XLinkUpdate,
     virtual void updateLinks(  ) override;
 
-    // css::view::XRenderable
+    // cpo::view::XRenderable
     virtual sal_Int32 getRendererCount( const cpo::uno::Any& aSelection, const cpo::uno::Sequence< css::beans::PropertyValue >& xOptions ) override;
     virtual cpo::uno::Sequence< css::beans::PropertyValue > getRenderer( sal_Int32 nRenderer, const cpo::uno::Any& aSelection, const cpo::uno::Sequence< css::beans::PropertyValue >& xOptions ) override;
     virtual void render( sal_Int32 nRenderer, const cpo::uno::Any& aSelection, const cpo::uno::Sequence< css::beans::PropertyValue >& xOptions ) override;

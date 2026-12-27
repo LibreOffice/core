@@ -19,11 +19,12 @@
 
 #include "StatusBarCommandDispatch.hxx"
 #include <ObjectNameProvider.hxx>
-#include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <cpo/view/XSelectionSupplier.hpp>
 #include <ChartModel.hxx>
 #include <utility>
 
 using namespace ::com::sun::star;
+using namespace ::cpo;
 
 using ::cpo::uno::Reference;
 using ::cpo::uno::Sequence;

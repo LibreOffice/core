@@ -72,7 +72,7 @@ published service OfficeDocument
         print the document on it.
         </p>
      */
-    interface com::sun::star::view::XPrintable;
+    interface cpo::view::XPrintable;
 
     /** is an old and deprecated version of the XDocumentEventBroadcaster interface
         @deprecated
@@ -94,7 +94,7 @@ published service OfficeDocument
 
     /** allows for getting information about a print job
      */
-    [optional] interface com::sun::star::view::XPrintJobBroadcaster;
+    [optional] interface cpo::view::XPrintJobBroadcaster;
 
     /** is supported when the document can contain scripts and dialogs
     */

@@ -27,7 +27,7 @@
 #include <com/sun/star/sheet/XViewSplitable.hpp>
 #include <com/sun/star/sheet/XViewFreezable.hpp>
 #include <com/sun/star/container/XNamed.hpp>
-#include <com/sun/star/view/DocumentZoomType.hpp>
+#include <cpo/view/DocumentZoomType.hpp>
 #include <com/sun/star/table/CellRangeAddress.hpp>
 #include <o3tl/safeint.hxx>
 #include <ooo/vba/excel/XApplication.hpp>

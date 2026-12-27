@@ -36,7 +36,7 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 
 Renderable::Renderable (BaseWindow* pWin)
-: cppu::WeakComponentImplHelper< css::view::XRenderable >( maMutex )
+: cppu::WeakComponentImplHelper< cpo::view::XRenderable >( maMutex )
 , mpWindow( pWin )
 {
     m_aUIProperties.resize( 4 );

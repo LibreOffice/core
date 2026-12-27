@@ -36,7 +36,7 @@
 #include <com/sun/star/frame/XStorable.hpp>
 #include <com/sun/star/sdb/XReportDocumentsSupplier.hpp>
 #include <com/sun/star/sdb/XFormDocumentsSupplier.hpp>
-#include <com/sun/star/view/XPrintable.hpp>
+#include <cpo/view/XPrintable.hpp>
 #include <com/sun/star/frame/XModuleManager2.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -139,7 +139,7 @@ typedef cppu::PartialWeakComponentImplHelper<   css::frame::XModel3
                                                 ,   css::frame::XStorable
                                                 ,   css::document::XEventBroadcaster
                                                 ,   css::document::XDocumentEventBroadcaster
-                                                ,   css::view::XPrintable
+                                                ,   cpo::view::XPrintable
                                                 ,   css::util::XCloseable
                                                 ,   css::lang::XServiceInfo
                                                 ,   css::sdb::XOfficeDatabaseDocument

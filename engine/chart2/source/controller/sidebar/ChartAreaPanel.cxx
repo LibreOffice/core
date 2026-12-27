@@ -47,7 +47,7 @@ SvxColorToolBoxControl* getColorToolBoxControl(const ToolbarUnoDispatcher& rColo
 OUString getCID(const rtl::Reference<::chart::ChartModel>& xModel)
 {
     cpo::uno::Reference<css::frame::XController> xController(xModel->getCurrentController());
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(xController, cpo::uno::UNO_QUERY);
     if (!xSelectionSupplier.is())
         return OUString();
 
@@ -59,7 +59,7 @@ OUString getCID(const rtl::Reference<::chart::ChartModel>& xModel)
         if (pController)
         {
             pController->select( cpo::uno::Any( ObjectIdentifier::createClassifiedIdentifier( OBJECTTYPE_PAGE, u"" ) ) );
-            xSelectionSupplier = cpo::uno::Reference<css::view::XSelectionSupplier>(xController, cpo::uno::UNO_QUERY);
+            xSelectionSupplier = cpo::uno::Reference<cpo::view::XSelectionSupplier>(xController, cpo::uno::UNO_QUERY);
             if (xSelectionSupplier.is())
                 aAny = xSelectionSupplier->getSelection();
         }
@@ -299,7 +299,7 @@ void ChartAreaPanel::Initialize()
 {
     mxModel->addModifyListener(mxListener);
 
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
     if (xSelectionSupplier.is())
         xSelectionSupplier->addSelectionChangeListener(mxSelectionListener);
 
@@ -571,7 +571,7 @@ void ChartAreaPanel::doUpdateModel(const rtl::Reference<::chart::ChartModel>& xM
     {
         mxModel->removeModifyListener(mxListener);
 
-        cpo::uno::Reference<css::view::XSelectionSupplier> oldSelectionSupplier(
+        cpo::uno::Reference<cpo::view::XSelectionSupplier> oldSelectionSupplier(
             mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
         if (oldSelectionSupplier.is()) {
             oldSelectionSupplier->removeSelectionChangeListener(mxSelectionListener);
@@ -586,7 +586,7 @@ void ChartAreaPanel::doUpdateModel(const rtl::Reference<::chart::ChartModel>& xM
 
     mxModel->addModifyListener(mxListener);
 
-    cpo::uno::Reference<css::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
+    cpo::uno::Reference<cpo::view::XSelectionSupplier> xSelectionSupplier(mxModel->getCurrentController(), cpo::uno::UNO_QUERY);
     if (xSelectionSupplier.is())
         xSelectionSupplier->addSelectionChangeListener(mxSelectionListener);
 }
