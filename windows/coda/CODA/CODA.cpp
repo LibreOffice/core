@@ -76,6 +76,7 @@
 #include <common/CODAConfig.hpp>
 #include <common/Common.hpp>
 #include <common/DocumentMessages.hpp>
+#include <common/DraftRecovery.hpp>
 #include <common/DraftStore.hpp>
 #include <common/EditorFrameForm.hpp>
 #include <common/EditorFrameMessages.hpp>
@@ -11588,55 +11589,28 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
         recovered = RecoveredDocuments::takeOver(localAppData + "\\user", std::string(),
                                                  remoteCopyPathPrefix(), localAppData);
 
-    // A document that the user does not pick is discarded, and so is its draft. When the user
-    // closes the dialog, the app does not start, and the next start asks again.
-    const std::optional<std::vector<RecoveredDocuments::Document>> reopened =
-        RecoveredDocuments::documentsToReopen(
-            std::move(recovered), pickRecoveredFilesToReopen,
-            [](const RecoveredDocuments::Document& document)
-            {
-                const std::string path = RecoveredDocuments::loadPath(document);
-                if (drafts::contains(path))
-                    drafts::discard(path);
-            });
+    // When the user closes the dialog, the app does not start, and the next start asks again.
+    // Forced read-only mode could not save the drafts, so they stay for the next normal run.
+    const std::optional<drafts::Reopened> reopened =
+        drafts::reopenAtStart(std::move(recovered), pickRecoveredFilesToReopen,
+                              !CODAConfig::instance().isForcedReadOnly());
     if (!reopened)
         return 0;
 
-    // The drafts that an earlier run left behind have no other file, so they open again, before
-    // the documents of the command line. A recovered draft is among the recovered documents
-    // already. Forced read-only mode could not save the drafts, so they stay for the next normal
-    // run.
-    if (!CODAConfig::instance().isForcedReadOnly())
+    // The recovered documents open first, then the drafts that an earlier run left behind, which
+    // have no other file, and then the documents of the command line.
+    for (auto it = reopened->draftPaths.rbegin(); it != reopened->draftPaths.rend(); ++it)
     {
-        const std::vector<std::string> leftovers = drafts::leftovers();
-        for (auto it = leftovers.rbegin(); it != leftovers.rend(); ++it)
-        {
-            const Poco::Path path(*it);
-            const std::string windowsPath = fileUriToWindowsPath(pathToURI(path));
-            const bool isRecovered =
-                std::any_of(reopened->begin(), reopened->end(),
-                            [&windowsPath](const RecoveredDocuments::Document& document)
-                            {
-                                const Poco::Path loaded(RecoveredDocuments::loadPath(document));
-                                return Util::iequal(fileUriToWindowsPath(pathToURI(loaded)),
-                                                    windowsPath);
-                            });
-            if (!isRecovered)
-                filenamesAndUrisToOpen.push_front({ path.getFileName(), pathToURI(path) });
-        }
-        if (!leftovers.empty() && mode == DocumentMode::STARTER)
-            mode = DocumentMode::EDIT;
+        const Poco::Path path(*it);
+        filenamesAndUrisToOpen.push_front({ path.getFileName(), pathToURI(path) });
     }
-
-    if (!reopened->empty())
-    {
-        for (auto it = reopened->rbegin(); it != reopened->rend(); ++it)
-            filenamesAndUrisToOpen.push_front(
-                { RecoveredDocuments::shownName(*it),
-                  pathToURI(Poco::Path(RecoveredDocuments::loadPath(*it))) });
-        if (mode == DocumentMode::STARTER)
-            mode = DocumentMode::EDIT;
-    }
+    for (auto it = reopened->recovered.rbegin(); it != reopened->recovered.rend(); ++it)
+        filenamesAndUrisToOpen.push_front(
+            { RecoveredDocuments::shownName(*it),
+              pathToURI(Poco::Path(RecoveredDocuments::loadPath(*it))) });
+    if ((!reopened->draftPaths.empty() || !reopened->recovered.empty())
+        && mode == DocumentMode::STARTER)
+        mode = DocumentMode::EDIT;
 
     DocumentBroker::setBrokerFactory(
         [](DocumentBroker::ChildType type, const std::string& uri, const Poco::URI& uriPublic,

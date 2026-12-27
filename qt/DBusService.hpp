@@ -26,7 +26,7 @@ namespace coda
     // does not exist gets a message and no tab. Returns whether a document opened or was shown.
     bool openFiles(const QStringList& files, const QStringList& displayUris = {});
     // Opens the documents of the last crash as tabs, each from its recovered copy if it has one,
-    // otherwise from its own file. A draft gets no tab here. Returns whether a tab opened.
+    // otherwise from its own file. Returns whether a tab opened.
     bool openRecoveredFiles(const std::vector<RecoveredDocuments::Document>& documents);
     // Creates the document file, then opens it as a tab. Returns false (and
     // opens no window) if the file could not be created.
@@ -36,10 +36,9 @@ namespace coda
     // Returns the host filepath for sandboxed filepaths
     std::string hostDisplayUriForPath(const QString& path);
 
-    // Reopen every draft left behind by an unexpected exit as a draft tab.
-    // Call after drafts::deleteMarked(). Returns whether anything was
-    // recovered.
-    bool recoverDrafts();
+    // Opens each of these drafts, which an earlier run left behind, as a draft tab. Returns
+    // whether a tab opened.
+    bool openLeftoverDrafts(const std::vector<std::string>& leftovers);
 
     // Call at startup before any document opens. Retention pruning and
     // the orphan sweep run here because nothing runs after Util::forcedExit.

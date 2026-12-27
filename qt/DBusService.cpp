@@ -136,13 +136,9 @@ namespace coda
         TabbedWindow* tw = nullptr;
         for (const RecoveredDocuments::Document& document : documents)
         {
-            // A draft opens with the other drafts, and loads from its copy there.
-            const std::string path = RecoveredDocuments::loadPath(document);
-            if (drafts::contains(path))
-                continue;
             if (!tw)
                 tw = TabbedWindow::getOrCreate(Application::getProfile());
-            tw->openFile(Poco::URI(Poco::Path(path)));
+            tw->openFile(Poco::URI(Poco::Path(RecoveredDocuments::loadPath(document))));
         }
         if (!tw)
             return false;
@@ -168,9 +164,8 @@ namespace coda
         return true;
     }
 
-    bool recoverDrafts()
+    bool openLeftoverDrafts(const std::vector<std::string>& leftovers)
     {
-        const std::vector<std::string> leftovers = drafts::leftovers();
         if (leftovers.empty())
             return false;
 

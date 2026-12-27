@@ -453,6 +453,7 @@ shared_headers = \
                  common/CoolMount.hpp \
                  common/Crypto.hpp \
                  common/DocumentMessages.hpp \
+                 common/DraftRecovery.hpp \
                  common/DraftStore.hpp \
                  common/EditorFrameForm.hpp \
                  common/EditorFrameMessages.hpp \

@@ -18,6 +18,7 @@
 #include <qt/CursorFix.hpp>
 #include <qt/DBusService.hpp>
 #include <net/FakeSocket.hpp>
+#include <common/DraftRecovery.hpp>
 #include <common/DraftStore.hpp>
 #include <common/FileUtil.hpp>
 #include <common/Log.hpp>
@@ -524,29 +525,19 @@ int main(int argc, char** argv)
                                                  configPath);
     }
 
-    // A document that the user does not pick is discarded, and so is its draft. When the user
-    // closes the dialog, the app does not start, and the next start asks again.
-    const std::optional<std::vector<RecoveredDocuments::Document>> reopened =
-        RecoveredDocuments::documentsToReopen(
-            std::move(recovered), pickRecoveredFilesToReopen,
-            [](const RecoveredDocuments::Document& document)
-            {
-                const std::string path = RecoveredDocuments::loadPath(document);
-                if (drafts::contains(path))
-                    drafts::discard(path);
-            });
+    // When the user closes the dialog, the app does not start, and the next start asks again.
+    // Forced read-only mode could not save the drafts, so the files stay for the next normal run.
+    const std::optional<drafts::Reopened> reopened =
+        drafts::reopenAtStart(std::move(recovered), pickRecoveredFilesToReopen,
+                              !CODAConfig::instance().isForcedReadOnly());
     if (!reopened)
     {
         stopServer();
         return 0;
     }
-    const bool openedRecovered = !reopened->empty() && coda::openRecoveredFiles(*reopened);
-
-    // Forced read-only mode could not save the drafts; the files stay for
-    // the next normal run.
-    bool recoveredDrafts = false;
-    if (!CODAConfig::instance().isForcedReadOnly())
-        recoveredDrafts = coda::recoverDrafts();
+    const bool openedRecovered =
+        !reopened->recovered.empty() && coda::openRecoveredFiles(reopened->recovered);
+    const bool recoveredDrafts = coda::openLeftoverDrafts(reopened->draftPaths);
 
     // When none of the files named exists, the app starts as it does without them.
     const bool openedFiles = !absoluteFiles.isEmpty() && coda::openFiles(absoluteFiles);

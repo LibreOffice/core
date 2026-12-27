@@ -223,6 +223,7 @@ test_base_sources = \
 	DeckSpecTests.cpp \
 	DeltaTests.cpp \
 	DocumentMessagesTests.cpp \
+	DraftRecoveryTests.cpp \
 	DraftStoreTests.cpp \
 	EditorFrameMessagesTests.cpp \
 	ExtensionsTests.cpp \
@@ -294,6 +295,7 @@ unittest_CPPFLAGS = -I$(top_srcdir) -DBUILDING_TESTS -DSTANDALONE_CPPUNIT -g
 unittest_SOURCES = \
 	$(test_base_sources) \
 	../common/AccountPresets.cpp \
+	../common/RecoveredDocuments.cpp \
 	../common/UserTemplates.cpp \
 	TestStubs.cpp \
 	test.cpp
