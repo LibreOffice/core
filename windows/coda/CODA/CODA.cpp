@@ -75,6 +75,7 @@
 #include <common/Clipboard.hpp>
 #include <common/CODAConfig.hpp>
 #include <common/Common.hpp>
+#include <common/DocumentMessages.hpp>
 #include <common/DraftStore.hpp>
 #include <common/EditorFrameForm.hpp>
 #include <common/EditorFrameMessages.hpp>
@@ -1057,25 +1058,6 @@ static void stopServer()
     coolwsdThread.join();
 }
 
-// Each engine command whose answer is remembered, with the name of the query item for its values.
-constexpr std::pair<std::string_view, const char*> ENGINE_SETTINGS_COMMANDS[] = {
-    { ".uno:SentenceCheckingPackages", "sentence_checking" },
-    { ".uno:RemoteGrammarCheckers", "remote_checkers" },
-    { ".uno:TranslationProviders", "translation_providers" },
-    { ".uno:BuiltInDictionaries", "builtin_dictionaries" },
-};
-
-static bool isEngineSettingsAnswer(std::string_view message)
-{
-    if (!message.starts_with("commandvalues:"))
-        return false;
-
-    for (const auto& [command, queryItem] : ENGINE_SETTINGS_COMMANDS)
-        if (message.find(command) != std::string_view::npos)
-            return true;
-    return false;
-}
-
 static void rememberEngineSettings(DocumentTab& account, const std::string& message)
 {
     Poco::JSON::Object::Ptr answer;
@@ -1084,9 +1066,10 @@ static void rememberEngineSettings(DocumentTab& account, const std::string& mess
 
     const std::string commandName = answer->optValue<std::string>("commandName", std::string());
     const auto command
-        = std::find_if(std::begin(ENGINE_SETTINGS_COMMANDS), std::end(ENGINE_SETTINGS_COMMANDS),
+        = std::find_if(std::begin(DocumentMessages::ENGINE_SETTINGS_COMMANDS),
+                       std::end(DocumentMessages::ENGINE_SETTINGS_COMMANDS),
                        [&commandName](const auto& entry) { return entry.first == commandName; });
-    if (command == std::end(ENGINE_SETTINGS_COMMANDS))
+    if (command == std::end(DocumentMessages::ENGINE_SETTINGS_COMMANDS))
         return;
 
     std::ostringstream values;
@@ -1146,8 +1129,8 @@ static void createAndStartMessagePumpThread(DocumentTab& data)
 
                         // The file is still unloading and the server drops the connection, so
                         // the page is reloaded to ask again, as in the Qt app.
-                        if (std::string_view(buf.data(), n)
-                                .starts_with("error: cmd=load kind=docunloading"))
+                        const std::string_view message(buf.data(), n);
+                        if (DocumentMessages::isLoadRefusedWhileUnloading(message))
                         {
                             PostMessageW(hiddenOwnerWindow, CODA_WM_RETRYAFTERUNLOADING,
                                          (WPARAM)data.tabId, 0);
@@ -1156,13 +1139,13 @@ static void createAndStartMessagePumpThread(DocumentTab& data)
 
                         // The page loads no new file after a Save As that the engine could not
                         // write, so a close that waits for the Save As hears of it from here.
-                        if (std::string_view(buf.data(), n).starts_with("error: cmd=saveas "))
+                        if (DocumentMessages::isSaveAsFailure(message))
                             PostMessageW(hiddenOwnerWindow, CODA_WM_SAVEASFAILED,
                                          (WPARAM)data.tabId, 0);
 
                         // The answer is kept on the thread of the windows.
                         if (data.mode == DocumentMode::CLOUD_ACCOUNT
-                            && isEngineSettingsAnswer(std::string_view(buf.data(), n)))
+                            && DocumentMessages::isEngineSettingsAnswer(message))
                         {
                             auto answer = std::make_unique<EngineSettingsAnswer>();
                             answer->accountTabId = data.tabId;

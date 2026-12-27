@@ -452,6 +452,7 @@ shared_headers = \
                  common/ContainerUtil.hpp \
                  common/CoolMount.hpp \
                  common/Crypto.hpp \
+                 common/DocumentMessages.hpp \
                  common/DraftStore.hpp \
                  common/EditorFrameForm.hpp \
                  common/EditorFrameMessages.hpp \

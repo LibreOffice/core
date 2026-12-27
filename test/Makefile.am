@@ -222,6 +222,7 @@ test_base_sources = \
 	ConfigUtilTests.cpp \
 	DeckSpecTests.cpp \
 	DeltaTests.cpp \
+	DocumentMessagesTests.cpp \
 	DraftStoreTests.cpp \
 	EditorFrameMessagesTests.cpp \
 	ExtensionsTests.cpp \

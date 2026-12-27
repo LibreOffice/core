@@ -17,6 +17,7 @@
 
 #include <qt/DBusService.hpp>
 #include <common/Common.hpp>
+#include <common/DocumentMessages.hpp>
 #include <common/DraftStore.hpp>
 #include <qt/RemoteOpen.hpp>
 #include <qt/DocumentOperations.hpp>
@@ -225,28 +226,6 @@ namespace
                 break;
         }
     }
-
-    // Each engine command whose answer is remembered, with the name of the query item for its
-    // values.
-    constexpr std::pair<std::string_view, const char*> EngineSettingsCommands[] = {
-        { ".uno:SentenceCheckingPackages", "sentence_checking" },
-        { ".uno:RemoteGrammarCheckers", "remote_checkers" },
-        { ".uno:TranslationProviders", "translation_providers" },
-        { ".uno:BuiltInDictionaries", "builtin_dictionaries" },
-    };
-
-    bool isEngineSettingsAnswer(std::string_view message)
-    {
-        if (!message.starts_with("commandvalues:"))
-            return false;
-
-        // The command name is near the start of the answer.
-        const std::string_view start = message.substr(0, 100);
-        for (const auto& [command, queryItem] : EngineSettingsCommands)
-            if (start.find(command) != std::string_view::npos)
-                return true;
-        return false;
-    }
 } // namespace
 
 void coda::registerBridge(unsigned appDocId, Bridge* bridge)
@@ -384,8 +363,7 @@ void Bridge::createAndStartMessagePumpThread()
                         // drops the connection. Reload and try again rather than
                         // forwarding the error and letting the window close.
                         const std::string_view message(buf.data(), buf.size());
-                        if (message.find("error: cmd=load kind=docunloading") !=
-                            std::string_view::npos)
+                        if (DocumentMessages::isLoadRefusedWhileUnloading(message))
                         {
                             LOG_TRC("Load rejected while the document is still "
                                     "unloading; will reconnect and retry");
@@ -393,7 +371,7 @@ void Bridge::createAndStartMessagePumpThread()
                             break;
                         }
 
-                        if (message.starts_with("error: cmd=saveas "))
+                        if (DocumentMessages::isSaveAsFailure(message))
                             QMetaObject::invokeMethod(
                                 this, [this] { finishSaveAs(false); }, Qt::QueuedConnection);
 
@@ -403,7 +381,8 @@ void Bridge::createAndStartMessagePumpThread()
                             QMetaObject::invokeMethod(
                                 this, [this] { finishSaveAs(false); }, Qt::QueuedConnection);
 
-                        if (_document._remoteInfo && isEngineSettingsAnswer(message))
+                        if (_document._remoteInfo
+                            && DocumentMessages::isEngineSettingsAnswer(message))
                             QMetaObject::invokeMethod(
                                 this, [this, answer = QByteArray(buf.data(), buf.size())]
                                 { rememberEngineSettings(answer); },
@@ -449,7 +428,7 @@ void Bridge::rememberEngineSettings(const QByteArray& message)
     const QJsonObject answer = QJsonDocument::fromJson(message.mid(message.indexOf('{'))).object();
     const std::string commandName = answer.value("commandName").toString().toStdString();
     const QJsonValue values = answer.value("commandValues");
-    for (const auto& [command, queryItem] : EngineSettingsCommands)
+    for (const auto& [command, queryItem] : DocumentMessages::ENGINE_SETTINGS_COMMANDS)
     {
         if (commandName != command)
             continue;
