@@ -264,12 +264,15 @@ export class CodaWindowsServiceLauncher {
 
 		const nativeDriver = driverExe || buildDriver(driverProject);
 
-		// The fixtures are opened from the documents folder, and new documents are made there.
+		// The fixtures are opened from the documents folder, and the specs save documents there.
 		this.#testDir = mkdtempSync(join(tmpdir(), 'coda-w-test-'));
 		const documentsDir = join(this.#testDir, 'Documents');
 		mkdirSync(documentsDir);
 		cpSync(fixturesDir, documentsDir, { recursive: true });
 		process.env.CODA_TEST_DOCUMENTS_DIR = documentsDir;
+		// New documents are drafts, which CODA-W keeps in its data folder.
+		const dataDir = join(this.#testDir, 'data');
+		process.env.CODA_TEST_DRAFTS_DIR = join(dataDir, 'drafts');
 		process.env.CODA_PLATFORM = 'windows';
 
 		console.log('Starting CODA-W...');
@@ -277,8 +280,7 @@ export class CodaWindowsServiceLauncher {
 			env: {
 				...process.env,
 				CODA_TEST_REMOTE_DEBUGGING_PORT: remoteDebuggingPort.toString(),
-				CODA_TEST_DATA_DIR: join(this.#testDir, 'data'),
-				CODA_TEST_DOCUMENTS_DIR: documentsDir,
+				CODA_TEST_DATA_DIR: dataDir,
 			},
 			stdio: ['ignore', 'pipe', 'pipe'],
 		});

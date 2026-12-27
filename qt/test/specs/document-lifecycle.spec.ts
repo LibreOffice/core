@@ -23,9 +23,12 @@ describe('Document lifecycle', () => {
 		// reads. A document that is not a draft opens first: the later specs
 		// post .uno:Open to the current page of the session, and with the
 		// draft closed and no other document that page is gone, so no file
-		// dialog opens. CODA-M and CODA-W run this spec too, and have no
-		// drafts.
-		if (process.env.CODA_PLATFORM !== 'qt' || !blankHandle) return;
+		// dialog opens. CODA-M runs this spec too, and has no drafts.
+		if (
+			!['qt', 'windows'].includes(process.env.CODA_PLATFORM ?? '') ||
+			!blankHandle
+		)
+			return;
 
 		const keptHandle = await openFixture(
 			browser.webEngine,

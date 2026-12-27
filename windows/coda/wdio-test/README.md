@@ -14,10 +14,10 @@ The specs use two drivers:
 
 A service in `lib/coda-windows.service.ts` starts both drivers and
 CODA-W before the specs run. CODA-W gets a temporary folder for its
-data and its documents, through the environment variables
-CODA_TEST_DATA_DIR and CODA_TEST_DOCUMENTS_DIR, so a run leaves the
-settings and documents of the user alone. The fixtures from
-`qt/test/fixtures` are copied into the documents folder.
+data, through the environment variable CODA_TEST_DATA_DIR, so a run
+leaves the settings and the drafts of the user alone. The fixtures
+from `qt/test/fixtures` are copied into a temporary documents folder,
+which the specs know as CODA_TEST_DOCUMENTS_DIR.
 
 ## What a run needs
 

@@ -1162,8 +1162,8 @@ window.L.Map.include({
 	// A draft has no file the user chose yet, so its save picks a name first
 	// and nothing is saved before. The Save dialog offers the format of the
 	// document, for a template the format that the template is for. The Save
-	// As view is the fallback while that format is unknown or has no card.
-	// Answers whether the Save dialog opens.
+	// As view is the fallback while that format is unknown or has no card, in
+	// an app that has that view. Answers whether the Save dialog opens.
 	_saveDraft: function () {
 		return this.backstageView.saveAs(
 			app.getDocumentFormatOfTemplate(this.documentFormat));
@@ -1174,7 +1174,7 @@ window.L.Map.include({
 	// SAVEAS_AND_CLOSE (close once the open Save dialog saved the document),
 	// DISCARD_DRAFT then CLOSE_WINDOW, or CLOSE_CANCELLED. BRING_TO_FRONT
 	// comes before a prompt, because a page at the back does not draw one.
-	// Only CODA-Q handles it.
+	// CODA-Q and CODA-W handle it.
 	_closeDraft: function () {
 		const that = this;
 		var discard = function () {
@@ -1191,7 +1191,7 @@ window.L.Map.include({
 			return;
 		}
 
-		if (window.ThisIsTheQtApp)
+		if (window.ThisIsTheQtApp || window.ThisIsTheWindowsApp)
 			window.postMobileMessage('BRING_TO_FRONT');
 		var promptId = 'draft-close-prompt';
 		// A second close while the prompt is up waits for its answer.

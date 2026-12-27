@@ -1935,12 +1935,17 @@ class BackstageView extends window.L.Class {
 	}
 
 	// A format with a card opens its Save dialog; anything else shows the
-	// Save As view. Answers whether the Save dialog opens.
+	// Save As view. An app without that view has the formats in its Save
+	// dialog. Answers whether the Save dialog opens.
 	public saveAs(format?: string): boolean {
 		const formats = this.getSaveAsFormats();
 		const card = formats.find((item) => item.action === 'saveas-' + format);
 		if (card) this.saveAsFormat(card);
-		else this.show('saveas');
+		else if (!window.detect(window.features.saveAsFormatChooser)) {
+			window.postMobileMessage('uno .uno:SaveAs');
+			this.hide();
+			return true;
+		} else this.show('saveas');
 		return !!card;
 	}
 

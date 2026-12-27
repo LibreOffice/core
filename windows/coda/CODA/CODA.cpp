@@ -75,6 +75,7 @@
 #include <common/Clipboard.hpp>
 #include <common/CODAConfig.hpp>
 #include <common/Common.hpp>
+#include <common/DraftStore.hpp>
 #include <common/EditorFrameForm.hpp>
 #include <common/EditorFrameMessages.hpp>
 #include <common/EditorFrameScripts.hpp>
@@ -123,6 +124,8 @@ enum class DocumentType
     DRAWING,
 };
 
+// NEW is a draft: a document that the app made, which has no file that the user chose yet. Its file
+// is in the drafts folder until the first Save As, see common/DraftStore.hpp.
 enum class DocumentMode { EDIT, NEW, STARTER, CLOUD_ACCOUNT };
 
 struct FilenameAndUri
@@ -199,6 +202,14 @@ struct DocumentTab
     bool closeWaitsForSave = false;
     // The session ends, and the page was asked to save the document. Its answer has not come yet.
     bool sessionEndWaitsForSave = false;
+    // The draft is from an earlier run, or a page of the tab has had it before. The next page of
+    // the tab cannot see whether the draft holds work, so it asks before the draft closes.
+    bool draftMayHoldWork = false;
+    // The Save As of the draft has started and has not ended: its dialog is open, or the engine
+    // writes the file.
+    bool draftSaveAsInFlight = false;
+    // The close of the draft goes once that Save As has saved it.
+    bool closeWaitsForSaveAs = false;
     // The user dismissed the notice that the file cannot be written, on a page of this tab.
     bool readOnlyNoticeDismissed = false;
     // The page of this tab is in edit mode.
@@ -333,10 +344,6 @@ static DocumentTab* activeTabOf(const WindowState& window)
 // connections, for all web views of all windows. Decimal digits only.
 static std::wstring testRemoteDebuggingPort;
 
-// CODA_TEST_DOCUMENTS_DIR: the folder for new documents, in place of the Documents folder of the
-// user.
-static std::wstring testDocumentsDir;
-
 static HINSTANCE appInstance;
 static int appShowMode;
 
@@ -437,6 +444,9 @@ static const int CODA_WM_ASKSAVELOCALLY = WM_APP + 16;
 // Remembers an engine answer about sentence checking or translation. Posted to the hidden owner
 // window. The wParam owns the EngineSettingsAnswer.
 static const int CODA_WM_ENGINESETTINGS = WM_APP + 17;
+// The engine could not write the file of a Save As. Posted to the hidden owner window, with the id
+// of the tab in the wParam.
+static const int CODA_WM_SAVEASFAILED = WM_APP + 18;
 
 // The title and text of a box over an account window.
 struct ReasonBox
@@ -656,6 +666,8 @@ static void saveAllForSessionEnd();
 
 static void updateRestartRegistration();
 
+static void draftSaveAsEnded(DocumentTab& tab, bool saved);
+
 static void sessionEndCancelled();
 
 static void closeSettingsWindow(const DocumentTab& account);
@@ -700,75 +712,41 @@ static std::string pathToURI(const Poco::Path& path);
     std::abort();
 }
 
-static FilenameAndUri generate_new_copy(const std::wstring& templateSourcePath,
-                                        const std::wstring& templateBasename,
-                                        const std::wstring& templateExtension)
+// Make a new document as a draft: a copy of a template in the drafts folder. The page gives the
+// name, and a number in parentheses is added when that name is taken. Returns the path of the
+// draft, or an empty string when the copy could not be made.
+static std::string new_document(DocumentType type, const std::string& templateRelativePath,
+                                const std::string& basename)
 {
-    std::wstring documents = testDocumentsDir;
-    if (documents.empty())
-    {
-        PWSTR documentsFolder;
-        SHGetKnownFolderPath(FOLDERID_Documents, 0, NULL, &documentsFolder);
-        documents = documentsFolder;
-        CoTaskMemFree(documentsFolder);
-    }
-
-    int counter = 0;
-    std::wstring templateCopyPath;
-
-    do
-    {
-        std::wstring number = L"";
-        if (counter > 0)
-            number = L" (" + std::to_wstring(counter) + L")";
-        templateCopyPath = documents + L"\\" + templateBasename + number + L"." + templateExtension;
-        counter++;
-    } while (std::filesystem::exists(std::filesystem::path(templateCopyPath)));
-
-    std::error_code ec;
-    std::filesystem::copy_file(templateSourcePath, templateCopyPath, ec);
-
-    if (ec)
-        return {};
-
-    auto path = Poco::Path(Util::wide_string_to_string(templateCopyPath));
-
-    return { Util::wide_string_to_string(templateCopyPath), pathToURI(path) };
-}
-
-static std::wstring new_document(DocumentType type,
-                                 const std::string& templateRelativePath,
-                                 std::string basename)
-{
-    std::wstring templateBasename, templateExtension, templateSourcePath;
+    std::string templateExtension, templateSourcePath;
 
     if (templateRelativePath == "")
     {
         // Old-style simple blank documents
+        std::string templateBasename;
         switch (type)
         {
             case DocumentType::TEXT:
-                templateBasename = L"TextDocument";
-                templateExtension = L"odt";
+                templateBasename = "TextDocument";
+                templateExtension = "odt";
                 break;
             case DocumentType::SPREADSHEET:
-                templateBasename = L"Spreadsheet";
-                templateExtension = L"ods";
+                templateBasename = "Spreadsheet";
+                templateExtension = "ods";
                 break;
             case DocumentType::PRESENTATION:
-                templateBasename = L"Presentation";
-                templateExtension = L"odp";
+                templateBasename = "Presentation";
+                templateExtension = "odp";
                 break;
             case DocumentType::DRAWING:
-                templateBasename = L"Drawing";
-                templateExtension = L"odg";
+                templateBasename = "Drawing";
+                templateExtension = "odg";
                 break;
             default:
                 fatal("Unexpected case in new_document()");
         }
-        basename = Util::wide_string_to_string(templateBasename);
-        templateSourcePath = Util::string_to_wide_string(app_installation_path) +
-            L"..\\templates\\" + templateBasename + L"." + templateExtension;
+        templateSourcePath =
+            app_installation_path + "..\\templates\\" + templateBasename + "." + templateExtension;
     }
     else
     {
@@ -776,28 +754,17 @@ static std::wstring new_document(DocumentType type,
         std::string decodedTemplateRelativePath;
         Poco::URI::decode(templateRelativePath, decodedTemplateRelativePath);
 
-        templateSourcePath =
-            Util::string_to_wide_string(app_installation_path +
-                                        "..\\cool\\" + decodedTemplateRelativePath);
-        auto wrelpath = Util::string_to_wide_string(decodedTemplateRelativePath);
-        auto const lastDot = wrelpath.find_last_of(L'.');
-        if (lastDot == std::wstring::npos)
-            return L"";
-        templateExtension = wrelpath.substr(lastDot + 1);
+        templateSourcePath = app_installation_path + "..\\cool\\" + decodedTemplateRelativePath;
+        auto const lastDot = decodedTemplateRelativePath.find_last_of('.');
+        if (lastDot == std::string::npos)
+            return {};
+        templateExtension = decodedTemplateRelativePath.substr(lastDot + 1);
     }
 
     // The basename is URI-encoded because in some localisation it might contain spaces.
     std::string decodedBasename;
     Poco::URI::decode(basename, decodedBasename);
-    auto filenameAndUri = generate_new_copy(templateSourcePath,
-                                            Util::string_to_wide_string(decodedBasename),
-                                            templateExtension);
-
-    // If creating a new copy of the template failed, return an empty string
-    if (filenameAndUri.uri == "")
-        return L"";
-
-    return Util::string_to_wide_string(fileUriToWindowsPath(filenameAndUri.uri));
+    return drafts::createFromTemplate(templateSourcePath, decodedBasename, templateExtension);
 }
 
 static int generate_new_app_doc_id()
@@ -1186,6 +1153,12 @@ static void createAndStartMessagePumpThread(DocumentTab& data)
                                          (WPARAM)data.tabId, 0);
                             return;
                         }
+
+                        // The page loads no new file after a Save As that the engine could not
+                        // write, so a close that waits for the Save As hears of it from here.
+                        if (std::string_view(buf.data(), n).starts_with("error: cmd=saveas "))
+                            PostMessageW(hiddenOwnerWindow, CODA_WM_SAVEASFAILED,
+                                         (WPARAM)data.tabId, 0);
 
                         // The answer is kept on the thread of the windows.
                         if (data.mode == DocumentMode::CLOUD_ACCOUNT
@@ -2556,6 +2529,11 @@ static LRESULT CALLBACK HiddenOwnerWndProc(HWND hWnd, UINT message, WPARAM wPara
             retryLoadAfterUnloading((int)wParam);
             return 0;
 
+        case CODA_WM_SAVEASFAILED:
+            if (DocumentTab* tab = findTab((int)wParam))
+                draftSaveAsEnded(*tab, false);
+            return 0;
+
         case CODA_WM_ASKSAVELOCALLY:
             askToSaveLocally((int)wParam, lParam != 0);
             return 0;
@@ -3865,6 +3843,17 @@ static void withWebView2Environment(std::function<void(ICoreWebView2Environment*
             .Get());
 }
 
+// The name of the document of a tab, as the user sees it. The file of a draft is in the format of
+// its template, which the user did not choose, so a draft is shown without the extension.
+static std::string displayName(const DocumentTab& tab)
+{
+    const std::string& name = tab.filenameAndUri.filename;
+    const auto dot = name.find_last_of('.');
+    if (tab.mode != DocumentMode::NEW || dot == std::string::npos || dot == 0)
+        return name;
+    return name.substr(0, dot);
+}
+
 // The window takes its title from the document it shows.
 static std::wstring windowTitleForTab(const DocumentTab& tab)
 {
@@ -3886,6 +3875,10 @@ static std::wstring windowTitleForTab(const DocumentTab& tab)
     if (tab.firstViewTabId)
         return Util::string_to_wide_string(tab.filenameAndUri.filename + " (view " +
                                            std::to_string(tab.viewNumber) + ") - " APP_NAME);
+    if (tab.mode == DocumentMode::NEW)
+        return fillPlaceholders(translate("QObject", "%1 (Draft)"),
+                                { Util::string_to_wide_string(displayName(tab)) }) +
+               Util::string_to_wide_string(" - " APP_NAME);
     return Util::string_to_wide_string(tab.filenameAndUri.filename + " - " APP_NAME);
 }
 
@@ -4269,12 +4262,14 @@ static std::string currentTabsJson(const WindowState& window)
         entry->set("id", tab->tabId);
         entry->set("title", tab->mode == DocumentMode::STARTER
                                 ? Util::wide_string_to_string(translate("WebView", "Start"))
-                                : tab->filenameAndUri.filename);
-        // The full path of the document file. The starter backstage has none.
-        if (tab->mode != DocumentMode::STARTER)
+                                : displayName(*tab));
+        // The full path of the document file. The starter backstage has none, and the file of a
+        // draft is in a folder of the app, which is nothing to show the user.
+        if (tab->mode != DocumentMode::STARTER && tab->mode != DocumentMode::NEW)
             entry->set("path", fileUriToWindowsPath(tab->filenameAndUri.uri));
         entry->set("docType", tab->docType);
         entry->set("modified", tab->isModified);
+        entry->set("draft", tab->mode == DocumentMode::NEW);
         entry->set("active", tab->tabId == window.activeTabId);
         entry->set("hasThumbnail", !tab->thumbnailPng.empty());
         tabs.add(entry);
@@ -4553,10 +4548,12 @@ static void showHoverCard()
     const int imageLeft = border + padding;
     const int imageTop = border + padding + titleHeight + padding;
 
-    // The tooltip of a tab shows the full path of its document, so the card does too.
-    const std::string path = fileUriToWindowsPath(tab->filenameAndUri.uri);
-    const std::wstring title =
-        Util::string_to_wide_string(path.empty() ? tab->filenameAndUri.filename : path);
+    // The tooltip of a tab shows the full path of its document, so the card does too. A draft
+    // has only its name there.
+    const std::string path = tab->mode == DocumentMode::NEW
+                                 ? std::string()
+                                 : fileUriToWindowsPath(tab->filenameAndUri.uri);
+    const std::wstring title = Util::string_to_wide_string(path.empty() ? displayName(*tab) : path);
     std::wstring accessibleName = translate("TabManager", "Preview of %1");
     const std::size_t placeholder = accessibleName.find(L"%1");
     if (placeholder != std::wstring::npos)
@@ -4793,7 +4790,8 @@ static bool mayDiscardView(const DocumentTab& tab)
     // Two views of one document keep their sessions while both are open.
     if (tab.firstViewTabId || !tab.secondaryViewTabIds.empty())
         return false;
-    if (tab.mode != DocumentMode::EDIT && tab.mode != DocumentMode::NEW)
+    // A draft has no file of the user that its page could save it to before the WebView2 goes.
+    if (tab.mode != DocumentMode::EDIT)
         return false;
     if (!tab.filenameAndUri.uri.starts_with("file:"))
         return false;
@@ -5273,6 +5271,46 @@ static void saveEnded(DocumentTab& tab, bool saved)
     PostMessageW(tab.hWnd, CODA_WM_CLOSETAB, (WPARAM)tab.tabId, 0);
 }
 
+// The Save As of a draft ended: the user left its dialog, the engine could not write the file, or
+// the tab has the saved file now. A close that waited for it goes on only when the draft is saved.
+static void draftSaveAsEnded(DocumentTab& tab, bool saved)
+{
+    tab.draftSaveAsInFlight = false;
+    if (!tab.closeWaitsForSaveAs)
+        return;
+
+    tab.closeWaitsForSaveAs = false;
+    if (!saved)
+    {
+        LOG_INF("Tab " << tab.tabId << " stays open: its draft was not saved");
+        if (WindowState* window = findWindow(tab.hWnd))
+            window->closingAll = false;
+        return;
+    }
+
+    // The Save As has just written the document, so its page is not asked again.
+    tab.readyToClose = true;
+    PostMessageW(tab.hWnd, CODA_WM_CLOSETAB, (WPARAM)tab.tabId, 0);
+}
+
+// Give up the file of a draft, when its document is in a file of the user or the user does not
+// want it. Windows does not delete a file that the engine still has open, and the engine can
+// write the file once more, so the file is also marked, and the next start of the app deletes it.
+static void discardDraft(DocumentTab& tab)
+{
+    if (tab.mode != DocumentMode::NEW)
+        return;
+
+    // The end of the last session of a modified document saves it, here to the draft.
+    if (tab.fakeClientFd != -1 && tab.app2js.joinable())
+    {
+        const std::string unmodified =
+            "uno .uno:Modified {\"Modified\":{\"type\":\"boolean\",\"value\":\"false\"}}";
+        fakeSocketWriteQueue(tab.fakeClientFd, unmodified.c_str(), unmodified.size());
+    }
+    drafts::discard(fileUriToWindowsPath(tab.filenameAndUri.uri));
+}
+
 // The session that the save ran in has ended, so no SAVECOMPLETED or SAVEFAILED follows.
 static void forgetPageSave(DocumentTab& tab)
 {
@@ -5318,9 +5356,9 @@ static bool savedForSessionEnd = false;
 // The registration is the one in place when the session ends, so it follows each change to the
 // open documents. The documents go window by window, in the order of their tabs, as long as the
 // command line has room for them. A document whose page is in edit mode opens in edit mode again. A
-// document of an account window has no file of its own, and a recovered document that the user has
-// not decided on opens at the next start anyway. With no document to open, the app does not ask
-// for a restart.
+// document of an account window has no file of its own. A draft, and a recovered document that the
+// user has not decided on, open at the next start anyway. With no document to open, the app does
+// not ask for a restart.
 static void updateRestartRegistration()
 {
     std::wstring commandLine;
@@ -5331,8 +5369,7 @@ static void updateRestartRegistration()
         for (int tabId : window.tabIds)
         {
             const DocumentTab* tab = findTab(tabId);
-            if (!tab || tab->isConsole || tab->firstViewTabId ||
-                (tab->mode != DocumentMode::EDIT && tab->mode != DocumentMode::NEW))
+            if (!tab || tab->isConsole || tab->firstViewTabId || tab->mode != DocumentMode::EDIT)
                 continue;
             const std::string& uri = tab->filenameAndUri.uri;
             if (!uri.starts_with("file:") || recoveredDocument(uri) || !listed.insert(uri).second)
@@ -5864,6 +5901,9 @@ static void createTabStrip(WindowState& window)
                             textParameter("startOpenText",
                                           translate("TabManager",
                                                     "The Start page is already open")) +
+                            //: Badge in a tab whose document is a draft, not yet saved to a
+                            //: file of its own
+                            textParameter("draftText", translate("TabManager", "Draft")) +
                             //: The name in a tab whose document has no name
                             textParameter("untitledText", translate("TabManager", "(untitled)"));
                         webView->Navigate(Util::string_to_wide_string(stripURL).c_str());
@@ -5872,6 +5912,53 @@ static void createTabStrip(WindowState& window)
                     })
                     .Get());
         });
+}
+
+// The address of the next page of a document tab, or of the starter backstage.
+static std::string documentPageUrl(DocumentTab& data)
+{
+    std::string coolURL = app_installation_uri + "../cool/cool.html?";
+    if (data.mode == DocumentMode::STARTER)
+        coolURL += "starterMode=true";
+    else
+    {
+        coolURL += "file_path=" + data.filenameAndUri.uri + std::string("&permission=edit") +
+                   std::string("&appdocid=") + std::to_string(data.appDocId) +
+                   std::string("&userinterfacemode=notebookbar");
+    }
+
+    coolURL += "&lang=" + uiLanguage;
+    coolURL += "&dir=" + std::string(LangUtil::isRtlLanguage(uiLanguage) ? "rtl" : "");
+
+    // Saved choice wins, otherwise follow the system theme.
+    coolURL += darkModeEnabled() ? "&darkTheme=true" : "&darkTheme=false";
+
+    // A document from an edit mode argument opens in edit mode the first time, and a later load
+    // of its page starts read-only.
+    const bool startsReadOnly =
+        data.mode != DocumentMode::NEW && !data.filenameAndUri.startsInEditMode;
+    data.filenameAndUri.startsInEditMode = false;
+    if (data.mode != DocumentMode::STARTER && startsReadOnly)
+        coolURL += "&startreadonly=true";
+
+    // The page of a draft asks for a file name at each Save, and settles the draft when it
+    // closes. It closes a draft that it has not seen change without asking, unless the draft can
+    // hold work from before the page.
+    if (data.mode == DocumentMode::NEW)
+    {
+        coolURL += "&draft=1";
+        if (data.draftMayHoldWork)
+            coolURL += "&recovered=1";
+        data.draftMayHoldWork = true;
+    }
+
+    if (data.firstViewTabId)
+        coolURL += "&secondaryview=true";
+
+    if (data.readOnlyNoticeDismissed)
+        coolURL += "&readonlynoticedismissed=true";
+
+    return coolURL;
 }
 
 // The web view of one document, in the window its tab belongs to. The document
@@ -5995,8 +6082,8 @@ static void createDocumentView(int tabId)
                         EventRegistrationToken processFailedToken;
                         webView->add_ProcessFailed(
                             Microsoft::WRL::Callback<ICoreWebView2ProcessFailedEventHandler>(
-                                [](ICoreWebView2* sender, ICoreWebView2ProcessFailedEventArgs* args)
-                                    -> HRESULT
+                                [tabId](ICoreWebView2* sender,
+                                        ICoreWebView2ProcessFailedEventArgs* args) -> HRESULT
                                 {
                                     COREWEBVIEW2_PROCESS_FAILED_KIND kind;
                                     if (FAILED(args->get_ProcessFailedKind(&kind)))
@@ -6005,7 +6092,18 @@ static void createDocumentView(int tabId)
                                     if (kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED
                                         || kind
                                                == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE)
-                                        sender->Reload();
+                                    {
+                                        // The new page of a draft cannot see whether the draft
+                                        // was changed before, so its address says that it may
+                                        // hold work.
+                                        DocumentTab* failed = findTab(tabId);
+                                        if (failed && failed->mode == DocumentMode::NEW)
+                                            sender->Navigate(Util::string_to_wide_string(
+                                                                 documentPageUrl(*failed))
+                                                                 .c_str());
+                                        else
+                                            sender->Reload();
+                                    }
                                     return S_OK;
                                 })
                                 .Get(),
@@ -6193,40 +6291,8 @@ static void createDocumentView(int tabId)
                                 .Get(),
                             nullptr);
 
-                        std::string coolURL =
-                            app_installation_uri + "../cool/cool.html?";
-                        if (data->mode == DocumentMode::STARTER)
-                            coolURL += "starterMode=true";
-                        else
-                        {
-                            coolURL +=
-                                "file_path=" + data->filenameAndUri.uri +
-                                std::string("&permission=edit") +
-                                std::string("&appdocid=") + std::to_string(data->appDocId) +
-                                std::string("&userinterfacemode=notebookbar");
-                        }
-
-                        coolURL += "&lang=" + uiLanguage;
-                        coolURL += "&dir=" + std::string(LangUtil::isRtlLanguage(uiLanguage) ? "rtl" : "");
-
-                        // Saved choice wins, otherwise follow the system theme.
-                        coolURL += darkModeEnabled() ? "&darkTheme=true" : "&darkTheme=false";
-
-                        // A document from an edit mode argument opens in edit mode the first
-                        // time, and a later load of its page starts read-only.
-                        const bool startsReadOnly = data->mode != DocumentMode::NEW &&
-                                                    !data->filenameAndUri.startsInEditMode;
-                        data->filenameAndUri.startsInEditMode = false;
-                        if (data->mode != DocumentMode::STARTER && startsReadOnly)
-                            coolURL += "&startreadonly=true";
-
-                        if (data->firstViewTabId)
-                            coolURL += "&secondaryview=true";
-
-                        if (data->readOnlyNoticeDismissed)
-                            coolURL += "&readonlynoticedismissed=true";
-
-                        webView->Navigate(Util::string_to_wide_string(coolURL).c_str());
+                        webView->Navigate(
+                            Util::string_to_wide_string(documentPageUrl(*data)).c_str());
 
                         return S_OK;
                     })
@@ -6429,6 +6495,13 @@ static void openCOOLWindow(const FilenameAndUri& filenameAndUri, DocumentMode mo
         }
     }
 
+    // A file in the drafts folder is a draft, whatever asked for it. One that the app did not make
+    // just now is from an earlier run, and can hold work.
+    const bool isNewDraft = mode == DocumentMode::NEW;
+    if (mode == DocumentMode::EDIT && filenameAndUri.uri.starts_with("file:") &&
+        drafts::contains(fileUriToWindowsPath(filenameAndUri.uri)))
+        mode = DocumentMode::NEW;
+
     WindowState* window = tabbedTarget ? tabbedTarget : &getOrCreateTabbedWindow();
     // The document the user just asked for comes to the front.
     bringToFront(window->hWnd);
@@ -6439,11 +6512,19 @@ static void openCOOLWindow(const FilenameAndUri& filenameAndUri, DocumentMode mo
         tab.fakeClientFd = fakeSocketSocket();
         tab.appDocId = generate_new_app_doc_id();
     }
+    if (mode == DocumentMode::NEW)
+    {
+        tab.draftMayHoldWork = !isNewDraft;
+        // The name can be that of a draft discarded earlier, and the next start must not delete
+        // this one.
+        drafts::unmarkForDeletion(fileUriToWindowsPath(filenameAndUri.uri));
+    }
     // A recovered document without an original loads from its copy, which is no file of the user.
     const std::optional<RecoveredDocuments::Document> recovered =
         recoveredDocument(filenameAndUri.uri);
     const bool isRecoveredCopy = recovered && recovered->originalUri.empty();
-    if (mode != DocumentMode::STARTER && !isRecoveredCopy)
+    // A draft is in the list of recent files only once it is saved to a file of the user.
+    if (mode != DocumentMode::STARTER && mode != DocumentMode::NEW && !isRecoveredCopy)
         recentFiles.add(filenameAndUri.uri);
 
     activateTab(*window, tab.tabId);
@@ -10257,6 +10338,21 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
             if (WindowState* window = findWindow(data.hWnd))
                 window->closingAll = false;
         }
+        else if (s == L"DISCARD_DRAFT")
+        {
+            // The user does not keep the draft, or it holds nothing. The page asks for the close
+            // of its tab next.
+            discardDraft(data);
+        }
+        else if (s == L"SAVEAS_AND_CLOSE")
+        {
+            // The page asked for the Save As of its draft just before this, and the tab closes
+            // once the draft is saved. When that Save As has ended already, the tab still holds
+            // a draft only if nothing was saved.
+            data.closeWaitsForSaveAs = true;
+            if (!data.draftSaveAsInFlight)
+                draftSaveAsEnded(data, data.mode != DocumentMode::NEW);
+        }
         else if (s == L"switchToServerMode")
         {
             // The page now edits on the COOL server, so the local document is closed.
@@ -10642,6 +10738,9 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
                 LOG_ERR("No url parameter in message '" << ns << "'");
                 return;
             }
+            // The document of a draft is in a file of the user now, so the draft goes.
+            const bool wasDraft = data.mode == DocumentMode::NEW;
+            discardDraft(data);
             endLocalSession(data);
 
             data.fakeClientFd = fakeSocketSocket();
@@ -10649,15 +10748,9 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
             auto path = Poco::URI(url).getPath();
             auto lastSlash = path.find_last_of('/');
             auto filename = path.substr(lastSlash + 1);
-            const std::string previousUri = data.filenameAndUri.uri;
             data.filenameAndUri = { filename, Poco::URI(url).toString() } ;
-            // The app picked the name of a new document, so only the name the user saved it as
-            // belongs in the recent list.
-            if (data.mode == DocumentMode::NEW)
-            {
-                recentFiles.remove(previousUri);
+            if (wasDraft)
                 data.mode = DocumentMode::EDIT;
-            }
             recentFiles.add(data.filenameAndUri.uri);
             updateRestartRegistration();
             data.docType = FileExtensions::docTypeFromFilename(filename);
@@ -10665,6 +10758,9 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
             data.readyToClose = false;
             data.docUnloadingRetries = 0;
             RecoveredDocuments::endReopeningIfDecided();
+            // A close that waited for the Save As of the draft goes on.
+            if (wasDraft)
+                draftSaveAsEnded(data, true);
 
             // Connect to COOLWSD
             int rc = fakeSocketConnect(data.fakeClientFd, coolwsd_server_socket_fd);
@@ -10720,27 +10816,44 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
                 }
             }
         }
-        else if (s == L"uno .uno:SaveAs")
+        else if (s == L"uno .uno:SaveAs" || s.starts_with(L"uno .uno:SaveAs "))
         {
+            // The page can name the format that the dialog starts with, as in
+            // "uno .uno:SaveAs format=docx label=...". It does that for the save of a draft.
+            std::string wantedFormat;
+            COOLProtocol::getTokenString(StringVector::tokenize(Util::wide_string_to_string(s)),
+                                         "format", wantedFormat);
+            wantedFormat = Util::toLower(wantedFormat);
+
             auto loKitDoc = DocumentData::get(data.appDocId).loKitDocument;
             const COKitDocumentType docType = loKitDoc->getDocumentType();
             auto formats = getSaveAsFormats(docType);
+            const auto typeOf = [&formats](const std::string& extension)
+            {
+                const std::wstring pattern = Util::string_to_wide_string("*." + extension);
+                const auto match = std::find_if(formats.begin(), formats.end(),
+                                                [&](const COMDLG_FILTERSPEC& format)
+                                                { return pattern == format.pszSpec; });
+                return static_cast<size_t>(match - formats.begin());
+            };
 
             // The dialog starts with the name and the file type of the document. A type that
             // is not in the list for this kind of document is added to the end of it.
-            const std::string& currentName = data.filenameAndUri.filename;
+            std::string currentName = data.filenameAndUri.filename;
             const auto currentDot = currentName.find_last_of('.');
             std::wstring currentLabel, currentPattern;
             size_t typeIndex = 0;
             if (currentDot != std::string::npos && currentDot < currentName.length() - 1)
             {
-                const std::string extension = Util::toLower(currentName.substr(currentDot + 1));
+                std::string extension = Util::toLower(currentName.substr(currentDot + 1));
+                if (!wantedFormat.empty() && typeOf(wantedFormat) < formats.size())
+                {
+                    extension = wantedFormat;
+                    currentName = currentName.substr(0, currentDot + 1) + extension;
+                }
                 currentPattern = Util::string_to_wide_string("*." + extension);
-                const auto match = std::find_if(formats.begin(), formats.end(),
-                                                [&](const COMDLG_FILTERSPEC& format)
-                                                { return currentPattern == format.pszSpec; });
-                typeIndex = match - formats.begin();
-                if (match == formats.end())
+                typeIndex = typeOf(extension);
+                if (typeIndex == formats.size())
                 {
                     currentLabel = Util::string_to_wide_string(extension);
                     for (wchar_t& c : currentLabel)
@@ -10748,10 +10861,35 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
                     formats.push_back({ currentLabel.c_str(), currentPattern.c_str() });
                 }
             }
-            auto filenameAndUri = fileSaveDialog(data.hWnd, currentName, "", formats, typeIndex);
+
+            const int tabId = data.tabId;
+            if (data.mode == DocumentMode::NEW)
+                data.draftSaveAsInFlight = true;
+
+            // A file in the drafts folder is deleted without asking the user: when its draft is
+            // discarded, or at the next start of the app once it is marked.
+            FilenameAndUri filenameAndUri;
+            for (;;)
+            {
+                filenameAndUri = fileSaveDialog(data.hWnd, currentName, "", formats, typeIndex);
+                if (filenameAndUri.filename == "" ||
+                    !drafts::contains(fileUriToWindowsPath(filenameAndUri.uri)))
+                    break;
+                MessageBoxW(data.hWnd,
+                            translate("QObject", "This folder holds the drafts and is cleaned up "
+                                                 "automatically. Choose another location.")
+                                .c_str(),
+                            translate("QObject", "Save Document").c_str(),
+                            MB_OK | MB_ICONWARNING);
+            }
+
+            // The tab can close while the dialog is open.
+            if (findTab(tabId) != &data)
+                return;
 
             const auto cancelled = [&data]
             {
+                draftSaveAsEnded(data, false);
                 PostMessageW(data.hWnd, CODA_WM_EXECUTESCRIPT,
                              (WPARAM)_strdup("window.app?.map?.fire('saveascancelled')"),
                              (LPARAM)data.tabId);
@@ -10822,14 +10960,14 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
             // This might leave templateToken empty if it is an old-style newdoc message with just
             // the type parameter.
             COOLProtocol::getTokenString(tokens, "template", templateToken);
-            auto newDocument = new_document(type, templateToken, basenameToken);
+            const std::string newDocument = new_document(type, templateToken, basenameToken);
             // The document opens before the starter closes, and the strip shows the document in
             // place of the starter.
             if (data.mode == DocumentMode::STARTER)
                 data.leavingStrip = true;
-            if (newDocument != L"")
+            if (!newDocument.empty())
             {
-                Poco::Path path = Poco::Path(Util::wide_string_to_string(newDocument));
+                const Poco::Path path(newDocument);
                 openCOOLWindow({ path.getFileName(), pathToURI(path) }, DocumentMode::NEW, nullptr);
             }
             if (data.mode == DocumentMode::STARTER)
@@ -11361,9 +11499,6 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
     if (tryForwardToExistingInstance())
         return 0;
 
-    if (const wchar_t* testDocuments = _wgetenv(L"CODA_TEST_DOCUMENTS_DIR"))
-        testDocumentsDir = testDocuments;
-
     if (const wchar_t* testPort = _wgetenv(L"CODA_TEST_REMOTE_DEBUGGING_PORT"))
     {
         const std::wstring port = testPort;
@@ -11460,6 +11595,11 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
     // Give AIChatSession a native HTTP transport (no server-side AI proxy here).
     registerAIHttpTransport();
 
+    // New documents are drafts in a folder of the app until the user saves them to a file. A draft
+    // that was discarded while its file was still in use is deleted now.
+    drafts::initialize(localAppData);
+    drafts::deleteMarked();
+
     // The engine starts with the first document, so the documents of the emergency save are read
     // from its profile before that. Forced read-only mode could not save them, so they stay for the
     // next normal run.
@@ -11468,12 +11608,46 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
         recovered = RecoveredDocuments::takeOver(localAppData + "\\user", std::string(),
                                                  remoteCopyPathPrefix(), localAppData);
 
-    // A document that the user does not pick is discarded. When the user closes the dialog, the
-    // app does not start, and the next start asks again.
+    // A document that the user does not pick is discarded, and so is its draft. When the user
+    // closes the dialog, the app does not start, and the next start asks again.
     const std::optional<std::vector<RecoveredDocuments::Document>> reopened =
-        RecoveredDocuments::documentsToReopen(std::move(recovered), pickRecoveredFilesToReopen);
+        RecoveredDocuments::documentsToReopen(
+            std::move(recovered), pickRecoveredFilesToReopen,
+            [](const RecoveredDocuments::Document& document)
+            {
+                const std::string path = RecoveredDocuments::loadPath(document);
+                if (drafts::contains(path))
+                    drafts::discard(path);
+            });
     if (!reopened)
         return 0;
+
+    // The drafts that an earlier run left behind have no other file, so they open again, before
+    // the documents of the command line. A recovered draft is among the recovered documents
+    // already. Forced read-only mode could not save the drafts, so they stay for the next normal
+    // run.
+    if (!CODAConfig::instance().isForcedReadOnly())
+    {
+        const std::vector<std::string> leftovers = drafts::leftovers();
+        for (auto it = leftovers.rbegin(); it != leftovers.rend(); ++it)
+        {
+            const Poco::Path path(*it);
+            const std::string windowsPath = fileUriToWindowsPath(pathToURI(path));
+            const bool isRecovered =
+                std::any_of(reopened->begin(), reopened->end(),
+                            [&windowsPath](const RecoveredDocuments::Document& document)
+                            {
+                                const Poco::Path loaded(RecoveredDocuments::loadPath(document));
+                                return Util::iequal(fileUriToWindowsPath(pathToURI(loaded)),
+                                                    windowsPath);
+                            });
+            if (!isRecovered)
+                filenamesAndUrisToOpen.push_front({ path.getFileName(), pathToURI(path) });
+        }
+        if (!leftovers.empty() && mode == DocumentMode::STARTER)
+            mode = DocumentMode::EDIT;
+    }
+
     if (!reopened->empty())
     {
         for (auto it = reopened->rbegin(); it != reopened->rend(); ++it)
