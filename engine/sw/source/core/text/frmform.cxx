@@ -2310,14 +2310,17 @@ void SwTextFrame::Format( vcl::RenderContext* pRenderContext, const SwBorderAttr
         }
 
         const bool bNew = !m_xParaPortion;
+        const bool bSetOffset =
+            (GetOffset() && GetOffset() > TextFrameIndex(GetText().getLength()));
+        const bool bPrepared = CalcPreps();
+
+        // CalcPreps() can discard the SwParaPortion, so fetch it afterwards
         EnsurePara(); // force creation of m_xParaPortion
         // We have to work with a shared_ptr here because code like CalcAdditionalFirstLineOffset
         // wants to swap out and then restore the SwParaPortion underneath us.
         std::shared_ptr<SwParaPortion> xPara = m_xParaPortion;
-        const bool bSetOffset =
-            (GetOffset() && GetOffset() > TextFrameIndex(GetText().getLength()));
 
-        if( CalcPreps() )
+        if( bPrepared )
             ; // nothing
         // We return if already formatted, but if the TextFrame was just created
         // and does not have any format information
