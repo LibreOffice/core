@@ -287,7 +287,8 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 				}
 			}
 
-			if (tabIsSelected && !notebookbarIsCollapsed && !accessibilityInputElementHasFocus) {
+			const isPointerClick = focusBeforePress !== null || event.detail > 0;
+			if (tabIsSelected && !notebookbarIsCollapsed && !accessibilityInputElementHasFocus && isPointerClick) {
 				builder.wizard.collapse();
 				for (i = 0; i < tabs.length; i++)
 					tabs[i].setAttribute('data-cooltip', tooltipCollapsed);
@@ -312,9 +313,9 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 			builder.map.fire('refreshoverflows',{force: true});
 			builder.wizard.selectedTab(tabIds[t]);
 
-			// Keep focus if user is navigating via keyboard.
-			if (!tabs[t].enterPressed) {
-				// don't lose focus on tab change
+			// Keep focus on the tab when activated via keyboard (Enter/Space);
+			// return focus to the document on pointer clicks.
+			if (isPointerClick) {
 				event.preventDefault();
 				var tabTookFocus =
 					focusBeforePress !== null ||
@@ -331,7 +332,6 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 					editEngineBeforePress.focus();
 				else if (tabTookFocus && !JSDialog.IsAnyInputFocused())
 					builder.map.focus();
-				t.enterPressed = false;
 			}
 		};
 	},

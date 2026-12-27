@@ -1061,6 +1061,15 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 			{
 				tabPage.addEventListener('keydown', function(e) {
 					let key = e.key;
+					if (key === 'Escape' && !e.defaultPrevented) {
+						var selectedTab = document.querySelector('.ui-tab.notebookbar.selected');
+						if (selectedTab) {
+							selectedTab.focus();
+							e.preventDefault();
+							e.stopPropagation();
+						}
+						return;
+					}
 					if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) {
 						var currentElement = e.srcElement;
 						// Inside a text-entry widget arrow keys move the cursor, so
@@ -1118,8 +1127,13 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 								elementToFocus = JSDialog.FindNextElementInContainer(container[0], currentElement, key);
 							if (elementToFocus && elementToFocus.tagName !== 'NAV')
 								elementToFocus.focus();
-							else if (elementToFocus)
-								document.querySelector('.ui-tab.notebookbar.selected').focus();
+							else if (elementToFocus || key === 'ArrowUp') {
+								var selectedTab = document.querySelector('.ui-tab.notebookbar.selected');
+								if (selectedTab) {
+									selectedTab.focus();
+									e.preventDefault();
+								}
+							}
 						}
 					}
 				}.bind(that));
