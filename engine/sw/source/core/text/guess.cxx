@@ -160,6 +160,9 @@ bool SwTextGuess::Guess( const SwTextPortion& rPor, SwTextFormatInfo &rInf,
 {
     m_nCutPos = rInf.GetIdx();
 
+    // Each break guess owns its shrink allowance; don't carry it from another candidate.
+    rInf.SetExtraSpace(0);
+
     // Empty strings are always 0
     if( !rInf.GetLen() || rInf.GetText().isEmpty() )
         return false;

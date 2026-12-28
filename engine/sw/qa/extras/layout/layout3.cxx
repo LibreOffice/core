@@ -699,6 +699,14 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf163060)
     assertXPath(pXmlDoc, "/root/page/body/txt[1]/SwParaPortion/SwLineLayout", 1);
 }
 
+CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf174616)
+{
+    // Load and export the exact justified Arabic reporter DOCX; the external watchdog bounds a hang.
+    createSwDoc("tdf174616.docx");
+    save(TestFilter::PDF_WRITER);
+    CPPUNIT_ASSERT_EQUAL(1, getPages());
+}
+
 CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf162109)
 {
     createSwDoc("tdf162109.fodt");
