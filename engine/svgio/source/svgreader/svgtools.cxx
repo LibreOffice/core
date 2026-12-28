@@ -17,6 +17,10 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+#include <sal/config.h>
+
+#include <algorithm>
+
 #include <svgtools.hxx>
 #include <sal/log.hxx>
 #include <rtl/uri.hxx>
@@ -300,73 +304,49 @@ namespace svgio::svgreader
             return aRetval;
         }
 
-        void copySign(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen)
+        std::size_t copySign(std::u16string_view aCandidate, OUStringBuffer& rTarget)
         {
-            if(nPos < nLen)
-            {
-                const sal_Unicode aChar(rCandidate[nPos]);
+            if (aCandidate.empty() || (aCandidate[0] != '+' && aCandidate[0] != '-'))
+                return 0;
 
-                if('+' == aChar || '-' == aChar)
-                {
-                    rTarget.append(aChar);
-                    nPos++;
-                }
-            }
+            rTarget.append(aCandidate[0]);
+            return 1;
         }
 
-        void copyNumber(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen)
+        // Appends the leading characters that satisfy the predicate; returns their number
+        template <typename Pred>
+        static std::size_t copyWhile(std::u16string_view aCandidate, OUStringBuffer& rTarget,
+                                     Pred pred)
         {
-            bool bOnNumber(true);
-
-            while(bOnNumber && nPos < nLen)
-            {
-                const sal_Unicode aChar(rCandidate[nPos]);
-
-                bOnNumber = ('0' <= aChar && '9' >= aChar) || '.' == aChar;
-
-                if(bOnNumber)
-                {
-                    rTarget.append(aChar);
-                    nPos++;
-                }
-            }
+            const std::size_t nCount
+                = std::ranges::find_if_not(aCandidate, pred) - aCandidate.begin();
+            rTarget.append(aCandidate.substr(0, nCount));
+            return nCount;
         }
 
-        void copyHex(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen)
+        std::size_t copyNumber(std::u16string_view aCandidate, OUStringBuffer& rTarget)
         {
-            for (; nPos < nLen && rtl::isAsciiHexDigit(rCandidate[nPos]); ++nPos)
-            {
-                rTarget.append(rCandidate[nPos]);
-            }
+            return copyWhile(aCandidate, rTarget,
+                             [](sal_Unicode c) { return rtl::isAsciiDigit(c) || c == '.'; });
         }
 
-        void copyString(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen)
+        std::size_t copyHex(std::u16string_view aCandidate, OUStringBuffer& rTarget)
         {
-            bool bOnChar(true);
-
-            while(bOnChar && nPos < nLen)
-            {
-                const sal_Unicode aChar(rCandidate[nPos]);
-
-                bOnChar = ('a' <= aChar && 'z' >= aChar)
-                    || ('A' <= aChar && 'Z' >= aChar)
-                    || '-' == aChar;
-
-                if(bOnChar)
-                {
-                    rTarget.append(aChar);
-                    nPos++;
-                }
-            }
+            return copyWhile(aCandidate, rTarget,
+                             [](sal_Unicode c) { return rtl::isAsciiHexDigit(c); });
         }
 
-        void copyToLimiter(std::u16string_view rCandidate, sal_Unicode nLimiter, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen)
+        std::size_t copyString(std::u16string_view aCandidate, OUStringBuffer& rTarget)
         {
-            while(nPos < nLen && nLimiter != rCandidate[nPos])
-            {
-                rTarget.append(rCandidate[nPos]);
-                nPos++;
-            }
+            return copyWhile(aCandidate, rTarget,
+                             [](sal_Unicode c) { return rtl::isAsciiAlpha(c) || c == '-'; });
+        }
+
+        std::size_t copyToLimiter(std::u16string_view aCandidate, sal_Unicode nLimiter,
+                                  OUStringBuffer& rTarget)
+        {
+            return copyWhile(aCandidate, rTarget,
+                             [nLimiter](sal_Unicode c) { return c != nLimiter; });
         }
 
         bool readNumber(std::u16string_view rCandidate, sal_Int32& nPos, double& fNum, const sal_Int32 nLen)
@@ -375,8 +355,8 @@ namespace svgio::svgreader
             {
                 OUStringBuffer aNum;
 
-                copySign(rCandidate, nPos, aNum, nLen);
-                copyNumber(rCandidate, nPos, aNum, nLen);
+                nPos += copySign(rCandidate.substr(nPos, nLen - nPos), aNum);
+                nPos += copyNumber(rCandidate.substr(nPos, nLen - nPos), aNum);
 
                 if(nPos < nLen)
                 {
@@ -393,8 +373,8 @@ namespace svgio::svgreader
                         const sal_Int32 nPosAfterE(nPos);
 
                         aNum.append(aChar);
-                        copySign(rCandidate, nPos, aNum, nLen);
-                        copyNumber(rCandidate, nPos, aNum, nLen);
+                        nPos += copySign(rCandidate.substr(nPos, nLen - nPos), aNum);
+                        nPos += copyNumber(rCandidate.substr(nPos, nLen - nPos), aNum);
 
                         if(nPosAfterE == nPos)
                         {
@@ -627,10 +607,7 @@ namespace svgio::svgreader
                 {
                     // hex definition
                     OUStringBuffer aNum;
-                    sal_Int32 nPos(1);
-
-                    copyHex(rCandidate, nPos, aNum, nLen);
-                    const sal_Int32 nLength(aNum.getLength());
+                    const sal_Int32 nLength = copyHex(rCandidate.subView(1), aNum);
 
                     if(3 == nLength)
                     {
@@ -1079,7 +1056,7 @@ namespace svgio::svgreader
 
                 OUStringBuffer aTokenValue;
 
-                copyToLimiter(rCandidate, aLimiter, nPos, aTokenValue, nLen);
+                nPos += copyToLimiter(rCandidate.subView(nPos), aLimiter, aTokenValue);
 
                 rURL = aTokenValue.makeStringAndClear();
 
@@ -1164,7 +1141,7 @@ namespace svgio::svgreader
                     const sal_Int32 nInitPos(nPos);
                     nPos += skip_char(rCandidate.substr(nPos), ' ');
                     OUStringBuffer aTokenName;
-                    copyString(rCandidate, nPos, aTokenName, nLen);
+                    nPos += copyString(rCandidate.substr(nPos), aTokenName);
 
                     if(!aTokenName.isEmpty())
                     {
@@ -1283,7 +1260,7 @@ namespace svgio::svgreader
 
                 while(nPos < nLen)
                 {
-                    copyToLimiter(rCandidate, nSeparator, nPos, aTokenValue, nLen);
+                    nPos += copyToLimiter(rCandidate.substr(nPos), nSeparator, aTokenValue);
                     nPos += skip_char(rCandidate.substr(nPos), nSeparator);
                     const OUString aString = aTokenValue.makeStringAndClear();
 
@@ -1316,7 +1293,7 @@ namespace svgio::svgreader
 
                     // read mime type
                     nPos += skip_char(rCandidate.subView(nPos), ' ');
-                    copyToLimiter(rCandidate, ';', nPos, aBuffer, nLen);
+                    nPos += copyToLimiter(rCandidate.subView(nPos), ';', aBuffer);
                     nPos += skip_char(rCandidate.subView(nPos), ' ', ';');
                     const OUString aMimeType = aBuffer.makeStringAndClear();
 
