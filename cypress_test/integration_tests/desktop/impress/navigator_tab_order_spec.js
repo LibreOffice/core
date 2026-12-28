@@ -3,7 +3,8 @@
 var helper = require('../../common/helper');
 var desktopHelper = require('../../common/desktop_helper');
 
-// The menubar is entered on its first menu.
+// Tab and Shift+Tab reach every control of the navigator, and the menubar is
+// entered on its first menu.
 describe(['tagdesktop'], 'Navigator and menubar tab order', function () {
 	let win;
 
@@ -25,9 +26,32 @@ describe(['tagdesktop'], 'Navigator and menubar tab order', function () {
 		});
 	}
 
+	// Walks the navigator from its close button to the last button below the
+	// slides, and back again.
+	function walkNavigator(buttons) {
+		const stops = ['.close-navigation-button', '#tab-slide-sorter', '#preview-img-part-0']
+			.concat(buttons);
+
+		cy.cGet(stops[0]).focus();
+		assertFocused(stops[0]);
+		stops.slice(1).forEach(function (stop) {
+			cy.realPress('Tab');
+			assertFocused(stop);
+		});
+		stops.slice(0, -1).reverse().forEach(function (stop) {
+			cy.realPress(['Shift', 'Tab']);
+			assertFocused(stop);
+		});
+	}
+
 	describe('Impress', function () {
 		beforeEach(function () {
 			load('impress/slide_navigation.odp');
+		});
+
+		it('reaches the buttons below the slides', function () {
+			walkNavigator(['#presentation-button', '#insertpage-button',
+				'#duplicatepage-button', '#deletepage-button', '#hideslide-button']);
 		});
 
 		it('has no stop on the menubar itself', function () {
@@ -60,6 +84,13 @@ describe(['tagdesktop'], 'Navigator and menubar tab order', function () {
 
 			cy.realPress('Escape');
 			cy.cGet(editMenu).should('not.be.visible');
+		});
+	});
+
+	describe('Draw', function () {
+		it('reaches the buttons below the pages', function () {
+			load('draw/navigator.odg');
+			walkNavigator(['#insertpage-button', '#duplicatepage-button', '#deletepage-button']);
 		});
 	});
 });
