@@ -8447,7 +8447,6 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteSpecialAfterShellChange)
     CPPUNIT_ASSERT(!aDialogId.isEmpty());
 
     // a click into the table replaces the shells of the view before the dialog is confirmed,
-    const SfxShell* pShellOfDialog = rView.GetCurShell();
     pWrtShell->Up(/*bSelect=*/false);
     const SwRect aCell = pWrtShell->GetCurrFrame()->getFrameArea();
     pWrtShell->Down(/*bSelect=*/false);
@@ -8457,7 +8456,8 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteSpecialAfterShellChange)
                                    aCell.Center().getY(), 1, MOUSE_LEFT, 0);
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(pWrtShell->IsCursorInTable());
-    CPPUNIT_ASSERT(rView.GetCurShell() != pShellOfDialog);
+    CPPUNIT_ASSERT_EQUAL(std::string_view("SwTableShell"),
+                         std::string_view(rView.GetCurShell()->GetInterface()->GetClassName()));
     StringMap aClick{ { u"type"_ustr, u"responsebutton"_ustr },
                       { u"cmd"_ustr, u"click"_ustr },
                       { u"data"_ustr, OUString::number(RET_OK) } };
@@ -8507,12 +8507,12 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testCharDialogOfShapeTextAfterEditEnd
     // the text edit ends, which replaces the shells of the view, before the dialog is confirmed
     // (the scheduler is not run while the dialog is open: the test fonts lack the default font of
     // its previews),
-    const SfxShell* pShellOfDialog = rView.GetCurShell();
     pWrtShell->EndTextEdit();
     rView.ExitDraw();
     rView.SelectShell();
     CPPUNIT_ASSERT(!pWrtShell->GetDrawView()->IsTextEdit());
-    CPPUNIT_ASSERT(rView.GetCurShell() != pShellOfDialog);
+    CPPUNIT_ASSERT_EQUAL(std::string_view("SwDrawShell"),
+                         std::string_view(rView.GetCurShell()->GetInterface()->GetClassName()));
     StringMap aClick{ { u"type"_ustr, u"responsebutton"_ustr },
                       { u"cmd"_ustr, u"click"_ustr },
                       { u"data"_ustr, OUString::number(RET_OK) } };
