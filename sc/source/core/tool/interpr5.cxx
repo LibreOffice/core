@@ -502,6 +502,8 @@ ScMatrixRef ScInterpreter::GetMatrix()
                 ScRefCellValue aCell(mrDoc, aAdr);
                 if (aCell.hasEmptyValue())
                     pMat->PutEmpty(0, 0);
+                else if (aCell.hasError())
+                    pMat->PutError(aCell.getFormula()->GetErrCode(), 0, 0);
                 else if (aCell.hasNumeric())
                     pMat->PutDouble(GetCellValue(aAdr, aCell), 0);
                 else
