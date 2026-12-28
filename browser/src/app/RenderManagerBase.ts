@@ -562,7 +562,7 @@ abstract class RenderManagerBase {
 		// eslint-disable-next-line @typescript-eslint/no-empty-function
 	): void {}
 
-	/// The color that automatic text has at the caret of this view, or undefined when the text at
+	/// The color that automatic text has at the caret of this view, or undefined when what is at
 	/// the caret is not known here.
 	caretColor(): string | undefined {
 		return undefined;

@@ -88,6 +88,12 @@ class BitmapTileManager extends RenderManagerBase {
 	// Batches of bitmaps that the main thread is still creating, when there are
 	// no decode workers.
 	private nPendingBitmaps: number = 0;
+	// The samples taken of the tiles in one direction to find the caret color.
+	private static readonly caretSampleCount: number = 16;
+	// Holds the samples of the tiles at the caret, made when the first ones are taken.
+	private caretSampler: CanvasRenderingContext2D | null = null;
+	// The caret color found last. It stays while the tiles at the caret are on their way.
+	private lastCaretColor: string | undefined;
 
 	//private static _debugTime: any = {}; Reserved for future.
 
@@ -336,6 +342,7 @@ class BitmapTileManager extends RenderManagerBase {
 
 			if (tile.isReady()) this.tileReady(tile.coords);
 		}
+		app.map?._docLayer?._cursorMarker?.contentChanged();
 		this.notifyTileStateChanged();
 
 		// Check if all current visible tiles are accounted for and resume drawing if so.
@@ -2611,6 +2618,92 @@ class BitmapTileManager extends RenderManagerBase {
 		if (!tile) return;
 		tile.lastRendered = performance.now();
 		if (!tile.image) tile.missingContent++;
+	}
+
+	/// Black or white, whichever shows on what the tiles of a slide have at the caret. A slide or
+	/// a shape can have a fill of its own, so the theme does not tell. Undefined in other
+	/// documents, and until the first tile at a caret is here.
+	override caretColor(): string | undefined {
+		if (!app.map.isPresentationOrDrawing()) return undefined;
+
+		const samples = this.sampleTilesAtCaret();
+		const color = samples && BitmapTileManager.colorThatShowsOn(samples);
+		if (color) this.lastCaretColor = color;
+		return this.lastCaretColor;
+	}
+
+	// The RGBA samples of the tiles around the caret. A place without a tile is transparent.
+	private sampleTilesAtCaret(): Uint8ClampedArray | null {
+		const count = BitmapTileManager.caretSampleCount;
+		if (!this.caretSampler) {
+			const canvas = document.createElement('canvas');
+			canvas.width = canvas.height = count;
+			this.caretSampler = canvas.getContext('2d', { willReadFrequently: true });
+			if (!this.caretSampler) return null;
+			// Each sample is a pixel of the tile, not a mix of the text and its background.
+			this.caretSampler.imageSmoothingEnabled = false;
+		}
+
+		// Wide enough that a letter next to the caret covers less than its background does.
+		const caret = app.file.textCursor.rectangle;
+		const height = Math.max(caret.pHeight, 1);
+		const width = height / 4;
+		const left = caret.pX1 - width / 2;
+		const top = caret.pY1;
+
+		const sampler = this.caretSampler;
+		sampler.setTransform(1, 0, 0, 1, 0, 0);
+		sampler.clearRect(0, 0, count, count);
+		sampler.setTransform(
+			count / width,
+			0,
+			0,
+			count / height,
+			(-left * count) / width,
+			(-top * count) / height,
+		);
+
+		const range = this.pxBoundsToTileRange(
+			new cool.Bounds(
+				new cool.Point(left, top),
+				new cool.Point(left + width, top + height),
+			),
+		);
+		for (let row = range.min.y; row <= range.max.y; row++) {
+			for (let column = range.min.x; column <= range.max.x; column++) {
+				const coords = new TileCoordData(
+					column * this.tileSize,
+					row * this.tileSize,
+					Math.round(app.map.getZoom()),
+					app.map._docLayer.getSelectedPart(),
+					app.activeDocument.activeModes[0],
+				);
+				const image = this.get(coords)?.image;
+				if (image) sampler.drawImage(image, coords.x, coords.y);
+			}
+		}
+
+		return sampler.getImageData(0, 0, count, count).data;
+	}
+
+	// White when most of the RGBA samples are dark, else black. Undefined when most of them are
+	// transparent.
+	private static colorThatShowsOn(
+		samples: Uint8ClampedArray,
+	): string | undefined {
+		// The brightest gray that automatic text is still white on.
+		const darkGray = 158;
+		let opaque = 0;
+		let dark = 0;
+		for (let i = 0; i < samples.length; i += 4) {
+			if (samples[i + 3] < 128) continue;
+			opaque++;
+			const brightness =
+				(2 * samples[i] + 5 * samples[i + 1] + samples[i + 2]) / 8;
+			if (brightness <= darkGray) dark++;
+		}
+		if (opaque * 8 < samples.length) return undefined;
+		return dark * 2 > opaque ? '#FFFFFF' : '#000000';
 	}
 
 	// flip to true for extra bitmap list consistency checks

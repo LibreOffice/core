@@ -56,6 +56,7 @@
 /// <reference path="./CanvasSectionContainer.test.ts" />
 /// <reference path="./MouseControl.test.ts" />
 /// <reference path="./TileMemory.test.ts" />
+/// <reference path="./TileCaretColor.test.ts" />
 /// <reference path="./CanvasTileUtils.test.ts" />
 /// <reference path="./CBounds.test.ts" />
 /// <reference path="./IconViewGridGeometry.test.ts" />

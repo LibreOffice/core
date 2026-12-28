@@ -303,9 +303,12 @@ class Cursor {
 	}
 
 	// The text and what lies behind it can change without the caret moving.
-	private onVectorChanged = () => {
-		app.layoutingService.appendLayoutingTask(() => this.showColor());
-	};
+	public contentChanged() {
+		if (this.domAttached)
+			app.layoutingService.appendLayoutingTask(() => this.showColor());
+	}
+
+	private onVectorChanged = () => this.contentChanged();
 
 	// In a vector view the caret glides along its line, however far it moves, so the eye follows
 	// it. Any other move, to another line or of the view, is immediate.
