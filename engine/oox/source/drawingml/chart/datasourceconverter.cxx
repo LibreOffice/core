@@ -43,6 +43,13 @@ DataSequenceConverter::~DataSequenceConverter()
 Reference< XDataSequence > DataSequenceConverter::createDataSequence(
     const OUString& rRole, std::optional<DataSourceType> oDimType )
 {
+    // c:ptCount is optional
+    if (mrModel.mnPointCount < 0 && !mrModel.maData.empty())
+    {
+        const sal_Int32 nLastPointIndex = mrModel.maData.rbegin()->first;
+        mrModel.mnPointCount = nLastPointIndex + 1;
+    }
+
     // create data sequence from data source model (virtual call at chart converter)
     Reference< XDataSequence > xDataSeq;
     // the internal data table does not support complex labels

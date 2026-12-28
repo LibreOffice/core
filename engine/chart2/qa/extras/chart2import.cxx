@@ -734,6 +734,28 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest, testPPTXSparseChartSeries)
     CPPUNIT_ASSERT_EQUAL(-2.8, aValues[1][3]);
 }
 
+CPPUNIT_TEST_FIXTURE(Chart2ImportTest, testChartWithoutPointCount)
+{
+    // No c:ptCount, and the second of the three points is missing
+    loadFromFile(u"docx/chart-without-point-count.docx");
+    Reference<chart2::XChartDocument> xChartDoc(getChartDocFromWriter(0), uno::UNO_QUERY_THROW);
+
+    Reference<chart2::XAnyDescriptionAccess> xDescAccess(xChartDoc->getDataProvider(),
+                                                         uno::UNO_QUERY_THROW);
+    Sequence<OUString> aCategories = xDescAccess->getRowDescriptions();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), aCategories.getLength());
+    CPPUNIT_ASSERT_EQUAL(u"First"_ustr, aCategories[0]);
+    CPPUNIT_ASSERT_EQUAL(u"Third"_ustr, aCategories[2]);
+
+    std::vector<std::vector<double>> aValues
+        = getDataSeriesYValuesFromChartType(getChartTypeFromDoc(xChartDoc, 0));
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aValues.size());
+    CPPUNIT_ASSERT_EQUAL(size_t(3), aValues[0].size());
+    CPPUNIT_ASSERT_EQUAL(1.5, aValues[0][0]);
+    CPPUNIT_ASSERT(std::isnan(aValues[0][1]));
+    CPPUNIT_ASSERT_EQUAL(3.5, aValues[0][2]);
+}
+
 CPPUNIT_TEST_FIXTURE(Chart2ImportTest, testPPTXHiddenDataSeries)
 {
     /**

@@ -317,7 +317,7 @@ void StringSequenceContext::onCharacters( const OUString& rChars )
         case C_TOKEN( v ):
         case CX_TOKEN(pt):
             if( mnPtIndex >= 0 ) {
-                assert(mrModel.mnPointCount > 0);
+                assert(mrModel.mnPointCount > 0 || mrModel.mnLevelCount == 1);
                 mrModel.maData[ (mrModel.mnLevelCount-1) * mrModel.mnPointCount + mnPtIndex ] <<= rChars;
             }
         break;
