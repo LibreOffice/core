@@ -641,6 +641,36 @@ describe(['tagdesktop'], 'Onboarding tour on a later visit.', function() {
 		onboardingHelper.assertTourEnded(this.win);
 	});
 
+	it('The buttons of the card stay in the window when there is no room below the ribbon', function() {
+		desktopHelper.switchUIToNotebookbar();
+		// About the room left at a zoom of 500%.
+		cy.viewport(400, 220);
+		cy.then(() => {
+			helper.processToIdle(this.win);
+		});
+
+		onboardingHelper.startTour(this.win);
+		onboardingHelper.stepForwardTo(this.win, 'toolbar', 5);
+		onboardingHelper.assertStep(this.win, 'toolbar');
+
+		cy.cGet(onboardingHelper.cardSelector).should(($card) => {
+			const rect = $card[0].getBoundingClientRect();
+			expect(rect.top).to.be.at.least(0);
+			expect(rect.bottom).to.be.at.most(this.win.innerHeight);
+		});
+
+		cy.cGet('#onboarding-next-button').scrollIntoView().should(($button) => {
+			const rect = $button[0].getBoundingClientRect();
+			expect(rect.top).to.be.at.least(0);
+			expect(rect.bottom).to.be.at.most(this.win.innerHeight);
+		});
+		cy.cGet('#onboarding-next-button').click();
+		onboardingHelper.waitForCard(this.win);
+		cy.wrap(null).should(() => {
+			expect(this.win.app.onboardingTour.currentStepId()).to.not.equal('toolbar');
+		});
+	});
+
 	it('The tour can be left part way through, and the document is usable again', function() {
 		// Closing the tour from its second card leaves nothing of it behind.
 		onboardingHelper.startTour(this.win);

@@ -984,7 +984,12 @@ window.L.Control.JSDialog = window.L.Control.extend({
 					}
 				}
 
-				if (instance.content.clientHeight > ownerWindow.innerHeight)
+				// A popup that must stay in the window limits its own height, and is
+				// measured whole, title bar and padding included.
+				if (instance.keepInWindow)
+					instance.posy = Math.max(0, Math.min(instance.posy,
+						ownerWindow.innerHeight - instance.container.offsetHeight));
+				else if (instance.content.clientHeight > ownerWindow.innerHeight)
 					instance.container.style.maxHeight = (ownerWindow.innerHeight - instance.posy - 20) + 'px';
 				else if (instance.posy + instance.content.clientHeight > ownerWindow.innerHeight)
 					instance.posy -= instance.posy + instance.content.clientHeight + 10 - ownerWindow.innerHeight;

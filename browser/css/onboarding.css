@@ -32,6 +32,7 @@
 	width: calc(var(--onboarding-card-width) + 2 * var(--onboarding-card-gap));
 	max-width: calc(100vw - 32px);
 	padding: var(--onboarding-card-gap);
+	max-height: none;
 	overflow: visible;
 	background: transparent;
 	/* !important because .jsdialog-window.modalpopup:not(.snackbar) sets the
@@ -53,6 +54,10 @@
 	box-sizing: border-box;
 	width: 100%;
 	padding: var(--spacing-xl);
+	/* A high zoom can leave a window shorter than the card. The card then
+	   scrolls, so that its buttons can be reached. */
+	max-height: calc(var(--dialog-available-height) - 2 * var(--onboarding-card-gap));
+	overflow-y: auto;
 	background: var(--color-background-lighter) !important;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
@@ -131,6 +136,7 @@ html:not([data-theme='dark']) #modal-dialog-onboarding-tour-next .ui-dialog-titl
 #modal-dialog-onboarding-tour .ui-dialog-content,
 #modal-dialog-onboarding-tour-next .ui-dialog-content {
 	padding: 0;
+	max-height: none;
 	overflow: visible !important;
 	line-height: 1.45;
 }

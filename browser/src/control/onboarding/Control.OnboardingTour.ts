@@ -231,6 +231,7 @@ class OnboardingTourController {
 			json.popupParent = target;
 			json.popupAnchor = step.anchor || '';
 			json.fitContent = true;
+			json.keepInWindow = true;
 		}
 
 		uiManager.showModal(json, [
