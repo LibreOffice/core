@@ -1584,12 +1584,12 @@ void DomainMapper::lcl_attribute(Id nName, const Value & val)
         }
         case NS_ooxml::LN_CT_PermStart_id:
         {
-            m_pImpl->startOrEndPermissionRange(nIntValue);
+            m_pImpl->startOrEndPermissionRange(nIntValue, /*bStart=*/true);
             break;
         }
         case NS_ooxml::LN_CT_PermEnd_id:
         {
-            m_pImpl->startOrEndPermissionRange(nIntValue);
+            m_pImpl->startOrEndPermissionRange(nIntValue, /*bStart=*/false);
             break;
         }
         case NS_ooxml::LN_CT_NumFmt_val:

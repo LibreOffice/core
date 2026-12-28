@@ -753,6 +753,22 @@ CPPUNIT_TEST_FIXTURE(Test, tdf66398_permissions)
                 u"B8k6wb1pkjUs4Nv/8QBk/w==");
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testPermissionStartedTwice)
+{
+    // Both ids are started twice, and then ended twice.
+    createSwDoc("permission-started-twice.docx");
+
+    uno::Reference<text::XBookmarksSupplier> xBookmarksSupplier(mxComponent, uno::UNO_QUERY);
+    uno::Reference<container::XNameAccess> xBookmarks = xBookmarksSupplier->getBookmarks();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), xBookmarks->getElementNames().getLength());
+    for (const OUString& rName :
+         { u"permission-for-group:3:everyone"_ustr, u"permission-for-group:2:editors"_ustr })
+    {
+        uno::Reference<text::XTextContent> xBookmark(xBookmarks->getByName(rName), uno::UNO_QUERY);
+        CPPUNIT_ASSERT_EQUAL(u"editable"_ustr, xBookmark->getAnchor()->getString());
+    }
+}
+
 CPPUNIT_TEST_FIXTURE(Test, tdf166173_enforcement)
 {
     createSwDoc("tdf166173_enforcement.docx");
