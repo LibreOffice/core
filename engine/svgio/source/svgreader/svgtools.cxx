@@ -831,13 +831,10 @@ namespace svgio::svgreader
 
             SvgNumber aVal;
 
-            while (nPos < nLen)
+            while (readNumberAndUnit(rCandidate, nPos, aVal, nLen))
             {
-                if(readNumberAndUnit(rCandidate, nPos, aVal, nLen))
-                {
-                    aVector.push_back(aVal.solve(rInfoProvider));
-                    skip_char(rCandidate, ' ', ',', nPos, nLen);
-                }
+                aVector.push_back(aVal.solve(rInfoProvider));
+                skip_char(rCandidate, ' ', ',', nPos, nLen);
             }
 
             return aVector;
