@@ -34,6 +34,8 @@
 #include <stringutil.hxx>
 #include <config_fuzzers.h>
 
+#include <cmath>
+
 
 static osl::Mutex aLotImpSemaphore;
 
@@ -253,6 +255,8 @@ void ImportLotus::Numbercell()
     }
 
     rD.EnsureTable(aAddr.Tab());
+    if (!std::isfinite(fVal))
+        fVal = 0.0;
     // coverity[tainted_data : FALSE] - ValidAddress has sanitized aAddr
     rD.SetValue(aAddr, fVal);
 }
