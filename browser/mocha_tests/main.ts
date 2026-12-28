@@ -171,6 +171,7 @@
 /// <reference path="./LinkStatus.test.ts" />
 /// <reference path="./SlideImportPane.test.ts" />
 /// <reference path="./UserList.test.ts" />
+/// <reference path="./UserListAnnouncement.test.ts" />
 /// <reference path="./ExportFormats.test.ts" />
 /// <reference path="./Tooltip.test.ts" />
 /// <reference path="./CollabNotices.test.ts" />

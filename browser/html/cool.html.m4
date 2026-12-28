@@ -283,6 +283,7 @@ m4_ifelse(PREVIEW, [true],
 )
 
     <div id="snackbar-live-region" class="visuallyhidden" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="user-list-live-region" class="visuallyhidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
 m4_ifelse(APP, [true],
      [
