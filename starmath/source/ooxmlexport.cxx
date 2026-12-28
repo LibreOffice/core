@@ -398,9 +398,11 @@ static OString mathSymbolToString( const SmNode* node )
 {
     assert( node->GetType() == SmNodeType::Math || node->GetType() == SmNodeType::MathIdent );
     const SmTextNode* txtnode = static_cast< const SmTextNode* >( node );
-    assert( txtnode->GetText().getLength() == 1 );
-    sal_Unicode chr = SmTextNode::ConvertSymbolToUnicode( txtnode->GetText()[0] );
-    return OUStringToOString( OUStringChar( chr ), RTL_TEXTENCODING_UTF8 );
+    OUString aText = txtnode->GetText();
+    // The Arabic sum sign U+1EEF0 is a surrogate pair
+    if( aText.getLength() == 1 )
+        aText = OUString( SmTextNode::ConvertSymbolToUnicode( aText[0] ));
+    return OUStringToOString( aText, RTL_TEXTENCODING_UTF8 );
 }
 
 void SmOoxmlExport::HandleOperator( const SmOperNode* pNode, int nLevel )
