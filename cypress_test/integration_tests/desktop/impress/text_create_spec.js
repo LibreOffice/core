@@ -55,14 +55,12 @@ describe(['tagdesktop'], 'Typing into a text box or a shape made on a vector sli
 		});
 	}
 
-	// Presses and releases the left button on the document canvas at a place on the page, in
-	// twips.
+	// Clicks with the left button on the document canvas at a place on the page, in twips, as a
+	// mouse does: the press, the release, and the click that the browser fires after them.
 	function clickOnCanvas(win, x, y) {
 		cy.then(function() {
 			var at = onCanvas(win, x, y);
-			cy.cGet('#document-canvas')
-				.trigger('mousedown', at.x, at.y, { button: 0, buttons: 1 })
-				.trigger('mouseup', at.x, at.y, { button: 0, buttons: 0 });
+			cy.cGet('#document-canvas').click(at.x, at.y);
 		});
 	}
 

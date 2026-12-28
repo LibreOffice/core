@@ -262,11 +262,11 @@ class InteractionModeSection extends CanvasSectionObject {
 		const at = this.inTheDocument(point);
 		this.releaseThePane();
 		if (!mode) return;
-		mode.mouseUp(
-			at,
-			MouseControl.readModifier(e),
-			this.containerObject.isDraggingSomething(),
-		);
+		const dragged = this.containerObject.isDraggingSomething();
+		mode.mouseUp(at, MouseControl.readModifier(e), dragged);
+		// A release that ended the mode ends its press too, so the click the browser reports
+		// after it reaches nothing under the mode. A drag is followed by no click.
+		if (!dragged && !Interaction.modeOn()) this.containerObject.cancelPress();
 		this.containerObject.requestReDraw();
 	}
 
