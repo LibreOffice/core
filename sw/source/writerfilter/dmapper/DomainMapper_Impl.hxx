@@ -1110,7 +1110,7 @@ public:
 
     void setPermissionRangeEd(const OUString& user);
     void setPermissionRangeEdGrp(const OUString& group);
-    void startOrEndPermissionRange(sal_Int32 permissinId);
+    void startOrEndPermissionRange(sal_Int32 permissinId, bool bStart);
 
     void AddAnnotationPosition(
         const bool bStart,

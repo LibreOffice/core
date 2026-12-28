@@ -9825,7 +9825,7 @@ void DomainMapper_Impl::setPermissionRangeEdGrp(const OUString& group)
 }
 
 // This method is based on implementation from DomainMapper_Impl::StartOrEndBookmark()
-void DomainMapper_Impl::startOrEndPermissionRange(sal_Int32 permissinId)
+void DomainMapper_Impl::startOrEndPermissionRange(sal_Int32 permissinId, bool bStart)
 {
     /*
     * Add the dummy paragraph to handle section properties
@@ -9847,10 +9847,22 @@ void DomainMapper_Impl::startOrEndPermissionRange(sal_Int32 permissinId)
     uno::Reference< text::XTextAppend > xTextAppend = m_aTextAppendStack.top().xTextAppend;
     PermMap_t::iterator aPermIter = m_aPermMap.find(permissinId);
 
+    // The w:ed or w:edGrp that is read after the id belongs to this range.
+    if (bStart)
+        m_sCurrentPermId = permissinId;
+
+    // The tags of a range can be repeated: start 3, start 3, text, end 3, end 3. The range goes
+    // from the first start to the first end.
+    const bool bIsOpen = aPermIter != m_aPermMap.end();
+    const bool bRepeatedStart = bStart && bIsOpen;
+    const bool bRepeatedEnd = !bStart && !bIsOpen;
+    if (bRepeatedStart || bRepeatedEnd)
+        return;
+
     //is the bookmark name already registered?
     try
     {
-        if (aPermIter == m_aPermMap.end())
+        if (bStart)
         {
             //otherwise insert a text range as marker
             bool bIsStart = true;
@@ -9865,7 +9877,6 @@ void DomainMapper_Impl::startOrEndPermissionRange(sal_Int32 permissinId)
             }
 
             // register the start of the new permission
-            m_sCurrentPermId = permissinId;
             m_aPermMap.emplace(permissinId, PermInsertPosition(bIsStart, permissinId, m_sCurrentPermEd, m_sCurrentPermEdGrp, xCurrent));
 
             // clean up
