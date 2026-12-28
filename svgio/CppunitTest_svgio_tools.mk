@@ -11,6 +11,7 @@ $(eval $(call gb_CppunitTest_CppunitTest,svgio_tools))
 
 $(eval $(call gb_CppunitTest_add_exception_objects,svgio_tools,\
     svgio/qa/cppunit/SvgNumberTest \
+    svgio/qa/cppunit/SvgToolsTest \
 ))
 
 $(eval $(call gb_CppunitTest_set_include,svgio_tools,\
