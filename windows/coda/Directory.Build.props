@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <SolutionDir Condition="'$(SolutionDir)' == ''">$(MSBuildThisFileDirectory)</SolutionDir>
+    <!-- Keep the NuGet and .NET intermediates out of the source tree for out-of-tree builds. -->
+    <BaseIntermediateOutputPath>$(SolutionDir)$(MSBuildProjectName)\obj\</BaseIntermediateOutputPath>
+    <!-- An obj directory in the source tree, when the build uses another one. -->
+    <DefaultItemExcludes>obj\**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>
