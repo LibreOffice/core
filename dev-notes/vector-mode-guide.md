@@ -141,7 +141,7 @@ and the shape is dragged out where it is to go, as in the office:
 
 | What | What happens |
 |---|---|
-| Before the press | Two lines across the view meet where the drag would begin, snapped as a move snaps, with the place above and to the left of them. A line that meets an edge of another object takes the colour of the snap lines. |
+| Before the press | Two lines across the view meet where the drag would begin, snapped as a move snaps, with the place above and to the left of them. A line that meets an edge of another object takes the color of the snap lines. |
 | Press and drag | The shape itself shows, half see-through, in the dragged size, with its width and height beside the corner the mouse holds; towards the upper left they are negative and stand outside it. Until the engine has told how the shape looks, a frame stands in for it, so on a slow connection the drag can begin at once. |
 | Shift | The shape is as wide as it is high. The square, the circle, the ring, the circle pie and the rounded square are made so anyway; for them Shift lets the drag go free, as in the office. |
 | Alt | The shape is dragged from its middle. |
@@ -257,7 +257,7 @@ parts:
 | The start point of the part | Pulls the mouse in when it comes near, and a circle as wide as that reach shows around it. A click there ends the part closed and sets no point there. For a curve a drag there pulls the weights of the start point, so the curve comes back into it along the drag. |
 | Right click | Sets the last point and ends the part, for a curve with the weights a drag of the right button pulls. Before the first point of a part it makes the object of the parts ended instead, a drag of it included. No menu opens. |
 | Closed or open | A filled kind closes every part. For the kinds that are not filled the first part decides: where it was closed on its start point, every later part closes too, also by a right click or Enter, and the object is closed with no fill; where it ended open, every later part stays open, and the start point of a part pulls no mouse in. |
-| Fill | A filled kind shows its fill while it is drawn, half see-through in the colour the object will get: the parts drawn so far and the part being drawn, closed back to its start. A part inside another one shows as a hole, as in the object made. Until the engine has answered, the object shows filled as well. |
+| Fill | A filled kind shows its fill while it is drawn, half see-through in the color the object will get: the parts drawn so far and the part being drawn, closed back to its start. A part inside another one shows as a hole, as in the object made. Until the engine has answered, the object shows filled as well. |
 | After a part ended | The lines across the view follow the mouse again, and the next click begins the next part of the same object. A part with too few points - one, or two straight ones where it closes - is dropped. |
 | Double click, Enter | Make the object of the parts drawn, the part being drawn ending as a right click ends it. The second click of a double click sets no point. The object is selected at once, also before the engine has answered. The mode is over. |
 | Backspace | Takes back the last point. Where the part being drawn has none, it takes back the last point of the part before, which is then drawn on. With nothing left the mode ends without an object. |
@@ -345,7 +345,7 @@ Steps for moving an object or a handle by key:
 | Ctrl | 25 mm |
 | Alt | one pixel |
 
-On a very large page the millimetre steps grow by ten for each tenfold of an A4 page.
+On a very large page the millimeter steps grow by ten for each tenfold of an A4 page.
 
 On the turn handle, Left and Up turn against the clock, Right and Down with it: Ctrl to the
 next 45 degrees, Shift 15, Alt 5, no modifier 1. In its shearing mode the same keys slant. The
@@ -416,7 +416,7 @@ handle turns the content back upright on the page, keeping the rest of its turn 
 
 While turning or shearing:
 
-- A mark labelled "0" (with a degree sign) stands beyond the handle where there is no turn or
+- A mark labeled "0" (with a degree sign) stands beyond the handle where there is no turn or
   no slant. With the mouse on it the handle snaps there, so one movement stands the selection
   upright or takes the slant away.
 - The angle reached is written below and to the right of the mouse.
@@ -499,7 +499,7 @@ A right click on a glue point opens its menu, as a click does.
 
 Eliminate Points is a switch, as in the office, and it holds for every path until it is switched
 off. While it is on, a point dragged to where its two edges turn by no more than 15 degrees stands
-on the line between its two neighbours, where it comes nearest to the mouse, drawn hollow and
+on the line between its two neighbors, where it comes nearest to the mouse, drawn hollow and
 crossed out, and when the drag lets go there the point is taken away, as one step to undo. That
 holds only for a point whose two edges are straight lines and that is no end of an open path, and
 only for the paths of objects, not for motion paths.
@@ -531,7 +531,7 @@ A dimension line (a measurement) has no frame of eight. It is shaped by its own 
 With Shift held while dragging, the handles behave as in the office: the start and end handle
 keep the direction of the measured line, the two bottom handles move together, and the top
 handles stay where they are. With Ctrl held, a handle snaps to whole units of what the dimension
-line shows, for example whole centimetres; with Alt, to tenths of that unit where the value is
+line shows, for example whole centimeters; with Alt, to tenths of that unit where the value is
 written with decimals, and to whole units otherwise. The ends snap
 the measured length, the other handles the length they change.
 
@@ -552,10 +552,10 @@ shaped by its two ends, which move freely; while one is dragged or moved by keys
 drawn thin from the other end to it.
 
 - With Shift held, the end keeps the direction of the line, as in the office.
-- With Ctrl held, the length snaps to whole centimetres, with Alt to millimetres, also together
+- With Ctrl held, the length snaps to whole centimeters, with Alt to millimeters, also together
   with Shift. On a very large page the steps grow by ten for each tenfold of an A4 page. The
   steps can be set in the client's preferences: vectorLengthSnapControl and
-  vectorLengthSnapAlt, in millimetres.
+  vectorLengthSnapAlt, in millimeters.
 
 The handle that turns a line stands beside its middle, at the usual distance, on the left of
 the way from its first point to its second, so it shows which way the line was drawn. The
@@ -624,7 +624,7 @@ A group is selected as one object. To work on what it holds you enter it.
   band, as they are not a group. It stands as far off as a group's band, so where a selected
   group lies at the edge the two bands lie on each other. Its eight handles stand off its outer
   edge as an object's own eight stand off the object, and they and the turn handle above them
-  are filled in the band's colour (vectorSelectionColor). A drag of one of them still works
+  are filled in the band's color (vectorSelectionColor). A drag of one of them still works
   from the objects' own box, so the objects' edges snap, and the band follows the mouse.
 - Each of several selected objects also shows its own eight handles and its own turn handle,
   as the office does now, and its own dashed frame, which helps to see how an object that is no
@@ -882,7 +882,7 @@ color of their own, since they are the object's defaults and not points someone 
   every place the end could tie to, and the one it would take is marked.
 - While a line or an end of a connector is dragged, or an object it is tied to is moved, turned
   or scaled, the run it will get is shown half see-through as the connector draws its line:
-  its width, colour, dashes, transparency and joins, and its arrows at the ends with the line
+  its width, color, dashes, transparency and joins, and its arrows at the ends with the line
   cut back under them, and its shadow, over the connector as it stands. The ghost is see-through
   as a whole, so the line and its arrows do not show through each other. Its text is not shown.
   A connector with no line shows the run as a thin line.
@@ -938,14 +938,14 @@ color of their own, since they are the object's defaults and not points someone 
   placed from the middle of the object, or of the paragraph when one paragraph moves alone;
   most start there, but a path drawn by hand can start beside the object, where the slide show
   puts the object when the effect begins. A full dot with a white edge marks where it starts. The first path is gray, and each further
-  one has a colour of its own, with the dot in the same colour; paths that start at the same
+  one has a color of its own, with the dot in the same color; paths that start at the same
   place show their dots as rings round each other, the first one in the middle. They move
   with the object while it is dragged, and they are not turned or sized with it, as the
   slide show does. With more than one object selected none are shown. An open path ends in an
-  arrow of its colour, two thirds of the size the desktop draws it, just beyond the handle of
+  arrow of its color, two thirds of the size the desktop draws it, just beyond the handle of
   its last point, pointing the way the path runs there.
 - Every point of those paths, the one it starts at too, and every weight of a curve has a handle
-  in the colour of its path, with the dashed lines from the points to their weights as in point
+  in the color of its path, with the dashed lines from the points to their weights as in point
   editing; a press on the start of a path takes that handle, also at the middle of the object,
   and a press anywhere else on the object still moves the object. A drag moves a point with its
   weights, or a weight, which at a smooth or symmetric point swings the other weight with it,
@@ -1178,7 +1178,7 @@ The properties of a control are set in the office's own dialog, in Online's look
 | Double-click a control | Opens its Control Properties. |
 | Right-click a control | The menu offers Control Properties and Form Properties, the second for the form the control belongs to. |
 
-Control Properties has two tabs. General holds the label, the font, the colours, the alignment,
+Control Properties has two tabs. General holds the label, the font, the colors, the alignment,
 whether the control is enabled, the entries of a list and the rest; Events binds macros to what
 happens with the control. A change is taken when Return is pressed or the field is left, and the
 control on the slide shows it at once; it can be undone like any other change. A label or list
@@ -1248,26 +1248,26 @@ QTWEBENGINE_REMOTE_DEBUGGING=9222 in front, as CODA_VECTOR above, and open
 http://localhost:9222 in a Chromium-based browser; its console runs in the page.
 
 A number that is not valid for a setting (nought or below where it must be above nought, a
-share outside 0 to 1, a colour that is not #rrggbb) is ignored, and the default counts.
+share outside 0 to 1, a color that is not #rrggbb) is ignored, and the default counts.
 The settings count only in vector mode; with tiles everything stays as it was.
 
 ### Moving, scrolling and snapping
 
-A distance in millimetres grows with the page: up to ten times the size of an A4 page it is
+A distance in millimeters grows with the page: up to ten times the size of an A4 page it is
 as given, from ten times on it is ten times that, from a hundred times on a hundred times
 that, and so on. Alt with an arrow key always moves or scrolls by one pixel, and is not a
 setting.
 
 | Name | Default | What it is |
 |---|---|---|
-| vectorKeyStep | 1 | How far an arrow key moves the selection or a handle, in millimetres. |
-| vectorKeyStepShift | 10 | The same with Shift, in millimetres. |
-| vectorKeyStepControl | 25 | The same with Ctrl, in millimetres. |
+| vectorKeyStep | 1 | How far an arrow key moves the selection or a handle, in millimeters. |
+| vectorKeyStepShift | 10 | The same with Shift, in millimeters. |
+| vectorKeyStepControl | 25 | The same with Ctrl, in millimeters. |
 | vectorScrollStep | 0.05 | How far an arrow key scrolls the view when nothing is selected, as a share of what is in view. |
 | vectorScrollStepShift | 0.25 | The same with Shift. |
 | vectorScrollStepControl | 0.5 | The same with Ctrl. |
-| vectorLengthSnapControl | 10 | The step the length of a line snaps to while Ctrl is held and one of its ends is dragged, in millimetres. |
-| vectorLengthSnapAlt | 1 | The same with Alt, in millimetres. |
+| vectorLengthSnapControl | 10 | The step the length of a line snaps to while Ctrl is held and one of its ends is dragged, in millimeters. |
+| vectorLengthSnapAlt | 1 | The same with Alt, in millimeters. |
 | vectorSnapDistance | 10 | How near an edge or the middle of a dragged object comes to one of another object before the drag lines up with it, in screen pixels. 0 never lines up. |
 
 ### Turning and shearing
@@ -1311,7 +1311,7 @@ draws them.
 | Name | Default | What it is |
 |---|---|---|
 | vectorGhostColor | the background of the document | The color the objects outside are mixed towards, as #rrggbb. White in a light theme. |
-| vectorGhostAmount | 0.5 | How far they are mixed towards that colour, from 0 (not at all) to 1 (all of it). |
+| vectorGhostAmount | 0.5 | How far they are mixed towards that color, from 0 (not at all) to 1 (all of it). |
 | vectorGhostTransparency | 0.8 | How transparent the objects outside are where they lie in front of the group, from 0 (not at all) to 1 (not seen). |
 
 
