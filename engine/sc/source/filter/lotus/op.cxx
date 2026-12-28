@@ -44,6 +44,7 @@
 #include <lotrange.hxx>
 #include <ftools.hxx>
 
+#include <cmath>
 #include <vector>
 #include <map>
 #include <memory>
@@ -99,6 +100,8 @@ void OP_Number(LotusContext& rContext, SvStream& r, sal_uInt16 /*n*/)
     if (rContext.rDoc.ValidAddress(aAddr))
     {
         fValue = ::rtl::math::round( fValue, 15 );
+        if (!std::isfinite(fValue))
+            fValue = 0.0;
         rContext.rDoc.EnsureTable(0);
         // coverity[tainted_data : FALSE] - ValidAddress has sanitized aAddr
         rContext.rDoc.SetValue(aAddr, fValue);
@@ -436,6 +439,8 @@ void OP_IEEENumber123(LotusContext& rContext, SvStream& r, sal_uInt16 /*n*/)
     sal_uInt8 nTmpCol(0), nTmpTab(0);
     double dValue(0.0);
     r.ReadUInt16(nTmpRow).ReadUChar(nTmpTab).ReadUChar(nTmpCol).ReadDouble(dValue);
+    if (!std::isfinite(dValue))
+        dValue = 0.0;
     SCTAB nTab(static_cast<SCTAB>(nTmpTab));
     SCCOL nCol(static_cast<SCCOL>(nTmpCol));
     SCROW nRow(static_cast<SCROW>(nTmpRow));

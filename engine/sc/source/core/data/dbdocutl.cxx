@@ -28,6 +28,8 @@
 #include <formula/errorcodes.hxx>
 #include <stringutil.hxx>
 
+#include <cmath>
+
 using namespace ::com::sun::star;
 using namespace ::cpo;
 
@@ -168,6 +170,8 @@ bool ScDatabaseDocUtil::PutData(ScDocument& rDoc, SCCOL nCol, SCROW nRow, SCTAB 
     }
     else if (bValue)
     {
+        if (!std::isfinite(nVal))
+            nVal = 0.0;
         rDoc.SetValue(aPos, nVal);
         if (nFormatIndex)
             rDoc.SetNumberFormat(aPos, nFormatIndex);
