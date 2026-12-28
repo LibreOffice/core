@@ -13,6 +13,7 @@
 #include <com/sun/star/frame/XLayoutManager.hpp>
 #include <osl/conditn.hxx>
 #include <osl/time.h>
+#include <sal/log.hxx>
 #include <salhelper/thread.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <tools/stream.hxx>
@@ -197,7 +198,15 @@ private:
                 mpStream->ReadLine(aBuffer);
                 CSVHandler aHdl(rLine, mnColCount);
                 orcus::csv_parser<CSVHandler> parser(aBuffer, aHdl, maConfig);
-                parser.parse();
+                try
+                {
+                    parser.parse();
+                }
+                catch (const orcus::parse_error& rError)
+                {
+                    // The cells before the error stay in the line.
+                    SAL_WARN("sc.ui", "ReaderThread: " << rError.what());
+                }
             }
 
             aGuard.lock(); // lock
