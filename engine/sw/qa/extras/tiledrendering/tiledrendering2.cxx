@@ -9370,6 +9370,40 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTabInContentControlAfterDeletingA
     CPPUNIT_ASSERT_EQUAL(rFirstNode.GetIndex(), pWrtShell->GetCursor()->GetPoint()->GetNodeIndex());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPDFExportAfterViewWithFocusCloses)
+{
+    // The window of the document has the focus.
+    SwXTextDocument* pXTextDocument = createDoc();
+    int nViewA = KitHelper::getCurrentView();
+    getSwDocShell()->GetWrtShell()->GetWin()->GrabFocus();
+    Scheduler::ProcessEventsToIdle();
+    VclPtr<vcl::Window> pFocusWindowA = Application::GetFocusWindow();
+    CPPUNIT_ASSERT(pFocusWindowA);
+
+    // The frame of a new view is given the focus by an event. The first view is the current one
+    // again by the time that event is handled, so the second view keeps the focus window it
+    // started out with.
+    KitHelper::createView();
+    int nViewB = KitHelper::getCurrentView();
+    pXTextDocument->initializeForTiledRendering({});
+    KitHelper::setView(nViewA);
+    Scheduler::ProcessEventsToIdle();
+    KitHelper::setView(nViewB);
+    CPPUNIT_ASSERT_EQUAL(pFocusWindowA.get(), Application::GetFocusWindow());
+
+    // The first view closes while it is the current one.
+    KitHelper::setView(nViewA);
+    KitHelper::destroyView(nViewA);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pFocusWindowA->isDisposed());
+    KitHelper::setView(nViewB);
+
+    // The second view has no focus window or a live one, and the document exports to PDF.
+    vcl::Window* pFocusWindow = Application::GetFocusWindow();
+    CPPUNIT_ASSERT(!pFocusWindow || !pFocusWindow->isDisposed());
+    save(TestFilter::PDF_WRITER);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

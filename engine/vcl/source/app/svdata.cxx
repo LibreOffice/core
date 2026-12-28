@@ -414,6 +414,12 @@ void SetSVWinData(ImplSVWinData* pSVWinData)
     {
         pSVData->mpWinData = &private_aImplSVWinData::get(); // Never leave it null.
     }
+
+    // A window that is disposed clears itself from the data of the view that is current at that
+    // moment. The data of another view can still point to it, so that pointer is cleared here.
+    VclPtr<vcl::Window>& rFocusWindow = pSVData->mpWinData->mpFocusWin;
+    if (rFocusWindow && rFocusWindow->isDisposed())
+        rFocusWindow.reset();
 }
 
 ImplSVData::ImplSVData()

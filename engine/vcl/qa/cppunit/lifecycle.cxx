@@ -9,6 +9,10 @@
 
 #include <test/bootstrapfixture.hxx>
 
+#include <comphelper/kit.hxx>
+#include <comphelper/scopeguard.hxx>
+#include <vcl/scheduler.hxx>
+#include <vcl/svapp.hxx>
 #include <vcl/wrkwin.hxx>
 #include <vcl/cursor.hxx>
 #include <vcl/toolkit/edit.hxx>
@@ -39,6 +43,7 @@ public:
     void testLeakage();
     void testToolkit();
     void testCursorDeleted();
+    void testFocusWindowDisposedInAnotherView();
 
     CPPUNIT_TEST_SUITE(LifecycleTest);
     CPPUNIT_TEST(testCast);
@@ -51,6 +56,7 @@ public:
     CPPUNIT_TEST(testLeakage);
     CPPUNIT_TEST(testToolkit);
     CPPUNIT_TEST(testCursorDeleted);
+    CPPUNIT_TEST(testFocusWindowDisposedInAnotherView);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -328,6 +334,40 @@ void LifecycleTest::testCursorDeleted()
     xWin->SetCursor(&aOther);
     CPPUNIT_ASSERT_EQUAL(&aOther, xWin->GetCursor());
     xWin->SetCursor(nullptr);
+}
+
+// The focus window of a view is never a disposed window.
+void LifecycleTest::testFocusWindowDisposedInAnotherView()
+{
+    const bool bWasKitActive = comphelper::COKit::isActive();
+    comphelper::COKit::setActive(true);
+    ImplSVWinData* pFirstView = CreateSVWinData();
+    ImplSVWinData* pSecondView = nullptr;
+    comphelper::ScopeGuard aRestore(
+        [&pFirstView, &pSecondView, bWasKitActive]
+        {
+            SetSVWinData(nullptr);
+            DestroySVWinData(pSecondView);
+            DestroySVWinData(pFirstView);
+            comphelper::COKit::setActive(bWasKitActive);
+        });
+    SetSVWinData(pFirstView);
+
+    VclPtrInstance<WorkWindow> pWindow(nullptr, WB_STDWORK);
+    pWindow->Show();
+    pWindow->GrabFocus();
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(static_cast<vcl::Window*>(pWindow.get()), Application::GetFocusWindow());
+
+    // A new view starts out with the focus window of the view that is current.
+    pSecondView = CreateSVWinData();
+
+    // The window goes away while the first view is the current one.
+    pWindow.disposeAndClear();
+
+    SetSVWinData(pSecondView);
+    vcl::Window* pFocusWindow = Application::GetFocusWindow();
+    CPPUNIT_ASSERT(!pFocusWindow || !pFocusWindow->isDisposed());
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(LifecycleTest);
