@@ -181,12 +181,11 @@ OString mathSymbolToString(const SmNode* node, rtl_TextEncoding nEncoding)
 {
     assert(node->GetType() == SmNodeType::Math || node->GetType() == SmNodeType::MathIdent);
     auto txtnode = static_cast<const SmTextNode*>(node);
-    if (txtnode->GetText().isEmpty())
-        return {};
-    assert(txtnode->GetText().getLength() == 1);
-    sal_Unicode chr = SmTextNode::ConvertSymbolToUnicode(txtnode->GetText()[0]);
-    OUString aValue(chr);
-    return msfilter::rtfutil::OutString(aValue, nEncoding);
+    OUString aText = txtnode->GetText();
+    // The Arabic sum sign U+1EEF0 is a surrogate pair
+    if (aText.getLength() == 1)
+        aText = OUString(SmTextNode::ConvertSymbolToUnicode(aText[0]));
+    return msfilter::rtfutil::OutString(aText, nEncoding);
 }
 }
 
