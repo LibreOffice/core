@@ -686,7 +686,7 @@ namespace svgio::svgreader
                         sal_Int32 nPos(strlen(aStrRgb));
                         bool bIsRGBA = false;
 
-                        if('a' == rCandidate[nPos])
+                        if (nPos < nLen && rCandidate[nPos] == 'a')
                         {
                             //Delete the 'a' from 'rbga'
                             skip_char(rCandidate, 'a', nPos, nPos + 1);
@@ -1083,19 +1083,16 @@ namespace svgio::svgreader
 
                 skip_char(rCandidate, ' ', nPos, nLen);
 
-                if('"' == rCandidate[nPos])
+                if (nPos < nLen && (rCandidate[nPos] == '"' || rCandidate[nPos] == '\''))
                 {
-                    aLimiter = '"';
-                    ++nPos;
-                }
-                else if('\'' == rCandidate[nPos])
-                {
-                    aLimiter = '\'';
+                    aLimiter = rCandidate[nPos];
                     ++nPos;
                 }
 
                 skip_char(rCandidate, ' ', nPos, nLen);
-                skip_char(rCandidate, '#', nPos, nPos + 1);
+                if (nPos < nLen && rCandidate[nPos] == '#')
+                    ++nPos;
+
                 OUStringBuffer aTokenValue;
 
                 copyToLimiter(rCandidate, aLimiter, nPos, aTokenValue, nLen);

@@ -16,7 +16,9 @@
 #include <cppunit/TestFixture.h>
 #include <cppunit/extensions/HelperMacros.h>
 
+#include <basegfx/color/bcolor.hxx>
 #include <basegfx/range/b2drange.hxx>
+#include <rtl/ustring.hxx>
 
 #include <SvgNumber.hxx>
 #include <svgtools.hxx>
@@ -26,10 +28,18 @@ namespace
 class TestTools : public CppUnit::TestFixture
 {
     void testFilterMatrix();
+    void testLocalUrl();
+    void testUrlEndingAtBracket();
+    void testUrlEndingAtQuote();
+    void testColorEndingAtRgb();
 
 public:
     CPPUNIT_TEST_SUITE(TestTools);
     CPPUNIT_TEST(testFilterMatrix);
+    CPPUNIT_TEST(testLocalUrl);
+    CPPUNIT_TEST(testUrlEndingAtBracket);
+    CPPUNIT_TEST(testUrlEndingAtQuote);
+    CPPUNIT_TEST(testColorEndingAtRgb);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -53,6 +63,44 @@ void TestTools::testFilterMatrix()
         CPPUNIT_ASSERT_EQUAL(1.0, aResult[0]);
         CPPUNIT_ASSERT_EQUAL(0.5, aResult[1]);
     }
+}
+
+void TestTools::testLocalUrl()
+{
+    for (const OUString& rValue :
+         { u"url(#a)"_ustr, u"url( #a)"_ustr, u"url(\"#a\")"_ustr, u"url('#a')"_ustr })
+    {
+        OUString aURL;
+        CPPUNIT_ASSERT(svgio::svgreader::readLocalUrl(rValue, aURL));
+        CPPUNIT_ASSERT_EQUAL(u"a"_ustr, aURL);
+    }
+}
+
+void TestTools::testUrlEndingAtBracket()
+{
+    for (const OUString& rValue : { u"url("_ustr, u"url( "_ustr })
+    {
+        OUString aURL(u"old"_ustr);
+        CPPUNIT_ASSERT(svgio::svgreader::readLocalUrl(rValue, aURL));
+        CPPUNIT_ASSERT_EQUAL(OUString(), aURL);
+    }
+}
+
+void TestTools::testUrlEndingAtQuote()
+{
+    for (const OUString& rValue : { u"url(\""_ustr, u"url('"_ustr, u"url(\" "_ustr })
+    {
+        OUString aURL(u"old"_ustr);
+        CPPUNIT_ASSERT(svgio::svgreader::readLocalUrl(rValue, aURL));
+        CPPUNIT_ASSERT_EQUAL(OUString(), aURL);
+    }
+}
+
+void TestTools::testColorEndingAtRgb()
+{
+    basegfx::BColor aColor;
+    svgio::svgreader::SvgNumber aOpacity;
+    CPPUNIT_ASSERT(!svgio::svgreader::read_color(u"rgb"_ustr, aColor, aOpacity));
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(TestTools);
