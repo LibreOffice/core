@@ -6405,6 +6405,28 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testBinaryLookupTextAmongOtherCells)
     m_pDoc->DeleteTab(0);
 }
 
+CPPUNIT_TEST_FIXTURE(TestFormula2, testBinaryLookupNumberAmongNumberTexts)
+{
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+    insertSortedLookupData(m_pDoc);
+    // The text 7 is after the ascending numbers of F13:I13 and D20:D23 and before the
+    // descending numbers of F11:I11.
+    m_pDoc->SetTextCell(ScAddress(9, 12, 0), u"7"_ustr);
+    m_pDoc->SetTextCell(ScAddress(3, 23, 0), u"7"_ustr);
+    m_pDoc->SetTextCell(ScAddress(4, 10, 0), u"7"_ustr);
+
+    checkFormulaCases(*m_pDoc, { { "=XMATCH(3;F13:J13;0;2)", "3" },
+                                 { "=XMATCH(3;F13:J13;-1;2)", "3" },
+                                 { "=XMATCH(3;D20:D24;0;2)", "3" },
+                                 { "=XMATCH(3;E11:I11;0;-2)", "3" },
+                                 { "=XLOOKUP(3;F13:J13;F10:J10;;0;2)", "30" },
+                                 // The number 7 is not the text 7.
+                                 { "=XMATCH(7;F13:J13;0;2)", "#N/A" } });
+
+    m_pDoc->DeleteTab(0);
+}
+
 CPPUNIT_TEST_FIXTURE(TestFormula2, testVertQueryEmptyCell)
 {
     //Test for fix for tdf#159544
