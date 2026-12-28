@@ -368,12 +368,7 @@ class GraphicSelection {
 		engine marks are one thing. An empty list asks for no selection at all.
 	*/
 	public static selectObjects(objectIds: number[]) {
-		this.selectedObjectIDs = objectIds.slice();
-		this.announceSelection();
-		SelectionSection.selectedHere(objectIds);
-		// Nothing selected by asking for it is where one meant to be; nothing is to follow.
-		this.rememberWhereItStands(objectIds);
-		if (!objectIds.length) this.stoodAt = null;
+		this.takeAsSelected(objectIds);
 		if (RenderManager.drawsFromObjects()) this.noteTheAsk(objectIds);
 		let message = 'selectobjects ids=' + objectIds.join(',');
 		// The change ends this view's text edit. While the engine has not answered input to
@@ -389,6 +384,27 @@ class GraphicSelection {
 		}
 		app.socket.sendMessage(message);
 		this.tellTheStates();
+	}
+
+	/// Makes the objects with the given unique ids the selection of the client.
+	private static takeAsSelected(objectIds: number[]): void {
+		this.selectedObjectIDs = objectIds.slice();
+		this.announceSelection();
+		SelectionSection.selectedHere(objectIds);
+		// Nothing selected by asking for it is where one meant to be; nothing is to follow.
+		this.rememberWhereItStands(objectIds);
+		if (!objectIds.length) this.stoodAt = null;
+	}
+
+	/*
+		Selects and shows the objects with the given unique ids in the client alone. The engine
+		marked them itself, and a text edit it began on them goes on.
+	*/
+	public static selectAndShowHere(objectIds: number[]): void {
+		this.takeAsSelected(objectIds);
+		this.tellTheStates();
+		this.updateSelectionSection();
+		this.showTheObjects(objectIds);
 	}
 
 	/*

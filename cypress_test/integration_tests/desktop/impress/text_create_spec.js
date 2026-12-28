@@ -305,4 +305,72 @@ describe(['tagdesktop'], 'Typing into a text box or a shape made on a vector sli
 		// a clicked text starts narrow and grows with what is typed
 		typeAndCheck(win, [1, 1000]);
 	});
+
+	// Turns the mode for a text box on, makes a text with the gesture in make and types into it,
+	// then checks that the engine has the text with what was typed.
+	function keptByTheEngine(win, make) {
+		var manager;
+		var entryId;
+		cy.then(function() {
+			manager = win.eval('RenderManager').ensureInstance();
+			entryId = -2 - win.app.map._docLayer._viewId;
+		});
+		startTheTextMode(win);
+		make();
+
+		var made;
+		cy.wrap(null).should(function() {
+			expect(selected(win), 'the text made').to.have.length(1);
+			expect(win.app.file.textCursor.visible, 'the caret').to.equal(true);
+			made = selected(win)[0];
+		});
+		helper.typeIntoDocument('Hi');
+		cy.wrap(null).should(function() {
+			expect(editedText(win), 'the text typed').to.equal('Hi');
+		});
+
+		// The client shows the new text and its edit before the engine reports them, and drops
+		// them where no report comes within its wait. Once neither is waiting any more, the
+		// part is asked for whole, so what is checked is the engine's copy of the slide.
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
+		cy.wrap(null).should(function() {
+			expect(win.eval('RenderManager').editAwaitsTheEngine(), 'the edit waits for the engine')
+				.to.equal(false);
+			expect(manager._isProvisional(made), 'the text waits for the engine').to.equal(false);
+			expect(manager._isProvisional(entryId), 'the edit is the client\'s own').to.equal(false);
+		});
+		var before;
+		cy.then(function() {
+			before = geometry(win).currentPart();
+			manager._askHeldPartsAgain();
+		});
+		cy.wrap(null).should(function() {
+			expect(geometry(win).currentPart() !== before, 'the slide from the engine').to.equal(true);
+		});
+
+		cy.wrap(null).should(function() {
+			var data = geometry(win).currentPart();
+			expect(data.objects.has(made), 'the text made is on the slide').to.equal(true);
+			var edit = data.objects.get(entryId);
+			expect(edit && edit.parent, 'the text the engine edits').to.equal(made);
+			expect(editedText(win), 'the text the engine has').to.equal('Hi');
+		});
+	}
+
+	it('A text clicked keeps what is typed in it once the engine has answered.', function() {
+		var win = this.win;
+		keptByTheEngine(win, function() {
+			clickOnCanvas(win, 1701, 6236);
+		});
+	});
+
+	it('A text dragged out keeps what is typed in it once the engine has answered.', function() {
+		var win = this.win;
+		// from 3 cm to 8 cm across at 11 cm down, in the empty part of the slide
+		keptByTheEngine(win, function() {
+			dragOnCanvas(win, 1701, 6236, 4535, 6236);
+		});
+	});
 });

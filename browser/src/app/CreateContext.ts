@@ -484,8 +484,12 @@ abstract class ClassicCreateContext implements InteractionMode {
 	}
 
 	/// Takes that object as created, in the part and selected, until the engine's report of it
-	/// replaces it.
-	protected takeAsCreated(created: cool.SlideObject): void {
+	/// replaces it. With markedByTheEngine the engine has selected the object itself and is not
+	/// told.
+	protected takeAsCreated(
+		created: cool.SlideObject,
+		markedByTheEngine: boolean = false,
+	): void {
 		const part = RenderGeometrySection.currentPart();
 		if (
 			created.id !== undefined &&
@@ -497,7 +501,8 @@ abstract class ClassicCreateContext implements InteractionMode {
 			)
 		) {
 			this.forgetTheSent();
-			GraphicSelection.selectAndShow([created.id]);
+			if (markedByTheEngine) GraphicSelection.selectAndShowHere([created.id]);
+			else GraphicSelection.selectAndShow([created.id]);
 		}
 	}
 
@@ -1734,8 +1739,10 @@ class ClassicTextCreateContext extends ClassicCreateContext {
 					box.minY + made.height,
 				)
 			:	this.placed(box);
+		// the engine marks the text it makes and begins its edit
 		this.takeAsCreated(
 			ClassicCreateContext.entryOnto(look.entry, made, placed, id),
+			true,
 		);
 
 		// the entry of an edit has the id the engine gives the edits of this view
