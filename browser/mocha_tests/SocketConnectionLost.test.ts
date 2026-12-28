@@ -92,4 +92,48 @@ describe('The notice that the connection to the server is lost', function () {
 		nodeassert.equal(page.window.app.socket.connected(), true);
 		nodeassert.deepEqual(page.errors, [], 'the page reported no errors');
 	});
+
+	it('waits in the queue no second time when connecting again fails', async function () {
+		this.timeout(60000);
+		const app = page.window.app;
+		const lostSocket = loseConnection(page);
+		await page.waitFor(notice, 'the notice');
+
+		const failedSocket = await page.waitFor(
+			() => app.socket.socket !== lostSocket && app.socket.socket,
+			'a new socket',
+			30000,
+		);
+		loseConnection(page);
+		await new Promise((resolve) => setTimeout(resolve, 2500));
+		nodeassert.equal(!!notice(), true);
+		nodeassert.equal(
+			page.window.JSDialog.SnackbarController.snackbarQueue.length,
+			0,
+		);
+
+		app.idleHandler.notifyActive();
+		await getOldViewBack(page, failedSocket, documentPageStatus('text'));
+		await page.waitFor(() => !notice(), 'the notice to close');
+	});
+
+	// The message of the server is handled before or after the close of the socket.
+	for (const messageFirst of [true, false]) {
+		const order = messageFirst ? 'before' : 'after';
+		it(`does not show for an idle document told of ${order} the close`, async function () {
+			this.timeout(60000);
+			const app = page.window.app;
+			if (messageFirst) app.socket._onMessage({ textMsg: 'close: idle' });
+			const lostSocket = loseConnection(page);
+			if (!messageFirst) page.serverSays('close: idle');
+
+			await new Promise((resolve) => setTimeout(resolve, 2500));
+			nodeassert.equal(app.idleHandler._documentIdle, true);
+			nodeassert.equal(notice(), null);
+
+			app.idleHandler.notifyActive();
+			await getOldViewBack(page, lostSocket, documentPageStatus('text'));
+			await page.waitFor(() => app.socket.connected(), 'the connection');
+		});
+	}
 });

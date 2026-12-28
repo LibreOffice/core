@@ -745,8 +745,17 @@ class Socket {
 			'connection-lost',
 			() => {
 				this._connectionLostTimer = null;
-				if (!this.connected())
-					this._map.uiManager.showSnackbar(this._connectionLostText());
+				// An idle document and a fatal error tell the user why the connection is gone.
+				if (
+					this.connected() ||
+					this._map._fatal ||
+					app.idleHandler._documentIdle
+				)
+					return;
+				// Each failed attempt to connect again ends up here, and one notice is enough.
+				const text = this._connectionLostText();
+				if (!this._map.uiManager.hasSnackbar(text))
+					this._map.uiManager.showSnackbar(text);
 			},
 			2000,
 		);
@@ -2826,6 +2835,9 @@ class Socket {
 				}
 			}, 3000);
 		}
+
+		// The socket can close before this message is handled, and the server closed it on purpose.
+		this._clearConnectionLost();
 
 		// Close any open dialogs first. The reason for a fatal error stays.
 		if (this._map._fatal) this._map.fire('closealldialogs');
