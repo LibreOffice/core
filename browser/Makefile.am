@@ -1595,7 +1595,7 @@ $(DIST_FOLDER)/admin-bundle.js: $(COOL_ADMIN_DST) \
 
 $(INTERMEDIATE_DIR)/admin-src.js: $(COOL_ADMIN_TS_JS) $(COOL_ADMIN_JS)
 	@mkdir -p $(dir $@)
-	$(call run_eslint_check,--ignore-pattern $(COOL_ADMIN_TS_JS) $(srcdir)/admin/src)
+	$(call run_eslint_check,$(srcdir)/admin/src)
 	$(call run_prettier_check,--debug-check $(srcdir)/admin/src)
 	@awk 'FNR == 1 {print ""} 1' $(COOL_ADMIN_TS_JS) $(patsubst %.js,$(srcdir)/%.js,$(COOL_ADMIN_JS)) > $@.tmp
 	@mv $@.tmp $@
@@ -2338,9 +2338,8 @@ jsconfig: $(abs_srcdir)/jsconfig.json $(abs_srcdir)/admin/jsconfig.json
 build-tests: $(MOCHA_JS_DIR)/main.js
 	@echo "Build of mocha test finished."
 
-eslint: $(COOL_ADMIN_TS_JS)
+eslint:
 	$(call run_eslint_check,--max-warnings 0 \
-		--ignore-pattern $(COOL_ADMIN_TS_JS) \
 		$(srcdir)/src \
 		$(srcdir)/js \
 		$(srcdir)/admin/src)
