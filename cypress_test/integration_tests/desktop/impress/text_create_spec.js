@@ -40,6 +40,32 @@ describe(['tagdesktop'], 'Typing into a text box or a shape made on a vector sli
 		};
 	}
 
+	// Drags with the left button on the document canvas from one place on the page to another,
+	// in twips, in ten steps.
+	function dragOnCanvas(win, fromX, fromY, toX, toY) {
+		cy.then(function() {
+			var from = onCanvas(win, fromX, fromY);
+			var to = onCanvas(win, toX, toY);
+			var drawing = cy.cGet('#document-canvas').trigger('mousedown', from.x, from.y,
+				{ button: 0, buttons: 1 });
+			for (var step = 1; step <= 10; ++step)
+				drawing = drawing.trigger('mousemove', from.x + step / 10 * (to.x - from.x),
+					from.y + step / 10 * (to.y - from.y), { button: 0, buttons: 1 });
+			drawing.trigger('mouseup', to.x, to.y, { button: 0, buttons: 0 });
+		});
+	}
+
+	// Presses and releases the left button on the document canvas at a place on the page, in
+	// twips.
+	function clickOnCanvas(win, x, y) {
+		cy.then(function() {
+			var at = onCanvas(win, x, y);
+			cy.cGet('#document-canvas')
+				.trigger('mousedown', at.x, at.y, { button: 0, buttons: 1 })
+				.trigger('mouseup', at.x, at.y, { button: 0, buttons: 0 });
+		});
+	}
+
 	// The text in the entry of this view's edit, or null while it edits no text.
 	function editedText(win) {
 		var data = geometry(win).currentPart();
@@ -149,16 +175,7 @@ describe(['tagdesktop'], 'Typing into a text box or a shape made on a vector sli
 
 		// from 3 cm to 8 cm across at 11 cm down, in the empty part of the slide: a flat drag
 		// sets the width of the text
-		cy.then(function() {
-			var from = onCanvas(win, 1701, 6236);
-			var to = onCanvas(win, 4535, 6236);
-			var drawing = cy.cGet('#document-canvas').trigger('mousedown', from.x, from.y,
-				{ button: 0, buttons: 1 });
-			for (var step = 1; step <= 10; ++step)
-				drawing = drawing.trigger('mousemove', from.x + step / 10 * (to.x - from.x),
-					from.y + step / 10 * (to.y - from.y), { button: 0, buttons: 1 });
-			drawing.trigger('mouseup', to.x, to.y, { button: 0, buttons: 0 });
-		});
+		dragOnCanvas(win, 1701, 6236, 4535, 6236);
 
 		// the drag snaps, so the width is near the one dragged
 		typeAndCheck(win, [2400, 3300]);
@@ -177,16 +194,7 @@ describe(['tagdesktop'], 'Typing into a text box or a shape made on a vector sli
 
 		// from 3 cm by 11 cm to 8 cm by 12 cm, in the empty part of the slide
 		var made;
-		cy.then(function() {
-			var from = onCanvas(win, 1701, 6236);
-			var to = onCanvas(win, 4535, 6803);
-			var drawing = cy.cGet('#document-canvas').trigger('mousedown', from.x, from.y,
-				{ button: 0, buttons: 1 });
-			for (var step = 1; step <= 10; ++step)
-				drawing = drawing.trigger('mousemove', from.x + step / 10 * (to.x - from.x),
-					from.y + step / 10 * (to.y - from.y), { button: 0, buttons: 1 });
-			drawing.trigger('mouseup', to.x, to.y, { button: 0, buttons: 0 });
-		});
+		dragOnCanvas(win, 1701, 6236, 4535, 6803);
 		cy.wrap(null, { timeout: delay }).should(function() {
 			expect(selected(win), 'the shape made').to.have.length(1);
 			expect(win.app.file.textCursor.visible, 'the caret').to.equal(false);
@@ -225,16 +233,7 @@ describe(['tagdesktop'], 'Typing into a text box or a shape made on a vector sli
 
 		var made;
 		var madeAt;
-		cy.then(function() {
-			var from = onCanvas(win, 1701, 6236);
-			var to = onCanvas(win, 4535, 6803);
-			var drawing = cy.cGet('#document-canvas').trigger('mousedown', from.x, from.y,
-				{ button: 0, buttons: 1 });
-			for (var step = 1; step <= 10; ++step)
-				drawing = drawing.trigger('mousemove', from.x + step / 10 * (to.x - from.x),
-					from.y + step / 10 * (to.y - from.y), { button: 0, buttons: 1 });
-			drawing.trigger('mouseup', to.x, to.y, { button: 0, buttons: 0 });
-		});
+		dragOnCanvas(win, 1701, 6236, 4535, 6803);
 		cy.wrap(null, { timeout: delay }).should(function() {
 			expect(selected(win), 'the shape made').to.have.length(1);
 			made = selected(win)[0];
@@ -274,16 +273,7 @@ describe(['tagdesktop'], 'Typing into a text box or a shape made on a vector sli
 
 		var made;
 		var madeAt;
-		cy.then(function() {
-			var from = onCanvas(win, 1701, 6236);
-			var to = onCanvas(win, 4535, 6803);
-			var drawing = cy.cGet('#document-canvas').trigger('mousedown', from.x, from.y,
-				{ button: 0, buttons: 1 });
-			for (var step = 1; step <= 10; ++step)
-				drawing = drawing.trigger('mousemove', from.x + step / 10 * (to.x - from.x),
-					from.y + step / 10 * (to.y - from.y), { button: 0, buttons: 1 });
-			drawing.trigger('mouseup', to.x, to.y, { button: 0, buttons: 0 });
-		});
+		dragOnCanvas(win, 1701, 6236, 4535, 6803);
 		cy.wrap(null, { timeout: delay }).should(function() {
 			expect(selected(win), 'the shape made').to.have.length(1);
 			made = selected(win)[0];
@@ -310,12 +300,7 @@ describe(['tagdesktop'], 'Typing into a text box or a shape made on a vector sli
 		startTheTextMode(win);
 		slowDown(win);
 
-		cy.then(function() {
-			var at = onCanvas(win, 1701, 6236);
-			cy.cGet('#document-canvas')
-				.trigger('mousedown', at.x, at.y, { button: 0, buttons: 1 })
-				.trigger('mouseup', at.x, at.y, { button: 0, buttons: 0 });
-		});
+		clickOnCanvas(win, 1701, 6236);
 
 		// a clicked text starts narrow and grows with what is typed
 		typeAndCheck(win, [1, 1000]);
