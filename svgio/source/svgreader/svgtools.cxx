@@ -300,22 +300,6 @@ namespace svgio::svgreader
             return aRetval;
         }
 
-        void skip_char(std::u16string_view rCandidate, sal_Unicode nChar, sal_Int32& nPos, const sal_Int32 nLen)
-        {
-            while(nPos < nLen && nChar == rCandidate[nPos])
-            {
-                nPos++;
-            }
-        }
-
-        void skip_char(std::u16string_view rCandidate, sal_Unicode nCharA, sal_Unicode nCharB, sal_Int32& nPos, const sal_Int32 nLen)
-        {
-            while(nPos < nLen && (nCharA == rCandidate[nPos] || nCharB == rCandidate[nPos]))
-            {
-                nPos++;
-            }
-        }
-
         void copySign(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen)
         {
             if(nPos < nLen)
@@ -543,7 +527,7 @@ namespace svgio::svgreader
 
             if(readNumber(rCandidate, nPos, fNum, nLen))
             {
-                skip_char(rCandidate, ' ', nPos, nLen);
+                nPos += skip_char(rCandidate.substr(nPos, nLen - nPos), ' ');
                 aNum = SvgNumber(fNum, readUnit(rCandidate, nPos, nLen));
 
                 return true;
@@ -556,7 +540,7 @@ namespace svgio::svgreader
         {
             if(readNumber(rCandidate, nPos, fAngle, nLen))
             {
-                skip_char(rCandidate, ' ', nPos, nLen);
+                nPos += skip_char(rCandidate.substr(nPos, nLen - nPos), ' ');
 
                 enum class DegreeType
                 {
@@ -689,16 +673,16 @@ namespace svgio::svgreader
                         if (nPos < nLen && rCandidate[nPos] == 'a')
                         {
                             //Delete the 'a' from 'rbga'
-                            skip_char(rCandidate, 'a', nPos, nPos + 1);
+                            ++nPos;
                             bIsRGBA = true;
                         }
 
-                        skip_char(rCandidate, ' ', '(', nPos, nLen);
+                        nPos += skip_char(rCandidate.subView(nPos), ' ', '(');
                         double fR(0.0);
 
                         if(readNumber(rCandidate, nPos, fR, nLen))
                         {
-                            skip_char(rCandidate, ' ', nPos, nLen);
+                            nPos += skip_char(rCandidate.subView(nPos), ' ');
 
                             if(nPos < nLen)
                             {
@@ -708,10 +692,10 @@ namespace svgio::svgreader
 
                                 if(bIsPercent)
                                 {
-                                    skip_char(rCandidate, '%', nPos, nLen);
+                                    nPos += skip_char(rCandidate.subView(nPos), '%');
                                 }
 
-                                skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                nPos += skip_char(rCandidate.subView(nPos), ' ', ',');
 
                                 if(readNumber(rCandidate, nPos, fG, nLen))
                                 {
@@ -719,10 +703,10 @@ namespace svgio::svgreader
 
                                     if(bIsPercent)
                                     {
-                                        skip_char(rCandidate, '%', nPos, nLen);
+                                        nPos += skip_char(rCandidate.subView(nPos), '%');
                                     }
 
-                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                    nPos += skip_char(rCandidate.subView(nPos), ' ', ',');
 
                                     if(readNumber(rCandidate, nPos, fB, nLen))
                                     {
@@ -730,10 +714,10 @@ namespace svgio::svgreader
 
                                         if(bIsPercent)
                                         {
-                                            skip_char(rCandidate, '%', nPos, nLen);
+                                            nPos += skip_char(rCandidate.subView(nPos), '%');
                                         }
 
-                                        skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                        nPos += skip_char(rCandidate.subView(nPos), ' ', ',');
 
                                         if(readNumber(rCandidate, nPos, fA, nLen))
                                         {
@@ -744,7 +728,7 @@ namespace svgio::svgreader
 
                                                 if(bIsPercent)
                                                 {
-                                                    skip_char(rCandidate, '%', nPos, nLen);
+                                                    nPos += skip_char(rCandidate.subView(nPos), '%');
                                                 }
                                             }
                                             else
@@ -759,7 +743,7 @@ namespace svgio::svgreader
                                         rColor.setGreen(fG * fFac);
                                         rColor.setBlue(fB * fFac);
 
-                                        skip_char(rCandidate, ' ', ')', nPos, nLen);
+                                        nPos += skip_char(rCandidate.subView(nPos), ' ', ')');
                                         return true;
                                     }
                                 }
@@ -788,22 +772,22 @@ namespace svgio::svgreader
             {
                 sal_Int32 nPos(0);
                 SvgNumber aMinX;
-                skip_char(rCandidate, ' ', ',', nPos, nLen);
+                nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                 if(readNumberAndUnit(rCandidate, nPos, aMinX, nLen))
                 {
                     SvgNumber aMinY;
-                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                     if(readNumberAndUnit(rCandidate, nPos, aMinY, nLen))
                     {
                         SvgNumber aWidth;
-                        skip_char(rCandidate, ' ', ',', nPos, nLen);
+                        nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                         if(readNumberAndUnit(rCandidate, nPos, aWidth, nLen))
                         {
                             SvgNumber aHeight;
-                            skip_char(rCandidate, ' ', ',', nPos, nLen);
+                            nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                             if(readNumberAndUnit(rCandidate, nPos, aHeight, nLen))
                             {
@@ -827,14 +811,14 @@ namespace svgio::svgreader
             const sal_Int32 nLen(rCandidate.size());
 
             sal_Int32 nPos(0);
-            skip_char(rCandidate, ' ', ',', nPos, nLen);
+            nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
             SvgNumber aVal;
 
             while (readNumberAndUnit(rCandidate, nPos, aVal, nLen))
             {
                 aVector.push_back(aVal.solve(rInfoProvider));
-                skip_char(rCandidate, ' ', ',', nPos, nLen);
+                nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
             }
 
             return aVector;
@@ -848,7 +832,7 @@ namespace svgio::svgreader
             if(nLen)
             {
                 sal_Int32 nPos(0);
-                skip_char(rCandidate, ' ', ',', nPos, nLen);
+                nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                 while(nPos < nLen)
                 {
@@ -869,40 +853,40 @@ namespace svgio::svgreader
                             {
                                 // matrix element
                                 nPos += aStrMatrix.size();
-                                skip_char(rCandidate, ' ', '(', nPos, nLen);
+                                nPos += skip_char(rCandidate.substr(nPos), ' ', '(');
                                 SvgNumber aVal;
                                 basegfx::B2DHomMatrix aNew;
 
                                 if(readNumberAndUnit(rCandidate, nPos, aVal, nLen))
                                 {
                                     aNew.set(0, 0, aVal.solve(rInfoProvider)); // Element A
-                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                                     if(readNumberAndUnit(rCandidate, nPos, aVal, nLen))
                                     {
                                         aNew.set(1, 0, aVal.solve(rInfoProvider)); // Element B
-                                        skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                        nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                                         if(readNumberAndUnit(rCandidate, nPos, aVal, nLen))
                                         {
                                             aNew.set(0, 1, aVal.solve(rInfoProvider)); // Element C
-                                            skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                            nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                                             if(readNumberAndUnit(rCandidate, nPos, aVal, nLen))
                                             {
                                                 aNew.set(1, 1, aVal.solve(rInfoProvider)); // Element D
-                                                skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                                nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                                                 if(readNumberAndUnit(rCandidate, nPos, aVal, nLen))
                                                 {
                                                     aNew.set(0, 2, aVal.solve(rInfoProvider, NumberType::xcoordinate)); // Element E
-                                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                                                     if(readNumberAndUnit(rCandidate, nPos, aVal, nLen))
                                                     {
                                                         aNew.set(1, 2, aVal.solve(rInfoProvider, NumberType::ycoordinate)); // Element F
-                                                        skip_char(rCandidate, ' ', ')', nPos, nLen);
-                                                        skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                                        nPos += skip_char(rCandidate.substr(nPos), ' ', ')');
+                                                        nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                                                         // caution: String is evaluated from left to right, but matrix multiplication
                                                         // in SVG is right to left, so put the new transformation before the current
@@ -923,16 +907,16 @@ namespace svgio::svgreader
                             {
                                 // translate element
                                 nPos += aStrTranslate.size();
-                                skip_char(rCandidate, ' ', '(', nPos, nLen);
+                                nPos += skip_char(rCandidate.substr(nPos), ' ', '(');
                                 SvgNumber aTransX;
 
                                 if(readNumberAndUnit(rCandidate, nPos, aTransX, nLen))
                                 {
-                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
                                     SvgNumber aTransY(0);
                                     readNumberAndUnit(rCandidate, nPos, aTransY, nLen);
-                                    skip_char(rCandidate, ' ', ')', nPos, nLen);
-                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ')');
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                                     aMatrix = aMatrix * basegfx::utils::createTranslateB2DHomMatrix(
                                         aTransX.solve(rInfoProvider, NumberType::xcoordinate),
@@ -947,16 +931,16 @@ namespace svgio::svgreader
                             {
                                 // scale element
                                 nPos += aStrScale.size();
-                                skip_char(rCandidate, ' ', '(', nPos, nLen);
+                                nPos += skip_char(rCandidate.substr(nPos), ' ', '(');
                                 SvgNumber aScaleX;
 
                                 if(readNumberAndUnit(rCandidate, nPos, aScaleX, nLen))
                                 {
-                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
                                     SvgNumber aScaleY(aScaleX);
                                     readNumberAndUnit(rCandidate, nPos, aScaleY, nLen);
-                                    skip_char(rCandidate, ' ', ')', nPos, nLen);
-                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ')');
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                                     aMatrix = aMatrix * basegfx::utils::createScaleB2DHomMatrix(
                                         aScaleX.solve(rInfoProvider),
@@ -967,13 +951,13 @@ namespace svgio::svgreader
                             {
                                 // skewx element
                                 nPos += aStrSkewX.size();
-                                skip_char(rCandidate, ' ', '(', nPos, nLen);
+                                nPos += skip_char(rCandidate.substr(nPos), ' ', '(');
                                 double fSkewX(0.0);
 
                                 if(readAngle(rCandidate, nPos, fSkewX, nLen))
                                 {
-                                    skip_char(rCandidate, ' ', ')', nPos, nLen);
-                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ')');
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                                     aMatrix = aMatrix * basegfx::utils::createShearXB2DHomMatrix(tan(fSkewX));
                                 }
@@ -982,13 +966,13 @@ namespace svgio::svgreader
                             {
                                 // skewy element
                                 nPos += aStrSkewY.size();
-                                skip_char(rCandidate, ' ', '(', nPos, nLen);
+                                nPos += skip_char(rCandidate.substr(nPos), ' ', '(');
                                 double fSkewY(0.0);
 
                                 if(readAngle(rCandidate, nPos, fSkewY, nLen))
                                 {
-                                    skip_char(rCandidate, ' ', ')', nPos, nLen);
-                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ')');
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                                     aMatrix = aMatrix * basegfx::utils::createShearYB2DHomMatrix(tan(fSkewY));
                                 }
@@ -1001,19 +985,19 @@ namespace svgio::svgreader
                             {
                                 // rotate element
                                 nPos += aStrRotate.size();
-                                skip_char(rCandidate, ' ', '(', nPos, nLen);
+                                nPos += skip_char(rCandidate.substr(nPos), ' ', '(');
                                 double fAngle(0.0);
 
                                 if(readAngle(rCandidate, nPos, fAngle, nLen))
                                 {
-                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
                                     SvgNumber aX;
                                     readNumberAndUnit(rCandidate, nPos, aX, nLen);
-                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
                                     SvgNumber aY;
                                     readNumberAndUnit(rCandidate, nPos, aY, nLen);
-                                    skip_char(rCandidate, ' ', ')', nPos, nLen);
-                                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ')');
+                                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                                     const double fX(aX.isSet() ? aX.solve(rInfoProvider, NumberType::xcoordinate) : 0.0);
                                     const double fY(aY.isSet() ? aY.solve(rInfoProvider, NumberType::ycoordinate) : 0.0);
@@ -1058,7 +1042,7 @@ namespace svgio::svgreader
             sal_Int32 nPos(0);
             const sal_Int32 nLen(rCandidate.size());
 
-            skip_char(rCandidate, ' ', nPos, nLen);
+            nPos += skip_char(rCandidate.substr(nPos), ' ');
 
             if (nLen && nPos < nLen && '#' == rCandidate[nPos])
             {
@@ -1081,7 +1065,7 @@ namespace svgio::svgreader
                 sal_Int32 nPos(strlen(aStrUrl));
                 sal_Unicode aLimiter(')');
 
-                skip_char(rCandidate, ' ', nPos, nLen);
+                nPos += skip_char(rCandidate.subView(nPos), ' ');
 
                 if (nPos < nLen && (rCandidate[nPos] == '"' || rCandidate[nPos] == '\''))
                 {
@@ -1089,7 +1073,7 @@ namespace svgio::svgreader
                     ++nPos;
                 }
 
-                skip_char(rCandidate, ' ', nPos, nLen);
+                nPos += skip_char(rCandidate.subView(nPos), ' ');
                 if (nPos < nLen && rCandidate[nPos] == '#')
                     ++nPos;
 
@@ -1150,12 +1134,12 @@ namespace svgio::svgreader
             {
                 sal_Int32 nPos(0);
                 SvgNumber aNum;
-                skip_char(rCandidate, ' ', ',', nPos, nLen);
+                nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                 while(readNumberAndUnit(rCandidate, nPos, aNum, nLen))
                 {
                     rSvgNumberVector.push_back(aNum);
-                    skip_char(rCandidate, ' ', ',', nPos, nLen);
+                    nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
                 }
 
                 return !rSvgNumberVector.empty();
@@ -1178,7 +1162,7 @@ namespace svgio::svgreader
                 while(nPos < nLen)
                 {
                     const sal_Int32 nInitPos(nPos);
-                    skip_char(rCandidate, ' ', nPos, nLen);
+                    nPos += skip_char(rCandidate.substr(nPos), ' ');
                     OUStringBuffer aTokenName;
                     copyString(rCandidate, nPos, aTokenName, nLen);
 
@@ -1295,12 +1279,12 @@ namespace svgio::svgreader
             {
                 sal_Int32 nPos(0);
                 OUStringBuffer aTokenValue;
-                skip_char(rCandidate, ' ', ',', nPos, nLen);
+                nPos += skip_char(rCandidate.substr(nPos), ' ', ',');
 
                 while(nPos < nLen)
                 {
                     copyToLimiter(rCandidate, nSeparator, nPos, aTokenValue, nLen);
-                    skip_char(rCandidate, nSeparator, nPos, nLen);
+                    nPos += skip_char(rCandidate.substr(nPos), nSeparator);
                     const OUString aString = aTokenValue.makeStringAndClear();
 
                     if(!aString.isEmpty())
@@ -1331,9 +1315,9 @@ namespace svgio::svgreader
                     OUStringBuffer aBuffer;
 
                     // read mime type
-                    skip_char(rCandidate, ' ', nPos, nLen);
+                    nPos += skip_char(rCandidate.subView(nPos), ' ');
                     copyToLimiter(rCandidate, ';', nPos, aBuffer, nLen);
-                    skip_char(rCandidate, ' ', ';', nPos, nLen);
+                    nPos += skip_char(rCandidate.subView(nPos), ' ', ';');
                     const OUString aMimeType = aBuffer.makeStringAndClear();
 
                     if(!aMimeType.isEmpty() && nPos < nLen)
@@ -1350,7 +1334,7 @@ namespace svgio::svgreader
                                 nPos = aStrBase64.size();
                                 nLen = aData.size();
 
-                                skip_char(aData, ' ', ',', nPos, nLen);
+                                nPos += skip_char(aData.substr(nPos), ' ', ',');
 
                                 if(nPos < nLen)
                                 {
