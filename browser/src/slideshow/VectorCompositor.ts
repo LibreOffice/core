@@ -526,6 +526,10 @@ class VectorCompositor extends SlideCompositor {
 		return !this.disposed;
 	}
 
+	public drawsFromVectors(): boolean {
+		return true;
+	}
+
 	public drawFrameInto(
 		context: RenderContextGl,
 		slideIndex: number,

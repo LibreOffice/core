@@ -160,6 +160,11 @@ abstract class SlideCompositor {
 		return false;
 	}
 
+	/// True when the compositor draws the slides from vector primitives.
+	public drawsFromVectors(): boolean {
+		return false;
+	}
+
 	public abstract getAnimatedLayerInfo(
 		slideHash: string,
 		targetElement: string,

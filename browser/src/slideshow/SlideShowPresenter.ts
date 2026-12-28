@@ -1772,6 +1772,18 @@ class SlideShowPresenter {
 
 		let skipTransition = false;
 
+		// What the document is drawn from can change between two slideshows, so
+		// the compositor follows it when a slideshow starts.
+		if (
+			this._startingPresentation &&
+			this._slideCompositor &&
+			this._slideCompositor.drawsFromVectors() !==
+				RenderManager.drawsSlidesFromVectors()
+		) {
+			this._slideCompositor.removeHooks();
+			this._slideCompositor = null;
+		}
+
 		if (!this._slideCompositor) {
 			// A vector-rendered document draws the slides from the primitive
 			// cache instead of the server-rendered bitmap layers. The compositor
