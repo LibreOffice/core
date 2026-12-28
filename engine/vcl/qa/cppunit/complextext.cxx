@@ -296,6 +296,53 @@ CPPUNIT_TEST_FIXTURE(VclComplexTextTest, testCachingSubstringFallback)
 #endif
 }
 
+#if HAVE_MORE_FONTS && !defined(MACOSX) && !defined(IOS) \
+    && (!defined _WIN32 || USE_HEADLESS_CODE)
+static OUString getFallbackFontName(const SalLayoutGlyphs& rGlyphs)
+{
+    const SalLayoutGlyphsImpl* pImpl = rGlyphs.Impl(1);
+    return pImpl ? pImpl->GetFont()->GetFontFace()->GetFamilyName() : OUString();
+}
+
+// Check that a substring keeps its own fallback font when the entire string, which uses another
+// fallback font, is cached.
+CPPUNIT_TEST_FIXTURE(VclComplexTextTest, testCachingSubstringOtherFallback)
+{
+    ScopedVclPtrInstance<VirtualDevice> pOutputDevice;
+    pOutputDevice->SetLayoutMode(vcl::text::ComplexTextLayoutFlags::BiDiStrong);
+    pOutputDevice->SetFont(vcl::Font(u"DejaVu Sans"_ustr, Size(0, 12)));
+    const OUString aText(u"中文한국"_ustr);
+    // The Korean half goes first, so that the entire string later gets the Korean font, which covers
+    // the Chinese half as well.
+    std::unique_ptr<SalLayout> pKorean = pOutputDevice->ImplLayout(
+        aText, 2, 2, Point(0, 0), 0, {}, {}, SalLayoutFlags::GlyphItemsOnly);
+    std::unique_ptr<SalLayout> pChinese = pOutputDevice->ImplLayout(
+        aText, 0, 2, Point(0, 0), 0, {}, {}, SalLayoutFlags::GlyphItemsOnly);
+    CPPUNIT_ASSERT(pKorean);
+    CPPUNIT_ASSERT(pChinese);
+    const OUString aKoreanFont = getFallbackFontName(pKorean->GetGlyphs());
+    const OUString aChineseFont = getFallbackFontName(pChinese->GetGlyphs());
+    // The fonts for this only ship with --enable-noto-font.
+    if (aKoreanFont.isEmpty() || aChineseFont.isEmpty() || aKoreanFont == aChineseFont)
+    {
+        SAL_WARN("vcl", "No separate Chinese and Korean fonts, skipping "
+                        "testCachingSubstringOtherFallback.");
+        return;
+    }
+
+    SalLayoutGlyphsCache* pCache = SalLayoutGlyphsCache::self();
+    pCache->SetCacheGlyphsWhenDoingFallbackFonts(true);
+    const SalLayoutGlyphs* pGlyphs
+        = pCache->GetLayoutGlyphs(pOutputDevice, aText, 0, aText.getLength());
+    CPPUNIT_ASSERT(pGlyphs);
+    CPPUNIT_ASSERT_EQUAL(aKoreanFont, getFallbackFontName(*pGlyphs));
+    pGlyphs = pCache->GetLayoutGlyphs(pOutputDevice, aText, 0, 2);
+    CPPUNIT_ASSERT(pGlyphs);
+    CPPUNIT_ASSERT_EQUAL(aChineseFont, getFallbackFontName(*pGlyphs));
+    pCache->SetCacheGlyphsWhenDoingFallbackFonts(false);
+}
+#endif
+
 CPPUNIT_TEST_FIXTURE(VclComplexTextTest, testCaret)
 {
 #if HAVE_MORE_FONTS
