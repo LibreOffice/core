@@ -32,6 +32,7 @@
 #include <comphelper/configuration.hxx>
 #include <docoptio.hxx>
 #include <scdll.hxx>
+#include <cmath>
 #include <memory>
 
 ErrCode ScQProReader::readSheet( SCTAB nTab, ScDocument& rDoc, ScQProStyle *pStyle )
@@ -105,6 +106,8 @@ ErrCode ScQProReader::readSheet( SCTAB nTab, ScDocument& rDoc, ScQProStyle *pSty
                 nStyle = nStyle >> 3;
                 pStyle->SetFormat( &rDoc, nCol, nRow, nTab, nStyle );
                 rDoc.EnsureTable(nTab);
+                if (!std::isfinite(nValue))
+                    nValue = 0.0;
                 rDoc.SetValue(ScAddress(nCol,nRow,nTab), nValue);
                 }
                 break;
