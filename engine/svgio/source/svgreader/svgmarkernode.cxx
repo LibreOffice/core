@@ -158,7 +158,7 @@ namespace svgio::svgreader
                             sal_Int32 nPos(0);
                             double fAngle(0.0);
 
-                            if(readAngle(aContent, nPos, fAngle, nLen))
+                            if(readAngle(aContent, nPos, fAngle))
                             {
                                 setAngle(fAngle);
                             }

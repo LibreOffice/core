@@ -121,10 +121,10 @@ namespace svgio::svgreader
                                              OUStringBuffer& rTarget);
         [[nodiscard]] std::size_t copyToLimiter(std::u16string_view aCandidate,
                                                 sal_Unicode nLimiter, OUStringBuffer& rTarget);
-        bool readNumber(std::u16string_view rCandidate, sal_Int32& nPos, double& fNum, const sal_Int32 nLen);
-        SvgUnit readUnit(std::u16string_view rCandidate, sal_Int32& nPos, const sal_Int32 nLen);
-        bool readNumberAndUnit(std::u16string_view rCandidate, sal_Int32& nPos, SvgNumber& aNum, const sal_Int32 nLen);
-        bool readAngle(std::u16string_view rCandidate, sal_Int32& nPos, double& fAngle, const sal_Int32 nLen);
+        bool readNumber(std::u16string_view rCandidate, sal_Int32& nPos, double& fNum);
+        SvgUnit readUnit(std::u16string_view rCandidate, sal_Int32& nPos);
+        bool readNumberAndUnit(std::u16string_view rCandidate, sal_Int32& nPos, SvgNumber& aNum);
+        bool readAngle(std::u16string_view rCandidate, sal_Int32& nPos, double& fAngle);
         bool match_colorKeyword(basegfx::BColor& rColor, const OUString& rName);
         bool read_color(const OUString& rCandidate, basegfx::BColor& rColor, SvgNumber& rOpacity);
         basegfx::B2DRange readViewBox(std::u16string_view rCandidate, InfoProvider const & rInfoProvider);
