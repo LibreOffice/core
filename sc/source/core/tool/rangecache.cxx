@@ -101,6 +101,10 @@ ScSortedRangeCache::ScSortedRangeCache(ScDocument& rDoc, const ScRange& rRange,
                     colrowData.push_back(ColRowData{ mRowSearch ? nRow : nCol, cell.getValue() });
                 else if (ScQueryEvaluator::isQueryByString(mQueryOp, mQueryType, cell))
                 {
+                    // A binary search goes by the order of the numbers. A text among them has
+                    // no place in that order, even when it reads as a number.
+                    if (nSortedBinarySearch != 0x00)
+                        continue;
                     // Make sure that other possibilities in the generic handling
                     // in ScQueryEvaluator::processEntry() do not alter the results.
                     // (ByTextColor/ByBackgroundColor are blocked by CanBeUsedForSorterCache(),
