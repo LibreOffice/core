@@ -36,27 +36,15 @@ public:
 
     struct Cell
     {
-        struct Str
-        {
-            size_t Pos;
-            size_t Size;
-        };
-
-        union
-        {
-            Str maStr;
-            double mfValue;
-        };
-
+        OUString maStr;
+        double mfValue;
         bool mbValue;
 
         Cell();
-        Cell( const Cell& r );
     };
 
     struct Line
     {
-        OString maLine;
         std::vector<Cell> maCells;
     };
     typedef std::vector<Line> LinesType;
