@@ -79,27 +79,31 @@ using namespace ::com::sun::star;
 
 namespace
 {
-/// data-sheets-value from google sheets, value is a JSON.
-void ParseDataSheetsValue(const OUString& rDataSheetsValue, std::optional<OUString>& rVal, std::optional<OUString>& rNum)
+/// Returns an empty tree when rJson is not well-formed.
+boost::property_tree::ptree ParseDataSheetsJson(const OUString& rJson)
 {
-    OString aEncodedOption = rDataSheetsValue.toUtf8();
-    const char* pEncodedOption = aEncodedOption.getStr();
-    std::stringstream aStream(pEncodedOption);
+    std::stringstream aStream(std::string(rJson.toUtf8()));
     boost::property_tree::ptree aTree;
     try
     {
         boost::property_tree::read_json(aStream, aTree);
     }
-    catch (const std::exception&)
+    catch (const boost::property_tree::json_parser_error&)
     {
-        SAL_WARN("sc", "ParseDataSheetsValue: not well-formed json");
-        return;
+        SAL_WARN("sc", "ParseDataSheetsJson: not well-formed json");
     }
+    return aTree;
+}
+
+/// data-sheets-value from google sheets, value is a JSON.
+void ParseDataSheetsValue(const OUString& rDataSheetsValue, std::optional<OUString>& rVal, std::optional<OUString>& rNum)
+{
+    const boost::property_tree::ptree aTree = ParseDataSheetsJson(rDataSheetsValue);
     // The "1" key describes the original data type.
     auto it = aTree.find("1");
     if (it != aTree.not_found())
     {
-        int nValueType = std::stoi(it->second.get_value<std::string>());
+        int nValueType = it->second.get_value<int>(0);
         switch (nValueType)
         {
             case 2:
@@ -138,16 +142,12 @@ void ParseDataSheetsValue(const OUString& rDataSheetsValue, std::optional<OUStri
 /// data-sheets-numberformat from google sheets, value is a JSON.
 void ParseDataSheetsNumberformat(const OUString& rDataSheetsValue, std::optional<OUString>& rNum)
 {
-    OString aEncodedOption = rDataSheetsValue.toUtf8();
-    const char* pEncodedOption = aEncodedOption.getStr();
-    std::stringstream aStream(pEncodedOption);
-    boost::property_tree::ptree aTree;
-    boost::property_tree::read_json(aStream, aTree);
+    const boost::property_tree::ptree aTree = ParseDataSheetsJson(rDataSheetsValue);
     // The "1" key describes the other keys.
     auto it = aTree.find("1");
     if (it != aTree.not_found())
     {
-        int nType = std::stoi(it->second.get_value<std::string>());
+        int nType = it->second.get_value<int>(0);
         switch (nType)
         {
             case 2:
