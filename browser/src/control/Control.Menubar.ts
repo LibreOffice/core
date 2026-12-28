@@ -2052,7 +2052,8 @@ class Menubar extends window.L.Control {
 			subIndicatorsPos: 'append',
 			subIndicatorsText: '&#8250;'
 		});
-		$('#main-menu').attr('tabindex', 0);
+		// A click between the entries of a menu focuses the menubar, so that Escape closes the menu.
+		$('#main-menu').attr('tabindex', -1);
 		$('#main-menu ul').attr('role', 'menu');
 
 		document.getElementById('main-menu')?.setAttribute('role', 'menubar');
