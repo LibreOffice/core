@@ -23,8 +23,11 @@
 #error "don't use this in new code"
 #endif
 
+#include <tools/fldunit.hxx>
 #include <vcl/formatter.hxx>
 #include <vcl/toolkit/spinfld.hxx>
+
+#include <optional>
 
 class VCL_DLLPUBLIC FormattedField : public SpinField
 {
@@ -50,6 +53,10 @@ public:
 
     void SetValueFromString(const OUString& rStr); // currently used by online
 
+    // The unit of the value, which the dump gives with the decimal places
+    void SetValueUnit(FieldUnit eUnit) { m_oValueUnit = eUnit; }
+    const std::optional<FieldUnit>& GetValueUnit() const { return m_oValueUnit; }
+
     virtual void DumpAsPropertyTree(tools::JsonWriter&) override;
 
     virtual FactoryFunction GetUITestFactory() const override;
@@ -60,6 +67,7 @@ public:
 protected:
     std::unique_ptr<Formatter> m_xOwnFormatter;
     Formatter* m_pFormatter;
+    std::optional<FieldUnit> m_oValueUnit;
 
     virtual bool EventNotify(NotifyEvent& rNEvt) override;
     virtual void Modify() override;

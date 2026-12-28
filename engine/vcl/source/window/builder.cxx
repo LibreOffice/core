@@ -474,6 +474,7 @@ namespace weld
             get_increments(step, page, m_eSrcUnit);
             sal_Int64 value = get_value(m_eSrcUnit);
             m_eSrcUnit = eUnit;
+            m_xSpinButton->set_value_unit(m_eSrcUnit);
             set_increments(step, page, m_eSrcUnit);
             set_value(value, m_eSrcUnit);
             const OUString sText = format_number(m_xSpinButton->get_value());

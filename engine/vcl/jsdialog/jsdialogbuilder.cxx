@@ -1591,14 +1591,57 @@ void JSVerticalNotebook::insert_page(const OUString& rIdent, const OUString& rLa
 JSSpinButton::JSSpinButton(JSDialogSender* pSender, ::FormattedField* pSpin,
                            SalInstanceBuilder* pBuilder, bool bTakeOwnership)
     : JSWidget<SalInstanceSpinButton, ::FormattedField>(pSender, pSpin, pBuilder, bTakeOwnership)
+    , m_xFormattedField(pSpin)
 {
+    // a spin button without a unit says so, so the client formats its number itself instead of
+    // guessing a unit from the text; weld::MetricSpinButton then sets its own unit
+    m_xFormattedField->SetValueUnit(FieldUnit::NONE);
+}
+
+// The value of a text the field shows, without changing the value the field holds
+std::optional<double> JSSpinButton::parseValue(const OUString& rText)
+{
+    double fValue = 0;
+    switch (parse_text(rText, &fValue))
+    {
+        case TRISTATE_TRUE:
+            return fValue;
+        case TRISTATE_FALSE:
+            return {};
+        case TRISTATE_INDET:
+            break;
+    }
+    return m_rFormatter.ParseText(rText);
+}
+
+// The value goes as a number in the neutral locale, and as an empty text for a field without
+// a value, so the client formats it in its own locale
+void JSSpinButton::sendValue(std::optional<double> oValue)
+{
+    std::unique_ptr<jsdialog::ActionDataMap> pMap = std::make_unique<jsdialog::ActionDataMap>();
+    (*pMap)[ACTION_TYPE ""_ostr] = u"setValue"_ustr;
+    (*pMap)["value"_ostr] = oValue ? OUString::number(*oValue) : OUString();
+    sendAction(std::move(pMap));
 }
 
 void JSSpinButton::do_set_text(const OUString& rText)
 {
     SalInstanceSpinButton::do_set_text(rText);
 
-    // the text as it is, an empty one included, which is a field without a value
+    // an empty text is a field without a value, and a text of a number, like the formatter
+    // gives, is a value too; only other text goes as it is
+    if (rText.isEmpty())
+    {
+        sendValue({});
+        return;
+    }
+
+    if (std::optional<double> oValue = parseValue(rText))
+    {
+        sendValue(oValue);
+        return;
+    }
+
     std::unique_ptr<jsdialog::ActionDataMap> pMap = std::make_unique<jsdialog::ActionDataMap>();
     (*pMap)[ACTION_TYPE ""_ostr] = u"setText"_ustr;
     (*pMap)["text"_ostr] = rText;
@@ -1608,16 +1651,31 @@ void JSSpinButton::do_set_text(const OUString& rText)
 void JSSpinButton::set_floating_point_value(double fValue)
 {
     SalInstanceSpinButton::set_floating_point_value(fValue);
-
-    std::unique_ptr<jsdialog::ActionDataMap> pMap = std::make_unique<jsdialog::ActionDataMap>();
-    (*pMap)[ACTION_TYPE ""_ostr] = u"setText"_ustr;
-    (*pMap)["text"_ostr] = OUString::number(m_rFormatter.GetValue());
-    sendAction(std::move(pMap));
+    sendValue(m_rFormatter.GetValue());
 }
 
 void JSSpinButton::set_floating_point_range(double fMin, double fMax)
 {
     SalInstanceSpinButton::set_floating_point_range(fMin, fMax);
+    sendUpdate();
+}
+
+void JSSpinButton::set_digits(unsigned int digits)
+{
+    const bool bChanged = digits != get_digits();
+    SalInstanceSpinButton::set_digits(digits);
+    if (bChanged)
+        sendUpdate();
+}
+
+// The unit and the decimal places reach the client with the next update of the field, also for
+// a field the client built from its own description, as in the notebookbar
+void JSSpinButton::set_value_unit(FieldUnit eUnit)
+{
+    if (m_xFormattedField->GetValueUnit() == eUnit)
+        return;
+
+    m_xFormattedField->SetValueUnit(eUnit);
     sendUpdate();
 }
 

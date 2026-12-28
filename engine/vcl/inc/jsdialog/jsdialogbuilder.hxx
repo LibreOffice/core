@@ -645,6 +645,11 @@ public:
 
 class JSSpinButton final : public JSWidget<SalInstanceSpinButton, ::FormattedField>
 {
+    VclPtr<::FormattedField> m_xFormattedField;
+
+    std::optional<double> parseValue(const OUString& rText);
+    void sendValue(std::optional<double> oValue);
+
 public:
     JSSpinButton(JSDialogSender* pSender, ::FormattedField* pSpin, SalInstanceBuilder* pBuilder,
                  bool bTakeOwnership);
@@ -652,6 +657,8 @@ public:
     virtual void do_set_text(const OUString& rText) override;
     virtual void set_floating_point_value(double fValue) override;
     virtual void set_floating_point_range(double fMin, double fMax) override;
+    virtual void set_digits(unsigned int digits) override;
+    virtual void set_value_unit(FieldUnit eUnit) override;
 };
 
 class JSFormattedSpinButton final

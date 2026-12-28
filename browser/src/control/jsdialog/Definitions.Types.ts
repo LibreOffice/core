@@ -117,6 +117,7 @@ interface JSBuilder {
 	_stressAccessKey: (element: HTMLElement, accessKey: string) => void;
 	_expanderHandler: any; // FIXME: use handlers getter instead
 	_unitToVisibleString: (unit: string) => string;
+	_unitLabel: (data: any) => string;
 }
 
 // widget handler, returns true if child nodes should be still processed by the builder
@@ -441,6 +442,8 @@ interface SpinFieldWidgetJSON extends WidgetJSON {
 	max?: number;
 	step?: number;
 	unit?: string;
+	unitLabel?: string;
+	digits?: number;
 }
 
 // type: 'slider'

@@ -1163,6 +1163,12 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 		return unit;
 	},
 
+	_unitLabel: function(data) {
+		if (typeof data.unitLabel === 'string')
+			return data.unitLabel;
+		return this._unitToVisibleString(data.unit);
+	},
+
 	_getUnoStateForItemId: function(id, builder) {
 		var items = builder.map['stateChangeHandler'];
 		var state = null;
@@ -2274,6 +2280,16 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 			control.disabled = true;
 			break;
 
+		case 'setValue':
+			if (typeof control.onSetValue === 'function') {
+				if (JSDialog._holdBackSpinFieldValue(control, data.value,
+					() => { if (container.isConnected) this.executeActionImpl(container, data); }))
+					break;
+				control.onSetValue(data.value);
+			} else
+				window.app.console.warn('widget "' + data.control_id + '" doesn\'t support "setValue" action');
+			break;
+
 		case 'setText':
 			if (typeof control.onSetText === 'function') {
 				control.onSetText(data.text);
@@ -2290,8 +2306,6 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 			if (isSpinField && JSDialog._holdBackSpinFieldValue(control.parentElement, currentText,
 				() => { if (container.isConnected) this.executeActionImpl(container, data); }))
 				break;
-			if (isSpinField && control.parentElement._unit)
-				currentText = JSDialog._formatSpinFieldValue(currentText, control.parentElement._unit);
 			if (isSpinField)
 				JSDialog._setSpinFieldValue(control, currentText);
 			else

@@ -33,6 +33,7 @@
 #include <vcl/weldutils.hxx>
 
 #include "FieldFormatter.hxx"
+#include <svdata.hxx>
 
 #include <svl/zformat.hxx>
 
@@ -267,6 +268,18 @@ void FormattedField::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
     rJsonWriter.put("max", rFormatter.HasMaxValue() ? rFormatter.GetMaxValue() : std::numeric_limits<sal_Int32>::max());
     rJsonWriter.put("value", rFormatter.GetValue());
     rJsonWriter.put("step", rFormatter.GetSpinSize());
+
+    // with the unit and the decimal places the client formats the value in its own locale, and
+    // shows beside it the translated name from the table the text of the field takes its unit
+    // from ("%" for percent, which that table lacks)
+    if (m_oValueUnit)
+    {
+        rJsonWriter.put("unit", vcl::FieldUnitToString(*m_oValueUnit));
+        rJsonWriter.put("unitLabel", *m_oValueUnit == FieldUnit::PERCENT
+                                         ? u"%"_ustr
+                                         : weld::MetricSpinButton::MetricToString(*m_oValueUnit));
+        rJsonWriter.put("digits", rFormatter.GetDecimalDigits());
+    }
 }
 
 FactoryFunction FormattedField::GetUITestFactory() const

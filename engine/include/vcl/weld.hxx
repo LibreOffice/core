@@ -2404,6 +2404,10 @@ public:
     virtual void set_digits(unsigned int digits) = 0;
     virtual unsigned int get_digits() const = 0;
 
+    // The unit of the value, which an online client shows beside the number it formats itself.
+    // Default no-op, as other backends show the text of the value formatter.
+    virtual void set_value_unit(FieldUnit /*eUnit*/) {}
+
     void connect_value_changed(const Link<SpinButton&, void>& rLink) { m_aValueChangedHdl = rLink; }
 
     /** Set a value formatter that receives the value as a parameter and returns the
@@ -2674,6 +2678,7 @@ public:
         : m_eSrcUnit(eSrcUnit)
         , m_xSpinButton(std::move(pSpinButton))
     {
+        m_xSpinButton->set_value_unit(m_eSrcUnit);
         update_width_chars();
         m_xSpinButton->set_value_formatter(LINK(this, MetricSpinButton, spin_button_output));
         m_xSpinButton->set_text_parser(LINK(this, MetricSpinButton, spin_button_input));

@@ -169,8 +169,12 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Table operations', { testI
 	//Fixme: bug in notebookbar cannot change the rowheight when the table already exist in document
 	it('Change row height.', function() {
 		if (mode === 'classic') {
-			cy.cGet('#rowheight .spinfield').should('have.value', '0');
-			helper.typeIntoInputField('#rowheight .spinfield', '1.4', true, false);
+			cy.cGet('#rowheight .spinfield').should('have.value', '0.00\u2033');
+			cy.getFrameWindow().then(function(win) {
+				helper.processToIdle(win);
+			});
+			cy.cGet('#rowheight .spinfield').type('{selectall}{backspace}1.4{enter}');
+			cy.cGet('#rowheight .spinfield').should('have.value', '1.40\u2033');
 			selectFullTable();
 			// Check row height
 			cy.cGet('#copy-paste-container td').should('have.attr', 'height', '134');
@@ -180,7 +184,11 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Table operations', { testI
 	//Fixme: bug in notebookbar cannot change the columnheight when the table already exist in document
 	it('Change column width.', function() {
 		if (mode === 'classic') {
-			helper.typeIntoInputField('#columnwidth .spinfield', '1.6', true, false);
+			cy.getFrameWindow().then(function(win) {
+				helper.processToIdle(win);
+			});
+			cy.cGet('#columnwidth .spinfield').type('{selectall}{backspace}1.6{enter}');
+			cy.cGet('#columnwidth .spinfield').should('have.value', '1.60\u2033');
 			selectFullTable();
 			// Check column width
 			cy.cGet('#copy-paste-container td').should('have.attr', 'width', '23%');

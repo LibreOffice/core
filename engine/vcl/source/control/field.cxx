@@ -38,7 +38,7 @@
 #include <cmath>
 #include <string_view>
 
-namespace
+namespace vcl
 {
 
 std::string FieldUnitToString(FieldUnit unit)
@@ -114,6 +114,11 @@ std::string FieldUnitToString(FieldUnit unit)
 
     return "";
 }
+
+}
+
+namespace
+{
 
 sal_Int64 ImplPower10( sal_uInt16 n )
 {
@@ -1483,7 +1488,7 @@ void MetricField::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
     SpinField::DumpAsPropertyTree(rJsonWriter);
     rJsonWriter.put("min", GetMin());
     rJsonWriter.put("max", GetMax());
-    rJsonWriter.put("unit", FieldUnitToString(GetUnit()));
+    rJsonWriter.put("unit", vcl::FieldUnitToString(GetUnit()));
     OUString sValue = Application::GetSettings().GetNeutralLocaleDataWrapper().
         getNum(GetValue(), GetDecimalDigits(), false, false);
     rJsonWriter.put("value", sValue);

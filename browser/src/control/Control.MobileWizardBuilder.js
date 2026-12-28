@@ -122,7 +122,7 @@ window.L.Control.MobileWizardBuilder = window.L.Control.JSDialogBuilder.extend({
 
 		if (data.unit) {
 			var unit = window.L.DomUtil.create('span', 'spinfieldunit', div);
-			unit.textContent = builder._unitToVisibleString(data.unit);
+			unit.textContent = builder._unitLabel(data);
 		}
 
 		var controlsContainer = window.L.DomUtil.create('div', 'spinfieldcontrols', div);

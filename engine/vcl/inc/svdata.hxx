@@ -52,6 +52,7 @@
 #include <atomic>
 #include <mutex>
 #include <optional>
+#include <string>
 #include <vector>
 #include <unordered_map>
 #include <unordered_set>
@@ -446,6 +447,12 @@ VCL_PLUGIN_PUBLIC void ImplHideSplash();
 
 const FieldUnitStringList& ImplGetFieldUnits();
 const FieldUnitStringList& ImplGetCleanedFieldUnits();
+
+namespace vcl
+{
+// The name of a unit in the JSON of a widget, such as "mm", "point" or "second"
+std::string FieldUnitToString(FieldUnit eUnit);
+}
 
 struct ImplSVEvent
 {

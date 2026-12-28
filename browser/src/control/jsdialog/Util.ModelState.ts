@@ -107,6 +107,15 @@ class JSDialogModelState {
 					id: widget.id,
 					entries: entries,
 				} as WidgetWithEntries);
+
+			const spinField = widget as SpinFieldWidgetJSON;
+			if (spinField.unit !== undefined)
+				this.widgetUpdate({
+					id: widget.id,
+					unit: spinField.unit,
+					unitLabel: spinField.unitLabel,
+					digits: spinField.digits,
+				} as SpinFieldWidgetJSON);
 		});
 	}
 
@@ -174,6 +183,15 @@ class JSDialogModelState {
 				found.id = data.data.new_id;
 			else if (data.data.action_type === 'redraw' && data.data.control)
 				this.widgetUpdate(data.data.control);
+			else if (data.data.action_type === 'setValue') {
+				const spinField = found as SpinFieldWidgetJSON;
+				if (data.data.value === '') {
+					spinField.text = '';
+				} else {
+					spinField.value = parseFloat(data.data.value);
+					delete spinField.text;
+				}
+			}
 		}
 	}
 
