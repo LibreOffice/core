@@ -610,7 +610,8 @@ void SwFlyAtContentFrame::MakeAll(vcl::RenderContext* pRenderContext)
 bool SwFlyAtContentFrame::IsFormatPossible() const
 {
     return SwFlyFreeFrame::IsFormatPossible() &&
-           !SwOszControl::IsInProgress( this );
+           !SwOszControl::IsInProgress( this ) &&
+           !getRootFrame()->IsInFlyDelList(const_cast<SwFlyAtContentFrame*>(this));
 }
 
 namespace {
