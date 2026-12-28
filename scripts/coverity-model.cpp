@@ -116,7 +116,7 @@ namespace http {
         explicit InputFile(int fd);
     };
 
-    InputFile::InputFile(int fd) { __coverity_escape__(fd); }
+    InputFile::InputFile(int fd) { __coverity_escape__(reinterpret_cast<void*>(fd)); }
 }
 
 namespace __gnu_cxx {
