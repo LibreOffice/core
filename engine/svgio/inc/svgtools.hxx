@@ -26,6 +26,8 @@
 #include "svgpaint.hxx"
 #include "SvgNumber.hxx"
 
+#include <concepts>
+#include <cstddef>
 #include <memory>
 #include <string_view>
 #include <vector>
@@ -96,8 +98,20 @@ namespace svgio::svgreader
             basegfx::B2DHomMatrix createMapping(const basegfx::B2DRange& rTarget, const basegfx::B2DRange& rSource) const;
         };
 
-        void skip_char(std::u16string_view rCandidate, sal_Unicode aChar, sal_Int32& nPos, const sal_Int32 nLen);
-        void skip_char(std::u16string_view rCandidate, sal_Unicode aCharA, sal_Unicode nCharB, sal_Int32& nPos, const sal_Int32 nLen);
+        template <typename T>
+        concept SkippableChar = std::same_as<T, char> || std::same_as<T, sal_Unicode>;
+
+        /// Returns the number of leading characters of aCandidate that equal any of aChars
+        template <SkippableChar... Chars>
+            requires(sizeof...(Chars) > 0)
+        [[nodiscard]] std::size_t skip_char(std::u16string_view aCandidate, Chars... aChars)
+        {
+            std::size_t nCount = 0;
+            while (nCount < aCandidate.size() && ((aCandidate[nCount] == aChars) || ...))
+                ++nCount;
+            return nCount;
+        }
+
         void copySign(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen);
         void copyNumber(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen);
         void copyHex(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen);
