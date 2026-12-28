@@ -640,6 +640,17 @@ DECLARE_OOXMLEXPORT_TEST(testMathNary, "math-nary.docx")
     CHECK_FORMULA( u"sum to {2} {x}"_ustr, getFormula( getRun( getParagraph( 1 ), 3 )));
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testMathArabicSum)
+{
+    // The validator counts a character outside the BMP as two, and ST_Char allows one
+    skipValidation();
+
+    createSwDoc("math-arabic-sum.fodt");
+    save(TestFilter::DOCX);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"word/document.xml"_ustr);
+    assertXPath(pXmlDoc, "//m:nary/m:naryPr/m:chr", "val", u"\U0001EEF0");
+}
+
 DECLARE_OOXMLEXPORT_TEST(testMathOverbraceUnderbrace, "math-overbrace_underbrace.docx")
 {
     CHECK_FORMULA( u"{abcd} overbrace {4}"_ustr, getFormula( getRun( getParagraph( 1 ), 1 )));
