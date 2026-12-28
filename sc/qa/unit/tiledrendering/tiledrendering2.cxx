@@ -361,7 +361,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPaintTileResizesDynamicArray)
     auto enterData = [pView](SCCOL nCol, SCROW nRow, const OUString& rData)
     {
         pView->SetCursor(nCol, nRow);
-        pView->EnterDataToCurrentCell(rData, true);
+        pView->EnterDataToCurrentCell(rData);
         Scheduler::ProcessEventsToIdle();
     };
 
@@ -381,7 +381,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPaintTileResizesDynamicArray)
         std::vector<unsigned char> aPixmap(nTilePixels * nTilePixels * 4, 0);
         ScopedVclPtrInstance<VirtualDevice> xDevice(DeviceFormat::WITHOUT_ALPHA);
         xDevice->SetBackground(Wallpaper(COL_TRANSPARENT));
-        xDevice->SetOutputSizePixelScaleOffsetAndKitBuffer(Size(nTilePixels, nTilePixels), 1.0,
+        xDevice->SetOutputSizePixelScaleOffsetAndLOKBuffer(Size(nTilePixels, nTilePixels), 1.0,
                                                            Point(), aPixmap.data());
         pModelObj->paintTile(*xDevice, nTilePixels, nTilePixels, 0, 0, nTileTwips, nTileTwips);
         xDevice->EnableMapMode(false);

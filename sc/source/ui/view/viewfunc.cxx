@@ -650,13 +650,13 @@ void runAutoCorrectQueryAsync(const std::shared_ptr<FormulaProcessingContext>& c
 
 } // end anonymous namespace
 
-void ScViewFunc::EnterDataToCurrentCell(const OUString& rString, bool bAutoDynamicArray)
+void ScViewFunc::EnterDataToCurrentCell(const OUString& rString)
 {
     SCCOL nCol = GetViewData().GetCurX();
     SCROW nRow = GetViewData().GetCurY();
     SCTAB nTab = GetViewData().CurrentTabForData();
 
-    EnterData(nCol, nRow, nTab, rString, /*pData*/nullptr, bAutoDynamicArray);
+    EnterData(nCol, nRow, nTab, rString, /*pData*/nullptr, /*bAutoDynamicArray*/true);
 }
 
 namespace
