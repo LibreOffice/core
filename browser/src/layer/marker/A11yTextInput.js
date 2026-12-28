@@ -865,8 +865,7 @@ class A11yTextInput extends window.L.TextInput {
 	}
 
 	_isFocusFree() {
-		const active = document.activeElement;
-		return !active || active === document.body || this._map._progressBar.hasFocus();
+		return this._map._progressBar.isFocusFree();
 	}
 
 	_releaseHeldFocus() {

@@ -101,7 +101,7 @@ L.ProgressOverlay = window.L.Layer.extend({
 	// with the focus here at load, a screen reader skips reading out the page
 	_holdFocus: function() {
 		if (!window.enableAccessibility || !window.prefs.getBoolean('accessibilityState')
-			|| !this._isFocusFree())
+			|| !this.isFocusFree())
 			return false;
 		this._container.setAttribute('role', 'progressbar');
 		this._container.setAttribute('aria-labelledby', this._label.id);
@@ -109,13 +109,13 @@ L.ProgressOverlay = window.L.Layer.extend({
 		this.showSpinner();
 		// after main.js sets app.idleHandler.map, before the load event
 		queueMicrotask(() => {
-			if (this._isFocusFree())
+			if (this.isFocusFree())
 				this._container.focus({ preventScroll: true });
 		});
 		return true;
 	},
 
-	_isFocusFree: function() {
+	isFocusFree: function() {
 		const active = document.activeElement;
 		return !active || active === document.body || this.hasFocus();
 	},
