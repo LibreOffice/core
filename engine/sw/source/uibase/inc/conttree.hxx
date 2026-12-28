@@ -329,6 +329,9 @@ public:
 namespace sfx2 { class DocumentInserter; }
 namespace sfx2 { class FileDialogHelper; }
 
+/// The document is read-only, or the view of the shell is.
+bool IsReadOnlyView(const SwWrtShell& rShell);
+
 class SwGlobalTree;
 
 class SwGlobalTreeDropTarget final : public DropTargetHelper

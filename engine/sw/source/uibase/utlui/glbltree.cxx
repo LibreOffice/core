@@ -267,7 +267,7 @@ IMPL_LINK(SwGlobalTree, CommandHdl, const CommandEvent&, rCEvt, bool)
         return false;
 
     bool bPop = false;
-    if (m_pActiveShell && !m_pActiveShell->GetView().GetDocShell()->IsReadOnly())
+    if (m_pActiveShell && !IsReadOnlyView(*m_pActiveShell))
     {
         // tdf#166902 ensure right clicked entry is selected
         if (std::unique_ptr<weld::TreeIter> xEntry(m_xTreeView->make_iterator());
@@ -421,8 +421,7 @@ void SwGlobalTree::Select()
     int nSel = m_xTreeView->get_selected_index();
     int nAbsPos = nSel != -1 ? nSel : 0;
     SwNavigationPI* pNavi = GetParentWindow();
-    bool bReadonly = !m_pActiveShell ||
-                m_pActiveShell->GetView().GetDocShell()->IsReadOnly();
+    bool bReadonly = !m_pActiveShell || IsReadOnlyView(*m_pActiveShell);
     pNavi->m_xGlobalToolBox->set_item_sensitive(u"edit"_ustr,  nSelCount == 1 && !bReadonly);
     pNavi->m_xGlobalToolBox->set_item_sensitive(u"insert"_ustr,  nSelCount <= 1 && !bReadonly);
     pNavi->m_xGlobalToolBox->set_item_sensitive(u"update"_ustr,  m_xTreeView->n_children() > 0 && !bReadonly);
@@ -430,11 +429,15 @@ void SwGlobalTree::Select()
                     nSelCount == 1 && nAbsPos && !bReadonly);
     pNavi->m_xGlobalToolBox->set_item_sensitive(u"movedown"_ustr,
                     nSelCount == 1 && nAbsPos < m_xTreeView->n_children() - 1 && !bReadonly);
+    pNavi->m_xGlobalToolBox->set_item_sensitive(u"save"_ustr, !bReadonly);
 
 }
 
 void SwGlobalTree::MoveSelectionTo(const weld::TreeIter* pDropEntry)
 {
+    if (IsReadOnlyView(*m_pActiveShell))
+        return;
+
     int nSource = m_xTreeView->get_selected_index();
 
     int nDest = pDropEntry ? m_xTreeView->get_iter_index_in_parent(*pDropEntry)
@@ -619,6 +622,9 @@ void SwGlobalTree::EditContent(const SwGlblDocContent* pCont )
 
 void SwGlobalTree::ExecuteContextMenuAction(std::u16string_view rSelectedPopupEntry)
 {
+    if (IsReadOnlyView(*m_pActiveShell))
+        return;
+
     bool bUpdateHard = false;
 
     int nEntry = m_xTreeView->get_selected_index();
@@ -920,7 +926,7 @@ void SwGlobalTree::HideTree()
 void SwGlobalTree::ExecCommand(std::u16string_view rCmd)
 {
     int nEntry = m_xTreeView->get_selected_index();
-    if (nEntry == -1)
+    if (nEntry == -1 || IsReadOnlyView(*m_pActiveShell))
         return;
     if (rCmd == u"edit")
     {
@@ -1187,7 +1193,8 @@ void SwGlobalTree::InsertLinkTarget(std::optional<SwGlblDocContent> oDocContent)
             const std::optional<sfx2::COKitFilePicker::LinkTarget>& roTarget)
         {
             // The Navigator can be gone by the time the user picks.
-            if (xAlive.expired() || !m_pActiveShell || !roTarget)
+            if (xAlive.expired() || !m_pActiveShell || !roTarget
+                || IsReadOnlyView(*m_pActiveShell))
                 return;
 
             // Switch to the view that asked, and switch back when done.
@@ -1250,7 +1257,8 @@ void SwGlobalTree::InsertNewDocument(std::optional<SwGlblDocContent> oDocContent
             const std::optional<OUString>& roUrl)
         {
             // The Navigator can be gone by the time the user picks.
-            if (xAlive.expired() || !m_pActiveShell || !roUrl)
+            if (xAlive.expired() || !m_pActiveShell || !roUrl
+                || IsReadOnlyView(*m_pActiveShell))
                 return;
 
             // Switch to the view that asked, and switch back when done.
@@ -1318,6 +1326,8 @@ void SwGlobalTree::InsertRegion( const SwGlblDocContent* _pContent, const Sequen
     bool bMove = _pContent == nullptr;
     const OUString* pFileNames = _rFiles.getConstArray();
     SwWrtShell& rSh = GetParentWindow()->GetCreateView()->GetWrtShell();
+    if (IsReadOnlyView(rSh))
+        return;
     rSh.StartAction();
     ChosenLinkFiles const chosen(rSh);
     // after insertion of the first new content the 'pCont' parameter becomes invalid

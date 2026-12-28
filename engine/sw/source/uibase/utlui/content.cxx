@@ -167,7 +167,7 @@ constexpr char NAVI_BOOKMARK_DELIM = '\x01';
 
 }
 
-static bool lcl_IsReadOnlyView(const SwWrtShell& rShell)
+bool IsReadOnlyView(const SwWrtShell& rShell)
 {
     const SwView& rView = rShell.GetView();
     return rView.GetDocShell()->IsReadOnly() || rView.IsKitReadOnlyView();
@@ -2067,7 +2067,7 @@ IMPL_LINK(SwContentTree, CommandHdl, const CommandEvent&, rCEvt, bool)
                 (State::ACTIVE == m_eState || (GetActiveView() && m_pActiveShell == GetActiveView()->GetWrtShellPtr()))
                 && lcl_IsContent(*xEntry, *m_xTreeView))
         {
-            bool bReadonly = lcl_IsReadOnlyView(*m_pActiveShell);
+            bool bReadonly = IsReadOnlyView(*m_pActiveShell);
             const bool bVisible = !weld::fromId<SwContent*>(m_xTreeView->get_id(*xEntry))->IsInvisible();
             const bool bProtected = weld::fromId<SwContent*>(m_xTreeView->get_id(*xEntry))->IsProtect();
             const bool bProtectBM = (ContentTypeId::BOOKMARK == nContentType)
@@ -2215,7 +2215,7 @@ IMPL_LINK(SwContentTree, CommandHdl, const CommandEvent&, rCEvt, bool)
                     = lcl_InsertExpandCollapseAllItem(*m_xTreeView, *xEntry, *xPop);
             }
             else if (State::HIDDEN != m_eState
-                     && !lcl_IsReadOnlyView(*m_pActiveShell)
+                     && !IsReadOnlyView(*m_pActiveShell)
                      && pType->GetMemberCount() > 0)
             {
                 // Choose which Delete All entry to show.
@@ -2984,7 +2984,7 @@ void SwContentTree::Expand(const weld::TreeIter& rParent,
 IMPL_LINK(SwContentTree, EditingEntryHdl, const weld::TreeIter&, rIter, bool)
 {
     SwContent* pCnt = weld::fromId<SwContent*>(m_xTreeView->get_id(rIter));
-    m_bEditing = pCnt->GetParent()->IsRenamable() && !lcl_IsReadOnlyView(*m_pActiveShell);
+    m_bEditing = pCnt->GetParent()->IsRenamable() && !IsReadOnlyView(*m_pActiveShell);
     return m_bEditing;
 }
 
@@ -3000,7 +3000,7 @@ IMPL_LINK(SwContentTree, EditedEntryHdl, const IterString&, rIterString, bool)
 
     // Empty or unchanged name, or a view that may not write
     if (sNewName.isEmpty() || (pCnt->GetName() == rIterString.second)
-        || lcl_IsReadOnlyView(*m_pActiveShell))
+        || IsReadOnlyView(*m_pActiveShell))
     {
         m_bEditing = false;
         return false;
@@ -4259,7 +4259,7 @@ void SwContentTree::ExecCommand(std::u16string_view rCmd, bool bOutlineWithChild
     const bool bLeftRight = bLeft || rCmd == u"demote";
     if (!bUpDown && !bLeftRight)
         return;
-    if (lcl_IsReadOnlyView(*GetWrtShell()) ||
+    if (IsReadOnlyView(*GetWrtShell()) ||
         (State::ACTIVE != m_eState &&
          (State::CONSTANT != m_eState || m_pActiveShell != GetParentWindow()->GetCreateView()->GetWrtShellPtr())))
     {
@@ -5663,7 +5663,7 @@ IMPL_LINK(SwContentTree, KeyInputHdl, const KeyEvent&, rEvent, bool)
     else if(aCode.GetCode() == KEY_DELETE && 0 == aCode.GetModifier())
     {
         std::unique_ptr<weld::TreeIter> xEntry(m_xTreeView->make_iterator());
-        if (!lcl_IsReadOnlyView(*m_pActiveShell)
+        if (!IsReadOnlyView(*m_pActiveShell)
                 && m_xTreeView->get_selected(xEntry.get()))
         {
             if (lcl_IsContent(*xEntry, *m_xTreeView))
@@ -5986,7 +5986,7 @@ void SwContentTree::ExecuteContextMenuAction(const OUString& rSelectedPopupEntry
     if (rSelectedPopupEntry == "makeallfootnotesendnotes"
             || rSelectedPopupEntry == "makeallendnotesfootnotes")
     {
-        if (lcl_IsReadOnlyView(*m_pActiveShell))
+        if (IsReadOnlyView(*m_pActiveShell))
             return;
         std::unique_ptr<weld::TreeIter> xEntryIter(m_xTreeView->make_iterator());
         if (!m_xTreeView->get_selected(xEntryIter.get()))
@@ -6067,7 +6067,7 @@ void SwContentTree::ExecuteContextMenuAction(const OUString& rSelectedPopupEntry
 
     if (rSelectedPopupEntry == "protectsection" || rSelectedPopupEntry == "hidesection")
     {
-        if (lcl_IsReadOnlyView(*m_pActiveShell))
+        if (IsReadOnlyView(*m_pActiveShell))
             return;
         SwRegionContent* pCnt = weld::fromId<SwRegionContent*>(m_xTreeView->get_id(*xFirst));
         assert(dynamic_cast<SwRegionContent*>(static_cast<SwTypeNumber*>(pCnt)));
@@ -6247,7 +6247,7 @@ void SwContentTree::ExecuteContextMenuAction(const OUString& rSelectedPopupEntry
             EditEntry(*xFirst, EditEntryMode::UNPROTECT_TABLE);
         break;
         case 405 :
-        if (!lcl_IsReadOnlyView(*m_pActiveShell))
+        if (!IsReadOnlyView(*m_pActiveShell))
         {
             const SwTOXBase* pBase = weld::fromId<SwTOXBaseContent*>(m_xTreeView->get_id(*xFirst))
                                                                 ->GetTOXBase();
@@ -6509,7 +6509,7 @@ OUString SwContentType::RemoveNewline(const OUString& rEntry)
 
 void SwContentTree::EditEntry(const weld::TreeIter& rEntry, EditEntryMode nMode)
 {
-    if (lcl_IsReadOnlyView(*m_pActiveShell))
+    if (IsReadOnlyView(*m_pActiveShell))
         return;
 
     if (nMode == EditEntryMode::RENAME)
@@ -6779,7 +6779,7 @@ bool SwContentTree::IsDeletable(const SwContent* pContent)
 
 void SwContentTree::DeleteAllContentOfEntryContentType(const weld::TreeIter& rEntry)
 {
-    if (lcl_IsReadOnlyView(*m_pActiveShell))
+    if (IsReadOnlyView(*m_pActiveShell))
         return;
 
     weld::WaitObject aWait(m_xTreeView.get());

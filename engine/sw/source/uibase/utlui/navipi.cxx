@@ -295,6 +295,8 @@ IMPL_LINK(SwNavigationPI, ToolBoxSelectHdl, const OUString&, rCommand, void)
     }
     else if (rCommand == "save")
     {
+        if (IsReadOnlyView(rSh))
+            return;
         bool bSave = rSh.IsGlblDocSaveLinks();
         rSh.SetGlblDocSaveLinks( !bSave );
         m_xGlobalToolBox->set_item_active(rCommand, !bSave);
