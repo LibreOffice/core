@@ -112,7 +112,7 @@
           <object class="GtkLabel" id="labelFT_PRESET">
             <property name="visible">True</property>
             <property name="can-focus">False</property>
-            <property name="label">Preset</property>
+            <property name="label" translatable="yes" context="headerfootercontent|labelFT_PRESET">Preset</property>
             <property name="mnemonic-widget">comboLB_DEFINED</property>
             <property name="xalign">0</property>
           </object>
@@ -273,7 +273,7 @@
           <object class="GtkLabel" id="labelFT_FORMAT">
             <property name="visible">True</property>
             <property name="can-focus">False</property>
-            <property name="label">Format</property>
+            <property name="label" translatable="yes" context="headerfootercontent|labelFT_FORMAT">Format</property>
             <property name="xalign">0</property>
           </object>
           <packing>
@@ -418,7 +418,7 @@
           <object class="GtkLabel" id="labelFT_FIELD">
             <property name="visible">True</property>
             <property name="can-focus">False</property>
-            <property name="label">Field</property>
+            <property name="label" translatable="yes" context="headerfootercontent|labelFT_FIELD">Field</property>
             <property name="xalign">0</property>
           </object>
           <packing>
