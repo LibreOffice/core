@@ -336,6 +336,12 @@ const SmTokenTableEntry* GetTokenTableEntry(const OUString& rName)
     return nullptr; //not found
 }
 
+static bool isLimitOperator(SmTokenType eType)
+{
+    return eType == TLIM || eType == TLIMINF || eType == TLIMSUP || eType == THADD
+           || eType == TNAHA;
+}
+
 OUString encloseOrEscapeLiteral(const OUString& string, bool force)
 {
     if (string.getLength() == 1 && isSingleCharMathOperator(string[0]))
@@ -372,8 +378,9 @@ OUString encloseOrEscapeLiteral(const OUString& string, bool force)
 
     OUString resultString = result.makeStringAndClear();
     const SmTokenTableEntry* tkn = GetTokenTableEntry(resultString);
-    // excluding function and operator as they take arguments and can't treat them as literal or else arguments are not displayed correctly
-    if (tkn && tkn->nGroup != TG::Function && tkn->nGroup != TG::Oper)
+    // Functions and limits arrive as text and take an argument, so they stay commands. Any other
+    // operator, such as sum, has an element of its own, so its name in text is a literal.
+    if (tkn && tkn->nGroup != TG::Function && !isLimitOperator(tkn->eType))
     {
         resultString = "\"" + resultString + "\"";
     }

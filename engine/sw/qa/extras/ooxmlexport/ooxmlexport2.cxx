@@ -577,6 +577,12 @@ DECLARE_OOXMLEXPORT_TEST(testMathOperatorWithoutOperand, "math-operator-without-
     CHECK_FORMULA(u"x-4"_ustr, getFormula(getRun(getParagraph(7), 1)));
 }
 
+DECLARE_OOXMLEXPORT_TEST(testMathOperatorNameAsText, "math-operator-name-as-text.docx")
+{
+    CHECK_FORMULA(u"\"MAJ\" = x"_ustr, getFormula(getRun(getParagraph(1), 1)));
+    CHECK_FORMULA(u"\"sum\" = x"_ustr, getFormula(getRun(getParagraph(2), 1)));
+}
+
 DECLARE_OOXMLEXPORT_TEST(testMathLim, "math-lim.docx")
 {
     CHECK_FORMULA(u"lim from {x \u2192 1} {x}"_ustr, getFormula(getRun(getParagraph(1), 1)));
