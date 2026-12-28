@@ -160,7 +160,7 @@ namespace svgio::svgreader
                 // get TokenName
                 OUStringBuffer aTokenName;
                 nPos += skip_char(rCandidate.substr(nPos), u' ');
-                copyString(rCandidate, nPos, aTokenName, nLen);
+                nPos += copyString(rCandidate.substr(nPos), aTokenName);
 
                 if (aTokenName.isEmpty())
                 {
@@ -173,7 +173,7 @@ namespace svgio::svgreader
                 // get TokenValue
                 OUStringBuffer aTokenValue;
                 nPos += skip_char(rCandidate.substr(nPos), u' ', u':');
-                copyToLimiter(rCandidate, u';', nPos, aTokenValue, nLen);
+                nPos += copyToLimiter(rCandidate.substr(nPos), u';', aTokenValue);
                 nPos += skip_char(rCandidate.substr(nPos), u' ', u';');
 
                 if (aTokenValue.isEmpty())

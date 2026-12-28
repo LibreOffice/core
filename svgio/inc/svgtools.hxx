@@ -112,11 +112,15 @@ namespace svgio::svgreader
             return nCount;
         }
 
-        void copySign(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen);
-        void copyNumber(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen);
-        void copyHex(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen);
-        void copyString(std::u16string_view rCandidate, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen);
-        void copyToLimiter(std::u16string_view rCandidate, sal_Unicode aLimiter, sal_Int32& nPos, OUStringBuffer& rTarget, const sal_Int32 nLen);
+        // These append the leading part of aCandidate to rTarget, and return its length
+        [[nodiscard]] std::size_t copySign(std::u16string_view aCandidate, OUStringBuffer& rTarget);
+        [[nodiscard]] std::size_t copyNumber(std::u16string_view aCandidate,
+                                             OUStringBuffer& rTarget);
+        [[nodiscard]] std::size_t copyHex(std::u16string_view aCandidate, OUStringBuffer& rTarget);
+        [[nodiscard]] std::size_t copyString(std::u16string_view aCandidate,
+                                             OUStringBuffer& rTarget);
+        [[nodiscard]] std::size_t copyToLimiter(std::u16string_view aCandidate,
+                                                sal_Unicode nLimiter, OUStringBuffer& rTarget);
         bool readNumber(std::u16string_view rCandidate, sal_Int32& nPos, double& fNum, const sal_Int32 nLen);
         SvgUnit readUnit(std::u16string_view rCandidate, sal_Int32& nPos, const sal_Int32 nLen);
         bool readNumberAndUnit(std::u16string_view rCandidate, sal_Int32& nPos, SvgNumber& aNum, const sal_Int32 nLen);
