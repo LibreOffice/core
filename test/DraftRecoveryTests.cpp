@@ -69,7 +69,7 @@ public:
         _recoveredDraft = drafts::directory() + "/Recovered.odt";
         _otherDraft = drafts::directory() + "/Other.odt";
         _userFile = _root + "/Letter.odt";
-        ::mkdir((_root + "/backup").c_str(), 0700);
+        LOK_ASSERT_EQUAL(0, ::mkdir((_root + "/backup").c_str(), 0700));
         for (const std::string& path :
              { _recoveredDraft, _otherDraft, _userFile, _root + "/backup/Recovered.odt",
                _root + "/backup/Letter.odt" })
