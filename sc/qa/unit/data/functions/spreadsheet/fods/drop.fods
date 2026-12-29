@@ -5371,8 +5371,25 @@
      </table:table-cell>
      <table:table-cell table:number-columns-repeated="13"/>
     </table:table-row>
+    <table:table-row table:style-name="ro2">
+     <table:table-cell table:formula="of:=IFNA(COM.MICROSOFT.DROP(COM.MICROSOFT.HSTACK(NA());1);99)" office:value-type="float" office:value="99" calcext:value-type="float">
+      <text:p>99</text:p>
+     </table:table-cell>
+     <table:table-cell table:number-columns-repeated="2"/>
+     <table:table-cell table:style-name="Default" office:value-type="float" office:value="99" calcext:value-type="float">
+      <text:p>99</text:p>
+     </table:table-cell>
+     <table:table-cell table:number-columns-repeated="2"/>
+     <table:table-cell table:formula="of:=([.A99]=[.D99])AND([.B99]=[.E99])AND([.C99]=[.F99])" office:value-type="boolean" office:boolean-value="true" calcext:value-type="boolean">
+      <text:p>TRUE</text:p>
+     </table:table-cell>
+     <table:table-cell table:formula="of:=FORMULA([.A99])" office:value-type="string" office:string-value="=IFNA(DROP(HSTACK(NA()),1),99)" calcext:value-type="string">
+      <text:p>=IFNA(DROP(HSTACK(NA()),1),99)</text:p>
+     </table:table-cell>
+     <table:table-cell table:number-columns-repeated="13"/>
+    </table:table-row>
     <calcext:conditional-formats>
-     <calcext:conditional-format calcext:target-range-address="Sheet2.G70:Sheet2.G77 Sheet2.G60:Sheet2.G68 Sheet2.G79:Sheet2.G84 Sheet2.G86:Sheet2.G91 Sheet2.G93:Sheet2.G98 Sheet2.G2:Sheet2.G58">
+     <calcext:conditional-format calcext:target-range-address="Sheet2.G70:Sheet2.G77 Sheet2.G60:Sheet2.G68 Sheet2.G79:Sheet2.G84 Sheet2.G86:Sheet2.G91 Sheet2.G93:Sheet2.G99 Sheet2.G2:Sheet2.G58">
       <calcext:condition calcext:apply-style-name="Default" calcext:value="=&quot;&quot;" calcext:base-cell-address="Sheet2.G2"/>
       <calcext:condition calcext:apply-style-name="true" calcext:value="=1" calcext:base-cell-address="Sheet2.G2"/>
       <calcext:condition calcext:apply-style-name="false" calcext:value="=0" calcext:base-cell-address="Sheet2.G2"/>
