@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:37+0200\n"
-"PO-Revision-Date: 2026-11-21 23:27+0000\n"
+"PO-Revision-Date: 2026-12-28 23:59+0000\n"
 "Last-Translator: Roy-Magne Mo <gaupe@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/"
 "collabora-online/help/nb/>\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
@@ -123,11 +123,11 @@ msgstr "Viser hjelpen for tastatur hurtigtaster"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:27-64
 msgid "Show or hide the Navigation panel"
-msgstr ""
+msgstr "Vis eller skjul navigasjonspanelet"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:28-62
 msgid "Show or hide the sidebar"
-msgstr ""
+msgstr "Vis eller skjul sidepanelet"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:29-38
 msgid "Focus to notebookbar menu"
@@ -969,20 +969,19 @@ msgstr "Spalteskift i tekster med flere spalter"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:139-67
 msgid "Show or hide formatting marks"
-msgstr ""
+msgstr "Vis eller skjul formateringstegn"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:140-38
 msgid "Show or hide field names"
-msgstr ""
+msgstr "Vis eller skjul feltnavn"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:140-89
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F9</kbd>"
 msgstr ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
-"F1</kbd>"
+"F9</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:141-38
 msgid ""
