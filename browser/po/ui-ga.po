@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:36+0100\n"
+"POT-Creation-Date: 2026-12-29 13:31+0100\n"
 "PO-Revision-Date: 2026-11-06 02:10+0000\n"
 "Last-Translator: Aindriú Mac Giolla Eoin "
 "<aindriu80@users.noreply.hosted.weblate.org>\n"
@@ -114,7 +114,7 @@ msgid "PID"
 msgstr "PID"
 
 #: admin/admin.strings.js:37 admin/src/AdminClusterOverview.js:352
-#: src/control/Control.BackstageView.ts:1500
+#: src/control/Control.BackstageView.ts:1503
 msgid "Document"
 msgstr "Cáipéis"
 
@@ -163,23 +163,23 @@ msgid "Network Graph"
 msgstr "Graf Líonra"
 
 #: admin/admin.strings.js:49
-#: admin/src/integrator/AdminIntegratorSettings.ts:1421
-#: admin/src/integrator/AdminIntegratorSettings.ts:2480
-#: admin/src/integrator/AdminIntegratorSettings.ts:6477
-#: admin/src/integrator/WordBook.ts:394 admin/src/integrator/Xcu.ts:681
+#: admin/src/integrator/AdminIntegratorSettings.ts:1444
+#: admin/src/integrator/AdminIntegratorSettings.ts:2557
+#: admin/src/integrator/AdminIntegratorSettings.ts:6730
+#: admin/src/integrator/WordBook.ts:459 admin/src/integrator/Xcu.ts:709
 #: src/canvas/sections/CommentListSection.ts:983
 #: src/canvas/sections/CommentSection.ts:217
 #: src/canvas/sections/CommentSection.ts:787
 #: src/canvas/sections/CommentSection.ts:1963
-#: src/control/Control.BackstageView.ts:236
+#: src/control/Control.BackstageView.ts:239
 #: src/control/Control.Notebookbar.js:924
 #: src/control/Control.NotebookbarBuilder.js:207
 #: src/control/Control.NotebookbarBuilder.js:570
 #: src/control/Control.NotebookbarDraw.js:29
 #: src/control/Control.NotebookbarDraw.js:196
 #: src/control/Control.NotebookbarImpress.js:30 src/control/Permission.js:1000
-#: src/control/Permission.js:1062 src/control/Permission.js:1214
-#: src/map/handler/Map.Settings.ts:267
+#: src/control/Permission.js:1062 src/control/Permission.js:1219
+#: src/map/handler/Map.Settings.ts:274
 msgid "Save"
 msgstr "Sábháil"
 
@@ -246,8 +246,8 @@ msgid "Channel Filter:"
 msgstr "Scagaire Cainéil:"
 
 #: admin/admin.strings.js:65
-#: admin/src/integrator/AdminIntegratorSettings.ts:5160
-#: admin/src/integrator/AdminIntegratorSettings.ts:5191
+#: admin/src/integrator/AdminIntegratorSettings.ts:5407
+#: admin/src/integrator/AdminIntegratorSettings.ts:5438
 #: src/app/HandleGroups.ts:2224 src/app/TableStylesService.ts:286
 #: src/app/TableStylesService.ts:519 src/control/VideoBackgroundDialog.ts:87
 #: src/control/Control.CleanupSidebar.ts:1158
@@ -264,7 +264,7 @@ msgstr "Socraigh Leibhéil Logála"
 msgid "Log Levels"
 msgstr "Leibhéil Logála"
 
-#: admin/admin.strings.js:68
+#: admin/admin.strings.js:68 admin/src/integrator/WordBook.ts:451
 #: src/canvas/sections/CompareChangesLabelSection.ts:130
 #: src/canvas/sections/CompareChangesLabelSection.ts:131
 #: src/control/Control.AIChatSidebar.ts:794
@@ -274,8 +274,8 @@ msgstr "Leibhéil Logála"
 #: src/control/Control.VersionHistory.js:88
 #: src/control/Control.MobileWizardWindow.js:278
 #: src/control/Control.UIManager.ts:3804 src/control/Control.Zotero.js:191
-#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1087
-#: src/app/Socket.ts:2837 src/app/Socket.ts:3263 src/app/Socket.ts:3274
+#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1125
+#: src/app/Socket.ts:2879 src/app/Socket.ts:3305 src/app/Socket.ts:3316
 #: welcome/welcome.html%2Bhtml.body.button:53-3
 msgid "Close"
 msgstr "Dún"
@@ -292,11 +292,11 @@ msgstr "Eolas faoin Leagan"
 msgid "License"
 msgstr "Ceadúnas"
 
-#: admin/admin.strings.js:72 src/control/Control.BackstageView.ts:323
-#: src/control/Control.Menubar.ts:496 src/control/Control.Menubar.ts:717
-#: src/control/Control.Menubar.ts:891 src/control/Control.Menubar.ts:1218
-#: src/control/Control.Menubar.ts:1276 src/control/Control.Menubar.ts:1334
-#: src/control/Control.Menubar.ts:1385 src/control/Control.Menubar.ts:1463
+#: admin/admin.strings.js:72 src/control/Control.BackstageView.ts:326
+#: src/control/Control.Menubar.ts:497 src/control/Control.Menubar.ts:719
+#: src/control/Control.Menubar.ts:894 src/control/Control.Menubar.ts:1222
+#: src/control/Control.Menubar.ts:1280 src/control/Control.Menubar.ts:1338
+#: src/control/Control.Menubar.ts:1389 src/control/Control.Menubar.ts:1467
 #: src/control/Control.NotebookbarWriter.js:679
 msgid "About"
 msgstr "Maidir"
@@ -333,7 +333,7 @@ msgstr "Rabhadh"
 #: admin/src/AdminClusterOverview.js:560 admin/src/AdminSocketBase.js:63
 #: admin/src/AdminSocketBase.js:74 admin/src/AdminSocketOverview.js:108
 #: admin/src/AdminSocketOverview.js:434 admin/src/AdminSocketSettings.js:47
-#: admin/src/integrator/AdminIntegratorSettings.ts:6620 src/app/Debug.ts:2423
+#: admin/src/integrator/AdminIntegratorSettings.ts:6859 src/app/Debug.ts:2423
 #: src/canvas/sections/CommentListSection.ts:2338
 #: src/control/Control.AboutDialog.ts:262
 #: src/control/Control.AlertDialog.js:68
@@ -354,9 +354,9 @@ msgstr "Rabhadh"
 #: src/control/Control.Zotero.js:411 src/control/Parts.js:717
 #: src/control/Permission.js:145 src/control/Permission.js:155
 #: src/control/Permission.js:419 src/control/Toolbar.js:340
-#: src/control/Toolbar.js:880 src/app/Socket.ts:1153 src/app/Socket.ts:2195
-#: src/app/Socket.ts:2402 src/app/Socket.ts:3162 src/app/Socket.ts:3177
-#: src/app/Socket.ts:3315 src/main.js:149 src/main.js:152 src/main.js:775
+#: src/control/Toolbar.js:880 src/app/Socket.ts:1191 src/app/Socket.ts:2234
+#: src/app/Socket.ts:2441 src/app/Socket.ts:3204 src/app/Socket.ts:3219
+#: src/app/Socket.ts:3357 src/main.js:149 src/main.js:152 src/main.js:775
 #: src/map/Clipboard.js:1752 src/map/handler/Map.Feedback.js:103
 #: src/map/handler/Map.SlideShow.js:60 src/map/handler/Map.SlideShow.js:177
 #: src/map/handler/Map.SlideShow.js:305 src/map/handler/Map.SlideShow.js:316
@@ -371,8 +371,9 @@ msgstr "Ceart go leor"
 
 #: admin/src/AdminClusterOverview.js:561 admin/src/AdminSocketOverview.js:109
 #: admin/src/AdminSocketOverview.js:435 admin/src/AdminSocketSettings.js:48
-#: admin/src/integrator/AdminIntegratorSettings.ts:1420
-#: admin/src/integrator/WordBook.ts:386
+#: admin/src/integrator/AdminIntegratorSettings.ts:1443
+#: admin/src/integrator/WordBook.ts:451 admin/src/integrator/WordBook.ts:557
+#: admin/src/integrator/WordBook.ts:621
 #: src/control/VideoBackgroundDialog.ts:113
 #: src/canvas/sections/CommentListSection.ts:978
 #: src/canvas/sections/CommentSection.ts:216
@@ -402,8 +403,8 @@ msgstr "Ceart go leor"
 #: src/control/Control.UIManager.ts:3768 src/control/Control.Zotero.js:360
 #: src/control/Parts.js:712 src/control/Permission.js:947
 #: src/control/Permission.js:1060 src/control/Permission.js:1131
-#: src/control/Permission.js:1212 src/app/Socket.ts:2125
-#: src/map/handler/Map.Settings.ts:262 src/control/Control.Extension.ts:1962
+#: src/control/Permission.js:1217 src/app/Socket.ts:2164
+#: src/map/handler/Map.Settings.ts:269 src/control/Control.Extension.ts:1962
 msgid "Cancel"
 msgstr "Cealaigh"
 
@@ -515,7 +516,7 @@ msgstr ""
 "bhaint. Seiceáil go dtéann do sheachfhreastalaí tríd an bhfoirm dhlúth."
 
 #: admin/src/AdminSocketServerAudit.js:109
-#: admin/src/integrator/AdminIntegratorSettings.ts:6608
+#: admin/src/integrator/AdminIntegratorSettings.ts:6857
 #: src/control/Control.AIChatSidebar.ts:4697 src/map/handler/Map.WOPI.js:972
 msgid "Error"
 msgstr "Earráid"
@@ -532,15 +533,15 @@ msgstr "An bhfuil tú cinnte go bhfuil fonn ort an freastalaí a mhúchadh?"
 msgid "Warning: the installed packages don't match"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:497
+#: admin/src/integrator/AdminIntegratorSettings.ts:515
 msgid "Shared Config URL is missing in initial variables."
 msgstr "Tá URL Cumraíochta Comhroinnte ar iarraidh sna hathróga tosaigh."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:501
+#: admin/src/integrator/AdminIntegratorSettings.ts:519
 msgid "Access token is missing in initial variables."
 msgstr "Tá comhartha rochtana ar iarraidh sna hathróga tosaigh."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:594
+#: admin/src/integrator/AdminIntegratorSettings.ts:612
 msgid ""
 "Something went wrong while fetching setting file. Please try to refresh the "
 "page."
@@ -548,21 +549,21 @@ msgstr ""
 "Tharla fadhb agus comhad na socruithe á fháil. Déan iarracht an leathanach a "
 "athnuachan."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:742
+#: admin/src/integrator/AdminIntegratorSettings.ts:760
 msgid "Invalid request"
 msgstr "Iarratas neamhbhailí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:743
+#: admin/src/integrator/AdminIntegratorSettings.ts:761
 #: src/control/Control.AIChatSidebar.ts:2916
 msgid "Invalid API key"
 msgstr "Eochair API neamhbhailí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:744
+#: admin/src/integrator/AdminIntegratorSettings.ts:762
 #: src/control/Control.AIChatSidebar.ts:2917
 msgid "API key lacks permissions"
 msgstr "Tá easpa ceadanna ar eochair API"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:747
+#: admin/src/integrator/AdminIntegratorSettings.ts:765
 msgid ""
 "This AI host is not in the server's allowed AI host list "
 "(ai.allowed_hosts). Ask your administrator to permit it."
@@ -570,81 +571,81 @@ msgstr ""
 "Níl an t-óstach AI seo ar liosta na n-óstach AI ceadaithe ar an bhfreastalaí "
 "(ai.allowed_hosts). Iarr ar do riarthóir cead a thabhairt dó."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:749
+#: admin/src/integrator/AdminIntegratorSettings.ts:767
 #: src/control/Control.AIChatSidebar.ts:2921
 msgid "Rate limited - please wait a moment and retry"
 msgstr "Ráta teoranta - fan nóiméad agus déan iarracht eile"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:750
+#: admin/src/integrator/AdminIntegratorSettings.ts:768
 #: src/control/Control.AIChatSidebar.ts:2922
 msgid "API server error - try again later"
 msgstr "Earráid freastalaí API - déan iarracht arís ar ball"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:751
+#: admin/src/integrator/AdminIntegratorSettings.ts:769
 #: src/control/Control.AIChatSidebar.ts:2923
 msgid "Service temporarily unavailable"
 msgstr "Seirbhís ar fáil go sealadach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:824
+#: admin/src/integrator/AdminIntegratorSettings.ts:846
 msgid "Signature Certificate"
 msgstr "Teastas Sínithe"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:825
+#: admin/src/integrator/AdminIntegratorSettings.ts:847
 msgid "Signature Key"
 msgstr "Eochair Shínithe"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:826
+#: admin/src/integrator/AdminIntegratorSettings.ts:848
 msgid "Signature CA"
 msgstr "Síniú CA"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:827
-#: admin/src/integrator/AdminIntegratorSettings.ts:831
-#: admin/src/integrator/AdminIntegratorSettings.ts:5389
+#: admin/src/integrator/AdminIntegratorSettings.ts:849
+#: admin/src/integrator/AdminIntegratorSettings.ts:853
+#: admin/src/integrator/AdminIntegratorSettings.ts:5636
 msgid "Provider"
 msgstr "Soláthraí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:828
-#: admin/src/integrator/AdminIntegratorSettings.ts:832
-#: admin/src/integrator/AdminIntegratorSettings.ts:5124
-#: admin/src/integrator/AdminIntegratorSettings.ts:5485
+#: admin/src/integrator/AdminIntegratorSettings.ts:850
+#: admin/src/integrator/AdminIntegratorSettings.ts:854
+#: admin/src/integrator/AdminIntegratorSettings.ts:5371
+#: admin/src/integrator/AdminIntegratorSettings.ts:5732
 msgid "API key"
 msgstr "Eochair API"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:829
-#: admin/src/integrator/AdminIntegratorSettings.ts:834
+#: admin/src/integrator/AdminIntegratorSettings.ts:851
+#: admin/src/integrator/AdminIntegratorSettings.ts:856
 msgid "Model"
 msgstr "Samhail"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:830
-#: admin/src/integrator/AdminIntegratorSettings.ts:833
+#: admin/src/integrator/AdminIntegratorSettings.ts:852
+#: admin/src/integrator/AdminIntegratorSettings.ts:855
 msgid "Base URL"
 msgstr "Bun-URL"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:835
+#: admin/src/integrator/AdminIntegratorSettings.ts:857
 msgid "Image size"
 msgstr "Méid na hÍomhá"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:836
+#: admin/src/integrator/AdminIntegratorSettings.ts:858
 msgid "Request timeout"
 msgstr "Iarratas ar theorainn ama"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:839
+#: admin/src/integrator/AdminIntegratorSettings.ts:861
 msgid "Client ID"
 msgstr "Aitheantas an Chliaint"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:840
+#: admin/src/integrator/AdminIntegratorSettings.ts:862
 msgid "Secret"
 msgstr "Rúnda"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:843
+#: admin/src/integrator/AdminIntegratorSettings.ts:865
 msgid "In-document Screen Reader"
 msgstr "Léitheoir Scáileáin In-Doiciméad"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:844
-#: src/control/Control.Menubar.ts:224 src/control/Control.Menubar.ts:560
-#: src/control/Control.Menubar.ts:769 src/control/Control.Menubar.ts:962
-#: src/control/Control.Menubar.ts:1260 src/control/Control.Menubar.ts:1305
-#: src/control/Control.Menubar.ts:1362 src/control/Control.Menubar.ts:1416
+#: admin/src/integrator/AdminIntegratorSettings.ts:866
+#: src/control/Control.Menubar.ts:224 src/control/Control.Menubar.ts:561
+#: src/control/Control.Menubar.ts:771 src/control/Control.Menubar.ts:965
+#: src/control/Control.Menubar.ts:1264 src/control/Control.Menubar.ts:1309
+#: src/control/Control.Menubar.ts:1366 src/control/Control.Menubar.ts:1420
 #: src/control/Control.NotebookbarCalc.js:1734
 #: src/control/Control.NotebookbarDraw.js:595
 #: src/control/Control.NotebookbarImpress.js:896
@@ -652,170 +653,170 @@ msgstr "Léitheoir Scáileáin In-Doiciméad"
 msgid "Dark Mode"
 msgstr "Mód Dorcha"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:845
+#: admin/src/integrator/AdminIntegratorSettings.ts:867
 msgid "Automatic Spell Checking"
 msgstr "Seiceáil Litrithe Uathoibríoch"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:846
+#: admin/src/integrator/AdminIntegratorSettings.ts:868
 msgid "Use this server's zoom settings"
 msgstr "Úsáid socruithe súmála an fhreastalaí seo"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:847
+#: admin/src/integrator/AdminIntegratorSettings.ts:869
 msgid "Smart Zoom"
 msgstr "Zúmáil Chliste"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:848
+#: admin/src/integrator/AdminIntegratorSettings.ts:870
 msgid "Default Zoom"
 msgstr "Súmáil Réamhshocraithe"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:849
+#: admin/src/integrator/AdminIntegratorSettings.ts:871
 msgid "Smooth scrolling"
 msgstr "Scrolláil réidh"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:850
+#: admin/src/integrator/AdminIntegratorSettings.ts:872
 msgid "Compact layout"
 msgstr "Leagan amach dlúth"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:851
+#: admin/src/integrator/AdminIntegratorSettings.ts:873
 msgid "Show status bar"
 msgstr "Taispeáin barra stádais"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:852
-#: src/control/Control.Menubar.ts:221 src/control/Control.Menubar.ts:552
+#: admin/src/integrator/AdminIntegratorSettings.ts:874
+#: src/control/Control.Menubar.ts:221 src/control/Control.Menubar.ts:553
 msgid "Show Ruler"
 msgstr "Taispeáin Rialóir"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:853
+#: admin/src/integrator/AdminIntegratorSettings.ts:875
 msgid "Show Formatting Marks"
 msgstr "Taispeáin Marcanna Formáidithe"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:854
-#: src/control/Control.NotebookbarWriter.js:2473
-#: src/control/Control.NotebookbarWriter.js:2489
+#: admin/src/integrator/AdminIntegratorSettings.ts:876
+#: src/control/Control.NotebookbarWriter.js:2477
+#: src/control/Control.NotebookbarWriter.js:2493
 #: src/control/jsdialog/Widget.HTMLContent.ts:52
 msgid "Show Comments"
 msgstr "Taispeáin Tuairimí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:855
+#: admin/src/integrator/AdminIntegratorSettings.ts:877
 msgid "Accessibility Checker"
 msgstr "Seiceálaí Inrochtaineachta"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:856
+#: admin/src/integrator/AdminIntegratorSettings.ts:878
 #: src/control/Control.NavigatorPanel.ts:53
 #: src/control/Control.NavigatorPanel.ts:353
 msgid "Navigator"
 msgstr "Loingseoir"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:857
+#: admin/src/integrator/AdminIntegratorSettings.ts:879
 msgid "Show Sidebar"
 msgstr "Taispeáin an Barra Taoibh"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:858
+#: admin/src/integrator/AdminIntegratorSettings.ts:880
 msgid "Custom Animation"
 msgstr "Beochan Saincheaptha"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:861
-#: src/control/Control.Menubar.ts:227 src/control/Control.Menubar.ts:966
-#: src/control/Control.NotebookbarCalc.js:3008
+#: admin/src/integrator/AdminIntegratorSettings.ts:883
+#: src/control/Control.Menubar.ts:227 src/control/Control.Menubar.ts:969
+#: src/control/Control.NotebookbarCalc.js:3017
 #: src/control/Control.NotebookbarWriter.js:1200
 msgid "Style List"
 msgstr "Liosta Stíle"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:864
+#: admin/src/integrator/AdminIntegratorSettings.ts:886
 #: src/control/Control.NotebookbarCalc.js:1231
 #: src/control/Control.NotebookbarDraw.js:554
 #: src/control/Control.NotebookbarImpress.js:854
 msgid "Grid"
 msgstr "Eangach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:865
-#: src/control/Control.BackstageView.ts:262
+#: admin/src/integrator/AdminIntegratorSettings.ts:887
+#: src/control/Control.BackstageView.ts:265
 msgid "Print"
 msgstr "Priontáil"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:866
+#: admin/src/integrator/AdminIntegratorSettings.ts:888
 #: src/control/backstage/CloudProviderKinds.ts:65
 #: src/control/backstage/CloudProviderKinds.ts:160
 msgid "Other"
 msgstr "Eile"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:867
+#: admin/src/integrator/AdminIntegratorSettings.ts:889
 #: src/control/Control.NotebookbarImpress.js:866
 msgid "Show Grid"
 msgstr "Taispeáin Greille"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:868
+#: admin/src/integrator/AdminIntegratorSettings.ts:890
 msgid "Snap to grid"
 msgstr "Snapáil chuig an ngreille"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:869
+#: admin/src/integrator/AdminIntegratorSettings.ts:891
 msgid "Synchronize axes"
 msgstr "Sioncrónaigh aiseanna"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:870
+#: admin/src/integrator/AdminIntegratorSettings.ts:892
 msgid "Empty Pages"
 msgstr "Leathanaigh Fholmha"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:871
+#: admin/src/integrator/AdminIntegratorSettings.ts:893
 msgid "Force Breaks"
 msgstr "Briseadh Fórsa"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:872
-#: src/control/Control.Menubar.ts:912 src/control/Control.TopToolbar.js:193
+#: admin/src/integrator/AdminIntegratorSettings.ts:894
+#: src/control/Control.Menubar.ts:915 src/control/Control.TopToolbar.js:193
 #: src/control/jsdialog/Definitions.Menu.ts:1616
 msgid "All Sheets"
 msgstr "Gach Bileog"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:873
+#: admin/src/integrator/AdminIntegratorSettings.ts:895
 msgid "Content"
 msgstr "Ábhar"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:874
+#: admin/src/integrator/AdminIntegratorSettings.ts:896
 msgid "Display"
 msgstr "Taispeáin"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:875
+#: admin/src/integrator/AdminIntegratorSettings.ts:897
 msgid "Show Boundaries"
 msgstr "Taispeáin Teorainneacha"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:876
-#: src/control/Control.BackstageView.ts:1496
+#: admin/src/integrator/AdminIntegratorSettings.ts:898
+#: src/control/Control.BackstageView.ts:1499
 #: src/control/backstage/TemplatesView.tsx:183
 msgid "Drawing"
 msgstr "Líníocht"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:877
+#: admin/src/integrator/AdminIntegratorSettings.ts:899
 #: src/control/Control.NotebookbarDraw.js:1278
 #: src/control/Control.NotebookbarDraw.js:1559
 #: src/control/Control.NotebookbarWriter.js:1334
 msgid "Page"
 msgstr "Leathanach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:878
+#: admin/src/integrator/AdminIntegratorSettings.ts:900
 msgid "Fit to page"
 msgstr "Oiriúnaigh don leathanach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:879
+#: admin/src/integrator/AdminIntegratorSettings.ts:901
 msgid "Tile pages"
 msgstr "Leathanaigh tíleanna"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:880
+#: admin/src/integrator/AdminIntegratorSettings.ts:902
 msgid "Booklet"
 msgstr "Leabhrán"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:881
+#: admin/src/integrator/AdminIntegratorSettings.ts:903
 msgid "Booklet front"
 msgstr "Tosaigh an leabhráin"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:882
+#: admin/src/integrator/AdminIntegratorSettings.ts:904
 msgid "Booklet back"
 msgstr "Ar ais an leabhair"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:883
+#: admin/src/integrator/AdminIntegratorSettings.ts:905
 msgid "Page name"
 msgstr "Ainm leathanaigh"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:884
+#: admin/src/integrator/AdminIntegratorSettings.ts:906
 #: src/control/Control.NotebookbarCalc.js:862
 #: src/control/Control.NotebookbarWriter.js:1737
 #: src/control/Control.Zotero.js:1154 src/control/Control.Zotero.js:1616
@@ -823,128 +824,128 @@ msgstr "Ainm leathanaigh"
 msgid "Date"
 msgstr "Dáta"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:885
+#: admin/src/integrator/AdminIntegratorSettings.ts:907
 #: src/control/Control.NotebookbarCalc.js:863
 msgid "Time"
 msgstr "Am"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:886
+#: admin/src/integrator/AdminIntegratorSettings.ts:908
 msgid "Hidden pages"
 msgstr "Leathanaigh i bhfolach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:887
+#: admin/src/integrator/AdminIntegratorSettings.ts:909
 msgid "From printer setup"
 msgstr "Ó shocrú printéara"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:888
-#: src/control/Control.BackstageView.ts:1495
+#: admin/src/integrator/AdminIntegratorSettings.ts:910
+#: src/control/Control.BackstageView.ts:1498
 #: src/control/backstage/TemplatesView.tsx:182
 msgid "Presentation"
 msgstr "Cur i láthair"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:889
+#: admin/src/integrator/AdminIntegratorSettings.ts:911
 #: src/control/Control.StatusBar.js:317 src/control/Control.StatusBar.js:318
 #: src/control/Control.Zotero.js:1342 src/slideshow/PresenterConsole.js:36
 msgid "Notes"
 msgstr "Nótaí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:890
+#: admin/src/integrator/AdminIntegratorSettings.ts:912
 msgid "Handouts"
 msgstr "Lámhleabhair"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:891
+#: admin/src/integrator/AdminIntegratorSettings.ts:913
 #: src/control/Control.NavigatorPanel.ts:230
 #: src/control/Control.TopToolbar.js:610
 msgid "Outline"
 msgstr "Imlíne"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:892
+#: admin/src/integrator/AdminIntegratorSettings.ts:914
 msgid "Handout horizontal"
 msgstr "Láimhseáil chothrománach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:893
+#: admin/src/integrator/AdminIntegratorSettings.ts:915
 #: src/control/Control.CleanupSidebar.ts:216
 msgid "Images"
 msgstr "Íomhánna"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:894
+#: admin/src/integrator/AdminIntegratorSettings.ts:916
 #: src/control/Notebookbar.ImpressFormTab.ts:155
 msgid "Controls"
 msgstr "Rialuithe"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:895
+#: admin/src/integrator/AdminIntegratorSettings.ts:917
 msgid "Background"
 msgstr "Cúlra"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:896
+#: admin/src/integrator/AdminIntegratorSettings.ts:918
 msgid "Print Black"
 msgstr "Priontáil Dubh"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:897
+#: admin/src/integrator/AdminIntegratorSettings.ts:919
 msgid "Hidden text"
 msgstr "Téacs i bhfolach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:898
+#: admin/src/integrator/AdminIntegratorSettings.ts:920
 msgid "Placeholders"
 msgstr "Coinnitheoirí áite"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:899
+#: admin/src/integrator/AdminIntegratorSettings.ts:921
 msgid "Left pages"
 msgstr "Leathanaigh chlé"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:900
+#: admin/src/integrator/AdminIntegratorSettings.ts:922
 msgid "Right pages"
 msgstr "Leathanaigh ar dheis"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:901
+#: admin/src/integrator/AdminIntegratorSettings.ts:923
 msgid "Brochure"
 msgstr "Bróisiúr"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:902
+#: admin/src/integrator/AdminIntegratorSettings.ts:924
 msgid "Brochure Right to Left"
 msgstr "Bróisiúr ó Dheas go Clé"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:912
+#: admin/src/integrator/AdminIntegratorSettings.ts:934
 msgid "English"
 msgstr "Béarla"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:913
+#: admin/src/integrator/AdminIntegratorSettings.ts:935
 msgid "Hungarian"
 msgstr "Ungáiris"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:914
+#: admin/src/integrator/AdminIntegratorSettings.ts:936
 msgid "Portuguese (Brazil)"
 msgstr "Portaingéilis (an Bhrasaíl)"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:915
+#: admin/src/integrator/AdminIntegratorSettings.ts:937
 msgid "Russian"
 msgstr "Rúisis"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1697
+#: admin/src/integrator/AdminIntegratorSettings.ts:1737
 msgid "Invalid JSON file"
 msgstr "Comhad JSON neamhbhailí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1701
+#: admin/src/integrator/AdminIntegratorSettings.ts:1741
 msgid "Error reading file"
 msgstr "Earráid ag léamh an chomhaid"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1710
+#: admin/src/integrator/AdminIntegratorSettings.ts:1750
 msgid "The file is not a JSON file. Please choose a .json file."
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1714
+#: admin/src/integrator/AdminIntegratorSettings.ts:1754
 msgid "The file is larger than 512 KB."
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1726
+#: admin/src/integrator/AdminIntegratorSettings.ts:1766
 msgid "The file is not a cloud provider list."
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1736
+#: admin/src/integrator/AdminIntegratorSettings.ts:1776
 msgid "Autotext"
 msgstr "Uaththéacs"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1738
+#: admin/src/integrator/AdminIntegratorSettings.ts:1778
 msgid ""
 "Upload reusable text snippets (.bau). To insert the text in your document, "
 "type the shortcut for an AutoText entry and press F3."
@@ -953,31 +954,30 @@ msgstr ""
 "i do dhoiciméad, clóscríobh an aicearra le haghaidh iontráil Uaththéacs agus "
 "brúigh F3."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1744
+#: admin/src/integrator/AdminIntegratorSettings.ts:1784
 msgid "Upload Autotext"
 msgstr "Uaslódáil Uaththéacs"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1750
+#: admin/src/integrator/AdminIntegratorSettings.ts:1790
 msgid "Custom dictionaries"
 msgstr "Foclóirí saincheaptha"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1752
+#: admin/src/integrator/AdminIntegratorSettings.ts:1792
 msgid ""
-"Add or edit words in a spell check dictionary. Words in your wordbook "
-"(.dic) will be available for spelling checks."
+"Words in these dictionaries are accepted by the spelling check. Create a "
+"dictionary, or import a dictionary file (.dic) or a text file with one word "
+"on each line, then edit its words."
 msgstr ""
-"Cuir focail leis i bhfoclóir litrithe nó cuir focail in eagar iad. Beidh "
-"focail i do leabhar focal (.dic) ar fáil le haghaidh seiceálacha litrithe."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1758
-msgid "Upload Wordbook"
-msgstr "Uaslódáil Leabhar Focal"
+#: admin/src/integrator/AdminIntegratorSettings.ts:1798
+msgid "Import Dictionary"
+msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1764
+#: admin/src/integrator/AdminIntegratorSettings.ts:1805
 msgid "Document themes"
 msgstr "Téamaí doiciméad"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1766
+#: admin/src/integrator/AdminIntegratorSettings.ts:1807
 msgid ""
 "Upload custom document themes (.theme). These define color palettes "
 "available under Format > Theme."
@@ -985,13 +985,13 @@ msgstr ""
 "Uaslódáil téamaí doiciméad saincheaptha (.theme). Sainmhíníonn siad seo "
 "pailéid dathanna atá ar fáil faoi Formáid > Téama."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1772
+#: admin/src/integrator/AdminIntegratorSettings.ts:1813
 msgid "Upload Theme"
 msgstr "Uaslódáil Téama"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1778
-#: src/control/Control.Menubar.ts:482 src/control/Control.Menubar.ts:703
-#: src/control/Control.Menubar.ts:877 src/control/Control.Menubar.ts:1204
+#: admin/src/integrator/AdminIntegratorSettings.ts:1819
+#: src/control/Control.Menubar.ts:483 src/control/Control.Menubar.ts:705
+#: src/control/Control.Menubar.ts:880 src/control/Control.Menubar.ts:1208
 #: src/control/Control.NotebookbarCalc.js:115
 #: src/control/Control.NotebookbarDraw.js:135
 #: src/control/Control.NotebookbarImpress.js:197
@@ -999,7 +999,7 @@ msgstr "Uaslódáil Téama"
 msgid "Extensions"
 msgstr "Síneadh"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1780
+#: admin/src/integrator/AdminIntegratorSettings.ts:1821
 msgid ""
 "Upload a packaged extension as a .zip; its contents (manifest.json, ...) "
 "are unpacked on the server."
@@ -1007,15 +1007,15 @@ msgstr ""
 "Uaslódáil síneadh pacáistithe mar .zip; díphacáiltear a bhfuil ann "
 "(manifest.json, ...) ar an bhfreastalaí."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1786
+#: admin/src/integrator/AdminIntegratorSettings.ts:1827
 msgid "Upload Extension"
 msgstr "Síneadh Uaslódála"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1793
+#: admin/src/integrator/AdminIntegratorSettings.ts:1834
 msgid "Security policies"
 msgstr "Polasaithe slándála"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1795
+#: admin/src/integrator/AdminIntegratorSettings.ts:1836
 msgid ""
 "Upload SPIF security policies (.xml). These define the classifications and "
 "categories available when applying a security label to a document."
@@ -1024,55 +1024,57 @@ msgstr ""
 "haicmithe agus na catagóirí atá ar fáil agus lipéad slándála á chur le "
 "doiciméad."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1801
+#: admin/src/integrator/AdminIntegratorSettings.ts:1842
 msgid "Upload Security Policy"
 msgstr "Polasaí Slándála Uaslódála"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1807
+#: admin/src/integrator/AdminIntegratorSettings.ts:1848
 msgid "Cloud providers"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1809
+#: admin/src/integrator/AdminIntegratorSettings.ts:1850
 msgid ""
 "Upload a file (.json) with the labels and logos of more cloud providers. "
 "The desktop app adds these providers to the ones that it already offers."
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1815
+#: admin/src/integrator/AdminIntegratorSettings.ts:1856
 msgid "Upload Cloud Providers"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1912
+#: admin/src/integrator/AdminIntegratorSettings.ts:1897
+#: admin/src/integrator/WordBook.ts:554
+msgid "New Dictionary"
+msgstr ""
+
+#: admin/src/integrator/AdminIntegratorSettings.ts:1971
 msgid "Settings are only available to signed-in users."
 msgstr "Níl socruithe ar fáil ach d'úsáideoirí atá sínithe isteach."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:1921
+#: admin/src/integrator/AdminIntegratorSettings.ts:1980
 msgid "Something went wrong. Please try to refresh the page."
 msgstr "Chuaigh rud éigin mícheart. Déan iarracht an leathanach a athnuachan."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2110
-msgid ""
-"Something went wrong while fetching wordbook. Please try to refresh the "
-"page."
-msgstr ""
-"Tharla fadhb agus an leabhar focal á fháil. Déan iarracht an leathanach a "
-"athnuachan."
+#: admin/src/integrator/AdminIntegratorSettings.ts:2187
+#, fuzzy
+msgid "Something went wrong while opening the dictionary. Please try again."
+msgstr "Tharla fadhb agus an comhad á uaslódáil. Déan iarracht arís."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2124
-#: admin/src/integrator/AdminIntegratorSettings.ts:5829
+#: admin/src/integrator/AdminIntegratorSettings.ts:2201
+#: admin/src/integrator/AdminIntegratorSettings.ts:6076
 msgid "Interface Settings"
 msgstr "Socruithe Comhéadain"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2126
+#: admin/src/integrator/AdminIntegratorSettings.ts:2203
 msgid "Set default interface preferences."
 msgstr "Socraigh roghanna comhéadain réamhshocraithe."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2202
-#: admin/src/integrator/AdminIntegratorSettings.ts:5834
+#: admin/src/integrator/AdminIntegratorSettings.ts:2279
+#: admin/src/integrator/AdminIntegratorSettings.ts:6081
 msgid "Zoom Behaviour"
 msgstr "Iompar Súmála"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2371
+#: admin/src/integrator/AdminIntegratorSettings.ts:2448
 msgid ""
 "When on, text documents open at the zoom this server chooses. Turn it off "
 "to choose the zoom yourself."
@@ -1080,7 +1082,7 @@ msgstr ""
 "Nuair a bhíonn sé ar siúl, osclaítear doiciméid téacs ag an súmáil a "
 "roghnaíonn an freastalaí seo. Múch é chun an súmáil a roghnú duit féin."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2377
+#: admin/src/integrator/AdminIntegratorSettings.ts:2454
 msgid ""
 "When on, Writer fits the document to the viewport width on open. When off, "
 "the document opens at the Default Zoom level set below."
@@ -1089,50 +1091,75 @@ msgstr ""
 "radhairc nuair a osclaítear é. Nuair a bhíonn sé múchta, osclaítear an "
 "doiciméad ag an leibhéal súmála réamhshocraithe atá socraithe thíos."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2430
-#: admin/src/integrator/Xcu.ts:621
+#: admin/src/integrator/AdminIntegratorSettings.ts:2507
+#: admin/src/integrator/Xcu.ts:649
 msgid "No settings available for {0}"
 msgstr "Níl aon socruithe ar fáil do {0}"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2442
+#: admin/src/integrator/AdminIntegratorSettings.ts:2519
 msgid "Select a tab to browser settings."
 msgstr "Roghnaigh cluaisín chuig socruithe an bhrabhsálaí."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2459
-#: admin/src/integrator/Xcu.ts:643
+#: admin/src/integrator/AdminIntegratorSettings.ts:2536
+#: admin/src/integrator/Xcu.ts:671
 msgid "Reset to default Document settings"
 msgstr "Athshocraigh chuig socruithe réamhshocraithe an Doiciméid"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2463
-#: admin/src/integrator/Xcu.ts:658
+#: admin/src/integrator/AdminIntegratorSettings.ts:2540
+#: admin/src/integrator/Xcu.ts:686
 msgid "Are you sure you want to reset Document settings?"
 msgstr "An bhfuil tú cinnte gur mian leat socruithe an Doiciméid a athshocrú?"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2481
-#: admin/src/integrator/Xcu.ts:673
+#: admin/src/integrator/AdminIntegratorSettings.ts:2558
+#: admin/src/integrator/Xcu.ts:701
 msgid "Save Document settings"
 msgstr "Socruithe Sábháil Doiciméid"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:2767
+#: admin/src/integrator/AdminIntegratorSettings.ts:2844
 msgid "(Warning: Server accessibility must be enabled to toggle)"
 msgstr ""
 "(Rabhadh: Ní mór inrochtaineacht an fhreastalaí a bheith cumasaithe chun "
 "lascadh)"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3009
+#: admin/src/integrator/AdminIntegratorSettings.ts:3086
 msgid "Notebookbar View"
 msgstr "Radharc barra leabhar nótaí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3016
+#: admin/src/integrator/AdminIntegratorSettings.ts:3093
 #: src/control/Control.Notebookbar.js:1426
 msgid "Compact View"
 msgstr "Amharc dlúth"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3131
+#: admin/src/integrator/AdminIntegratorSettings.ts:3208
 msgid "Something went wrong while uploading the file. Please try again."
 msgstr "Tharla fadhb agus an comhad á uaslódáil. Déan iarracht arís."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3207
+#: admin/src/integrator/AdminIntegratorSettings.ts:3303
+msgid "Built-in dictionaries"
+msgstr ""
+
+#: admin/src/integrator/AdminIntegratorSettings.ts:3308
+msgid ""
+"Choose which of the dictionaries that come with the application check the "
+"spelling."
+msgstr ""
+
+#: admin/src/integrator/AdminIntegratorSettings.ts:3335
+#: src/control/Control.NotebookbarCalc.js:101
+#: src/control/Control.NotebookbarDraw.js:129
+#: src/control/Control.NotebookbarImpress.js:191
+#: src/control/Control.NotebookbarWriter.js:137
+msgid "View"
+msgstr "Amharc"
+
+#: admin/src/integrator/AdminIntegratorSettings.ts:3364
+#: src/control/backstage/TemplatesView.tsx:193
+#: src/control/Control.Menubar.ts:261 src/control/Control.Menubar.ts:263
+#: src/control/Control.Menubar.ts:1490 src/control/Control.Menubar.ts:1492
+msgid "All"
+msgstr "Gach"
+
+#: admin/src/integrator/AdminIntegratorSettings.ts:3447
 #: src/app/HandleGroups.ts:2276 src/app/HandleGroups.ts:3172
 #: src/canvas/sections/CommentSection.ts:1875
 #: src/canvas/sections/CommentSection.ts:1880
@@ -1141,13 +1168,13 @@ msgstr "Tharla fadhb agus an comhad á uaslódáil. Déan iarracht arís."
 #: src/control/backstage/CloudDialogs.tsx:273
 #: src/control/Control.VersionHistory.js:254
 #: src/control/Control.PartsPreview.js:2382
-#: src/control/jsdialog/Control.ContextMenu.ts:549
+#: src/control/jsdialog/Control.ContextMenu.ts:561
 #: src/control/jsdialog/Definitions.DialogModification.ts:185
-#: src/docdispatcher.ts:1226
+#: src/docdispatcher.ts:1230
 msgid "Delete"
 msgstr "Scrios"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3218
+#: admin/src/integrator/AdminIntegratorSettings.ts:3465
 msgid ""
 "Something went wrong while deleting the file. Please try refreshing the "
 "page."
@@ -1155,30 +1182,30 @@ msgstr ""
 "Tharla fadhb agus an comhad á scriosadh. Déan iarracht an leathanach a "
 "athnuachan."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3233
-#: src/control/Control.BackstageView.ts:1512 src/control/Permission.js:329
+#: admin/src/integrator/AdminIntegratorSettings.ts:3480
+#: src/control/Control.BackstageView.ts:1515 src/control/Permission.js:329
 msgid "Edit"
 msgstr "Cuir in Eagar"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3266
-#: admin/src/integrator/AdminIntegratorSettings.ts:5814
+#: admin/src/integrator/AdminIntegratorSettings.ts:3513
+#: admin/src/integrator/AdminIntegratorSettings.ts:6061
 msgid "Accessibility"
 msgstr "Inrochtaineacht"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3273
+#: admin/src/integrator/AdminIntegratorSettings.ts:3520
 msgid "User interface zoom"
 msgstr "Súmáil an chomhéadain úsáideora"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3278
+#: admin/src/integrator/AdminIntegratorSettings.ts:3525
 msgid "Magnify the whole window, including the document and the menus."
 msgstr ""
 "Méadaigh an fhuinneog ar fad, an doiciméad agus na roghchláir san áireamh."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3284
+#: admin/src/integrator/AdminIntegratorSettings.ts:3531
 msgid "As per system"
 msgstr "De réir an chórais"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3319
+#: admin/src/integrator/AdminIntegratorSettings.ts:3566
 msgid ""
 "To use Zotero specify your API key here. You can create your API key in "
 "your "
@@ -1186,20 +1213,20 @@ msgstr ""
 "Chun Zotero a úsáid, sonraigh d’eochair API anseo. Is féidir leat d’eochair "
 "API a chruthú i do "
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3328
+#: admin/src/integrator/AdminIntegratorSettings.ts:3575
 msgid "Zotero account API settings"
 msgstr "Socruithe API cuntais Zotero"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3353
+#: admin/src/integrator/AdminIntegratorSettings.ts:3600
 msgid "Zotero Settings"
 msgstr "Socruithe Zotero"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3422
-#: admin/src/integrator/AdminIntegratorSettings.ts:3450
+#: admin/src/integrator/AdminIntegratorSettings.ts:3669
+#: admin/src/integrator/AdminIntegratorSettings.ts:3697
 msgid "Electronic Signature"
 msgstr "Síniú Leictreonach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3425
+#: admin/src/integrator/AdminIntegratorSettings.ts:3672
 msgid ""
 "Credentials for the electronic signature service. They are shared by "
 "everyone on this server."
@@ -1207,69 +1234,69 @@ msgstr ""
 "Dintiúir don tseirbhís sínithe leictreonaigh. Tá siad á roinnt ag gach duine "
 "ar an bhfreastalaí seo."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3506
-#: admin/src/integrator/AdminIntegratorSettings.ts:6099
-#: src/control/Control.BackstageView.ts:278
+#: admin/src/integrator/AdminIntegratorSettings.ts:3753
+#: admin/src/integrator/AdminIntegratorSettings.ts:6345
+#: src/control/Control.BackstageView.ts:281
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3510
+#: admin/src/integrator/AdminIntegratorSettings.ts:3757
 msgid ""
 "Copies of your documents are kept on this computer as you save, so you can "
 "go back to an earlier version."
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3520
+#: admin/src/integrator/AdminIntegratorSettings.ts:3767
 msgid "Keep versions of my documents"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3548
+#: admin/src/integrator/AdminIntegratorSettings.ts:3795
 msgid "Maximum versions per document"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3551
+#: admin/src/integrator/AdminIntegratorSettings.ts:3798
 msgid "Minutes between kept versions"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3556
+#: admin/src/integrator/AdminIntegratorSettings.ts:3803
 msgid "Maximum document size to version (MB)"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3563
+#: admin/src/integrator/AdminIntegratorSettings.ts:3810
 msgid "Maximum storage for versions (MB)"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3575
+#: admin/src/integrator/AdminIntegratorSettings.ts:3822
 #: src/control/Control.VersionHistory.js:199
 msgid "in use for all documents."
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3583
+#: admin/src/integrator/AdminIntegratorSettings.ts:3830
 msgid "Delete all versions"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3584
+#: admin/src/integrator/AdminIntegratorSettings.ts:3831
 msgid "Delete all kept versions of all documents from this computer"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3588
+#: admin/src/integrator/AdminIntegratorSettings.ts:3835
 msgid "Delete all kept versions of all documents from this computer?"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3653
+#: admin/src/integrator/AdminIntegratorSettings.ts:3900
 msgid ""
 "The new storage limit is below the storage in use. At least %1 of kept "
 "versions will be deleted. Continue?"
 msgstr ""
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3678
-#: admin/src/integrator/AdminIntegratorSettings.ts:6079
+#: admin/src/integrator/AdminIntegratorSettings.ts:3925
+#: admin/src/integrator/AdminIntegratorSettings.ts:6325
 msgid "Document Signing"
 msgstr "Síniú Doiciméad"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3682
+#: admin/src/integrator/AdminIntegratorSettings.ts:3929
 msgid ""
 "To use document signing, specify your signing certificate, key and CA chain "
 "here."
@@ -1277,45 +1304,45 @@ msgstr ""
 "Chun síniú doiciméad a úsáid, sonraigh do theastas sínithe, d'eochair agus "
 "do shlabhra CA anseo."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3703
+#: admin/src/integrator/AdminIntegratorSettings.ts:3950
 msgid "Document Signing Settings"
 msgstr "Socruithe Sínithe Doiciméad"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3745
-#: admin/src/integrator/AdminIntegratorSettings.ts:3777
-#: admin/src/integrator/AdminIntegratorSettings.ts:5970
+#: admin/src/integrator/AdminIntegratorSettings.ts:3992
+#: admin/src/integrator/AdminIntegratorSettings.ts:4024
+#: admin/src/integrator/AdminIntegratorSettings.ts:6217
 #: src/control/Control.AIChatSidebar.ts:779 src/control/Control.Menubar.ts:274
-#: src/control/Control.Menubar.ts:590 src/control/Control.Menubar.ts:786
-#: src/control/Control.Menubar.ts:994
+#: src/control/Control.Menubar.ts:591 src/control/Control.Menubar.ts:788
+#: src/control/Control.Menubar.ts:997
 #: src/control/Notebookbar.AIAssistantTab.ts:40
 #: src/control/Notebookbar.AIAssistantTab.ts:270
 #: src/control/Notebookbar.AIAssistantTab.ts:271
 msgid "AI Assistant"
 msgstr "Cúntóir AI"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3754
-#: admin/src/integrator/AdminIntegratorSettings.ts:5558
-#: admin/src/integrator/AdminIntegratorSettings.ts:6453
+#: admin/src/integrator/AdminIntegratorSettings.ts:4001
+#: admin/src/integrator/AdminIntegratorSettings.ts:5805
+#: admin/src/integrator/AdminIntegratorSettings.ts:6706
 msgid "Reset"
 msgstr "Athshocraigh"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3758
+#: admin/src/integrator/AdminIntegratorSettings.ts:4005
 msgid "Use the AI provider set on the server"
 msgstr "Úsáid an soláthraí AI atá socraithe ar an bhfreastalaí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3808
+#: admin/src/integrator/AdminIntegratorSettings.ts:4055
 msgid "Providers"
 msgstr "Soláthraithe"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3811
+#: admin/src/integrator/AdminIntegratorSettings.ts:4058
 msgid "Managed by your admin"
 msgstr "Bainistithe ag do riarthóir"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3817
+#: admin/src/integrator/AdminIntegratorSettings.ts:4064
 msgid "No providers added yet"
 msgstr "Níl aon soláthraithe curtha leis go fóill"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3823
+#: admin/src/integrator/AdminIntegratorSettings.ts:4070
 msgid ""
 "Add a provider to start using AI for text generation, image generation, or "
 "both. Your administrator's provider is filled in for you."
@@ -1324,16 +1351,16 @@ msgstr ""
 "chun téacs nó íomhánna a ghiniúint, nó an dá rud. Tá an soláthraí a "
 "úsáideann do riarthóir líonta isteach duit cheana féin."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3831
+#: admin/src/integrator/AdminIntegratorSettings.ts:4078
 msgid "Add provider..."
 msgstr "Cuir soláthraí leis..."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3852
+#: admin/src/integrator/AdminIntegratorSettings.ts:4099
 msgid "Choose the AI provider to use for text and image generation."
 msgstr ""
 "Roghnaigh an soláthraí AI atá le húsáid chun téacs agus íomhánna a ghiniúint."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:3854
+#: admin/src/integrator/AdminIntegratorSettings.ts:4101
 msgid ""
 "Use your own AI provider instead of the one set up by your administrator. "
 "This applies only to you."
@@ -1341,32 +1368,32 @@ msgstr ""
 "Úsáid do sholáthraí AI féin in áit an chinn a shocraigh do riarthóir. Ní "
 "bhaineann sé seo ach leat féin."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4009
+#: admin/src/integrator/AdminIntegratorSettings.ts:4256
 msgid "seconds"
 msgstr "soicindí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4018
+#: admin/src/integrator/AdminIntegratorSettings.ts:4265
 msgid "Text generation"
 msgstr "Giniúint téacs"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4028
+#: admin/src/integrator/AdminIntegratorSettings.ts:4275
 #: src/control/Control.NotebookbarCalc.js:1048
 #: src/control/jsdialog/Definitions.Menu.ts:2496
 msgid "Default"
 msgstr "Réamhshocrú"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4055
-#: admin/src/integrator/AdminIntegratorSettings.ts:4154
+#: admin/src/integrator/AdminIntegratorSettings.ts:4302
+#: admin/src/integrator/AdminIntegratorSettings.ts:4401
 msgid "e.g."
 msgstr "m.sh."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4066
-#: admin/src/integrator/AdminIntegratorSettings.ts:4252
-#: admin/src/integrator/AdminIntegratorSettings.ts:4468
+#: admin/src/integrator/AdminIntegratorSettings.ts:4313
+#: admin/src/integrator/AdminIntegratorSettings.ts:4499
+#: admin/src/integrator/AdminIntegratorSettings.ts:4715
 msgid "Leave empty if your server does not require one"
 msgstr "Fág folamh mura bhfuil ceann ag teastáil ó do fhreastalaí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4087
+#: admin/src/integrator/AdminIntegratorSettings.ts:4334
 msgid ""
 "To edit documents, pick a model with tool calling, e.g. gpt-4o or llama3.1. "
 "Models without it (e.g. base llama3, gemma) can still chat but cannot use "
@@ -1377,81 +1404,81 @@ msgstr ""
 "an cumas sin acu (m.sh. an bun-llama3, gemma) comhrá a dhéanamh fós, ach ní "
 "féidir leo uirlisí doiciméad a úsáid."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4106
+#: admin/src/integrator/AdminIntegratorSettings.ts:4353
 msgid "Image generation"
 msgstr "Giniúint íomhánna"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4114
+#: admin/src/integrator/AdminIntegratorSettings.ts:4361
 msgid "Same as text provider"
 msgstr "Mar an gcéanna leis an soláthraí téacs"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4467
+#: admin/src/integrator/AdminIntegratorSettings.ts:4714
 msgid "Required for this provider"
 msgstr "Ag teastáil don soláthraí seo"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4558
+#: admin/src/integrator/AdminIntegratorSettings.ts:4805
 msgid "Enter an API key for this provider to list its models."
 msgstr ""
 "Cuir isteach eochair API don soláthraí seo chun a chuid samhlacha a liostú."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4574
-#: admin/src/integrator/AdminIntegratorSettings.ts:4696
+#: admin/src/integrator/AdminIntegratorSettings.ts:4821
+#: admin/src/integrator/AdminIntegratorSettings.ts:4943
 msgid "Fetching models..."
 msgstr "Ag fáil samhlacha..."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4621
-#: admin/src/integrator/AdminIntegratorSettings.ts:4636
-#: admin/src/integrator/AdminIntegratorSettings.ts:4738
-#: admin/src/integrator/AdminIntegratorSettings.ts:4752
+#: admin/src/integrator/AdminIntegratorSettings.ts:4868
+#: admin/src/integrator/AdminIntegratorSettings.ts:4883
+#: admin/src/integrator/AdminIntegratorSettings.ts:4985
+#: admin/src/integrator/AdminIntegratorSettings.ts:4999
 msgid "No models found"
 msgstr "Níor aimsíodh aon mhúnlaí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4645
-#: admin/src/integrator/AdminIntegratorSettings.ts:4763
+#: admin/src/integrator/AdminIntegratorSettings.ts:4892
+#: admin/src/integrator/AdminIntegratorSettings.ts:5010
 msgid "Connected"
 msgstr "Ceangailte"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4651
-#: admin/src/integrator/AdminIntegratorSettings.ts:4769
+#: admin/src/integrator/AdminIntegratorSettings.ts:4898
+#: admin/src/integrator/AdminIntegratorSettings.ts:5016
 msgid "Failed to fetch models"
 msgstr "Theip ar shamhlacha a fháil"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4665
+#: admin/src/integrator/AdminIntegratorSettings.ts:4912
 msgid "Invalid provider configuration"
 msgstr "Cumraíocht sholáthraí neamhbhailí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4804
+#: admin/src/integrator/AdminIntegratorSettings.ts:5051
 msgid "None (disable image generation)"
 msgstr "Gan aon cheann (díchumasaigh giniúint íomhá)"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4821
+#: admin/src/integrator/AdminIntegratorSettings.ts:5068
 msgid "Fetch models to select"
 msgstr "Faigh samhlacha le roghnú"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4872
+#: admin/src/integrator/AdminIntegratorSettings.ts:5119
 #: src/control/Control.AIChatSidebar.ts:2919
 msgid "API quota exceeded - check your plan and billing details"
 msgstr "Cuóta API sáraithe - seiceáil do phlean agus do shonraí billeála"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4877
+#: admin/src/integrator/AdminIntegratorSettings.ts:5124
 msgid "Could not fetch models (HTTP {0}). Check the provider URL and API key."
 msgstr ""
 "Níorbh fhéidir samhlacha a fháil (HTTP {0}). Seiceáil URL an tsoláthraí agus "
 "eochair API."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:4999
+#: admin/src/integrator/AdminIntegratorSettings.ts:5246
 msgid "Lightproof Sentence Checker"
 msgstr "Seiceálaí Abairtí atá Díonach ar Sholas"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5002
+#: admin/src/integrator/AdminIntegratorSettings.ts:5249
 msgid "Choose what the sentence checker looks for as you type."
 msgstr "Roghnaigh cad a lorgaíonn an seiceálaí abairtí agus tú ag clóscríobh."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5050
+#: admin/src/integrator/AdminIntegratorSettings.ts:5297
 msgid "Remote Sentence Checkers"
 msgstr "Seiceálaithe Abairtí Cianda"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5054
+#: admin/src/integrator/AdminIntegratorSettings.ts:5301
 msgid ""
 "Checkers that run on a server. The text of the document is sent there to be "
 "checked."
@@ -1459,136 +1486,136 @@ msgstr ""
 "Uirlisí seiceála a ritheann ar fhreastalaí. Seoltar téacs an doiciméid ansin "
 "chun é a sheiceáil."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5089
-#: admin/src/integrator/AdminIntegratorSettings.ts:5439
+#: admin/src/integrator/AdminIntegratorSettings.ts:5336
+#: admin/src/integrator/AdminIntegratorSettings.ts:5686
 msgid "Enabled"
 msgstr "Cumasaithe"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5101
-#: admin/src/integrator/AdminIntegratorSettings.ts:5476
+#: admin/src/integrator/AdminIntegratorSettings.ts:5348
+#: admin/src/integrator/AdminIntegratorSettings.ts:5723
 #: src/control/backstage/CloudDialogs.tsx:173
 msgid "Server URL"
 msgstr "URL an fhreastalaí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5113
+#: admin/src/integrator/AdminIntegratorSettings.ts:5360
 msgid "Username"
 msgstr "Ainm úsáideora"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5135
-#: admin/src/integrator/AdminIntegratorSettings.ts:5495
+#: admin/src/integrator/AdminIntegratorSettings.ts:5382
+#: admin/src/integrator/AdminIntegratorSettings.ts:5742
 msgid "Verify the server certificate"
 msgstr "Deimhnigh teastas an fhreastalaí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5143
+#: admin/src/integrator/AdminIntegratorSettings.ts:5390
 msgid "Enabled on this server for: {0}"
 msgstr "Cumasaithe ar an bhfreastalaí seo le haghaidh: {0}"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5158
+#: admin/src/integrator/AdminIntegratorSettings.ts:5405
 msgid "Checking level"
 msgstr "Ag seiceáil an leibhéil"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5161
+#: admin/src/integrator/AdminIntegratorSettings.ts:5408
 msgid "Single words"
 msgstr "Focail aonair"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5162
+#: admin/src/integrator/AdminIntegratorSettings.ts:5409
 msgid "Spelling"
 msgstr "Litriú"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5163
+#: admin/src/integrator/AdminIntegratorSettings.ts:5410
 msgid "Spelling and grammar"
 msgstr "Litriú agus gramadach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5173
+#: admin/src/integrator/AdminIntegratorSettings.ts:5420
 msgid "German spelling"
 msgstr "Litriú na Gearmáinise"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5175
+#: admin/src/integrator/AdminIntegratorSettings.ts:5422
 msgid "Duden recommendation"
 msgstr "Moladh Duden"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5176
+#: admin/src/integrator/AdminIntegratorSettings.ts:5423
 msgid "Conservative"
 msgstr "Coimeádach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5177
+#: admin/src/integrator/AdminIntegratorSettings.ts:5424
 msgid "Progressive"
 msgstr "Forásach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5178
+#: admin/src/integrator/AdminIntegratorSettings.ts:5425
 msgid "Tolerant"
 msgstr "Lamhálach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5179
+#: admin/src/integrator/AdminIntegratorSettings.ts:5426
 msgid "Press agencies"
 msgstr "Gníomhaireachtaí nuachta"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5189
+#: admin/src/integrator/AdminIntegratorSettings.ts:5436
 msgid "Explanations"
 msgstr "Míniúcháin"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5192
+#: admin/src/integrator/AdminIntegratorSettings.ts:5439
 #: src/control/Control.AIChatSidebar.ts:187
 msgid "Short"
 msgstr "Gearr"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5193
+#: admin/src/integrator/AdminIntegratorSettings.ts:5440
 msgid "Long"
 msgstr "Fada"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5194
+#: admin/src/integrator/AdminIntegratorSettings.ts:5441
 msgid "Long, with an example"
 msgstr "Fada, le sampla"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5204
+#: admin/src/integrator/AdminIntegratorSettings.ts:5451
 msgid "Correction profiles"
 msgstr "Próifílí ceartúcháin"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5214
+#: admin/src/integrator/AdminIntegratorSettings.ts:5461
 msgid "Dictionaries"
 msgstr "Foclóirí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5221
+#: admin/src/integrator/AdminIntegratorSettings.ts:5468
 msgid "Foreign words with a German equivalent"
 msgstr "Focail iasachta a bhfuil coibhéis Ghearmánach acu"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5222
+#: admin/src/integrator/AdminIntegratorSettings.ts:5469
 msgid "Archaic words"
 msgstr "Focail sheanda"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5223
+#: admin/src/integrator/AdminIntegratorSettings.ts:5470
 msgid "Regional words"
 msgstr "Focail réigiúnacha"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5224
+#: admin/src/integrator/AdminIntegratorSettings.ts:5471
 msgid "Colloquial and vulgar words"
 msgstr "Focail chomhráiteacha agus gharbha"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5225
+#: admin/src/integrator/AdminIntegratorSettings.ts:5472
 msgid "Filler words"
 msgstr "Focail líonta"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5226
+#: admin/src/integrator/AdminIntegratorSettings.ts:5473
 msgid "Offensive wording"
 msgstr "Foclaíocht chiontach"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5227
+#: admin/src/integrator/AdminIntegratorSettings.ts:5474
 msgid "Gender-inclusive wording"
 msgstr "Foclaíocht a chuimsíonn gach inscne"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5228
+#: admin/src/integrator/AdminIntegratorSettings.ts:5475
 msgid "Complex sentences"
 msgstr "Abairtí casta"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5250
+#: admin/src/integrator/AdminIntegratorSettings.ts:5497
 msgid "Style checks (German only)"
 msgstr "Seiceálacha stíle (Gearmáinis amháin)"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5374
+#: admin/src/integrator/AdminIntegratorSettings.ts:5621
 msgid "Translation"
 msgstr "Aistriúchán"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5378
+#: admin/src/integrator/AdminIntegratorSettings.ts:5625
 msgid ""
 "Machine translation of the document text with the Translate command. The "
 "text is sent to the provider to be translated."
@@ -1596,52 +1623,52 @@ msgstr ""
 "Aistriúchán meaisín ar théacs an doiciméid ag baint úsáide as an ordú "
 "Aistrigh. Seoltar an téacs chuig an soláthraí chun é a aistriú."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5391
+#: admin/src/integrator/AdminIntegratorSettings.ts:5638
 msgid "The first one that is set up"
 msgstr "An chéad cheann atá socraithe"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5413
+#: admin/src/integrator/AdminIntegratorSettings.ts:5660
 msgid "Translating with {0}."
 msgstr "Ag aistriú le {0}."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5414
+#: admin/src/integrator/AdminIntegratorSettings.ts:5661
 msgid "No provider is set up: the Translate command is not offered."
 msgstr "Níl aon soláthraí socraithe: ní thairgtear an t-ordú Aistrigh."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5454
+#: admin/src/integrator/AdminIntegratorSettings.ts:5701
 msgid "API URL"
 msgstr "URL API"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5463
+#: admin/src/integrator/AdminIntegratorSettings.ts:5710
 msgid "Authentication key"
 msgstr "Eochair fhíordheimhnithe"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5505
+#: admin/src/integrator/AdminIntegratorSettings.ts:5752
 msgid "Set up on this server."
 msgstr "Socraigh ar an bhfreastalaí seo."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5506
+#: admin/src/integrator/AdminIntegratorSettings.ts:5753
 msgid "Enabled on this server, but not set up."
 msgstr "Cumasaithe ar an bhfreastalaí seo, ach gan a bheith socraithe."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5564
+#: admin/src/integrator/AdminIntegratorSettings.ts:5811
 msgid "Use the default settings"
 msgstr "Úsáid na socruithe réamhshocraithe"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5565
+#: admin/src/integrator/AdminIntegratorSettings.ts:5812
 msgid "Use the settings set on the server"
 msgstr "Úsáid na socruithe atá socraithe ar an bhfreastalaí"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5573
+#: admin/src/integrator/AdminIntegratorSettings.ts:5820
 msgid "Your own settings are dropped when you save."
 msgstr "Cailltear do shocruithe féin nuair a shábhálann tú."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5627
-#: admin/src/integrator/AdminIntegratorSettings.ts:6323
+#: admin/src/integrator/AdminIntegratorSettings.ts:5874
+#: admin/src/integrator/AdminIntegratorSettings.ts:6576
 msgid "Enter {0}"
 msgstr "Cuir isteach {0}"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5755
+#: admin/src/integrator/AdminIntegratorSettings.ts:6002
 msgid ""
 "This document is using the document settings it was opened with. What you "
 "change here applies to the next document you open."
@@ -1650,7 +1677,7 @@ msgstr ""
 "bhfeidhm nuair a osclaíodh é. Beidh feidhm ag na hathruithe a dhéanann tú "
 "anseo maidir leis an gcéad doiciméad eile a osclóidh tú."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5758
+#: admin/src/integrator/AdminIntegratorSettings.ts:6005
 msgid ""
 "This document is open in more than one window, so what you change here "
 "applies to the next document you open rather than this one."
@@ -1659,86 +1686,127 @@ msgstr ""
 "baineann an méid a athraíonn tú anseo leis an gcéad doiciméad eile a "
 "osclaíonn tú, seachas leis an gceann seo."
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:5869
-#: admin/src/integrator/Xcu.ts:577
+#: admin/src/integrator/AdminIntegratorSettings.ts:6116
+#: admin/src/integrator/Xcu.ts:605
 msgid "Document Settings"
 msgstr "Socruithe Doiciméid"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:6148
+#: admin/src/integrator/AdminIntegratorSettings.ts:6401
 msgid "Upload Xcu"
 msgstr "Uaslódáil Xcu"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:6391
+#: admin/src/integrator/AdminIntegratorSettings.ts:6644
 msgid "Delete {0}"
 msgstr "Scrios {0}"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:6454
+#: admin/src/integrator/AdminIntegratorSettings.ts:6707
 msgid "Reset to default {0}"
 msgstr "Athshocraigh go dtí an réamhshocrú {0}"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:6458
+#: admin/src/integrator/AdminIntegratorSettings.ts:6711
 msgid "Are you sure you want to reset {0}?"
 msgstr "An bhfuil tú cinnte gur mian leat {0} a athshocrú?"
 
-#: admin/src/integrator/AdminIntegratorSettings.ts:6478
+#: admin/src/integrator/AdminIntegratorSettings.ts:6731
 msgid "Save {0}"
 msgstr "Sábháil {0}"
 
-#: admin/src/integrator/WordBook.ts:117
+#: admin/src/integrator/WordBook.ts:121
 msgid "Standard dictionary"
 msgstr "Foclóir caighdeánach"
 
-#: admin/src/integrator/WordBook.ts:118
+#: admin/src/integrator/WordBook.ts:122
 msgid "Words are ignored by the spell checker"
 msgstr "Déanann an seiceálaí litrithe neamhaird ar fhocail"
 
-#: admin/src/integrator/WordBook.ts:122
+#: admin/src/integrator/WordBook.ts:126
 msgid "Dictionary of exceptions"
 msgstr "Foclóir eisceachtaí"
 
-#: admin/src/integrator/WordBook.ts:123
+#: admin/src/integrator/WordBook.ts:127
 msgid "Exception words are underlined while checking spelling"
 msgstr "Cuirtear líne faoi fhocail eisceachtúla agus litriú á sheiceáil"
 
-#: admin/src/integrator/WordBook.ts:132
-msgid "Loading Wordbook..."
-msgstr "Ag lódáil Leabhar Focal..."
+#: admin/src/integrator/WordBook.ts:136
+msgid "Loading Dictionary..."
+msgstr ""
 
-#: admin/src/integrator/WordBook.ts:333
+#: admin/src/integrator/WordBook.ts:356
 msgid "Type to add a word"
 msgstr "Clóscríobh chun focal a chur leis"
 
-#: admin/src/integrator/WordBook.ts:338
+#: admin/src/integrator/WordBook.ts:361
 #: src/control/backstage/MyTemplatesView.tsx:377
 #: src/control/Notebookbar.ImpressAnimationTab.ts:67
 msgid "Add"
 msgstr "Cuir leis"
 
-#: admin/src/integrator/WordBook.ts:462
-msgid ""
-"This file is a spelling dictionary, not a wordbook. Upload a list of words "
-"with one word per line."
+#: admin/src/integrator/WordBook.ts:428
+msgid "Something went wrong while reading the file."
 msgstr ""
-"Is foclóir litrithe é an comhad seo, ní leabhar focal. Uaslódáil liosta "
-"focal, le focal amháin ar gach líne."
 
-#: admin/src/integrator/WordBook.ts:471
-msgid "Invalid dictionary format. Please check the file."
-msgstr "Formáid fhoclóra neamhbhailí. Seiceáil an comhad le do thoil."
+#: admin/src/integrator/WordBook.ts:433
+msgid "Words added: %1"
+msgstr ""
 
-#: admin/src/integrator/WordBook.ts:488
-msgid "Something went wrong while uploading dictionary file"
-msgstr "Tharla fadhb agus comhad foclóra á uaslódáil"
+#: admin/src/integrator/WordBook.ts:441
+msgid "Import Words..."
+msgstr ""
 
-#: admin/src/integrator/Xcu.ts:347 admin/src/integrator/Xcu.ts:359
+#: admin/src/integrator/WordBook.ts:540
+msgid "Something went wrong while importing the dictionary."
+msgstr ""
+
+#: admin/src/integrator/WordBook.ts:551 admin/src/integrator/WordBook.ts:552
+msgid "Dictionary name"
+msgstr ""
+
+#: admin/src/integrator/WordBook.ts:558
+msgid "Create"
+msgstr ""
+
+#: admin/src/integrator/WordBook.ts:569
+msgid ""
+"A dictionary name cannot be empty, and cannot contain any of these "
+"characters: < > : \" / \\ | ? *"
+msgstr ""
+
+#: admin/src/integrator/WordBook.ts:615
+msgid "A dictionary named \"%1\" already exists. Do you want to replace it?"
+msgstr ""
+
+#: admin/src/integrator/WordBook.ts:618
+msgid "Replace Dictionary"
+msgstr ""
+
+#: admin/src/integrator/WordBook.ts:622
+#: src/control/backstage/MyTemplatesView.tsx:402
+#: src/control/Control.NotebookbarCalc.js:1128
+#: src/control/Control.NotebookbarDraw.js:1249
+#: src/control/Control.NotebookbarImpress.js:1531
+#: src/control/Control.NotebookbarWriter.js:1152
+msgid "Replace"
+msgstr "Ionadaigh"
+
+#: admin/src/integrator/WordBook.ts:709
+msgid "This file is not text in UTF-8 encoding."
+msgstr ""
+
+#: admin/src/integrator/WordBook.ts:713
+msgid ""
+"This .dic file is not a user dictionary. Import a user dictionary or a text "
+"file with one word on each line."
+msgstr ""
+
+#: admin/src/integrator/Xcu.ts:354 admin/src/integrator/Xcu.ts:366
 msgid "Something went wrong while loading Document settings."
 msgstr "Tharla fadhb agus socruithe an Doiciméid á lódáil."
 
-#: admin/src/integrator/Xcu.ts:581
+#: admin/src/integrator/Xcu.ts:609
 msgid "Adjust how office documents behave."
 msgstr "Coigeartaigh conas a iompraíonn doiciméid oifige."
 
-#: admin/src/integrator/Xcu.ts:630
+#: admin/src/integrator/Xcu.ts:658
 msgid "Select a tab to view settings."
 msgstr "Roghnaigh cluaisín chun socruithe a fheiceáil."
 
@@ -2164,7 +2232,7 @@ msgstr ""
 
 #: src/canvas/sections/CommentListSection.ts:2351
 #: src/control/Permission.js:949 src/control/Styles.js:39
-#: src/app/Socket.ts:2129
+#: src/app/Socket.ts:2168
 msgid "Overwrite"
 msgstr "Forscríobh"
 
@@ -2228,8 +2296,8 @@ msgstr "Bainte"
 #: src/canvas/sections/CommentSection.ts:1375
 #: src/control/jsdialog/Widget.Comment.ts:177
 #: src/layer/marker/TextInput.js:613 src/layer/marker/TextInput.js:629
-#: src/layer/tile/CanvasTileLayer.js:4349
-#: src/layer/tile/CanvasTileLayer.js:4360
+#: src/layer/tile/CanvasTileLayer.js:4354
+#: src/layer/tile/CanvasTileLayer.js:4365
 msgid "Comment"
 msgstr "Nóta Tráchta"
 
@@ -2394,12 +2462,12 @@ msgid "Help fix this error with AI"
 msgstr "Cabhraigh leis an earráid seo a shocrú le hintleacht shaorga"
 
 #: src/canvas/sections/HeaderFooterBoundarySection.ts:151
-#: src/layer/marker/A11yTextInput.js:935
+#: src/layer/marker/A11yTextInput.js:965
 msgid "Header"
 msgstr "Ceanntásc"
 
 #: src/canvas/sections/HeaderFooterBoundarySection.ts:159
-#: src/layer/marker/A11yTextInput.js:937
+#: src/layer/marker/A11yTextInput.js:967
 msgid "Footer"
 msgstr "Buntásc"
 
@@ -2637,7 +2705,7 @@ msgstr "Déan iarracht arís"
 #: src/control/Control.NotebookbarDraw.js:76
 #: src/control/Control.NotebookbarDraw.js:1186
 #: src/control/Control.NotebookbarImpress.js:118
-#: src/control/Control.NotebookbarImpress.js:2396
+#: src/control/Control.NotebookbarImpress.js:2405
 #: src/control/Control.NotebookbarWriter.js:81
 #: src/control/Control.NotebookbarWriter.js:1077 src/control/Styles.js:38
 msgid "Insert"
@@ -3807,7 +3875,7 @@ msgid "Cropped images"
 msgstr "Íomhánna bearrtha"
 
 #: src/control/Control.CleanupSidebar.ts:236
-#: src/control/Control.BackstageView.ts:1495
+#: src/control/Control.BackstageView.ts:1498
 #: src/control/Control.NavigatorPanel.ts:209
 #: src/control/Control.NotebookbarImpress.js:1651
 #: src/control/Control.PartsPreview.js:188
@@ -3988,15 +4056,15 @@ msgstr[3] "%1 rud le glanadh"
 msgstr[4] "%1 rud le glanadh"
 
 #: src/control/Control.CleanupSidebar.ts:772
-#: src/control/Control.BackstageView.ts:316 src/control/Control.Menubar.ts:166
-#: src/control/Control.Menubar.ts:514 src/control/Control.Menubar.ts:735
-#: src/control/Control.Menubar.ts:908
+#: src/control/Control.BackstageView.ts:319 src/control/Control.Menubar.ts:166
+#: src/control/Control.Menubar.ts:515 src/control/Control.Menubar.ts:737
+#: src/control/Control.Menubar.ts:911
 #: src/control/Control.NotebookbarCalc.js:443
 #: src/control/Control.NotebookbarDraw.js:439
 #: src/control/Control.NotebookbarImpress.js:534
 #: src/control/Control.NotebookbarWriter.js:502
 #: src/control/Control.SlideImportPane.tsx:1964 src/control/IFrameDialog.js:41
-#: src/map/handler/Map.Settings.ts:258
+#: src/map/handler/Map.Settings.ts:265
 msgid "Options"
 msgstr "Roghanna"
 
@@ -4056,9 +4124,9 @@ msgid "Not checked"
 msgstr "Gan seiceáil"
 
 #: src/control/Control.CleanupSidebar.ts:1262
-#: src/control/Control.Menubar.ts:697
-#: src/control/Control.NotebookbarImpress.js:2316
-#: src/control/Control.NotebookbarImpress.js:2317
+#: src/control/Control.Menubar.ts:699
+#: src/control/Control.NotebookbarImpress.js:2325
+#: src/control/Control.NotebookbarImpress.js:2326
 msgid "Clean Up"
 msgstr "Glanadh suas"
 
@@ -4122,7 +4190,7 @@ msgid "The server encountered a {0} error while parsing the {1} command."
 msgstr "Tháinig earráid {0} ar an bhfreastalaí agus an t-ordú {1} á pharsáil."
 
 #: src/control/Control.BackstageView.ts:181
-#: src/control/Control.BackstageView.ts:383
+#: src/control/Control.BackstageView.ts:386
 #: src/control/Control.NotebookbarCalc.js:35
 #: src/control/Control.NotebookbarDraw.js:69
 #: src/control/Control.NotebookbarImpress.js:111
@@ -4131,7 +4199,7 @@ msgid "Home"
 msgstr "Baile"
 
 #: src/control/Control.BackstageView.ts:191
-#: src/control/Control.BackstageView.ts:887
+#: src/control/Control.BackstageView.ts:890
 #: src/control/Control.NotebookbarImpress.js:1033
 #: src/control/Control.NotebookbarImpress.js:1658
 msgid "New"
@@ -4142,7 +4210,7 @@ msgstr "Nua"
 msgid "Open"
 msgstr "Oscail"
 
-#: src/control/Control.BackstageView.ts:220
+#: src/control/Control.BackstageView.ts:223
 #: src/control/Control.Notebookbar.js:1337
 #: src/control/Control.NotebookbarCalc.js:230
 #: src/control/Control.NotebookbarCalc.js:264
@@ -4157,12 +4225,12 @@ msgstr "Oscail"
 msgid "Share"
 msgstr "Roinn"
 
-#: src/control/Control.BackstageView.ts:228
+#: src/control/Control.BackstageView.ts:231
 msgid "Info"
 msgstr "Eolas"
 
-#: src/control/Control.BackstageView.ts:244
-#: src/control/Control.BackstageView.ts:1416
+#: src/control/Control.BackstageView.ts:247
+#: src/control/Control.BackstageView.ts:1419
 #: src/control/Control.NotebookbarCalc.js:193
 #: src/control/Control.NotebookbarCalc.js:334
 #: src/control/Control.NotebookbarImpress.js:280
@@ -4172,94 +4240,94 @@ msgstr "Eolas"
 msgid "Save As"
 msgstr "Sábháil Mar"
 
-#: src/control/Control.BackstageView.ts:270
+#: src/control/Control.BackstageView.ts:273
 msgid "Export"
 msgstr "Easpórtáil"
 
-#: src/control/Control.BackstageView.ts:286
+#: src/control/Control.BackstageView.ts:289
 msgid "Sign"
 msgstr "Sínigh"
 
-#: src/control/Control.BackstageView.ts:309
+#: src/control/Control.BackstageView.ts:312
 msgid "Quit"
 msgstr "Scoir"
 
-#: src/control/Control.BackstageView.ts:384
+#: src/control/Control.BackstageView.ts:387
 msgid "Start something new, or continue where you left off."
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:417
+#: src/control/Control.BackstageView.ts:420
 #: src/control/jsdialog/Widget.ColorPicker.ts:485
 msgid "Recent"
 msgstr "Le déanaí"
 
-#: src/control/Control.BackstageView.ts:801
+#: src/control/Control.BackstageView.ts:804
 msgid ""
 "Close the windows and documents of this account before you change its "
 "address."
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:848
+#: src/control/Control.BackstageView.ts:851
 msgid "Close the windows and documents of this account before you remove it."
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1002
+#: src/control/Control.BackstageView.ts:1005
 msgid "Template removed from favorites"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1003
+#: src/control/Control.BackstageView.ts:1006
 msgid "Template added to favorites"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1358
+#: src/control/Control.BackstageView.ts:1361
 msgid "Document Info"
 msgstr "Eolas faoin Doiciméad"
 
-#: src/control/Control.BackstageView.ts:1359
+#: src/control/Control.BackstageView.ts:1362
 msgid "View document properties and information"
 msgstr "Féach ar airíonna agus ar fhaisnéis an doiciméid"
 
-#: src/control/Control.BackstageView.ts:1389
+#: src/control/Control.BackstageView.ts:1392
 msgid "Master document, a document per chapter"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:1396
+#: src/control/Control.BackstageView.ts:1399
 msgid "Export Document"
 msgstr "Doiciméad Easpórtála"
 
-#: src/control/Control.BackstageView.ts:1397
+#: src/control/Control.BackstageView.ts:1400
 msgid "export your documents in different formats"
 msgstr "easpórtáil do dhoiciméid i bhformáidí éagsúla"
 
-#: src/control/Control.BackstageView.ts:1417
+#: src/control/Control.BackstageView.ts:1420
 #, fuzzy
 msgid "save your document in a different format"
 msgstr "easpórtáil do dhoiciméid i bhformáidí éagsúla"
 
-#: src/control/Control.BackstageView.ts:1493
+#: src/control/Control.BackstageView.ts:1496
 msgid "Text Document"
 msgstr "Doiciméad Téacs"
 
-#: src/control/Control.BackstageView.ts:1493
 #: src/control/Control.BackstageView.ts:1496
+#: src/control/Control.BackstageView.ts:1499
 #: src/control/Control.PartsPreview.js:188
 msgid "Pages"
 msgstr "Leathanaigh"
 
-#: src/control/Control.BackstageView.ts:1494
+#: src/control/Control.BackstageView.ts:1497
 #: src/control/backstage/TemplatesView.tsx:181
 msgid "Spreadsheet"
 msgstr "Scarbhileog"
 
-#: src/control/Control.BackstageView.ts:1494 src/control/Control.Tabs.js:218
+#: src/control/Control.BackstageView.ts:1497 src/control/Control.Tabs.js:218
 msgid "Sheets"
 msgstr "Bileoga"
 
-#: src/control/Control.BackstageView.ts:1501
+#: src/control/Control.BackstageView.ts:1504
 msgid "Parts"
 msgstr "Páirteanna"
 
-#: src/control/Control.BackstageView.ts:1505
+#: src/control/Control.BackstageView.ts:1508
 #: src/control/backstage/TemplatesView.tsx:211
 #: src/control/backstage/MyTemplatesView.tsx:220
 #: src/control/backstage/CloudDialogs.tsx:168
@@ -4267,35 +4335,35 @@ msgstr "Páirteanna"
 msgid "Type"
 msgstr "Cineál"
 
-#: src/control/Control.BackstageView.ts:1511
+#: src/control/Control.BackstageView.ts:1514
 msgid "Mode"
 msgstr "Mód"
 
-#: src/control/Control.BackstageView.ts:1512
+#: src/control/Control.BackstageView.ts:1515
 msgid "View Only"
 msgstr "Amharc Amháin"
 
-#: src/control/Control.BackstageView.ts:1519
+#: src/control/Control.BackstageView.ts:1522
 msgid "File Name"
 msgstr "Ainm Comhaid"
 
-#: src/control/Control.BackstageView.ts:1627
+#: src/control/Control.BackstageView.ts:1630
 msgid "Blank Spreadsheet"
 msgstr "Scarbhileog Bhán"
 
-#: src/control/Control.BackstageView.ts:1631
+#: src/control/Control.BackstageView.ts:1634
 msgid "Blank Presentation"
 msgstr "Cur i Láthair Folamh"
 
-#: src/control/Control.BackstageView.ts:1635
+#: src/control/Control.BackstageView.ts:1638
 msgid "Blank Drawing"
 msgstr "Líníocht Bhán"
 
-#: src/control/Control.BackstageView.ts:1640
+#: src/control/Control.BackstageView.ts:1643
 msgid "Blank Document"
 msgstr "Doiciméad Bán"
 
-#: src/control/Control.BackstageView.ts:1822
+#: src/control/Control.BackstageView.ts:1828
 msgid "Untitled"
 msgstr "Gan Teideal"
 
@@ -4350,12 +4418,6 @@ msgstr "Cuardaigh teimpléid"
 msgid "Text"
 msgstr "Téacs"
 
-#: src/control/backstage/TemplatesView.tsx:193
-#: src/control/Control.Menubar.ts:261 src/control/Control.Menubar.ts:263
-#: src/control/Control.Menubar.ts:1486 src/control/Control.Menubar.ts:1488
-msgid "All"
-msgstr "Gach"
-
 #: src/control/backstage/TemplatesView.tsx:247
 msgid "Built-in templates"
 msgstr ""
@@ -4409,7 +4471,7 @@ msgstr "Gan teimpléad"
 
 #: src/control/backstage/MyTemplatesView.tsx:155
 #: src/control/backstage/MyTemplatesView.tsx:156
-#: src/control/onboarding/Control.OnboardingTour.ts:312
+#: src/control/onboarding/Control.OnboardingTour.ts:313
 #: src/control/Control.LatestUpdates.tsx:312
 #: welcome/welcome.html%2Bhtml.body.div.div.div.button:47-6
 msgid "Back"
@@ -4477,14 +4539,6 @@ msgstr ""
 msgid "Template name"
 msgstr ""
 
-#: src/control/backstage/MyTemplatesView.tsx:402
-#: src/control/Control.NotebookbarCalc.js:1128
-#: src/control/Control.NotebookbarDraw.js:1249
-#: src/control/Control.NotebookbarImpress.js:1531
-#: src/control/Control.NotebookbarWriter.js:1152
-msgid "Replace"
-msgstr "Ionadaigh"
-
 #: src/control/backstage/MyTemplatesView.tsx:418
 msgid "The template could not be renamed."
 msgstr ""
@@ -4503,7 +4557,7 @@ msgid "\"%1\" will be removed from My templates."
 msgstr ""
 
 #: src/control/backstage/InfoView.tsx:31 src/control/Control.Menubar.ts:446
-#: src/control/Control.Menubar.ts:1513
+#: src/control/Control.Menubar.ts:1517
 #: src/control/Notebookbar.CalcTableTab.ts:62
 #: src/control/Notebookbar.ImpressFormTab.ts:119
 #: src/control/Control.NotebookbarCalc.js:370
@@ -4828,7 +4882,7 @@ msgstr "Féach cé eile atá ag cur in eagar agus roinn an doiciméad."
 msgid "The status bar"
 msgstr "An barra stádais"
 
-#: src/control/onboarding/OnboardingSteps.ts:115
+#: src/control/onboarding/OnboardingSteps.ts:124
 msgid ""
 "The state of the document, the language of the text and the zoom level are "
 "along the bottom."
@@ -4836,26 +4890,30 @@ msgstr ""
 "Tá stádas an doiciméid, teanga an téacs agus leibhéal an zúma feadh an "
 "chiumhais íochtair."
 
-#: src/control/onboarding/OnboardingSteps.ts:122
+#: src/control/onboarding/OnboardingSteps.ts:127
+msgid "The state of the document and the zoom level are along the bottom."
+msgstr ""
+
+#: src/control/onboarding/OnboardingSteps.ts:134
 msgid "You are ready to work"
 msgstr "Tá tú réidh le bheith ag obair"
 
-#: src/control/onboarding/OnboardingSteps.ts:123
+#: src/control/onboarding/OnboardingSteps.ts:135
 msgid "You can walk through this tour again from the Help menu."
 msgstr "Is féidir leat dul tríd an turas seo arís ón roghchlár Cabhrach."
 
-#: src/control/onboarding/Control.OnboardingTour.ts:306
+#: src/control/onboarding/Control.OnboardingTour.ts:307
 #: src/slideshow/engine/SlideShowHandler.ts:118
 msgid "Skip"
 msgstr "Léim"
 
-#: src/control/onboarding/Control.OnboardingTour.ts:319
+#: src/control/onboarding/Control.OnboardingTour.ts:320
 #: src/control/Control.LatestUpdates.tsx:358
 #: welcome/welcome.html%2Bhtml.body.div.div.div.button:49-6
 msgid "Done"
 msgstr "Déanta"
 
-#: src/control/onboarding/Control.OnboardingTour.ts:319
+#: src/control/onboarding/Control.OnboardingTour.ts:320
 #: src/control/Control.LatestUpdates.tsx:358
 #: src/control/Control.SlideLinkCompare.tsx:920
 #: src/control/Control.Zotero.js:270 src/control/Control.Zotero.js:469
@@ -4867,11 +4925,11 @@ msgstr "Déanta"
 msgid "Next"
 msgstr "Ar aghaidh"
 
-#: src/control/Control.LatestUpdates.tsx:58 src/control/Control.Menubar.ts:491
-#: src/control/Control.Menubar.ts:712 src/control/Control.Menubar.ts:886
-#: src/control/Control.Menubar.ts:1213 src/control/Control.Menubar.ts:1274
-#: src/control/Control.Menubar.ts:1332 src/control/Control.Menubar.ts:1383
-#: src/control/Control.Menubar.ts:1461
+#: src/control/Control.LatestUpdates.tsx:58 src/control/Control.Menubar.ts:492
+#: src/control/Control.Menubar.ts:714 src/control/Control.Menubar.ts:889
+#: src/control/Control.Menubar.ts:1217 src/control/Control.Menubar.ts:1278
+#: src/control/Control.Menubar.ts:1336 src/control/Control.Menubar.ts:1387
+#: src/control/Control.Menubar.ts:1465
 #: src/control/Control.NotebookbarWriter.js:594
 msgid "Latest Updates"
 msgstr "Nuashonruithe is déanaí"
@@ -4985,11 +5043,11 @@ msgid ""
 "them as you go."
 msgstr ""
 
-#: src/control/Control.LatestUpdates.tsx:637
+#: src/control/Control.LatestUpdates.tsx:641
 msgid "Explore Introduction Template"
 msgstr ""
 
-#: src/control/Control.LatestUpdates.tsx:640
+#: src/control/Control.LatestUpdates.tsx:644
 msgid "A detailed walkthrough of what you can do"
 msgstr ""
 
@@ -5005,7 +5063,7 @@ msgstr "Ainm an doiciméid"
 msgid "A document name cannot contain a slash or a backslash."
 msgstr "Ní féidir le hainm doiciméid slais ná drochshlais a bheith ann."
 
-#: src/control/Control.DocumentNameInput.js:54 src/app/Socket.ts:3005
+#: src/control/Control.DocumentNameInput.js:54 src/app/Socket.ts:3047
 msgid "Please enter a valid document name."
 msgstr "Cuir isteach ainm bailí doiciméid, le do thoil."
 
@@ -5124,7 +5182,7 @@ msgid "When"
 msgstr "Cén uair?"
 
 #: src/control/Control.VersionHistory.js:162
-#: src/control/Control.Menubar.ts:1454
+#: src/control/Control.Menubar.ts:1458
 #: src/control/Notebookbar.WriterTableTab.ts:209
 #: src/control/Control.NotebookbarCalc.js:1199
 #: src/control/Control.NotebookbarWriter.js:1965
@@ -5534,78 +5592,78 @@ msgstr "Cearnóg"
 msgid "Fixed size"
 msgstr "Méid seasta"
 
-#: src/control/Control.JSDialogBuilder.js:1228
+#: src/control/Control.JSDialogBuilder.js:1248
 msgid "From"
 msgstr "Ó"
 
-#: src/control/Control.JSDialogBuilder.js:1231
+#: src/control/Control.JSDialogBuilder.js:1251
 msgid "To"
 msgstr "Chun"
 
-#: src/control/Control.JSDialogBuilder.js:1234
+#: src/control/Control.JSDialogBuilder.js:1254
 #: src/control/jsdialog/Widget.ColorPicker.ts:265
 msgid "Color"
 msgstr "Dath"
 
-#: src/control/Control.JSDialogBuilder.js:1276
+#: src/control/Control.JSDialogBuilder.js:1296
 msgid "Font Name"
 msgstr "Ainm an Chló"
 
-#: src/control/Control.JSDialogBuilder.js:1278
+#: src/control/Control.JSDialogBuilder.js:1298
 msgid "Font Size"
 msgstr "Clómhéid"
 
-#: src/control/Control.JSDialogBuilder.js:1280
+#: src/control/Control.JSDialogBuilder.js:1300
 #: src/control/Control.NotebookbarCalc.js:1027
-#: src/control/Control.NotebookbarCalc.js:2981
+#: src/control/Control.NotebookbarCalc.js:2990
 #: src/control/Control.NotebookbarDraw.js:1909
 #: src/control/Control.NotebookbarImpress.js:1552
 #: src/control/Control.NotebookbarWriter.js:1173
 msgid "Style"
 msgstr "Stíl"
 
-#: src/control/Control.JSDialogBuilder.js:1776
+#: src/control/Control.JSDialogBuilder.js:1796
 msgid "Toggle dropdown"
 msgstr "Anuas an roghchlár anuas"
 
-#: src/control/Control.JSDialogBuilder.js:1778
+#: src/control/Control.JSDialogBuilder.js:1798
 msgid "Dialog dropdown"
 msgstr "Anuas-liosta dialóige"
 
-#: src/control/Control.JSDialogBuilder.js:1780
+#: src/control/Control.JSDialogBuilder.js:1800
 #: src/control/Control.NotebookbarWriter.js:1721
 msgid "Dropdown"
 msgstr "Anuas"
 
-#: src/control/Control.JSDialogBuilder.js:1782
+#: src/control/Control.JSDialogBuilder.js:1802
 msgid "Apply action dropdown"
 msgstr "Cuir an roghchlár anuas gníomhaíochta i bhfeidhm"
 
 #. TRANSLATORS: keep {name} as it is, untranslated: it is replaced with the
 #. name of the control
-#: src/control/Control.JSDialogBuilder.js:1809
+#: src/control/Control.JSDialogBuilder.js:1829
 #: src/control/jsdialog/Widget.Combobox.js:315
 msgid "Open {name}"
 msgstr "Oscail {name}"
 
-#: src/control/Control.JSDialogBuilder.js:2122
-#: src/control/Control.Menubar.ts:1096
+#: src/control/Control.JSDialogBuilder.js:2142
+#: src/control/Control.Menubar.ts:1099
 msgid "Rows"
 msgstr "Rónna"
 
-#: src/control/Control.JSDialogBuilder.js:2123
-#: src/control/Control.Menubar.ts:1099
+#: src/control/Control.JSDialogBuilder.js:2143
+#: src/control/Control.Menubar.ts:1102
 msgid "Columns"
 msgstr "Colúin"
 
-#: src/control/Control.JSDialogBuilder.js:2143
+#: src/control/Control.JSDialogBuilder.js:2163
 msgid "Insert Table"
 msgstr "Ionsáigh Tábla"
 
-#: src/control/Control.LanguageDialog.js:64 src/control/Control.Menubar.ts:458
-#: src/control/Control.Menubar.ts:460 src/control/Control.Menubar.ts:462
-#: src/control/Control.Menubar.ts:695 src/control/Control.Menubar.ts:873
-#: src/control/Control.Menubar.ts:1197 src/control/Control.StatusBar.js:867
+#: src/control/Control.LanguageDialog.js:64 src/control/Control.Menubar.ts:459
+#: src/control/Control.Menubar.ts:461 src/control/Control.Menubar.ts:463
+#: src/control/Control.Menubar.ts:697 src/control/Control.Menubar.ts:876
+#: src/control/Control.Menubar.ts:1201 src/control/Control.StatusBar.js:867
 msgid "None (Do not check spelling)"
 msgstr "Ceann ar bith (Ná seiceáil litriú)"
 
@@ -5628,13 +5686,13 @@ msgid "PDF Document (.pdf) as..."
 msgstr "Doiciméad PDF (.pdf) mar..."
 
 #: src/control/Control.Menubar.ts:157 src/control/Control.Menubar.ts:162
-#: src/control/Control.Menubar.ts:505 src/control/Control.Menubar.ts:510
-#: src/control/Control.Menubar.ts:726 src/control/Control.Menubar.ts:732
-#: src/control/Control.Menubar.ts:900 src/control/Control.Menubar.ts:904
-#: src/control/Control.Menubar.ts:1229 src/control/Control.Menubar.ts:1235
-#: src/control/Control.Menubar.ts:1285 src/control/Control.Menubar.ts:1291
-#: src/control/Control.Menubar.ts:1343 src/control/Control.Menubar.ts:1348
-#: src/control/Control.Menubar.ts:1394 src/control/Control.Menubar.ts:1402
+#: src/control/Control.Menubar.ts:506 src/control/Control.Menubar.ts:511
+#: src/control/Control.Menubar.ts:728 src/control/Control.Menubar.ts:734
+#: src/control/Control.Menubar.ts:903 src/control/Control.Menubar.ts:907
+#: src/control/Control.Menubar.ts:1233 src/control/Control.Menubar.ts:1239
+#: src/control/Control.Menubar.ts:1289 src/control/Control.Menubar.ts:1295
+#: src/control/Control.Menubar.ts:1347 src/control/Control.Menubar.ts:1352
+#: src/control/Control.Menubar.ts:1398 src/control/Control.Menubar.ts:1406
 #: src/control/Control.NotebookbarCalc.js:333
 #: src/control/Control.NotebookbarImpress.js:424
 #: src/control/Control.NotebookbarWriter.js:377
@@ -5645,43 +5703,43 @@ msgstr "Easpórtáil mar"
 msgid "Create Master Document..."
 msgstr ""
 
-#: src/control/Control.Menubar.ts:159 src/control/Control.Menubar.ts:506
-#: src/control/Control.Menubar.ts:727 src/control/Control.Menubar.ts:901
+#: src/control/Control.Menubar.ts:159 src/control/Control.Menubar.ts:507
+#: src/control/Control.Menubar.ts:729 src/control/Control.Menubar.ts:904
 #: src/control/Control.UIManager.ts:699
 msgid "Rename Document"
 msgstr "Athainmnigh Cáipéis"
 
-#: src/control/Control.Menubar.ts:160 src/control/Control.Menubar.ts:508
-#: src/control/Control.Menubar.ts:729 src/control/Control.Menubar.ts:902
-#: src/control/Control.Menubar.ts:1230 src/control/Control.Menubar.ts:1286
-#: src/control/Control.Menubar.ts:1344 src/control/Control.Menubar.ts:1395
+#: src/control/Control.Menubar.ts:160 src/control/Control.Menubar.ts:509
+#: src/control/Control.Menubar.ts:731 src/control/Control.Menubar.ts:905
+#: src/control/Control.Menubar.ts:1234 src/control/Control.Menubar.ts:1290
+#: src/control/Control.Menubar.ts:1348 src/control/Control.Menubar.ts:1399
 msgid "Share..."
 msgstr "Comhroinn..."
 
-#: src/control/Control.Menubar.ts:161 src/control/Control.Menubar.ts:509
-#: src/control/Control.Menubar.ts:731 src/control/Control.Menubar.ts:903
-#: src/control/Control.Menubar.ts:1231 src/control/Control.Menubar.ts:1287
-#: src/control/Control.Menubar.ts:1346 src/control/Control.Menubar.ts:1396
+#: src/control/Control.Menubar.ts:161 src/control/Control.Menubar.ts:510
+#: src/control/Control.Menubar.ts:733 src/control/Control.Menubar.ts:906
+#: src/control/Control.Menubar.ts:1235 src/control/Control.Menubar.ts:1291
+#: src/control/Control.Menubar.ts:1350 src/control/Control.Menubar.ts:1400
 msgid "See Revision History"
 msgstr "Féach stair an athbhreithnithe"
 
-#: src/control/Control.Menubar.ts:162 src/control/Control.Menubar.ts:510
-#: src/control/Control.Menubar.ts:732 src/control/Control.Menubar.ts:904
-#: src/control/Control.Menubar.ts:1235 src/control/Control.Menubar.ts:1291
-#: src/control/Control.Menubar.ts:1348 src/control/Control.Menubar.ts:1402
+#: src/control/Control.Menubar.ts:162 src/control/Control.Menubar.ts:511
+#: src/control/Control.Menubar.ts:734 src/control/Control.Menubar.ts:907
+#: src/control/Control.Menubar.ts:1239 src/control/Control.Menubar.ts:1295
+#: src/control/Control.Menubar.ts:1352 src/control/Control.Menubar.ts:1406
 msgid "Download as"
 msgstr "Íoslódáil mar"
 
-#: src/control/Control.Menubar.ts:169 src/control/Control.Menubar.ts:520
-#: src/control/Control.Menubar.ts:737 src/control/Control.Menubar.ts:914
+#: src/control/Control.Menubar.ts:169 src/control/Control.Menubar.ts:521
+#: src/control/Control.Menubar.ts:739 src/control/Control.Menubar.ts:917
 #: src/control/Control.Toolbar.js:1365
 msgid "Close Document"
 msgstr "Dún an cháipéis"
 
-#: src/control/Control.Menubar.ts:174 src/control/Control.Menubar.ts:525
-#: src/control/Control.Menubar.ts:742 src/control/Control.Menubar.ts:919
-#: src/control/Control.Menubar.ts:1239 src/control/Control.Menubar.ts:1295
-#: src/control/Control.Menubar.ts:1352 src/control/Control.Menubar.ts:1406
+#: src/control/Control.Menubar.ts:174 src/control/Control.Menubar.ts:526
+#: src/control/Control.Menubar.ts:744 src/control/Control.Menubar.ts:922
+#: src/control/Control.Menubar.ts:1243 src/control/Control.Menubar.ts:1299
+#: src/control/Control.Menubar.ts:1356 src/control/Control.Menubar.ts:1410
 #: src/control/Control.NotebookbarCalc.js:349
 #: src/control/Control.NotebookbarDraw.js:375
 #: src/control/Control.NotebookbarImpress.js:440
@@ -5689,13 +5747,13 @@ msgstr "Dún an cháipéis"
 msgid "Repair"
 msgstr "Deisiú"
 
-#: src/control/Control.Menubar.ts:183 src/control/Control.Menubar.ts:535
-#: src/control/Control.Menubar.ts:752 src/control/Control.Menubar.ts:928
+#: src/control/Control.Menubar.ts:183 src/control/Control.Menubar.ts:536
+#: src/control/Control.Menubar.ts:754 src/control/Control.Menubar.ts:931
 msgid "Find"
 msgstr "Aimsigh"
 
 #: src/control/Control.Menubar.ts:187
-#: src/control/Control.NotebookbarWriter.js:2558
+#: src/control/Control.NotebookbarWriter.js:2562
 msgid "View Changes"
 msgstr "Féach ar Athruithe"
 
@@ -5714,16 +5772,16 @@ msgstr "Taobh le Taobh"
 msgid "Changes and Original"
 msgstr ""
 
-#: src/control/Control.Menubar.ts:191 src/control/Control.Menubar.ts:557
+#: src/control/Control.Menubar.ts:191 src/control/Control.Menubar.ts:558
 #: src/control/Control.NotebookbarImpress.js:837
 #: src/control/jsdialog/Definitions.Menu.ts:1916
 msgid "Hidden"
 msgstr "I bhfolach"
 
-#: src/control/Control.Menubar.ts:210 src/control/Control.Menubar.ts:539
-#: src/control/Control.Menubar.ts:545 src/control/Control.Menubar.ts:756
-#: src/control/Control.Menubar.ts:762 src/control/Control.Menubar.ts:950
-#: src/control/Control.Menubar.ts:956
+#: src/control/Control.Menubar.ts:210 src/control/Control.Menubar.ts:540
+#: src/control/Control.Menubar.ts:546 src/control/Control.Menubar.ts:758
+#: src/control/Control.Menubar.ts:764 src/control/Control.Menubar.ts:953
+#: src/control/Control.Menubar.ts:959
 #: src/control/Control.NotebookbarCalc.js:1659
 #: src/control/Control.NotebookbarDraw.js:474
 #: src/control/Control.NotebookbarImpress.js:746
@@ -5735,8 +5793,8 @@ msgstr "Athshocraigh súmáil"
 msgid "Fit to Screen"
 msgstr "Oiriúnaigh don Scáileán"
 
-#: src/control/Control.Menubar.ts:219 src/control/Control.Menubar.ts:551
-#: src/control/Control.Menubar.ts:768 src/control/Control.Menubar.ts:959
+#: src/control/Control.Menubar.ts:219 src/control/Control.Menubar.ts:552
+#: src/control/Control.Menubar.ts:770 src/control/Control.Menubar.ts:962
 msgid "Toggle UI Mode"
 msgstr "Scoránaigh mód chomhéadain"
 
@@ -5746,20 +5804,20 @@ msgstr "Scoránaigh mód chomhéadain"
 msgid "Multi Page View"
 msgstr "Amharc Il-Leathanaigh"
 
-#: src/control/Control.Menubar.ts:222 src/control/Control.Menubar.ts:553
-#: src/control/Control.Menubar.ts:773 src/control/Control.Menubar.ts:960
+#: src/control/Control.Menubar.ts:222 src/control/Control.Menubar.ts:554
+#: src/control/Control.Menubar.ts:775 src/control/Control.Menubar.ts:963
 msgid "Show Status Bar"
 msgstr "Taispeáin Barra Stádais"
 
-#: src/control/Control.Menubar.ts:223 src/control/Control.Menubar.ts:559
-#: src/control/Control.Menubar.ts:774 src/control/Control.Menubar.ts:961
+#: src/control/Control.Menubar.ts:223 src/control/Control.Menubar.ts:560
+#: src/control/Control.Menubar.ts:776 src/control/Control.Menubar.ts:964
 msgid "Hide Menu Bar"
 msgstr "Folaigh an Barra Roghchláir"
 
-#: src/control/Control.Menubar.ts:225 src/control/Control.Menubar.ts:561
-#: src/control/Control.Menubar.ts:770 src/control/Control.Menubar.ts:963
-#: src/control/Control.Menubar.ts:1261 src/control/Control.Menubar.ts:1306
-#: src/control/Control.Menubar.ts:1363 src/control/Control.Menubar.ts:1417
+#: src/control/Control.Menubar.ts:225 src/control/Control.Menubar.ts:562
+#: src/control/Control.Menubar.ts:772 src/control/Control.Menubar.ts:966
+#: src/control/Control.Menubar.ts:1265 src/control/Control.Menubar.ts:1310
+#: src/control/Control.Menubar.ts:1367 src/control/Control.Menubar.ts:1421
 #: src/control/Control.NotebookbarCalc.js:1742
 #: src/control/Control.NotebookbarDraw.js:603
 #: src/control/Control.NotebookbarImpress.js:904
@@ -5767,20 +5825,20 @@ msgstr "Folaigh an Barra Roghchláir"
 msgid "Invert Background"
 msgstr "Cúlra Inbhéartaithe"
 
-#: src/control/Control.Menubar.ts:236 src/control/Control.Menubar.ts:573
-#: src/control/Control.Menubar.ts:777 src/control/Control.Menubar.ts:978
-#: src/control/Control.Menubar.ts:1469 src/control/Control.Menubar.ts:1519
-#: src/control/Control.Menubar.ts:1534 src/control/Control.Menubar.ts:1557
+#: src/control/Control.Menubar.ts:236 src/control/Control.Menubar.ts:574
+#: src/control/Control.Menubar.ts:779 src/control/Control.Menubar.ts:981
+#: src/control/Control.Menubar.ts:1473 src/control/Control.Menubar.ts:1523
+#: src/control/Control.Menubar.ts:1538 src/control/Control.Menubar.ts:1561
 msgid "Local Image..."
 msgstr "Íomhá Logánta..."
 
-#: src/control/Control.Menubar.ts:240 src/control/Control.Menubar.ts:583
-#: src/control/Control.Menubar.ts:782 src/control/Control.Menubar.ts:986
+#: src/control/Control.Menubar.ts:240 src/control/Control.Menubar.ts:584
+#: src/control/Control.Menubar.ts:784 src/control/Control.Menubar.ts:989
 msgid "Shapes ..."
 msgstr "Cruthanna ..."
 
-#: src/control/Control.Menubar.ts:273 src/control/Control.Menubar.ts:589
-#: src/control/Control.Menubar.ts:785 src/control/Control.Menubar.ts:993
+#: src/control/Control.Menubar.ts:273 src/control/Control.Menubar.ts:590
+#: src/control/Control.Menubar.ts:787 src/control/Control.Menubar.ts:996
 #: src/control/Control.NotebookbarCalc.js:1990
 #: src/control/Control.NotebookbarDraw.js:1721
 #: src/control/Control.NotebookbarImpress.js:1863
@@ -5803,294 +5861,300 @@ msgid "Update Index"
 msgstr "Nuashonraigh an tInnéacs"
 
 #: src/control/Control.Menubar.ts:398
-#: src/control/Notebookbar.WriterReferencesTab.ts:220
+#: src/control/Notebookbar.WriterReferencesTab.ts:189
 msgid "Add Citation"
 msgstr "Cuir Lua Leis"
 
 #: src/control/Control.Menubar.ts:399
-#: src/control/Notebookbar.WriterReferencesTab.ts:237
+#: src/control/Notebookbar.WriterReferencesTab.ts:206
 msgid "Add Citation Note"
 msgstr "Cuir Nóta Lua Leis"
 
 #: src/control/Control.Menubar.ts:400
-#: src/control/Notebookbar.WriterReferencesTab.ts:203
+#: src/control/Notebookbar.WriterReferencesTab.ts:172
 msgid "Add Bibliography"
 msgstr "Cuir Leabharliosta Leis"
 
 #: src/control/Control.Menubar.ts:402
-#: src/control/Notebookbar.WriterReferencesTab.ts:262
+#: src/control/Notebookbar.WriterReferencesTab.ts:231
 msgid "Refresh Citations"
 msgstr "Athnuaigh Luanna"
 
 #: src/control/Control.Menubar.ts:403
-#: src/control/Notebookbar.WriterReferencesTab.ts:279
+#: src/control/Notebookbar.WriterReferencesTab.ts:248
 #: src/control/Control.Zotero.js:1542
 msgid "Unlink Citations"
 msgstr "Dícheangail Lua"
 
 #: src/control/Control.Menubar.ts:404
-#: src/control/Notebookbar.WriterReferencesTab.ts:296
+#: src/control/Notebookbar.WriterReferencesTab.ts:265
 msgid "Citation Preferences"
 msgstr "Sainroghanna Lua"
 
-#: src/control/Control.Menubar.ts:437 src/control/Control.Menubar.ts:665
-#: src/control/Control.Menubar.ts:1152
+#: src/control/Control.Menubar.ts:437 src/control/Control.Menubar.ts:666
+#: src/control/Control.Menubar.ts:1155
 #, fuzzy
 msgid "Table Styles..."
 msgstr "Stíleanna Tábla"
 
-#: src/control/Control.Menubar.ts:441 src/control/Control.Menubar.ts:1508
+#: src/control/Control.Menubar.ts:441 src/control/Control.Menubar.ts:1512
 msgid "Insert Rich Text"
 msgstr "Ionsáigh Téacs Saibhir"
 
-#: src/control/Control.Menubar.ts:442 src/control/Control.Menubar.ts:1509
+#: src/control/Control.Menubar.ts:442 src/control/Control.Menubar.ts:1513
 msgid "Insert Checkbox"
 msgstr "Ionsáigh Ticbhosca"
 
-#: src/control/Control.Menubar.ts:443 src/control/Control.Menubar.ts:1510
+#: src/control/Control.Menubar.ts:443 src/control/Control.Menubar.ts:1514
 msgid "Insert Dropdown"
 msgstr "Ionsáigh Anuas"
 
-#: src/control/Control.Menubar.ts:444 src/control/Control.Menubar.ts:1511
+#: src/control/Control.Menubar.ts:444 src/control/Control.Menubar.ts:1515
 msgid "Insert Picture"
 msgstr "Ionsáigh Pictiúr"
 
-#: src/control/Control.Menubar.ts:445 src/control/Control.Menubar.ts:1512
+#: src/control/Control.Menubar.ts:445 src/control/Control.Menubar.ts:1516
 msgid "Insert Date"
 msgstr "Ionsáigh Dáta"
 
-#: src/control/Control.Menubar.ts:466 src/control/Control.Menubar.ts:1265
+#: src/control/Control.Menubar.ts:451 src/control/Control.Menubar.ts:695
+#: src/control/Control.Menubar.ts:874 src/control/Control.Menubar.ts:1199
+#: src/control/jsdialog/Control.ContextMenu.ts:652
+msgid "Edit Dictionaries..."
+msgstr ""
+
+#: src/control/Control.Menubar.ts:467 src/control/Control.Menubar.ts:1269
 #: src/control/Control.NotebookbarWriter.js:638
 msgid "Screen Reading"
 msgstr "Léamh Scáileáin"
 
-#: src/control/Control.Menubar.ts:484 src/control/Control.Menubar.ts:705
-#: src/control/Control.Menubar.ts:879 src/control/Control.Menubar.ts:1206
+#: src/control/Control.Menubar.ts:485 src/control/Control.Menubar.ts:707
+#: src/control/Control.Menubar.ts:882 src/control/Control.Menubar.ts:1210
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
 msgstr ""
 
-#: src/control/Control.Menubar.ts:485 src/control/Control.Menubar.ts:706
-#: src/control/Control.Menubar.ts:880 src/control/Control.Menubar.ts:1207
+#: src/control/Control.Menubar.ts:486 src/control/Control.Menubar.ts:708
+#: src/control/Control.Menubar.ts:883 src/control/Control.Menubar.ts:1211
 #: src/control/Control.NotebookbarWriter.js:530
 msgid "Show Tour"
 msgstr "Taispeáin Turas"
 
-#: src/control/Control.Menubar.ts:487 src/control/Control.Menubar.ts:708
-#: src/control/Control.Menubar.ts:882 src/control/Control.Menubar.ts:1209
+#: src/control/Control.Menubar.ts:488 src/control/Control.Menubar.ts:710
+#: src/control/Control.Menubar.ts:885 src/control/Control.Menubar.ts:1213
 #: src/control/Control.NotebookbarWriter.js:556
 msgid "Keyboard Shortcuts"
 msgstr "Aicearraí méarchláir"
 
-#: src/control/Control.Menubar.ts:489 src/control/Control.Menubar.ts:710
-#: src/control/Control.Menubar.ts:884 src/control/Control.Menubar.ts:1211
+#: src/control/Control.Menubar.ts:490 src/control/Control.Menubar.ts:712
+#: src/control/Control.Menubar.ts:887 src/control/Control.Menubar.ts:1215
 #: src/control/Control.NotebookbarWriter.js:569
 msgid "Forum"
 msgstr "Fóram"
 
-#: src/control/Control.Menubar.ts:490 src/control/Control.Menubar.ts:711
-#: src/control/Control.Menubar.ts:885 src/control/Control.Menubar.ts:1212
+#: src/control/Control.Menubar.ts:491 src/control/Control.Menubar.ts:713
+#: src/control/Control.Menubar.ts:888 src/control/Control.Menubar.ts:1216
 #: src/control/Control.NotebookbarWriter.js:581
 msgid "Report an Issue"
 msgstr "Tuairiscigh saincheist"
 
-#: src/control/Control.Menubar.ts:492 src/control/Control.Menubar.ts:713
-#: src/control/Control.Menubar.ts:887 src/control/Control.Menubar.ts:1214
-#: src/control/Control.Menubar.ts:1275 src/control/Control.Menubar.ts:1333
-#: src/control/Control.Menubar.ts:1384 src/control/Control.Menubar.ts:1462
+#: src/control/Control.Menubar.ts:493 src/control/Control.Menubar.ts:715
+#: src/control/Control.Menubar.ts:890 src/control/Control.Menubar.ts:1218
+#: src/control/Control.Menubar.ts:1279 src/control/Control.Menubar.ts:1337
+#: src/control/Control.Menubar.ts:1388 src/control/Control.Menubar.ts:1466
 #: src/control/Control.NotebookbarWriter.js:608
 msgid "Send Feedback"
 msgstr "Seol Aiseolas"
 
-#: src/control/Control.Menubar.ts:494 src/control/Control.Menubar.ts:715
-#: src/control/Control.Menubar.ts:889 src/control/Control.Menubar.ts:1216
+#: src/control/Control.Menubar.ts:495 src/control/Control.Menubar.ts:717
+#: src/control/Control.Menubar.ts:892 src/control/Control.Menubar.ts:1220
 #: src/control/Control.NotebookbarWriter.js:624
 #: src/control/Control.ServerAuditDialog.ts:361
 #: src/control/Control.ServerAuditDialog.ts:362
 msgid "Server Audit"
 msgstr "Iniúchadh freastalaí"
 
-#: src/control/Control.Menubar.ts:498 src/control/Control.Menubar.ts:719
-#: src/control/Control.Menubar.ts:893 src/control/Control.Menubar.ts:1220
+#: src/control/Control.Menubar.ts:499 src/control/Control.Menubar.ts:721
+#: src/control/Control.Menubar.ts:896 src/control/Control.Menubar.ts:1224
 msgid "Last Modification"
 msgstr "Mionathrú is déanaí"
 
-#: src/control/Control.Menubar.ts:507 src/control/Control.Menubar.ts:728
+#: src/control/Control.Menubar.ts:508 src/control/Control.Menubar.ts:730
 msgid "Save Comments"
 msgstr "Sábháil Tuairimí"
 
-#: src/control/Control.Menubar.ts:517
+#: src/control/Control.Menubar.ts:518
 #: src/control/Control.NotebookbarBuilder.js:438
 msgid "Full Page Slides"
 msgstr "Sleamhnáin Leathanaigh Iomlána"
 
-#: src/control/Control.Menubar.ts:518
+#: src/control/Control.Menubar.ts:519
 #: src/control/Control.NotebookbarBuilder.js:442
 msgid "Notes Pages"
 msgstr "Leathanaigh Nótaí"
 
-#: src/control/Control.Menubar.ts:554
+#: src/control/Control.Menubar.ts:555
 #: src/control/Control.NotebookbarImpress.js:833
 msgid "View Notes"
 msgstr "Féach ar na nótaí"
 
-#: src/control/Control.Menubar.ts:555
+#: src/control/Control.Menubar.ts:556
 #: src/control/Control.NotebookbarImpress.js:835
 msgid "Bottom Panel"
 msgstr "Painéal Bun"
 
-#: src/control/Control.Menubar.ts:556
+#: src/control/Control.Menubar.ts:557
 #: src/control/Control.NotebookbarImpress.js:836
 msgid "Handout Page"
 msgstr "Leathanach Láimheoige"
 
-#: src/control/Control.Menubar.ts:562
+#: src/control/Control.Menubar.ts:563
 #: src/control/Control.NavigatorPanel.ts:249
 #: src/control/Control.NotebookbarImpress.js:844
 msgid "Master View"
 msgstr "Máistir-amharc"
 
-#: src/control/Control.Menubar.ts:575
+#: src/control/Control.Menubar.ts:576
 msgid "Local Multimedia..."
 msgstr "Ilmheáin Logánta..."
 
-#: src/control/Control.Menubar.ts:576
+#: src/control/Control.Menubar.ts:577
 msgid "Record"
 msgstr ""
 
-#: src/control/Control.Menubar.ts:577
+#: src/control/Control.Menubar.ts:578
 msgid "Camera..."
 msgstr ""
 
-#: src/control/Control.Menubar.ts:578
+#: src/control/Control.Menubar.ts:579
 msgid "Audio..."
 msgstr ""
 
-#: src/control/Control.Menubar.ts:580
+#: src/control/Control.Menubar.ts:581
 msgid "Background Video..."
 msgstr ""
 
-#: src/control/Control.Menubar.ts:622 src/control/Control.Menubar.ts:817
+#: src/control/Control.Menubar.ts:623 src/control/Control.Menubar.ts:819
 #: src/control/Control.NotebookbarDraw.js:1419
-#: src/control/Control.NotebookbarImpress.js:2463
-#: src/control/Control.NotebookbarImpress.js:2869
-#: src/control/Control.NotebookbarImpress.js:3272
+#: src/control/Control.NotebookbarImpress.js:2472
+#: src/control/Control.NotebookbarImpress.js:2878
+#: src/control/Control.NotebookbarImpress.js:3281
 msgid "Distribute"
 msgstr "Dáileadh"
 
-#: src/control/Control.Menubar.ts:673
+#: src/control/Control.Menubar.ts:674
 msgid "Insert Slides from File..."
 msgstr "Cuir Sleamhnáin isteach ó Chomhad..."
 
-#: src/control/Control.Menubar.ts:675
+#: src/control/Control.Menubar.ts:676
 msgid "Update Linked Slides..."
 msgstr "Nuashonraigh na Sleamhnáin Nasctha..."
 
-#: src/control/Control.Menubar.ts:682 src/control/Control.Menubar.ts:1331
+#: src/control/Control.Menubar.ts:683 src/control/Control.Menubar.ts:1335
 #: src/control/Control.PresentationBar.js:144
 msgid "Fullscreen Presentation"
 msgstr "Láithreoireacht lánscáileáin"
 
-#: src/control/Control.Menubar.ts:683
+#: src/control/Control.Menubar.ts:684
 msgid "Present Current Slide"
 msgstr "Cuir an sleamhnán reatha i láthair"
 
-#: src/control/Control.Menubar.ts:685
+#: src/control/Control.Menubar.ts:686
 #: src/control/Control.NotebookbarImpress.js:683
 #: src/slideshow/PresenterConsole.js:316
 msgid "Presenter View"
 msgstr "Radharc Láithreora"
 
-#: src/control/Control.Menubar.ts:688
+#: src/control/Control.Menubar.ts:689
 msgid "Present in Window"
 msgstr "I láthair i bhFuinneog"
 
-#: src/control/Control.Menubar.ts:911 src/control/Control.TopToolbar.js:192
+#: src/control/Control.Menubar.ts:914 src/control/Control.TopToolbar.js:192
 #: src/control/jsdialog/Definitions.Menu.ts:1615
 msgid "Active Sheet"
 msgstr "Bileog Ghníomhach"
 
-#: src/control/Control.Menubar.ts:970
+#: src/control/Control.Menubar.ts:973
 #: src/control/Control.NotebookbarCalc.js:1613
 msgid "Focus Cell"
 msgstr "Cill Fócais"
 
-#: src/control/Control.Menubar.ts:1068
+#: src/control/Control.Menubar.ts:1071
 msgid "Highlight cells with..."
 msgstr "Aibhsigh cealla le..."
 
-#: src/control/Control.Menubar.ts:1069
+#: src/control/Control.Menubar.ts:1072
 #: src/control/jsdialog/Definitions.Menu.ts:1989
 msgid "Values greater than..."
 msgstr "Luachanna níos mó ná..."
 
-#: src/control/Control.Menubar.ts:1070
+#: src/control/Control.Menubar.ts:1073
 #: src/control/jsdialog/Definitions.Menu.ts:1993
 msgid "Values less than..."
 msgstr "Luachanna níos lú ná ..."
 
-#: src/control/Control.Menubar.ts:1071
+#: src/control/Control.Menubar.ts:1074
 #: src/control/jsdialog/Definitions.Menu.ts:1997
 msgid "Values equal to..."
 msgstr "Luachanna cothrom le..."
 
-#: src/control/Control.Menubar.ts:1072
+#: src/control/Control.Menubar.ts:1075
 #: src/control/jsdialog/Definitions.Menu.ts:2001
 msgid "Values between..."
 msgstr "Luachanna idir..."
 
-#: src/control/Control.Menubar.ts:1073
+#: src/control/Control.Menubar.ts:1076
 #: src/control/jsdialog/Definitions.Menu.ts:2005
 msgid "Values duplicate..."
 msgstr "Luachanna dúblach..."
 
-#: src/control/Control.Menubar.ts:1074
+#: src/control/Control.Menubar.ts:1077
 #: src/control/jsdialog/Definitions.Menu.ts:2009
 msgid "Containing text..."
 msgstr "Téacs ann..."
 
-#: src/control/Control.Menubar.ts:1076 src/control/Control.Menubar.ts:1086
+#: src/control/Control.Menubar.ts:1079 src/control/Control.Menubar.ts:1089
 #: src/control/jsdialog/Definitions.Menu.ts:2013
 #: src/control/jsdialog/Definitions.Menu.ts:2044
 msgid "More highlights..."
 msgstr "Tuilleadh buaicphointí..."
 
-#: src/control/Control.Menubar.ts:1078
+#: src/control/Control.Menubar.ts:1081
 msgid "Top/Bottom Rules..."
 msgstr "Rialacha Barr / Bun..."
 
-#: src/control/Control.Menubar.ts:1079
+#: src/control/Control.Menubar.ts:1082
 #: src/control/jsdialog/Definitions.Menu.ts:2020
 msgid "Top N elements..."
 msgstr "Barr N eilimintí..."
 
-#: src/control/Control.Menubar.ts:1080
+#: src/control/Control.Menubar.ts:1083
 #: src/control/jsdialog/Definitions.Menu.ts:2024
 msgid "Top N percent..."
 msgstr "Barr N faoin gcéad..."
 
-#: src/control/Control.Menubar.ts:1081
+#: src/control/Control.Menubar.ts:1084
 #: src/control/jsdialog/Definitions.Menu.ts:2028
 msgid "Bottom N elements..."
 msgstr "Eilimintí bun N..."
 
-#: src/control/Control.Menubar.ts:1082
+#: src/control/Control.Menubar.ts:1085
 #: src/control/jsdialog/Definitions.Menu.ts:2032
 msgid "Bottom N percent..."
 msgstr "Bun N faoin gcéad..."
 
-#: src/control/Control.Menubar.ts:1083
+#: src/control/Control.Menubar.ts:1086
 #: src/control/jsdialog/Definitions.Menu.ts:2036
 msgid "Above Average..."
 msgstr "Os cionn an mheáin..."
 
-#: src/control/Control.Menubar.ts:1084
+#: src/control/Control.Menubar.ts:1087
 #: src/control/jsdialog/Definitions.Menu.ts:2040
 msgid "Below Average..."
 msgstr "Faoi bhun an mheáin..."
 
-#: src/control/Control.Menubar.ts:1225 src/control/Control.Menubar.ts:1281
-#: src/control/Control.Menubar.ts:1339 src/control/Control.Menubar.ts:1390
+#: src/control/Control.Menubar.ts:1229 src/control/Control.Menubar.ts:1285
+#: src/control/Control.Menubar.ts:1343 src/control/Control.Menubar.ts:1394
 #: src/control/Control.MobileSearchBar.ts:30
 #: src/control/Control.NavigatorPanel.ts:791
 #: src/control/Control.NotebookbarCalc.js:1117
@@ -6105,57 +6169,57 @@ msgstr "Faoi bhun an mheáin..."
 msgid "Search"
 msgstr "Cuardaigh"
 
-#: src/control/Control.Menubar.ts:1267 src/control/Control.Menubar.ts:1450
+#: src/control/Control.Menubar.ts:1271 src/control/Control.Menubar.ts:1454
 #: src/control/Control.NotebookbarCalc.js:1182
 #: src/control/Control.NotebookbarWriter.js:1948
 msgid "Page Setup"
 msgstr "Socrú Leathanaigh"
 
-#: src/control/Control.Menubar.ts:1399
+#: src/control/Control.Menubar.ts:1403
 msgid "Define Print Area"
 msgstr "Sainmhínigh an limistéar priontála"
 
-#: src/control/Control.Menubar.ts:1400
+#: src/control/Control.Menubar.ts:1404
 msgid "Remove Print Area"
 msgstr "Bain an limistéar priontála"
 
-#: src/control/Control.Menubar.ts:1457
+#: src/control/Control.Menubar.ts:1461
 #: src/control/Control.NotebookbarCalc.js:1192
 #: src/control/Control.NotebookbarWriter.js:1958
 msgid "Margin"
 msgstr "Corrlach"
 
-#: src/control/Control.Menubar.ts:1780 src/control/Control.StatusBar.js:866
+#: src/control/Control.Menubar.ts:1784 src/control/Control.StatusBar.js:866
 msgid "Reset to Default Language"
 msgstr "Athshocraigh go Teanga Réamhshocraithe"
 
-#: src/control/Control.Menubar.ts:1811 src/control/Control.Menubar.ts:1812
-#: src/control/Control.Menubar.ts:1813 src/control/Control.Toolbar.js:257
+#: src/control/Control.Menubar.ts:1815 src/control/Control.Menubar.ts:1816
+#: src/control/Control.Menubar.ts:1817 src/control/Control.Toolbar.js:257
 #: src/control/jsdialog/Definitions.Menu.ts:2273
 msgid "More..."
 msgstr "Níos mó ..."
 
-#: src/control/Control.Menubar.ts:2153
+#: src/control/Control.Menubar.ts:2157
 msgid "Menu"
 msgstr "Roghchlár"
 
-#: src/control/Control.Menubar.ts:2381
+#: src/control/Control.Menubar.ts:2385
 msgid "Use Compact View"
 msgstr "Úsáid amharc dlúth"
 
-#: src/control/Control.Menubar.ts:2383
+#: src/control/Control.Menubar.ts:2387
 msgid "Use Tabbed View"
 msgstr "Úsáid amharc tabbed"
 
-#: src/control/Control.Menubar.ts:2687
+#: src/control/Control.Menubar.ts:2691
 msgid "Insert Shape"
 msgstr "Ionsáigh Cruth"
 
-#: src/control/Control.Menubar.ts:2783
+#: src/control/Control.Menubar.ts:2788
 msgid "The signature line can now be moved or resized as needed."
 msgstr "Is féidir an líne sínithe a bhogadh nó a athrú de réir mar is gá anois."
 
-#: src/control/Control.Menubar.ts:2788
+#: src/control/Control.Menubar.ts:2793
 msgid "Finish electronic signing"
 msgstr "Críochnaigh síniú leictreonach"
 
@@ -6482,7 +6546,12 @@ msgstr "Clár ábhair"
 msgid "Footnote/Endnote"
 msgstr "Nóta Fos/Nóta Deiridh"
 
-#: src/control/Notebookbar.WriterReferencesTab.ts:313
+#: src/control/Notebookbar.WriterReferencesTab.ts:130
+#, fuzzy
+msgid "Reference"
+msgstr "Tagairtí"
+
+#: src/control/Notebookbar.WriterReferencesTab.ts:282
 #: src/control/Control.NotebookbarDraw.js:1714
 #: src/control/Control.NotebookbarImpress.js:1899
 msgid "Field"
@@ -6499,19 +6568,19 @@ msgid "Table"
 msgstr "Tábla"
 
 #: src/control/Notebookbar.WriterTableTab.ts:39
-#: src/control/Control.NotebookbarImpress.js:2336
+#: src/control/Control.NotebookbarImpress.js:2345
 msgid "Select"
 msgstr "Roghnaigh"
 
 #: src/control/Notebookbar.WriterTableTab.ts:307
-#: src/control/Control.NotebookbarImpress.js:2502
+#: src/control/Control.NotebookbarImpress.js:2511
 msgid "Merge & Split"
 msgstr "Cumaisc & Scoilt"
 
 #: src/control/Notebookbar.WriterTableTab.ts:365
 #: src/control/Control.NotebookbarCalc.js:689
 #: src/control/Control.NotebookbarDraw.js:865
-#: src/control/Control.NotebookbarImpress.js:2541
+#: src/control/Control.NotebookbarImpress.js:2550
 msgid "Alignment"
 msgstr "Ailíniú"
 
@@ -6533,8 +6602,8 @@ msgid "Protect"
 msgstr "Cosain"
 
 #: src/control/Notebookbar.WriterTableTab.ts:602
-#: src/control/Control.NotebookbarWriter.js:3068
-#: src/control/Control.NotebookbarWriter.js:3447
+#: src/control/Control.NotebookbarWriter.js:3072
+#: src/control/Control.NotebookbarWriter.js:3451
 msgid "Caption"
 msgstr "Fotheideal"
 
@@ -6543,7 +6612,7 @@ msgid "Animations"
 msgstr "Beochana"
 
 #: src/control/Control.Notebookbar.js:672
-#: src/control/Control.NotebookbarWriter.js:3142
+#: src/control/Control.NotebookbarWriter.js:3146
 msgid "Fill Color (Transparent Pictures Only)"
 msgstr "Dath Líonta (Pictiúir Thrédhearcacha Amháin)"
 
@@ -6653,16 +6722,9 @@ msgstr "Pictiúr"
 msgid "Chart"
 msgstr "Cairt"
 
-#: src/control/Control.NotebookbarCalc.js:101
-#: src/control/Control.NotebookbarDraw.js:129
-#: src/control/Control.NotebookbarImpress.js:191
-#: src/control/Control.NotebookbarWriter.js:137
-msgid "View"
-msgstr "Amharc"
-
 #: src/control/Control.NotebookbarCalc.js:107
 #: src/control/Control.NotebookbarCalc.js:1903
-#: src/control/Control.NotebookbarCalc.js:3069
+#: src/control/Control.NotebookbarCalc.js:3078
 msgid "Sparkline"
 msgstr "SparklineName"
 
@@ -6829,28 +6891,28 @@ msgid "Delete Columns"
 msgstr "Scrios Colúin"
 
 #: src/control/Control.NotebookbarCalc.js:1362
-#: src/control/Control.NotebookbarCalc.js:3221
-#: src/control/Control.NotebookbarCalc.js:3558
+#: src/control/Control.NotebookbarCalc.js:3230
+#: src/control/Control.NotebookbarCalc.js:3567
 #: src/control/Control.NotebookbarDraw.js:1352
-#: src/control/Control.NotebookbarImpress.js:2628
-#: src/control/Control.NotebookbarImpress.js:2802
-#: src/control/Control.NotebookbarImpress.js:3205
+#: src/control/Control.NotebookbarImpress.js:2637
+#: src/control/Control.NotebookbarImpress.js:2811
+#: src/control/Control.NotebookbarImpress.js:3214
 #: src/control/Control.NotebookbarWriter.js:2189
-#: src/control/Control.NotebookbarWriter.js:2885
-#: src/control/Control.NotebookbarWriter.js:3255
+#: src/control/Control.NotebookbarWriter.js:2889
+#: src/control/Control.NotebookbarWriter.js:3259
 msgid "Align"
 msgstr "Ailínigh"
 
 #: src/control/Control.NotebookbarCalc.js:1432
-#: src/control/Control.NotebookbarCalc.js:3288
-#: src/control/Control.NotebookbarCalc.js:3625
+#: src/control/Control.NotebookbarCalc.js:3297
+#: src/control/Control.NotebookbarCalc.js:3634
 #: src/control/Control.NotebookbarDraw.js:1500
-#: src/control/Control.NotebookbarImpress.js:2695
-#: src/control/Control.NotebookbarImpress.js:2950
-#: src/control/Control.NotebookbarImpress.js:3353
+#: src/control/Control.NotebookbarImpress.js:2704
+#: src/control/Control.NotebookbarImpress.js:2959
+#: src/control/Control.NotebookbarImpress.js:3362
 #: src/control/Control.NotebookbarWriter.js:2260
-#: src/control/Control.NotebookbarWriter.js:2956
-#: src/control/Control.NotebookbarWriter.js:3326
+#: src/control/Control.NotebookbarWriter.js:2960
+#: src/control/Control.NotebookbarWriter.js:3330
 msgid "Arrange"
 msgstr "Eagraigh"
 
@@ -6913,12 +6975,12 @@ msgstr "Barra Stádais"
 
 #: src/control/Control.NotebookbarCalc.js:1783
 #: src/control/Control.NotebookbarCalc.js:2574
-#: src/control/Control.NotebookbarCalc.js:3341
-#: src/control/Control.NotebookbarCalc.js:3678
-#: src/control/Control.NotebookbarImpress.js:3003
-#: src/control/Control.NotebookbarImpress.js:3406
-#: src/control/Control.NotebookbarWriter.js:3013
-#: src/control/Control.NotebookbarWriter.js:3383
+#: src/control/Control.NotebookbarCalc.js:3350
+#: src/control/Control.NotebookbarCalc.js:3687
+#: src/control/Control.NotebookbarImpress.js:3012
+#: src/control/Control.NotebookbarImpress.js:3415
+#: src/control/Control.NotebookbarWriter.js:3017
+#: src/control/Control.NotebookbarWriter.js:3387
 msgid "Group"
 msgstr "Grúpa"
 
@@ -7023,49 +7085,54 @@ msgstr "Cruthúnas"
 
 #: src/control/Control.NotebookbarCalc.js:2763
 #: src/control/Control.NotebookbarImpress.js:2259
-#: src/control/Control.NotebookbarWriter.js:2396
+#: src/control/Control.NotebookbarWriter.js:2400
 msgid "Auto Spell Check"
 msgstr "Seiceáil Litrithe Uath"
 
-#: src/control/Control.NotebookbarCalc.js:2798
-#: src/control/Control.NotebookbarImpress.js:2292
+#: src/control/Control.NotebookbarCalc.js:2789
+#: src/control/Control.NotebookbarImpress.js:2285
+msgid "Edit Dictionaries"
+msgstr ""
+
+#: src/control/Control.NotebookbarCalc.js:2807
+#: src/control/Control.NotebookbarImpress.js:2301
 #: src/control/jsdialog/Widget.HTMLContent.ts:52
 msgid "Comments"
 msgstr "Tráchtanna"
 
-#: src/control/Control.NotebookbarCalc.js:2848
-#: src/control/Control.NotebookbarWriter.js:2544
+#: src/control/Control.NotebookbarCalc.js:2857
+#: src/control/Control.NotebookbarWriter.js:2548
 msgid "Tracking"
 msgstr "Rianú"
 
-#: src/control/Control.NotebookbarCalc.js:2937
+#: src/control/Control.NotebookbarCalc.js:2946
 msgid "Comment on Change"
 msgstr "Trácht ar an Athrú"
 
-#: src/control/Control.NotebookbarCalc.js:2948
+#: src/control/Control.NotebookbarCalc.js:2957
 msgid "Protection"
 msgstr "Cosaint"
 
-#: src/control/Control.NotebookbarCalc.js:3018
+#: src/control/Control.NotebookbarCalc.js:3027
 msgid "Format Cells"
 msgstr "Formáidigh Cealla"
 
-#: src/control/Control.NotebookbarCalc.js:3078
+#: src/control/Control.NotebookbarCalc.js:3087
 #: src/control/Control.NotebookbarImpress.js:2101
 msgid "Themes"
 msgstr "Téamaí"
 
-#: src/control/Control.NotebookbarCalc.js:3154
-#: src/control/Control.NotebookbarCalc.js:3491
+#: src/control/Control.NotebookbarCalc.js:3163
+#: src/control/Control.NotebookbarCalc.js:3500
 #: src/control/Control.NotebookbarWriter.js:2091
-#: src/control/Control.NotebookbarWriter.js:2818
-#: src/control/Control.NotebookbarWriter.js:3188
+#: src/control/Control.NotebookbarWriter.js:2822
+#: src/control/Control.NotebookbarWriter.js:3192
 msgid "Wrap"
 msgstr "Timfhill"
 
-#: src/control/Control.NotebookbarCalc.js:3402
-#: src/control/Control.NotebookbarImpress.js:3108
-#: src/control/Control.NotebookbarWriter.js:3090
+#: src/control/Control.NotebookbarCalc.js:3411
+#: src/control/Control.NotebookbarImpress.js:3117
+#: src/control/Control.NotebookbarWriter.js:3094
 msgid "Image Controls"
 msgstr "Rialuithe Íomhá"
 
@@ -7247,16 +7314,16 @@ msgstr "Méid Sleamhnáin"
 msgid "Background Image"
 msgstr "Íomhá Chúlra"
 
-#: src/control/Control.NotebookbarImpress.js:3082
-#: src/control/jsdialog/Control.ContextMenu.ts:594
+#: src/control/Control.NotebookbarImpress.js:3091
+#: src/control/jsdialog/Control.ContextMenu.ts:606
 msgid "Edit Points"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:3092
+#: src/control/Control.NotebookbarImpress.js:3101
 msgid "Connector Entry Points"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:3142
+#: src/control/Control.NotebookbarImpress.js:3151
 msgid "Effects"
 msgstr "Éifeachtaí"
 
@@ -7320,11 +7387,11 @@ msgstr "Leithead Leathanaigh"
 msgid "Spellcheck"
 msgstr "Seiceáil litrithe"
 
-#: src/control/Control.NotebookbarWriter.js:2384
+#: src/control/Control.NotebookbarWriter.js:2388
 msgid "Spelling Options"
 msgstr "Roghanna Litrithe"
 
-#: src/control/Control.NotebookbarWriter.js:2721
+#: src/control/Control.NotebookbarWriter.js:2725
 msgid "Element Categories"
 msgstr "Catagóirí eilimintí"
 
@@ -7568,7 +7635,7 @@ msgstr "Laghdaigh Gach Roinn"
 msgid "Expand All Sections"
 msgstr "Leathnaigh Gach Roinn"
 
-#: src/control/Control.PartsPreview.js:2376 src/docdispatcher.ts:1207
+#: src/control/Control.PartsPreview.js:2376 src/docdispatcher.ts:1211
 msgid "Delete section \"%1\" and its %n slide?"
 msgid_plural "Delete section \"%1\" and its %n slides?"
 msgstr[0] "Scrios an chuid \"%1\" agus a %n sleamhnán?"
@@ -8324,8 +8391,8 @@ msgid "Starting the camera..."
 msgstr ""
 
 #: src/control/MediaCapture.tsx:495 src/control/Permission.js:948
-#: src/control/Permission.js:1061 src/control/Permission.js:1213
-#: src/app/Socket.ts:2128
+#: src/control/Permission.js:1061 src/control/Permission.js:1218
+#: src/app/Socket.ts:2167
 msgid "Discard"
 msgstr "Ná Sábháil"
 
@@ -9088,7 +9155,7 @@ msgstr ""
 "gréasáin. D'fhéadfadh sé roinnt fadhbanna a chruthú agus eagarthóireacht á "
 "déanamh ar luanna nó leabharliosta."
 
-#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3526
+#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3568
 msgid "Loading..."
 msgstr "Á Luchtú..."
 
@@ -9311,7 +9378,7 @@ msgstr ""
 msgid "Nobody edits a local copy any more"
 msgstr ""
 
-#: src/control/Permission.js:397 src/app/Socket.ts:3077
+#: src/control/Permission.js:397 src/app/Socket.ts:3119
 msgid "Wrong password provided. Please try again."
 msgstr "Pasfhocal mícheart curtha ar fáil. Bain triail eile as."
 
@@ -9343,15 +9410,15 @@ msgstr "Lean ar aghaidh le do leagan féin"
 msgid "Waiting for changes to be saved..."
 msgstr "Ag fanacht go sábhálfar na hathruithe..."
 
-#: src/control/Permission.js:950 src/app/Socket.ts:2146
+#: src/control/Permission.js:950 src/app/Socket.ts:2185
 msgid "Save to new file"
 msgstr "Sábháil go comhad nua"
 
-#: src/control/Permission.js:975 src/app/Socket.ts:2159
+#: src/control/Permission.js:975 src/app/Socket.ts:2198
 msgid "Document has been changed"
 msgstr "Athraíodh an cháipéis"
 
-#: src/control/Permission.js:976 src/app/Socket.ts:2161
+#: src/control/Permission.js:976 src/app/Socket.ts:2200
 msgid ""
 "Document has been changed in storage. What would you like to do with your "
 "unsaved changes?"
@@ -9394,54 +9461,54 @@ msgstr ""
 msgid "Cannot Save Document"
 msgstr ""
 
-#: src/control/Permission.js:1207
+#: src/control/Permission.js:1212
 #, fuzzy
 msgid "Save Changes?"
 msgstr "Sábháil athruithe"
 
-#: src/control/Permission.js:1208
+#: src/control/Permission.js:1213
 msgid ""
 "Save changes to \"%1\" before closing? If you don't save, your changes will "
 "be permanently lost."
 msgstr ""
 
-#: src/control/Permission.js:1240
+#: src/control/Permission.js:1245
 msgid "{0} wants to edit together"
 msgstr ""
 
-#: src/control/Permission.js:1241 src/control/Permission.js:1276
-#: src/control/Permission.js:1292
+#: src/control/Permission.js:1246 src/control/Permission.js:1281
+#: src/control/Permission.js:1297
 msgid "Choose how you'd like to continue:"
 msgstr "Roghnaigh an chaoi ar mhaith leat leanúint ar aghaidh:"
 
-#: src/control/Permission.js:1252 src/control/Permission.js:1324
+#: src/control/Permission.js:1257 src/control/Permission.js:1329
 msgid "How would you like to edit?"
 msgstr "Cén chaoi ar mhaith leat eagarthóireacht a dhéanamh?"
 
-#: src/control/Permission.js:1253
+#: src/control/Permission.js:1258
 msgid ""
 "Other users are editing this document. Choose how you'd like to continue:"
 msgstr ""
 "Tá úsáideoirí eile ag eagarthóireacht an doiciméid seo. Roghnaigh conas is "
 "mian leat leanúint ar aghaidh:"
 
-#: src/control/Permission.js:1274
+#: src/control/Permission.js:1279
 msgid "opened this document"
 msgstr "d’oscail an doiciméad seo"
 
-#: src/control/Permission.js:1275
+#: src/control/Permission.js:1280
 msgid "{0} opened this document"
 msgstr "D'oscail {0} an doiciméad seo"
 
-#: src/control/Permission.js:1286
+#: src/control/Permission.js:1291
 msgid "started editing"
 msgstr "thosaigh ag eagarthóireacht"
 
-#: src/control/Permission.js:1287
+#: src/control/Permission.js:1292
 msgid "{0} started editing"
 msgstr "Thosaigh {0} ag eagarthóireacht"
 
-#: src/control/Permission.js:1297
+#: src/control/Permission.js:1302
 msgid ""
 "Someone else is now editing this document. Choose how you'd like to "
 "continue:"
@@ -9449,26 +9516,26 @@ msgstr ""
 "Tá duine eile ag eagarthóireacht an doiciméid seo anois. Roghnaigh conas is "
 "mian leat leanúint ar aghaidh:"
 
-#: src/control/Permission.js:1325
+#: src/control/Permission.js:1330
 msgid ""
 "Other users are viewing this document. Choose how you'd like to continue:"
 msgstr ""
 "Tá úsáideoirí eile ag féachaint ar an doiciméad seo. Roghnaigh conas is mian "
 "leat leanúint ar aghaidh:"
 
-#: src/control/Permission.js:1343
+#: src/control/Permission.js:1348
 msgid "Save as ODF format"
 msgstr "Sábháil mar fhormáid ODF"
 
-#: src/control/Permission.js:1344
+#: src/control/Permission.js:1349
 msgid "Continue editing"
 msgstr "Lean ar aghaidh leis an eagarthóireacht"
 
-#: src/control/Permission.js:1344
+#: src/control/Permission.js:1349
 msgid "Continue read only"
 msgstr "Lean ar aghaidh ag léamh amháin"
 
-#: src/control/Permission.js:1357
+#: src/control/Permission.js:1362
 msgid ""
 "This document may contain formatting or content that cannot be saved in the "
 "current file format."
@@ -9652,27 +9719,27 @@ msgstr "Ag athbhreithniú"
 
 #. TRANSLATORS: the submenu lists the objects at the caret, an entry selects
 #. one
-#: src/control/jsdialog/Control.ContextMenu.ts:473
+#: src/control/jsdialog/Control.ContextMenu.ts:485
 msgid "Select Object"
 msgstr ""
 
-#: src/control/jsdialog/Control.ContextMenu.ts:568
+#: src/control/jsdialog/Control.ContextMenu.ts:580
 msgid "Save Image to Server"
 msgstr "Sábháil Íomhá chuig an bhFreastalaí"
 
-#: src/control/jsdialog/Control.ContextMenu.ts:615
+#: src/control/jsdialog/Control.ContextMenu.ts:629
 msgid "Fit slide to view"
 msgstr "Coigeartaigh an sleamhnán chun é a fheiceáil"
 
-#: src/control/jsdialog/Control.ContextMenu.ts:723
+#: src/control/jsdialog/Control.ContextMenu.ts:760
 msgid "Paste Special"
 msgstr "Greamú Speisialta"
 
-#: src/control/jsdialog/Control.ContextMenu.ts:734
+#: src/control/jsdialog/Control.ContextMenu.ts:771
 msgid "Copy Cells"
 msgstr "Cóipeáil Cealla"
 
-#: src/control/jsdialog/Control.ContextMenu.ts:740
+#: src/control/jsdialog/Control.ContextMenu.ts:777
 msgid "Fill Series"
 msgstr "Líon Sraith"
 
@@ -10073,7 +10140,7 @@ msgstr "Liosta tuairimí"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2608
 #: src/control/jsdialog/Widget.Comment.ts:58
-#: src/layer/tile/CanvasTileLayer.js:4352
+#: src/layer/tile/CanvasTileLayer.js:4357
 msgid "Insert Comment"
 msgstr "Ionsáigh Nóta"
 
@@ -10404,11 +10471,11 @@ msgstr "freagra"
 msgid "replies"
 msgstr "freagraí"
 
-#: src/control/jsdialog/Widget.SpinField.ts:279
+#: src/control/jsdialog/Widget.SpinField.ts:353
 msgid "Increment value"
 msgstr "Luach méadaithe"
 
-#: src/control/jsdialog/Widget.SpinField.ts:288
+#: src/control/jsdialog/Widget.SpinField.ts:362
 msgid "Decrement value"
 msgstr "Laghdaigh luach"
 
@@ -10434,11 +10501,11 @@ msgstr ""
 msgid "Search items"
 msgstr "Cuardaigh míreanna"
 
-#: src/app/Socket.ts:380
+#: src/app/Socket.ts:382
 msgid "Oops, there is a problem connecting to {productname}: "
 msgstr "Oops, tá fadhb ag nascadh le {productname}: "
 
-#: src/app/Socket.ts:707
+#: src/app/Socket.ts:709
 msgid ""
 "Well, this is embarrassing, we cannot connect to your document. Please try "
 "again."
@@ -10446,158 +10513,158 @@ msgstr ""
 "Bhuel, tá sé seo náire, ní féidir linn ceangal le do dhoiciméad. Bain triail "
 "eile as."
 
-#: src/app/Socket.ts:737
+#: src/app/Socket.ts:776
 msgid "The connection to the document has been lost."
 msgstr "Tá an nasc leis an doiciméad caillte."
 
-#: src/app/Socket.ts:738
+#: src/app/Socket.ts:777
 msgid "The server has been disconnected."
 msgstr "Dícheanglaíodh an freastalaí."
 
-#: src/app/Socket.ts:787
+#: src/app/Socket.ts:825
 msgid "Reconnecting..."
 msgstr "Ag athcheangal..."
 
-#: src/app/Socket.ts:1150
+#: src/app/Socket.ts:1188
 msgid "Exported to storage"
 msgstr "Easpórtáilte chuig stóráil"
 
-#: src/app/Socket.ts:1151
+#: src/app/Socket.ts:1189
 msgid "Successfully exported: "
 msgstr "D' éirigh le heaspórtáil: "
 
-#: src/app/Socket.ts:1318
+#: src/app/Socket.ts:1357
 msgid "This document has links to external content."
 msgstr "Tá naisc chuig ábhar seachtrach sa cháipéis seo."
 
-#: src/app/Socket.ts:1319
+#: src/app/Socket.ts:1358
 msgid "Allow"
 msgstr "Ceadaigh"
 
-#: src/app/Socket.ts:2260
+#: src/app/Socket.ts:2299
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
 
-#: src/app/Socket.ts:2362
+#: src/app/Socket.ts:2401
 msgid "Server is now reachable. We have to refresh the page now."
 msgstr ""
 "Tá an freastalaí inrochtana anois. Caithfimid an leathanach a athnuachan "
 "anois."
 
-#: src/app/Socket.ts:2365
+#: src/app/Socket.ts:2404
 msgid "Server is now reachable..."
 msgstr "Is féidir an freastalaí a bhaint amach anois..."
 
-#: src/app/Socket.ts:2373
+#: src/app/Socket.ts:2412
 msgid "RELOAD"
 msgstr "ATHLUCHTAIGH"
 
-#: src/app/Socket.ts:2399
+#: src/app/Socket.ts:2438
 msgid "Cluster configuration warning"
 msgstr "Rabhadh cumraíochta braisle"
 
-#: src/app/Socket.ts:2408
+#: src/app/Socket.ts:2447
 msgid "Wrong server, reconnecting..."
 msgstr "Freastalaí mícheart, ag athcheangal..."
 
-#: src/app/Socket.ts:2426
+#: src/app/Socket.ts:2465
 msgid "Unsupported version."
 msgstr "Leagan gan tacaíocht."
 
-#: src/app/Socket.ts:2427
+#: src/app/Socket.ts:2466
 msgid "Unsupported server version."
 msgstr "Leagan freastalaí gan tacaíocht."
 
-#: src/app/Socket.ts:2526
+#: src/app/Socket.ts:2565
 msgid ""
 "This file cannot be written, so the document opened read-only. Use Save As "
 "to keep your changes in a new file."
 msgstr ""
 
-#: src/app/Socket.ts:2680
+#: src/app/Socket.ts:2719
 msgid "Document is getting migrated"
 msgstr "Tá an cháipéis ag dul ar imirce"
 
-#: src/app/Socket.ts:2710
+#: src/app/Socket.ts:2749
 msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
 msgstr ""
 
-#: src/app/Socket.ts:2834
+#: src/app/Socket.ts:2876
 msgid ""
 "Waiting for %USERS to decide which version of this document to keep. The "
 "document opens here once they decide."
 msgstr ""
 
-#: src/app/Socket.ts:3069
+#: src/app/Socket.ts:3111
 msgid "Document requires password to view."
 msgstr "Tá pasfhocal de dhíth ar an gcáipéis le hamharc air."
 
-#: src/app/Socket.ts:3071
+#: src/app/Socket.ts:3113
 msgid "Document requires password to modify."
 msgstr "Tá pasfhocal de dhíth ar an gcáipéis le mionathrú."
 
-#: src/app/Socket.ts:3073
+#: src/app/Socket.ts:3115
 msgid "Hit Cancel to open in view-only mode."
 msgstr "Buail Cealaigh le hoscailt i mód amhairc amháin."
 
-#: src/app/Socket.ts:3161
+#: src/app/Socket.ts:3203
 msgid "Only the document owner can change the password."
 msgstr "Ní féidir ach le húinéir an doiciméid an pasfhocal a athrú."
 
-#: src/app/Socket.ts:3175
+#: src/app/Socket.ts:3217
 msgid "You do not have permission to edit this document."
 msgstr "Níl cead agat an doiciméad seo a chur in eagar."
 
-#: src/app/Socket.ts:3176
+#: src/app/Socket.ts:3218
 msgid "The document could not be made editable."
 msgstr "Níorbh fhéidir an doiciméad a dhéanamh in-eagarthóireachta."
 
-#: src/app/Socket.ts:3260 src/app/Socket.ts:3271
+#: src/app/Socket.ts:3302 src/app/Socket.ts:3313
 msgid "Missing Fonts"
 msgstr "Clónna ar iarraidh"
 
-#: src/app/Socket.ts:3304
+#: src/app/Socket.ts:3346
 msgid "Someone"
 msgstr "Duine éigin"
 
-#: src/app/Socket.ts:3306
+#: src/app/Socket.ts:3348
 msgid "{username} saved this document as {filename}. Do you want to join?"
 msgstr ""
 "Shábháil {username} an doiciméad seo mar {filename}. An bhfuil fonn ort "
 "páirt a ghlacadh?"
 
-#: src/app/Socket.ts:3329
+#: src/app/Socket.ts:3371
 msgid "The document is being renamed and will reload shortly"
 msgstr "Tá an doiciméad á athainmniú agus athluchtófar é go luath"
 
-#: src/app/Socket.ts:3332
+#: src/app/Socket.ts:3374
 msgid "The document is switching to Offline mode and will reload shortly"
 msgstr "Tá an doiciméad ag athrú go mód as líne agus athluchtóidh sé go luath"
 
-#: src/app/Socket.ts:3526
+#: src/app/Socket.ts:3568
 msgid "Connecting..."
 msgstr "Ag ceangal..."
 
-#: src/app/Socket.ts:3542
+#: src/app/Socket.ts:3584
 msgid "Server is shutting down"
 msgstr "Tá an freastalaí ag múchadh"
 
-#: src/docdispatcher.ts:815
+#: src/docdispatcher.ts:819
 msgid "AI is not configured, contact your administrator"
 msgstr "Níl an AI cumraithe; déan teagmháil le do riarthóir"
 
-#: src/docdispatcher.ts:1205
+#: src/docdispatcher.ts:1209
 msgid "Delete section"
 msgstr "Scrios an rannán"
 
-#: src/docdispatcher.ts:1212
+#: src/docdispatcher.ts:1216
 msgid "Delete slides"
 msgstr "Scrios sleamhnáin"
 
-#: src/docdispatcher.ts:1213
+#: src/docdispatcher.ts:1217
 msgid "Delete %n slide?"
 msgid_plural "Delete %n slides?"
 msgstr[0] "Scrios %n sleamhnán?"
@@ -10606,11 +10673,11 @@ msgstr[2] "Scrios %n shleamhnán?"
 msgstr[3] "Scrios %n sleamhnáin?"
 msgstr[4] "Scrios %n sleamhnáin?"
 
-#: src/docdispatcher.ts:1217
+#: src/docdispatcher.ts:1221
 msgid "Delete pages"
 msgstr "Scrios leathanaigh"
 
-#: src/docdispatcher.ts:1218
+#: src/docdispatcher.ts:1222
 msgid "Delete %n page?"
 msgid_plural "Delete %n pages?"
 msgstr[0] "Scrios %n leathanach?"
@@ -10911,61 +10978,61 @@ msgstr "Ní féidir an doiciméad a athainmniú, seiceáil do cheadanna."
 msgid "Document cannot be exported. Please try again."
 msgstr "Ní féidir an doiciméad a easpórtáil. Bain triail eile as."
 
-#: src/layer/marker/A11yTextInput.js:139
+#: src/layer/marker/A11yTextInput.js:142
 msgid "Slide"
 msgstr "Sleamhnán"
 
-#: src/layer/marker/A11yTextInput.js:163
-#: src/layer/marker/A11yTextInput.js:2386
+#: src/layer/marker/A11yTextInput.js:166
+#: src/layer/marker/A11yTextInput.js:2472
 msgid "{0} selected"
 msgstr "{0} roghnaithe"
 
-#: src/layer/marker/A11yTextInput.js:569
-#: src/layer/marker/A11yTextInput.js:1335
+#: src/layer/marker/A11yTextInput.js:572
+#: src/layer/marker/A11yTextInput.js:1415
 msgid "Comment by {0}: {1}"
 msgstr "Trácht ó {0}: {1}"
 
 #. TRANSLATORS: {0} is the type, the author and the time of a tracked change,
 #. {1} its text
-#: src/layer/marker/A11yTextInput.js:598
+#: src/layer/marker/A11yTextInput.js:601
 msgid "{0}: {1}"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:908
+#: src/layer/marker/A11yTextInput.js:938
 msgid "Heading level {0}"
 msgstr "Leibhéal ceannteidil {0}"
 
-#: src/layer/marker/A11yTextInput.js:939
+#: src/layer/marker/A11yTextInput.js:969
 #, fuzzy
 msgid "Footnote"
 msgstr "Fonótaí"
 
-#: src/layer/marker/A11yTextInput.js:941
+#: src/layer/marker/A11yTextInput.js:971
 #, fuzzy
 msgid "Endnote"
 msgstr "Iarnótaí"
 
-#: src/layer/marker/A11yTextInput.js:949
+#: src/layer/marker/A11yTextInput.js:979
 msgid "Out of header"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:951
+#: src/layer/marker/A11yTextInput.js:981
 msgid "Out of footer"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:953
+#: src/layer/marker/A11yTextInput.js:983
 msgid "Out of footnote"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:955
+#: src/layer/marker/A11yTextInput.js:985
 msgid "Out of endnote"
 msgstr ""
 
-#: src/layer/marker/A11yTextInput.js:2276
+#: src/layer/marker/A11yTextInput.js:2362
 msgid "Out of table"
 msgstr "As tábla"
 
-#: src/layer/marker/A11yTextInput.js:2283
+#: src/layer/marker/A11yTextInput.js:2369
 msgid "%n row"
 msgid_plural "%n rows"
 msgstr[0] "%n sraith"
@@ -10974,7 +11041,7 @@ msgstr[2] "%n sraitheanna"
 msgstr[3] "%n sraitheanna"
 msgstr[4] "%n sraitheanna"
 
-#: src/layer/marker/A11yTextInput.js:2284
+#: src/layer/marker/A11yTextInput.js:2370
 msgid "%n column"
 msgid_plural "%n columns"
 msgstr[0] "%n colún"
@@ -10985,39 +11052,39 @@ msgstr[4] "%n colún"
 
 #. TRANSLATORS: {0} is a row count, {1} a column count, both already
 #. TRANSLATORS: in their plural form, e.g. "3 rows" and "1 column"
-#: src/layer/marker/A11yTextInput.js:2287
+#: src/layer/marker/A11yTextInput.js:2373
 msgid "Table with {0} and {1}"
 msgstr "Tábla le {0} agus {1}"
 
-#: src/layer/marker/A11yTextInput.js:2292
+#: src/layer/marker/A11yTextInput.js:2378
 msgid "Row {0} through {1}"
 msgstr "Líne {0} go dtí {1}"
 
-#: src/layer/marker/A11yTextInput.js:2295
+#: src/layer/marker/A11yTextInput.js:2381
 msgid "Row {0}"
 msgstr "Ró {0}"
 
-#: src/layer/marker/A11yTextInput.js:2303
+#: src/layer/marker/A11yTextInput.js:2389
 msgid "Column {0} through {1}"
 msgstr "Colún {0} go dtí {1}"
 
-#: src/layer/marker/A11yTextInput.js:2306
+#: src/layer/marker/A11yTextInput.js:2392
 msgid "Column {0}"
 msgstr "Colún {0}"
 
-#: src/layer/marker/A11yTextInput.js:2354
+#: src/layer/marker/A11yTextInput.js:2440
 msgid "Editing activated. "
 msgstr "Cuireadh an eagarthóireacht i ngníomh. "
 
-#: src/layer/marker/A11yTextInput.js:2388
+#: src/layer/marker/A11yTextInput.js:2474
 msgid "Has text: "
 msgstr "Tá téacs: "
 
-#: src/layer/marker/A11yTextInput.js:2394
+#: src/layer/marker/A11yTextInput.js:2480
 msgid "{0} unselected"
 msgstr "{0} neamhroghnaithe"
 
-#: src/layer/marker/A11yTextInput.js:2399
+#: src/layer/marker/A11yTextInput.js:2485
 msgid "{0} deleted"
 msgstr "{0} scriosta"
 
@@ -11117,7 +11184,7 @@ msgstr "Feidhmeanna"
 msgid "Named Range"
 msgstr "Raon Ainmnithe"
 
-#: src/layer/tile/CanvasTileLayer.js:4377
+#: src/layer/tile/CanvasTileLayer.js:4382
 msgid "No Comments"
 msgstr "Uimh Tuairimí"
 
@@ -11228,7 +11295,7 @@ msgstr "Ag tosú..."
 msgid "Last saved:"
 msgstr "An uair dheireanach a sábháladh:"
 
-#: src/map/Map.js:1205
+#: src/map/Map.js:1213
 #, fuzzy
 msgid "Please wait..."
 msgstr "Fan le do thoil!"
@@ -11385,11 +11452,11 @@ msgstr "Ag cruthú cóipe..."
 msgid "Welcome Dialog"
 msgstr "Dialóg Fáilte"
 
-#: src/map/handler/Map.Settings.ts:434 src/map/handler/Map.Settings.ts:453
+#: src/map/handler/Map.Settings.ts:447 src/map/handler/Map.Settings.ts:466
 msgid "Settings saved. Add an API key to use the AI assistant."
 msgstr "Socruithe sábháilte. Cuir eochair API leis chun an cúntóir AI a úsáid."
 
-#: src/map/handler/Map.Settings.ts:439 src/map/handler/Map.Settings.ts:458
+#: src/map/handler/Map.Settings.ts:452 src/map/handler/Map.Settings.ts:471
 msgid "Settings saved"
 msgstr "Socruithe sábháilte"
 
@@ -11533,11 +11600,11 @@ msgstr "Tá tú ar an gcéad sleamhnán"
 msgid "Waiting for presenter to advance"
 msgstr "Ag fanacht leis an láithreoir dul ar aghaidh"
 
-#: src/slideshow/SlideShowPresenter.ts:1898
+#: src/slideshow/SlideShowPresenter.ts:1910
 msgid "Stop Following"
 msgstr "Stop ag Leanúint"
 
-#: src/slideshow/SlideShowPresenter.ts:1903
+#: src/slideshow/SlideShowPresenter.ts:1915
 msgid "Follow Presenter"
 msgstr "Lean an Láithreoir"
 
@@ -11757,6 +11824,39 @@ msgstr ""
 "translate=\"true\">1</a> <a id=\"slide-2-indicator\" href=\"#slide-2\" data-"
 "translate=\"true\">2</a> <a id=\"slide-3-indicator\" href=\"#slide-3\" data-"
 "translate=\"true\">3</a>"
+
+#~ msgid ""
+#~ "Add or edit words in a spell check dictionary. Words in your wordbook "
+#~ "(.dic) will be available for spelling checks."
+#~ msgstr ""
+#~ "Cuir focail leis i bhfoclóir litrithe nó cuir focail in eagar iad. Beidh "
+#~ "focail i do leabhar focal (.dic) ar fáil le haghaidh seiceálacha litrithe."
+
+#~ msgid "Upload Wordbook"
+#~ msgstr "Uaslódáil Leabhar Focal"
+
+#~ msgid ""
+#~ "Something went wrong while fetching wordbook. Please try to refresh the "
+#~ "page."
+#~ msgstr ""
+#~ "Tharla fadhb agus an leabhar focal á fháil. Déan iarracht an leathanach a "
+#~ "athnuachan."
+
+#~ msgid "Loading Wordbook..."
+#~ msgstr "Ag lódáil Leabhar Focal..."
+
+#~ msgid ""
+#~ "This file is a spelling dictionary, not a wordbook. Upload a list of words "
+#~ "with one word per line."
+#~ msgstr ""
+#~ "Is foclóir litrithe é an comhad seo, ní leabhar focal. Uaslódáil liosta "
+#~ "focal, le focal amháin ar gach líne."
+
+#~ msgid "Invalid dictionary format. Please check the file."
+#~ msgstr "Formáid fhoclóra neamhbhailí. Seiceáil an comhad le do thoil."
+
+#~ msgid "Something went wrong while uploading dictionary file"
+#~ msgstr "Tharla fadhb agus comhad foclóra á uaslódáil"
 
 #~ msgid "Look again"
 #~ msgstr "Féach arís"
