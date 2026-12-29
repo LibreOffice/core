@@ -3,8 +3,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:37+0200\n"
-"PO-Revision-Date: 2026-11-03 20:15+0000\n"
-"Last-Translator: Andras Timar <timar@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-26 19:37+0000\n"
+"Last-Translator: \"Abderrahim G.\" <77893770+dev-"
+"abderrahim@users.noreply.github.com>\n"
 "Language-Team: Arabic <https://hosted.weblate.org/projects/collabora-online/"
 "help/ar/>\n"
 "Language: ar\n"
@@ -13,7 +14,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
@@ -1541,7 +1542,7 @@ msgstr "تحرير جداول البيانات"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:356-13
 msgid "Formulas"
-msgstr "الصيغ"
+msgstr "معادلات"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:357-13
 msgid "Formatting spreadsheets"

@@ -8,17 +8,18 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:36+0100\n"
-"PO-Revision-Date: 2025-06-28 13:06+0000\n"
-"Last-Translator: Ali <alimahwer@yahoo.com>\n"
+"PO-Revision-Date: 2026-12-26 19:37+0000\n"
+"Last-Translator: \"Abderrahim G.\" <77893770+dev-"
+"abderrahim@users.noreply.github.com>\n"
 "Language-Team: Arabic <https://hosted.weblate.org/projects/collabora-online/"
-"ui/ar/>\n"
-"Language: \n"
+"collabora-ui/ar/>\n"
+"Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
-"X-Generator: Weblate 5.13-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -576,14 +577,12 @@ msgid "Signature Certificate"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:825
-#, fuzzy
 msgid "Signature Key"
-msgstr "التوقيع"
+msgstr "مفتاح التوقيع"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:826
-#, fuzzy
 msgid "Signature CA"
-msgstr "التوقيع"
+msgstr "جهة إصدار شهادات (CA) التوقيع"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:827
 #: admin/src/integrator/AdminIntegratorSettings.ts:831
@@ -665,7 +664,6 @@ msgid "Compact layout"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:851
-#, fuzzy
 msgid "Show status bar"
 msgstr "أظهر شريط الحالة"
 
@@ -682,9 +680,8 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:2473
 #: src/control/Control.NotebookbarWriter.js:2489
 #: src/control/jsdialog/Widget.HTMLContent.ts:52
-#, fuzzy
 msgid "Show Comments"
-msgstr "لا تعليقات"
+msgstr "أظهر التعليقات"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:855
 msgid "Accessibility Checker"
@@ -735,9 +732,8 @@ msgid "Show Grid"
 msgstr "عرض الشبكة"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:868
-#, fuzzy
 msgid "Snap to grid"
-msgstr "الالتقاط إلى الشبكة"
+msgstr "محاذاة للشبكة"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:869
 msgid "Synchronize axes"
@@ -1086,9 +1082,8 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2481
 #: admin/src/integrator/Xcu.ts:673
-#, fuzzy
 msgid "Save Document settings"
-msgstr "إعدادات المستند"
+msgstr "حفظ إعدادات المستند"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2767
 msgid "(Warning: Server accessibility must be enabled to toggle)"
@@ -1234,9 +1229,8 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3678
 #: admin/src/integrator/AdminIntegratorSettings.ts:6079
-#, fuzzy
 msgid "Document Signing"
-msgstr "إعدادات المستند"
+msgstr "توقيع المستند"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3682
 msgid ""
@@ -1423,7 +1417,6 @@ msgid "Server URL"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5113
-#, fuzzy
 msgid "Username"
 msgstr "اسم المستخدم"
 
@@ -1486,9 +1479,8 @@ msgid "Short"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5193
-#, fuzzy
 msgid "Long"
-msgstr "سجل الحركات"
+msgstr "طويل"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5194
 msgid "Long, with an example"
@@ -1770,9 +1762,8 @@ msgid "EPUB (.epub)"
 msgstr "EPUB (.epub)"
 
 #: src/app/ExportFormats.ts:65 src/control/Control.Menubar.ts:155
-#, fuzzy
 msgid "ODF master document (.odm)"
-msgstr "ملف ODF نصي ‪(‎.odt)"
+msgstr "مستند ODF رئيسي (.odm)"
 
 #: src/app/ExportFormats.ts:66 src/app/ExportFormats.ts:78
 msgid "ODF text document (.odt)"
@@ -1880,9 +1871,8 @@ msgid "Center"
 msgstr ""
 
 #: src/app/HandleGroups.ts:2120 src/app/HandleGroups.ts:2261
-#, fuzzy
 msgid "Right"
-msgstr "مُتراصّ"
+msgstr "يمين"
 
 #: src/app/HandleGroups.ts:2121
 msgid "Bottom Left"
@@ -1978,9 +1968,8 @@ msgid "file type icon"
 msgstr "رمز نوع الملف"
 
 #: src/app/TableStylesService.ts:106
-#, fuzzy
 msgid "Light"
-msgstr "مُتراصّ"
+msgstr "خفيف"
 
 #: src/app/TableStylesService.ts:108
 msgid "Medium"
@@ -2119,9 +2108,8 @@ msgid "Update"
 msgstr "تحديث"
 
 #: src/canvas/sections/CommentSection.ts:49
-#, fuzzy
 msgid "Edit comment"
-msgstr "تحرير المستند"
+msgstr "تحرير التعليق"
 
 #: src/canvas/sections/CommentSection.ts:50
 msgid "Reply comment"
@@ -2139,9 +2127,8 @@ msgid "Reply"
 msgstr "رُدّ"
 
 #: src/canvas/sections/CommentSection.ts:355
-#, fuzzy
 msgid "comment"
-msgstr "التعليق"
+msgstr "تعليق"
 
 #: src/canvas/sections/CommentSection.ts:592
 msgid "Press Ctrl + Enter to post"
@@ -2166,9 +2153,8 @@ msgid "Resolved"
 msgstr "تمّ الحل"
 
 #: src/canvas/sections/CommentSection.ts:722
-#, fuzzy
 msgid "Removed"
-msgstr "أزل"
+msgstr "تمت الإزالة"
 
 #: src/canvas/sections/CommentSection.ts:1375
 #: src/control/jsdialog/Widget.Comment.ts:177
@@ -2276,9 +2262,8 @@ msgid "%n more"
 msgstr ""
 
 #: src/canvas/sections/ShapeHandlesSection.ts:628
-#, fuzzy
 msgid "Document contains unsupported media"
-msgstr "تحتوي الوثيقة على فيديو غير مدعوم"
+msgstr "يحتوي المستند على وسائط غير مدعومة"
 
 #: src/canvas/sections/SelectionSection.ts:452
 msgid "Turn"
@@ -2376,9 +2361,8 @@ msgid "(opens in new tab)"
 msgstr ""
 
 #: src/control/Control.AboutDialog.ts:157
-#, fuzzy
 msgid "Served by: "
-msgstr "قدم بواسطة:"
+msgstr "قدم بواسطة: "
 
 #: src/control/Control.AboutDialog.ts:180
 msgid "View widgets"
@@ -3119,10 +3103,14 @@ msgid "The AI assistant"
 msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3371
-#, fuzzy
 msgid "insert %n slide"
 msgid_plural "insert %n slides"
-msgstr[0] "إدراج أشكال"
+msgstr[0] "إدراج 0 شريحة"
+msgstr[1] "إدراج شريحة واحدة"
+msgstr[2] "إدراج شريحتين"
+msgstr[3] "إدراج %n شرائح"
+msgstr[4] "إدراج %n شريحة"
+msgstr[5] "إدراج %n شريحة"
 
 #: src/control/Control.AIChatSidebar.ts:3374
 msgid "delete %n slide"
@@ -3285,9 +3273,8 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3563
 #: src/control/CrashReportPrompt.ts:98
-#, fuzzy
 msgid "Send"
-msgstr "أرسلت"
+msgstr "أرسل"
 
 #: src/control/Control.AIChatSidebar.ts:3565
 msgid "Send these cells"
@@ -3466,9 +3453,8 @@ msgid "another file, its name only"
 msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4769
-#, fuzzy
 msgid "formula"
-msgstr "المعادلة"
+msgstr "معادلة"
 
 #: src/control/Control.AIChatSidebar.ts:4771
 msgid "ERROR"
@@ -3479,7 +3465,6 @@ msgid "value"
 msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4795
-#, fuzzy
 msgid "text"
 msgstr "نص"
 
@@ -3769,9 +3754,8 @@ msgid "Fix %1"
 msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:558
-#, fuzzy
 msgid "Master slide"
-msgstr "لصق الشريحة"
+msgstr "الشريحة الرئيسية"
 
 #: src/control/Control.CleanupSidebar.ts:559
 msgid "Master slide, image %1"
@@ -4163,9 +4147,8 @@ msgid "Blank Spreadsheet"
 msgstr ""
 
 #: src/control/Control.BackstageView.ts:1631
-#, fuzzy
 msgid "Blank Presentation"
-msgstr "نهاية العرض"
+msgstr "عرض تقديمي فارغ"
 
 #: src/control/Control.BackstageView.ts:1635
 msgid "Blank Drawing"
@@ -4685,9 +4668,8 @@ msgid "See who else is editing and share the document."
 msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:113
-#, fuzzy
 msgid "The status bar"
-msgstr "أظهر شريط الحالة"
+msgstr "شريط الحالة"
 
 #: src/control/onboarding/OnboardingSteps.ts:115
 msgid ""
@@ -4711,9 +4693,8 @@ msgstr ""
 #: src/control/onboarding/Control.OnboardingTour.ts:319
 #: src/control/Control.LatestUpdates.tsx:358
 #: welcome/welcome.html%2Bhtml.body.div.div.div.button:49-6
-#, fuzzy
 msgid "Done"
-msgstr "بلا"
+msgstr "تم"
 
 #: src/control/onboarding/Control.OnboardingTour.ts:319
 #: src/control/Control.LatestUpdates.tsx:358
@@ -4976,9 +4957,8 @@ msgid "Open a copy"
 msgstr ""
 
 #: src/control/Control.VersionHistory.js:162
-#, fuzzy
 msgid "When"
-msgstr "متى؟"
+msgstr "متى"
 
 #: src/control/Control.VersionHistory.js:162
 #: src/control/Control.Menubar.ts:1454
@@ -5737,7 +5717,7 @@ msgstr "اختصارات لوحة المفاتيح"
 #: src/control/Control.Menubar.ts:884 src/control/Control.Menubar.ts:1211
 #: src/control/Control.NotebookbarWriter.js:569
 msgid "Forum"
-msgstr "المنتدى"
+msgstr "منتدى"
 
 #: src/control/Control.Menubar.ts:490 src/control/Control.Menubar.ts:711
 #: src/control/Control.Menubar.ts:885 src/control/Control.Menubar.ts:1212
@@ -6335,9 +6315,8 @@ msgstr ""
 #: src/control/Notebookbar.WriterReferencesTab.ts:313
 #: src/control/Control.NotebookbarDraw.js:1714
 #: src/control/Control.NotebookbarImpress.js:1899
-#, fuzzy
 msgid "Field"
-msgstr "حقول"
+msgstr "حقل"
 
 #: src/control/Notebookbar.WriterTableTab.ts:24
 #: src/control/Control.NotebookbarCalc.js:1868
@@ -6403,9 +6382,8 @@ msgid "Area"
 msgstr ""
 
 #: src/control/Control.Notebookbar.js:697
-#, fuzzy
 msgid "Line"
-msgstr "رابط"
+msgstr "سطر"
 
 #: src/control/Control.Notebookbar.js:740
 msgid "Line Width"
@@ -6466,9 +6444,8 @@ msgid "Page Layout"
 msgstr "مُخطَّط الصفحة"
 
 #: src/control/Control.NotebookbarCalc.js:54
-#, fuzzy
 msgid "Formulas"
-msgstr "المعادلة"
+msgstr "معادلات"
 
 #: src/control/Control.NotebookbarCalc.js:60
 msgid "Data"
@@ -6486,9 +6463,8 @@ msgstr "مُراجعة"
 #: src/control/Control.NotebookbarImpress.js:161
 #: src/control/Control.NotebookbarWriter.js:114
 #: src/layer/marker/TextInput.js:679
-#, fuzzy
 msgid "Shape"
-msgstr "الأشكال"
+msgstr "شكل"
 
 #: src/control/Control.NotebookbarCalc.js:85
 #: src/control/Control.NotebookbarDraw.js:115
@@ -6825,9 +6801,8 @@ msgid "Insert Function"
 msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:2187
-#, fuzzy
 msgid "Function Library"
-msgstr "معالج الوظائف"
+msgstr "مكتبة الدوال"
 
 #: src/control/Control.NotebookbarCalc.js:2201
 msgid "AutoSum"
@@ -6882,9 +6857,8 @@ msgstr ""
 #: src/control/Control.NotebookbarCalc.js:2798
 #: src/control/Control.NotebookbarImpress.js:2292
 #: src/control/jsdialog/Widget.HTMLContent.ts:52
-#, fuzzy
 msgid "Comments"
-msgstr "التعليق"
+msgstr "تعليقات"
 
 #: src/control/Control.NotebookbarCalc.js:2848
 #: src/control/Control.NotebookbarWriter.js:2544
@@ -6954,9 +6928,8 @@ msgstr ""
 #: src/control/Control.NotebookbarDraw.js:1669
 #: src/control/Control.NotebookbarImpress.js:1807
 #: src/control/Control.TopToolbar.js:287
-#, fuzzy
 msgid "Lines"
-msgstr "رابط"
+msgstr "اسطر"
 
 #: src/control/Control.NotebookbarDraw.js:1689
 #: src/control/Control.NotebookbarImpress.js:1827
@@ -7004,9 +6977,8 @@ msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:639
 #: src/slideshow/SlideShowPresenter.ts:337
-#, fuzzy
 msgid "Follow Presentation"
-msgstr "إغلاق العرض"
+msgstr "اتبع العرض التقديمي"
 
 #: src/control/Control.NotebookbarImpress.js:640
 msgid "View slides as the presenter advances them"
@@ -7021,9 +6993,8 @@ msgid "Present From:"
 msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:668
-#, fuzzy
 msgid "View:"
-msgstr "عرض"
+msgstr "العرض:"
 
 #: src/control/Control.NotebookbarImpress.js:684
 msgid "Shows your notes, next slide, and a timer"
@@ -7057,9 +7028,8 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:1044
 #: src/control/Control.NotebookbarImpress.js:2138
 #: src/control/Control.TopToolbar.js:322
-#, fuzzy
 msgid "Change Layout"
-msgstr "مُخطَّط الصفحة"
+msgstr "غير التخطيط"
 
 #: src/control/Control.NotebookbarImpress.js:1052
 #: src/control/Control.NotebookbarImpress.js:2145
@@ -7075,9 +7045,8 @@ msgid "Spacing & Color"
 msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:1696
-#, fuzzy
 msgid "Import Slides"
-msgstr "إدراج أشكال"
+msgstr "استيراد الشرائح"
 
 #: src/control/Control.NotebookbarImpress.js:1704
 msgid "Update Links"
@@ -7088,9 +7057,8 @@ msgid "Master Slide Templates"
 msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:2078
-#, fuzzy
 msgid "This Presentation"
-msgstr "إغلاق العرض"
+msgstr "هذا العرض التقديمي"
 
 #: src/control/Control.NotebookbarImpress.js:2087
 msgid "Presentation Templates"
@@ -7188,7 +7156,6 @@ msgid "Switch to Editing"
 msgstr ""
 
 #: src/control/Control.HyperlinkWizard.ts:67
-#, fuzzy
 msgid "Link"
 msgstr "رابط"
 
@@ -7240,7 +7207,6 @@ msgstr[4] ""
 msgstr[5] ""
 
 #: src/control/Control.PartsPreview.js:1096
-#, fuzzy
 msgid "preview of page %1"
 msgstr "مُعاينة الصفحة %1"
 
@@ -7442,14 +7408,12 @@ msgid "Close Panel"
 msgstr ""
 
 #: src/control/Control.PartsPreview.js:2452
-#, fuzzy
 msgid "Collapse Presentation"
-msgstr "إغلاق العرض"
+msgstr "طي العرض التقديمي"
 
 #: src/control/Control.PartsPreview.js:2452
-#, fuzzy
 msgid "Expand Presentation"
-msgstr "نهاية العرض"
+msgstr "توسيع العرض التقديمي"
 
 #: src/control/Control.PartsPreview.js:2459
 msgid "Open in Panel"
@@ -7460,9 +7424,8 @@ msgid "Update Presentation"
 msgstr ""
 
 #: src/control/Control.PartsPreview.js:2475
-#, fuzzy
 msgid "Unlink Presentation"
-msgstr "نهاية العرض"
+msgstr "إلغاء ربط العرض التقديمي"
 
 #: src/control/Control.PartsPreview.js:2482
 msgid "Unlink Presentation & Contents"
@@ -7482,9 +7445,8 @@ msgid "Checking..."
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:926
-#, fuzzy
 msgid "Closed"
-msgstr "إغلاق"
+msgstr "مغلق"
 
 #: src/control/Control.SlideImportPane.tsx:932
 msgid "{0} changed"
@@ -7596,9 +7558,8 @@ msgid "Slide {0}"
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1166
-#, fuzzy
 msgid "Insert slides"
-msgstr "إدراج أشكال"
+msgstr "إدراج الشرائح"
 
 #: src/control/Control.SlideImportPane.tsx:1169
 msgid "Insert section \"{0}\""
@@ -7609,9 +7570,8 @@ msgid "Insert {0} from {1}"
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1180
-#, fuzzy
 msgid "Insert 1 slide"
-msgstr "إدراج أشكال"
+msgstr "إدراج شريحة واحدة"
 
 #: src/control/Control.SlideImportPane.tsx:1181
 #, fuzzy
