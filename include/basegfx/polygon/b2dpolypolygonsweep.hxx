@@ -41,7 +41,7 @@ enum class SweepOperation
     the most split points one round of cutting may find, set to 0 when there are more or a
     coordinate does not fit the grid; the result then ignores the crossings
 */
-B2DPolyPolygon solvePolygonsBySweep(const B2DPolyPolygon& rFirst, SweepFillRule eFirstRule,
+BASEGFX_DLLPUBLIC B2DPolyPolygon solvePolygonsBySweep(const B2DPolyPolygon& rFirst, SweepFillRule eFirstRule,
                                     const B2DPolyPolygon& rSecond, SweepFillRule eSecondRule,
                                     SweepOperation eOperation, size_t* pSplitLimit = nullptr);
 

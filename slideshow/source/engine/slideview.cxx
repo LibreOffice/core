@@ -42,6 +42,7 @@
 #include <basegfx/range/b2irange.hxx>
 #include <basegfx/point/b2dpoint.hxx>
 #include <basegfx/polygon/b2dpolygon.hxx>
+#include <basegfx/polygon/b2dpolypolygonsweep.hxx>
 #include <basegfx/matrix/b2dhommatrix.hxx>
 #include <basegfx/polygon/b2dpolygontools.hxx>
 #include <basegfx/polygon/b2dpolypolygontools.hxx>
@@ -135,16 +136,10 @@ basegfx::B2DPolyPolygon createClipPolygon( const basegfx::B2DPolyPolygon&    rCl
  */
 basegfx::B2DPolyPolygon prepareClip( const basegfx::B2DPolyPolygon& rClip )
 {
-    basegfx::B2DPolyPolygon aClip( rClip );
-
     // normalize polygon, preparation for clipping
     // in updateCanvas()
-    aClip = basegfx::utils::correctOrientations(aClip);
-    aClip = basegfx::utils::solveCrossovers(aClip);
-    aClip = basegfx::utils::stripNeutralPolygons(aClip);
-    aClip = basegfx::utils::stripDispensablePolygons(aClip);
-
-    return aClip;
+    return solvePolygonsBySweep(rClip, basegfx::utils::SweepFillRule::EvenOdd, basegfx::B2DPolyPolygon(),
+        basegfx::utils::SweepFillRule::EvenOdd, basegfx::utils::SweepOperation::Fill);
 }
 
 

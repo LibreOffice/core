@@ -18,7 +18,7 @@
  */
 
 #include <basegfx/polygon/b2dpolypolygoncutter.hxx>
-#include <b2dpolypolygonsweep.hxx>
+#include <basegfx/polygon/b2dpolypolygonsweep.hxx>
 #include <basegfx/point/b2dpoint.hxx>
 #include <basegfx/vector/b2dvector.hxx>
 #include <basegfx/vector/b2enums.hxx>
