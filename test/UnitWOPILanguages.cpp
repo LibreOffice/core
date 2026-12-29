@@ -21,6 +21,9 @@
 
 #include <Poco/Net/HTTPRequest.h>
 
+#include <algorithm>
+#include <string>
+
 class UnitWopiLanguages : public WopiTestServer
 {
     STATE_ENUM(Phase, Load, Save, Finish, Done) _phase;
@@ -126,6 +129,12 @@ class UnitTimezonesTime : public WopiTestServer
     int _loaded_count;
     int _currentUserId;
 
+    /// The cell omits the hour, as in 11:56,957, in the first hour of the day.
+    static std::string getHour(const std::string& time)
+    {
+        return std::count(time.begin(), time.end(), ':') == 2 ? time.substr(0, 2) : "00";
+    }
+
 public:
     UnitTimezonesTime()
         : WopiTestServer("UnitTimezonesTime", "hello.ods")
@@ -207,7 +216,7 @@ public:
             failTest("Timestamps of first (default) and second users (Pacific/Auckland) "
                      "shouldn't match");
         }
-        else if (_user1Time.substr(0, 2) == _user2Time.substr(0, 2))
+        else if (getHour(_user1Time) == getHour(_user2Time))
         {
             failTest("The hours of first (default) and second users (Pacific/Auckland) "
                      "shouldn't match");
