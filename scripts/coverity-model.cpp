@@ -108,7 +108,7 @@ namespace cppu {
 /* http::InputFile takes ownership of the descriptor it is constructed with and closes it in its
  * destructor. The descriptor reaches the constructor through std::make_shared, where the derived
  * model loses it, so every open() passed in is reported as leaked. Model the constructor as
- * storing it.
+ * closing it.
  */
 namespace http {
     class InputFile {
@@ -116,7 +116,7 @@ namespace http {
         explicit InputFile(int fd);
     };
 
-    InputFile::InputFile(int fd) { __coverity_escape__(reinterpret_cast<void*>(fd)); }
+    InputFile::InputFile(int fd) { __coverity_close__(fd); }
 }
 
 namespace __gnu_cxx {
