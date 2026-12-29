@@ -12,11 +12,12 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:36+0100\n"
-"PO-Revision-Date: 2026-12-21 15:45+0000\n"
-"Last-Translator: timseiband <timseiband@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-26 19:37+0000\n"
+"Last-Translator: Ettore Atalan <atalanttore@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: German <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/de/>\n"
-"Language: \n"
+"Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -5056,6 +5057,8 @@ msgid ""
 "This document cannot be saved in another file format, so the extension of "
 "its name cannot change."
 msgstr ""
+"Dieses Dokument kann nicht in einem anderen Dateiformat gespeichert werden, "
+"daher darf sich die Dateiendung nicht ändern."
 
 #: src/control/Control.DocumentNameInput.js:96
 msgid "Invalid document name"
@@ -5063,7 +5066,7 @@ msgstr "Ungültiger Dokumentname"
 
 #: src/control/Control.DocumentNameInput.js:107
 msgid "Cannot change the file format"
-msgstr ""
+msgstr "Dateiformat kann nicht geändert werden"
 
 #: src/control/Control.DocumentRepair.js:27
 #: src/control/Control.DocumentRepair.js:28
