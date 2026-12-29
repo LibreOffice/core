@@ -315,7 +315,7 @@ static bool pngWrite(SvStream& rStream, const Graphic& rGraphic, int nCompressio
         if (aBitmap.GetPrefMapMode().GetMapUnit() == MapUnit::Map100thMM)
         {
             Size aPrefSize(aBitmap.GetPrefSize());
-            if (aPrefSize.Width() && aPrefSize.Height())
+            if (!aPrefSize.IsEmpty())
             {
                 sal_uInt32 nPrefSizeX = o3tl::convert(aSize.Width(), 100000, aPrefSize.Width());
                 sal_uInt32 nPrefSizeY = o3tl::convert(aSize.Height(), 100000, aPrefSize.Height());
