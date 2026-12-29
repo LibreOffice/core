@@ -101,32 +101,36 @@ describe(['tagdesktop'], 'A click on a shape with text on a vector slide', funct
 		});
 	}
 
+	function geometry(win) {
+		return win.app.sectionContainer.getSectionWithName(
+			win.app.CSections.RenderGeometry.name).constructor;
+	}
+
+	/*
+		A place on the selected shape where the hit test finds its text, or finds the shape beside
+		its text: the first one of a grid over its box, away from the edges and their handles.
+		Where the text lies is the shape's own layout, so it is asked for rather than assumed.
+	*/
+	function placeWhere(win, onTheText) {
+		var box = geometry(win).boxOf(selectedObject(win));
+		for (var down = 0.15; down < 0.9; down += 0.05) {
+			for (var across = 0.15; across < 0.9; across += 0.05) {
+				var x = box.minX + across * (box.maxX - box.minX);
+				var y = box.minY + down * (box.maxY - box.minY);
+				if ((geometry(win).pointerAt(x, y) === 'text') === onTheText)
+					return { x: x, y: y };
+			}
+		}
+		return null;
+	}
+
 	it('On a shape with text a click beside the text shows no glue points, the text edits as before.', function() {
 		var win = this.win;
 		selectByTab(win, 1);
 
-		/*
-			A place on the shape where the hit test finds its text, or finds the shape beside its
-			text: the first one of a grid over its box, away from the edges and their handles.
-			Where the text lies is the shape's own layout, so it is asked for rather than assumed.
-		*/
-		var placeWhere = function(onTheText) {
-			var geometry = win.app.sectionContainer.getSectionWithName(
-				win.app.CSections.RenderGeometry.name).constructor;
-			var box = geometry.boxOf(selectedObject(win));
-			for (var down = 0.15; down < 0.9; down += 0.05) {
-				for (var across = 0.15; across < 0.9; across += 0.05) {
-					var x = box.minX + across * (box.maxX - box.minX);
-					var y = box.minY + down * (box.maxY - box.minY);
-					if ((geometry.pointerAt(x, y) === 'text') === onTheText)
-						return { x: x, y: y };
-				}
-			}
-			return null;
-		};
 		var clickWhere = function(onTheText) {
 			cy.then(function() {
-				var place = placeWhere(onTheText);
+				var place = placeWhere(win, onTheText);
 				expect(place, onTheText ? 'a place on the text' : 'a place beside it').to.not.equal(null);
 				clickAt(win, place.x, place.y);
 			});
@@ -173,6 +177,50 @@ describe(['tagdesktop'], 'A click on a shape with text on a vector slide', funct
 		helper.typeIntoDocument('x');
 		cy.wrap(null).should(function() {
 			expect(win.app.file.textCursor.visible, 'the text edited by typing').to.equal(true);
+		});
+	});
+
+	it('A click on the text of a selected shape edits the text at once, before the engine answers.', function() {
+		var win = this.win;
+		// How long each message takes on its way, in milliseconds: a round trip takes twice that,
+		// longer than the check of what shows before the answer waits.
+		var delay = 2000;
+		selectByTab(win, 1);
+
+		var shape;
+		var place;
+		cy.then(function() {
+			shape = selectedObject(win);
+			place = placeWhere(win, true);
+			expect(place, 'a place on the text').to.not.equal(null);
+		});
+		cy.then(function() {
+			return helper.waitForTimers(win, 'clicktimer');
+		});
+		cy.then(function() {
+			win.app.socket.enableMessageDelay(delay);
+			var at = onCanvas(win, place.x, place.y);
+			cy.cGet('#document-canvas').click(at.x, at.y);
+		});
+
+		// the edit shows once the click is no longer waited on as the first of a double click
+		var editedShape = function() {
+			var edit = geometry(win).currentPart().objects.get(-2 - win.app.map._docLayer._viewId);
+			return edit ? edit.parent : undefined;
+		};
+		cy.wrap(null, { timeout: delay }).should(function() {
+			expect(win.app.file.textCursor.visible, 'the caret').to.equal(true);
+			expect(editedShape(), 'the shape edited').to.equal(shape);
+		});
+
+		// once the engine has answered, it edits the same shape
+		cy.then(function() {
+			win.app.socket.disableMessageDelay();
+			return helper.processToIdle(win);
+		});
+		cy.wrap(null).should(function() {
+			expect(win.app.file.textCursor.visible, 'the caret').to.equal(true);
+			expect(editedShape(), 'the shape the engine edits').to.equal(shape);
 		});
 	});
 });

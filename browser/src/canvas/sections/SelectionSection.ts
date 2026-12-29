@@ -4624,21 +4624,19 @@ abstract class SelectionSection extends CanvasSectionObject {
 					switchTheMode();
 					return;
 				}
-				app.map._docLayer._postMouseEvent(
-					'buttondown',
-					at.x,
-					at.y,
+				// A click on the text of the object starts its edit here at once where it can. The
+				// engine starts its own edit from the click.
+				const textEdit = MouseControl.textEditOfPress({
+					sendingPosition: at,
+					buttons: app.LOButtons.left,
+					modifier: modifier,
+				});
+				MouseControl.sendClickAt(
+					at,
 					1,
-					1,
+					app.LOButtons.left,
 					modifier,
-				);
-				app.map._docLayer._postMouseEvent(
-					'buttonup',
-					at.x,
-					at.y,
-					1,
-					1,
-					modifier,
+					textEdit === 'here',
 				);
 				this.pendingClick = null;
 			},

@@ -1095,7 +1095,7 @@ class MouseControl extends CanvasSectionObject {
 		'none' when it lands off the text. Only a plain left press on the page, with no edit
 		running, starts an edit.
 	*/
-	private textEditOfPress(
+	public static textEditOfPress(
 		clickInfo: MouseClickInfo,
 	): 'here' | 'engine' | 'none' {
 		if (
@@ -1202,13 +1202,35 @@ class MouseControl extends CanvasSectionObject {
 		)
 			app.map._docLayer.followNextCursorJump();
 
+		const at = MouseControl.toDocumentPoint(clickInfo.sendingPosition);
+		if (Number.isNaN(at.x) || Number.isNaN(at.y)) return;
+		MouseControl.sendClickAt(
+			at,
+			count,
+			clickInfo.buttons,
+			clickInfo.modifier,
+			shownHere,
+		);
+	}
+
+	/// Sends a click of the count at a place on the page, in twips. With shownHere, the change
+	/// that the click makes in the engine shows here already, so each of its messages that goes
+	/// out holds a ticket.
+	public static sendClickAt(
+		at: cool.PointLike,
+		count: number,
+		buttons: number,
+		modifier: number,
+		shownHere: boolean = false,
+	): void {
 		for (const type of ['buttondown', 'buttonup'])
-			this.postCoreMouseEvent(
+			app.map._docLayer._postMouseEvent(
 				type,
-				clickInfo.sendingPosition,
+				at.x,
+				at.y,
 				count,
-				clickInfo.buttons,
-				clickInfo.modifier,
+				buttons,
+				modifier,
 				shownHere ? [new cool.InputTicket()] : [],
 			);
 	}
@@ -1608,7 +1630,7 @@ class MouseControl extends CanvasSectionObject {
 			// within the timer counts with it, and is answered here or sent when the
 			// timer runs out. A press outside the edited text ends the edit here first.
 			this.endTextEditByPress(clickInfo);
-			const textEdit = this.textEditOfPress(clickInfo);
+			const textEdit = MouseControl.textEditOfPress(clickInfo);
 			if (textEdit !== 'none')
 				this.sendClick(clickInfo, 1, textEdit === 'here');
 			else if (
