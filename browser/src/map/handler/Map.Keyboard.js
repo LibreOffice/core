@@ -312,6 +312,8 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		// released moved the cell cursor here. The release of such a
 		// key stays here too.
 		this._heldKeysMoveCellCursorHere = new Map();
+		// The held keys whose last press the selection of objects took.
+		this._heldKeysTakenBySelection = new Set();
 		window.KeyboardShortcuts.initialize(map);
 	},
 
@@ -850,9 +852,13 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		// The handles of a selection are traveled and moved with the keyboard, the way the
 		// office does it, while the document is drawn from objects. A key used up there is not
 		// sent on, or the document would travel a handle of its own beside it.
-		if (ev.type === 'keydown' && GraphicSelection.handleKeyboard(ev)) {
-			ev.preventDefault();
-			return;
+		if (ev.type === 'keydown') {
+			if (GraphicSelection.handleKeyboard(ev)) {
+				this._heldKeysTakenBySelection.add(ev.keyCode);
+				ev.preventDefault();
+				return;
+			}
+			this._heldKeysTakenBySelection.delete(ev.keyCode);
 		}
 
 		// A drag that is under way is called off by Escape, as it is in the office. The key
@@ -1092,10 +1098,12 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			else if (ev.type === 'keyup') {
 				const releaseStaysHere = this._heldKeysMoveCaretHere.get(keyCode) === true ||
 					this._heldKeysSwitchPartHere.has(keyCode) ||
-					this._heldKeysMoveCellCursorHere.get(keyCode) === true;
+					this._heldKeysMoveCellCursorHere.get(keyCode) === true ||
+					this._heldKeysTakenBySelection.has(keyCode);
 				this._heldKeysMoveCaretHere.delete(keyCode);
 				this._heldKeysSwitchPartHere.delete(keyCode);
 				this._heldKeysMoveCellCursorHere.delete(keyCode);
+				this._heldKeysTakenBySelection.delete(keyCode);
 				if (!releaseStaysHere &&
 				    ((this.handleOnKeyDownKeys[keyCode] && charCode === 0) ||
 				    (this.modifier) ||

@@ -35,6 +35,15 @@ describe(['tagdesktop'], 'Input on a vector slide that the client answers itself
 		});
 	});
 
+	function geometry() {
+		return win.app.sectionContainer.getSectionWithName(
+			win.app.CSections.RenderGeometry.name).constructor;
+	}
+
+	function selected() {
+		return win.eval('GraphicSelection').selectedObjectIDs;
+	}
+
 	// Converts a place on the page in twips to CSS pixels on the document canvas.
 	function onCanvas(x, y) {
 		var visible = win.app.activeDocument.activeLayout.viewedRectangle;
@@ -75,6 +84,33 @@ describe(['tagdesktop'], 'Input on a vector slide that the client answers itself
 		// The engine hears of a mouse that stopped over the slide 100 ms later, so this waits
 		// longer than that for a message that does not come.
 		cy.wait(500);
+		expectNoMouseOrKeySent();
+	});
+
+	it('Moving the selected rectangle with an arrow key sends the engine no key message.', function() {
+		helper.typeIntoDocument('{esc}');
+		cy.realPress('Tab');
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
+		var shape;
+		var before;
+		cy.wrap(null).should(function() {
+			expect(selected(), 'the rectangle selected').to.have.length(1);
+			shape = selected()[0];
+			before = geometry().boxOf(shape);
+		});
+
+		cy.then(function() {
+			sent.length = 0;
+		});
+		cy.realPress('ArrowRight');
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
+		cy.wrap(null).should(function() {
+			expect(geometry().boxOf(shape).minX, 'the rectangle moved').to.be.above(before.minX);
+		});
 		expectNoMouseOrKeySent();
 	});
 });
