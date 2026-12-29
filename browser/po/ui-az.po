@@ -8,15 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:36+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
-"Language: \n"
+"PO-Revision-Date: 2026-12-27 19:42+0000\n"
+"Last-Translator: Jack Daniels "
+"<jackdaniels3456788@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Azerbaijani <https://hosted.weblate.org/projects/collabora-"
+"online/collabora-ui/az/>\n"
+"Language: az\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.6.0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -178,7 +180,7 @@ msgstr ""
 #: src/control/Permission.js:1062 src/control/Permission.js:1214
 #: src/map/handler/Map.Settings.ts:267
 msgid "Save"
-msgstr ""
+msgstr "Yadda Saxla"
 
 #: admin/admin.strings.js:50
 msgid "Cache size of memory statistics"
@@ -274,7 +276,7 @@ msgstr ""
 #: src/app/Socket.ts:2837 src/app/Socket.ts:3263 src/app/Socket.ts:3274
 #: welcome/welcome.html%2Bhtml.body.button:53-3
 msgid "Close"
-msgstr ""
+msgstr "Bağla"
 
 #: admin/admin.strings.js:69
 msgid "Update Log Levels"
@@ -295,7 +297,7 @@ msgstr ""
 #: src/control/Control.Menubar.ts:1385 src/control/Control.Menubar.ts:1463
 #: src/control/Control.NotebookbarWriter.js:679
 msgid "About"
-msgstr ""
+msgstr "Haqqında"
 
 #: admin/src/AdminClusterOverview.js:105
 msgid "CPU History"
@@ -363,7 +365,7 @@ msgstr ""
 #: src/slideshow/SlideShowPresenter.ts:1700
 #: src/control/Control.Extension.ts:1961
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #: admin/src/AdminClusterOverview.js:561 admin/src/AdminSocketOverview.js:109
 #: admin/src/AdminSocketOverview.js:435 admin/src/AdminSocketSettings.js:48
@@ -401,7 +403,7 @@ msgstr ""
 #: src/control/Permission.js:1212 src/app/Socket.ts:2125
 #: src/map/handler/Map.Settings.ts:262 src/control/Control.Extension.ts:1962
 msgid "Cancel"
-msgstr ""
+msgstr "Ləğv Et"
 
 #: admin/src/AdminSocketAnalytics.js:266
 msgid "Received"

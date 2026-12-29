@@ -3,14 +3,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 15:27+0200\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-27 19:42+0000\n"
+"Last-Translator: Jack Daniels "
+"<jackdaniels3456788@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Azerbaijani <https://hosted.weblate.org/projects/collabora-"
+"online/desktop-apps/collabora-office-macos-app/az/>\n"
 "Language: az\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 msgctxt "1UK-8n-QPP.title"
 msgid "Customize Toolbar…"
@@ -250,7 +253,7 @@ msgstr ""
 
 #. Button of the dialog that asks for a login
 msgid "Cancel"
-msgstr ""
+msgstr "Ləğv Et"
 
 #. Title of the page shown instead of a document that could not be opened from a server
 msgid "Cannot open remote document"
@@ -262,7 +265,7 @@ msgstr ""
 
 #. The button that hides the notice that says why the server's own editor is shown
 msgid "Close"
-msgstr ""
+msgstr "Bağla"
 
 #. Alert when a frame from another site asks a cloud account window for a new window; %@ is the account's address
 #, objc-format
@@ -330,7 +333,7 @@ msgstr ""
 
 #. Button of the dialog that asks for a login
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #. Alert when a cloud account window refuses a download from another site; %@ is the account's address
 #, objc-format
