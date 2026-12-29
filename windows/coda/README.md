@@ -114,6 +114,24 @@ If you want a localized (translated) user interface, first clone the translation
 git clone -b main https://gerrit.collaboraoffice.com/translations engine/translations
 ```
 
+To test with a few languages only, a shallow and sparse clone is much smaller.
+It gets only the latest state of the `main` branch, and it checks out only the
+languages that you name, for example Arabic, German, and Finnish:
+
+```bash
+git clone --depth 1 -b main --sparse https://gerrit.collaboraoffice.com/translations engine/translations
+git -C engine/translations sparse-checkout set source/ar source/de source/fi
+```
+
+Name exactly the same languages in `autogen.input`, after the `--with-distro`
+line, as in `--with-lang=ar de fi`. A language in `--with-lang` that the
+checkout lacks makes the build fail, when it copies a `.mo` file that was never
+made. To add a language later, run the `sparse-checkout set` command again with
+the whole list.
+
+Such a clone is for developer testing only. A build for distribution has all the
+languages of `engine/distro-configs/Langs.conf` and needs the complete checkout.
+
 Change to the `engine` subdirectory and create an `autogen.input`.
 `user_steps.winget` writes a template to `~\co\autogen.input`; a typical Visual
 Studio 2026 configuration looks like:
