@@ -1492,7 +1492,7 @@ Poco::URI::QueryParameters coda::pageSettings(bool forDocument)
         settings.emplace_back("vector", "true");
 
     const std::optional<bool> webGL = CODAConfig::instance().webGL();
-    if (forDocument && webGL)
+    if (forDocument && webGL.has_value())
         settings.emplace_back("webgl", *webGL ? "true" : "false");
 
     const int messageDelay = CODAConfig::instance().messageDelay();
