@@ -52,6 +52,7 @@ $(eval $(call gb_Module_add_check_targets,filter,\
     CppunitTest_filter_xslt \
     CppunitTest_filter_priority \
     CppunitTest_hwp3_test_hwp3 \
+    CppunitTest_filter_hwpx \
     CppunitTest_filter_msfilter \
     CppunitTest_filter_textfilterdetect \
     CppunitTest_filter_pdf \

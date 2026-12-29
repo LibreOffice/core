@@ -24,12 +24,15 @@ $(eval $(call gb_Library_set_componentfile,hwpx,filter/source/hwpx/hwpxfilter,se
 $(eval $(call gb_Library_use_sdk_api,hwpx))
 
 $(eval $(call gb_Library_use_libraries,hwpx,\
+    comphelper \
     cppuhelper \
     cppu \
     sal \
+    utl \
 ))
 
 $(eval $(call gb_Library_add_exception_objects,hwpx,\
+    filter/source/hwpx/hwpxdocument \
     filter/source/hwpx/hwpxfilter \
 ))
 

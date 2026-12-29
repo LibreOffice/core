@@ -7,9 +7,13 @@
  */
 
 #include "hwpxfilter.hxx"
+#include "hwpxdocument.hxx"
 
+#include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/uno/XComponentContext.hpp>
+#include <comphelper/sequenceashashmap.hxx>
 #include <cppuhelper/supportsservice.hxx>
+#include <unotools/mediadescriptor.hxx>
 
 namespace hwpx
 {
@@ -29,10 +33,21 @@ HwpxFilter::setTargetDocument(const css::uno::Reference<css::lang::XComponent>& 
     m_xDocument = xDocument;
 }
 
-OUString SAL_CALL HwpxFilter::detect(css::uno::Sequence<css::beans::PropertyValue>& /*aDescriptor*/)
+OUString SAL_CALL HwpxFilter::detect(css::uno::Sequence<css::beans::PropertyValue>& rDescriptor)
 {
-    // Do not identify a document as HWPX until its package structure is checked.
-    return OUString();
+    OUString aTypeName;
+    comphelper::SequenceAsHashMap aMediaDescriptor(rDescriptor);
+
+    utl::MediaDescriptor::addInputStream(aMediaDescriptor);
+
+    css::uno::Reference<css::io::XInputStream> xInputStream(
+        aMediaDescriptor[utl::MediaDescriptor::PROP_INPUTSTREAM], css::uno::UNO_QUERY);
+
+    if (hwpx::isHwpxPackage(xInputStream))
+        aTypeName = u"writer_HWPX"_ustr;
+
+    aMediaDescriptor >> rDescriptor;
+    return aTypeName;
 }
 
 OUString SAL_CALL HwpxFilter::getImplementationName()
