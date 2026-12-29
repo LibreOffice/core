@@ -18,7 +18,7 @@
             <property name="layout-style">end</property>
             <child>
               <object class="GtkButton" id="reset">
-                <property name="label">_Reset</property>
+                <property name="label" translatable="yes" context="stock">_Reset</property>
                 <property name="visible">True</property>
                 <property name="use-underline">True</property>
               </object>
@@ -30,7 +30,7 @@
             </child>
             <child>
               <object class="GtkButton" id="ok">
-                <property name="label">_OK</property>
+                <property name="label" translatable="yes" context="stock">_OK</property>
                 <property name="visible">True</property>
                 <property name="use-underline">True</property>
                 <property name="can-default">True</property>
@@ -42,7 +42,7 @@
             </child>
             <child>
               <object class="GtkButton" id="cancel">
-                <property name="label">_Cancel</property>
+                <property name="label" translatable="yes" context="stock">_Cancel</property>
                 <property name="visible">True</property>
                 <property name="use-underline">True</property>
               </object>
@@ -52,7 +52,7 @@
             </child>
             <child>
               <object class="GtkButton" id="help">
-                <property name="label">_Help</property>
+                <property name="label" translatable="yes" context="stock">_Help</property>
                 <property name="visible">True</property>
                 <property name="use-underline">True</property>
               </object>
@@ -63,7 +63,7 @@
             </child>
             <child>
               <object class="GtkButton" id="apply">
-                <property name="label">_Apply</property>
+                <property name="label" translatable="yes" context="stock">_Apply</property>
                 <property name="visible">True</property>
                 <property name="use-underline">True</property>
               </object>
