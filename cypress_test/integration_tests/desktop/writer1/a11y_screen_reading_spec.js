@@ -89,6 +89,56 @@ describe(['tagdesktop'], 'Screen Reading button', { testIsolation: false }, func
 		assertLabelReadable('enabled');
 	});
 
+	it('asks for nothing more once screen reading is off', function () {
+		const sent = [];
+		let socket;
+		let send;
+
+		cy.then(function () {
+			expect(win.app.map._textInput.hasAccessibilitySupport(), 'screen reading is on')
+				.to.be.true;
+			win.app.map.focus();
+		});
+		cy.wrap(null).should(function () {
+			expect(win.app.map._textInput.hasFocus(), 'the document has the focus').to.be.true;
+		});
+		cy.then(function () { return helper.processToIdle(win); });
+
+		cy.then(function () {
+			const textInput = win.app.map._textInput;
+			textInput.onVisibleAreaChanged();
+			textInput._requestHeadings();
+			expect(textInput._contextRequestTimer, 'a paragraph request is waiting').to.be.ok;
+			expect(textInput._headingsRequestTimer, 'a headings request is waiting').to.be.ok;
+
+			socket = win.app.socket;
+			send = socket.sendMessage;
+			socket.sendMessage = function (msg) {
+				sent.push(msg);
+				return send.apply(this, arguments);
+			};
+
+			win.app.map.setAccessibilityState(false);
+
+			// Timers of the same delay fire in the order they were set, so the requests that
+			// were waiting above have been sent once this one fires.
+			return new Cypress.Promise(function (resolve) { win.setTimeout(resolve, 250); });
+		});
+
+		cy.then(function () {
+			socket.sendMessage = send;
+			win.app.map.setAccessibilityState(true);
+
+			const afterOff = sent.slice(sent.indexOf('a11ystate false') + 1);
+			expect(sent, 'the messages sent').to.include('a11ystate false');
+			expect(afterOff, 'the messages sent with screen reading off')
+				.to.not.include('geta11yfocusedparagraph');
+			expect(afterOff, 'the messages sent with screen reading off')
+				.to.not.include('commandvalues command=.uno:Headings');
+		});
+		cy.then(function () { return helper.processToIdle(win); });
+	});
+
 	it('is off limits to a screen reader once it is locked on', function () {
 		lockOn();
 

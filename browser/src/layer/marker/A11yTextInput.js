@@ -107,6 +107,10 @@ class A11yTextInput extends window.L.TextInput {
 		clearTimeout(this._heldFocusTimer);
 		clearTimeout(this._commentRegionsTimer);
 		clearTimeout(this._headingJump);
+		clearTimeout(this._contextRequestTimer);
+		clearTimeout(this._headingsRequestTimer);
+		this._contextRequestTimer = null;
+		this._headingsRequestTimer = null;
 		this._commentRegionsTimer = null;
 		this._headingJump = null;
 		this._commentsListKey = null;
