@@ -4170,11 +4170,11 @@
      <table:table-cell table:number-columns-repeated="2"/>
     </table:table-row>
     <table:table-row table:style-name="ro2">
-     <table:table-cell table:style-name="ce13" table:formula="of:=IMPOWER(&quot;0.999999933933474-6.02389434711221e-09j&quot;;2)" office:value-type="string" office:string-value="0.999999867866953-1.20477878982689e-08j" calcext:value-type="string">
-      <text:p>0.999999867866953-1.20477878982689e-08j</text:p>
+     <table:table-cell table:style-name="ce13" table:formula="of:=IMPOWER(&quot;0.999999933933474-6.02389434711221e-09j&quot;;2)" office:value-type="string" office:string-value="0.999999867866952-1.20477878982689e-08j" calcext:value-type="string">
+      <text:p>0.999999867866952-1.20477878982689e-08j</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="ce13" office:value-type="string" calcext:value-type="string">
-      <text:p>0.999999867866953-1.20477878982689e-08j</text:p>
+      <text:p>0.999999867866952-1.20477878982689e-08j</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="ce26" table:formula="of:=[.A23]=[.B23]" office:value-type="boolean" office:boolean-value="true" calcext:value-type="boolean">
       <text:p>TRUE</text:p>
