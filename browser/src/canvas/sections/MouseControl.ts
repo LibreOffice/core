@@ -589,6 +589,9 @@ class MouseControl extends CanvasSectionObject {
 		const modifier = MouseControl.readModifier(e);
 
 		if (!this.containerObject.isDraggingSomething()) {
+			// The engine hears of a mouse at rest for the pointer and the tooltips it shows. Where
+			// the objects here answer for the pointer, the engine shows neither for a hover.
+			if (RenderGeometrySection.answersPointer()) return;
 			this.mouseMoveTimer = setTimeout(() => {
 				this.postCoreMouseEvent(
 					'move',
