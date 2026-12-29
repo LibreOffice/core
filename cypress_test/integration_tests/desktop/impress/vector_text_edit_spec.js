@@ -351,5 +351,74 @@ var desktopHelper = require('../../common/desktop_helper');
 			typeWithAnswersHeld('xyz{leftarrow}{del}{backspace}');
 			expectParagraph('', 'Text 2x');
 		});
+
+		// The section that keeps the geometry of the objects the client holds.
+		function geometry() {
+			return win.app.sectionContainer.getSectionWithName(
+				win.app.CSections.RenderGeometry.name).constructor;
+		}
+
+		// The handle of that name of the selection, in twips.
+		function handleAt(name) {
+			var section = win.app.sectionContainer.sections.find(function(one) {
+				return one.name.indexOf('selected-object-') === 0;
+			});
+			var handle = section && section.handles().find(function(one) {
+				return one.name === name;
+			});
+			return handle && handle.point;
+		}
+
+		// Where the drawn text of this view's edit starts across, in twips: the place of its first
+		// text portion.
+		function drawnTextStart() {
+			var entry = geometry().currentPart().objects.get(-2 - win.app.map._docLayer._viewId);
+			var start = null;
+			var find = function(primitives) {
+				(primitives || []).forEach(function(primitive) {
+					if (primitive.type === 'textSimplePortion' && start === null)
+						start = primitive.matrix[4];
+					find(primitive.children);
+				});
+			};
+			find(entry && entry.primitives);
+			return start;
+		}
+
+		// The handles of a vector view are the client's own, and the case is about the text that
+		// the client draws.
+		if (view.vector) it('moves the text and the caret with the box when the box is resized during the edit', function() {
+			var before;
+			var from;
+			settledCaret().then(function(caret) {
+				before = { caret: caret.x, text: drawnTextStart() };
+			});
+			cy.wrap(null).should(function() {
+				from = handleAt('4.0.0');
+				expect(from, 'the handle of the left side').to.not.equal(undefined);
+			});
+
+			// the left side is pulled 3000 twips to the right, in steps
+			cy.then(function() {
+				var start = onCanvas(from.x, from.y);
+				var drawing = cy.cGet('#document-canvas').trigger('mousedown', start.x, start.y,
+					{ button: 0, buttons: 1 });
+				for (var step = 1; step <= 10; ++step) {
+					var place = onCanvas(from.x + step * 300, from.y);
+					drawing = drawing.trigger('mousemove', place.x, place.y,
+						{ button: 0, buttons: 1 });
+				}
+				drawing.trigger('mouseup', place.x, place.y, { button: 0, buttons: 0 });
+			});
+			cy.then(function() { return helper.processToIdle(win); });
+
+			cy.wrap(null).should(function() {
+				expect(win.app.file.textCursor.visible, 'the edit goes on').to.equal(true);
+				var caret = win.app.file.textCursor.rectangle.x1;
+				expect(caret - before.caret, 'the move of the caret').to.be.closeTo(3000, 300);
+				expect(drawnTextStart() - before.text, 'the move of the drawn text')
+					.to.be.closeTo(3000, 300);
+			});
+		});
 	});
 });

@@ -7906,6 +7906,12 @@ void COKitDocumentImpl::setObjectTransform(const char* pMappings,
     else if (!bPartChanged && !bOnCopies)
         SetLastExceptionMsg(u"No object of those ids is on the page"_ustr);
 
+    // A text edit lays its text out in the new box of the edited object when the view's come-back
+    // idle runs. Running it now puts the text of the edit where the object went before the answer
+    // is written.
+    if (pView->IsTextEdit())
+        pView->FlushComeBackTimer();
+
     // the object that holds a shape changed here is told it changed, so it is kept and its parts
     // are sent anew
     if (const auto* pHolder

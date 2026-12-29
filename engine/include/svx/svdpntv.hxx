@@ -227,6 +227,8 @@ public:
     // Replacement for GetWin(0), may return 0L (!)
     OutputDevice* GetFirstOutputDevice() const;
     const Idle& GetComeBackIdle() const { return maComeBackIdle; };
+    // If one does not want to wait for the IdleState of the system (cheated as const)
+    void FlushComeBackTimer() const;
 
 private:
     DECL_DLLPRIVATE_LINK(ImpComeBackHdl, Timer*, void);
@@ -235,8 +237,6 @@ protected:
     sal_uInt16 ImpGetMinMovLogic(short nMinMov, const OutputDevice* pOut) const;
     sal_uInt16 ImpGetHitTolLogic(short nHitTol, const OutputDevice* pOut) const;
 
-    // If one does not want to wait for the IdleState of the system (cheated as const)
-    void FlushComeBackTimer() const;
     void TheresNewMapMode();
     void ImpSetGlueVisible2(bool bOn) { if (mbGlueVisible2!=bOn) { mbGlueVisible2=bOn; if (!mbGlueVisible && !mbGlueVisible3 && !mbGlueVisible4) GlueInvalidate(); } }
     void ImpSetGlueVisible3(bool bOn) { if (mbGlueVisible3!=bOn) { mbGlueVisible3=bOn; if (!mbGlueVisible && !mbGlueVisible2 && !mbGlueVisible4) GlueInvalidate(); } }
