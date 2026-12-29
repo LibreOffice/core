@@ -147,7 +147,7 @@ bool readEntry(Poco::XML::Element* item, const std::string& backupDir,
     entry.copyTime = std::filesystem::last_write_time(fromUtf8(backupPath), error);
     if (backupPath.empty() || error)
         return false;
-    document.backupPath = backupPath;
+    document.backupPath = std::move(backupPath);
 
     // An original that is not there any more cannot be written, so the copy opens on its own.
     if (!document.originalUri.empty() && !FileUtil::Stat(originalPath).exists())
