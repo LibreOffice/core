@@ -166,6 +166,28 @@ var desktopHelper = require('../../common/desktop_helper');
 			expectNoPressSent();
 		});
 
+		it('puts the caret where a press in the selected text lands, when the mouse slips a little', function() {
+			var before, after;
+			keysToServer('{rightarrow}{rightarrow}').then(function(caret) { before = caret; });
+			keysToServer('{rightarrow}').then(function(caret) { after = caret; });
+			keysToServer('{home}{shift}{end}');
+
+			// A third of the way from offset 2 to offset 3, so offset 2 is the closest. The mouse
+			// moves 7 CSS pixels before the release: far enough for a drag, which starts at 5
+			// canvas pixels, and not far enough to drag the selected text, which takes 10 CSS
+			// pixels.
+			cy.then(function() {
+				sent.length = 0;
+				var at = onCanvas(before.x + (after.x - before.x) / 3, before.y);
+				cy.cGet('#document-canvas')
+					.trigger('mousedown', at.x, at.y, { button: 0, buttons: 1 })
+					.trigger('mousemove', at.x + 7, at.y, { button: 0, buttons: 1 })
+					.trigger('mouseup', at.x + 7, at.y, { button: 0, buttons: 0 });
+			});
+			expectCaret({ paragraph: 0, index: 2 });
+			expectNoPressSent();
+		});
+
 		it('moves the caret by line and across paragraphs', function() {
 			expectKeys('{rightarrow}{rightarrow}', { paragraph: 0, index: 2 });
 			expectKeys('{downarrow}', { paragraph: 1, index: 2 });

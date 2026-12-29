@@ -1018,14 +1018,11 @@ class MouseControl extends CanvasSectionObject {
 			this.containerObject.isDraggingSomething()
 		) {
 			// A press inside the selection that never became a clear drag is a click there.
-			this.sendClick(
-				{
-					sendingPosition: this.positionOnMouseDown,
-					buttons: app.LOButtons.left,
-					modifier: this.modifierOnMouseDown,
-				},
-				1,
-			);
+			this.answerClick({
+				sendingPosition: this.positionOnMouseDown,
+				buttons: app.LOButtons.left,
+				modifier: this.modifierOnMouseDown,
+			});
 		} else if (e.type === 'touchend' && this.localPositionOnMouseDown) {
 			// For swipe action.
 			const diff = new cool.SimplePoint(
@@ -1087,6 +1084,27 @@ class MouseControl extends CanvasSectionObject {
 					this.currentPosition.toArray(),
 				)
 			);
+	}
+
+	/*
+		Answers a single click. Old code always sends the first click, so do we, unless the
+		client marks the object or places the caret itself. A press on the text of an object
+		starts its edit, which shows here at once where it can. A press outside the edited text
+		ends the edit here first.
+	*/
+	private answerClick(clickInfo: MouseClickInfo): void {
+		const { sendingPosition, buttons, modifier } = clickInfo;
+		this.endTextEditByPress(clickInfo);
+		const textEdit = MouseControl.textEditOfPress(clickInfo);
+		if (textEdit !== 'none') this.sendClick(clickInfo, 1, textEdit === 'here');
+		else if (
+			!this.followLinkAt(sendingPosition, buttons, modifier) &&
+			!this.selectCellsByShiftClick(sendingPosition, buttons, modifier) &&
+			!this.selectObjectAt(sendingPosition, buttons, modifier) &&
+			!this.placeCaretAt(sendingPosition, buttons, modifier) &&
+			!this.selectCellsAt(sendingPosition, buttons, modifier)
+		)
+			this.sendClick(clickInfo, 1);
 	}
 
 	/*
@@ -1624,23 +1642,9 @@ class MouseControl extends CanvasSectionObject {
 		} else {
 			app.map._textInput.cancelKeyboardRequest();
 
-			// Old code always sends the first click, so do we, unless the client marks
-			// the object or places the caret itself. A press on the text of an object
-			// starts its edit, which shows here at once where it can. A second click
-			// within the timer counts with it, and is answered here or sent when the
-			// timer runs out. A press outside the edited text ends the edit here first.
-			this.endTextEditByPress(clickInfo);
-			const textEdit = MouseControl.textEditOfPress(clickInfo);
-			if (textEdit !== 'none')
-				this.sendClick(clickInfo, 1, textEdit === 'here');
-			else if (
-				!this.followLinkAt(sendingPosition, buttons, modifier) &&
-				!this.selectCellsByShiftClick(sendingPosition, buttons, modifier) &&
-				!this.selectObjectAt(sendingPosition, buttons, modifier) &&
-				!this.placeCaretAt(sendingPosition, buttons, modifier) &&
-				!this.selectCellsAt(sendingPosition, buttons, modifier)
-			)
-				this.sendClick(clickInfo, 1);
+			// A second click within the timer counts with this one, and is answered here or
+			// sent when the timer runs out.
+			this.answerClick(clickInfo);
 
 			// For future: Here, we are checking the window size to determine the view mode, we can also check the event type (touch/click).
 			app.map.focus(
