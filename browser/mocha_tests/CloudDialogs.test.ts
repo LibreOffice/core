@@ -10,22 +10,23 @@
  */
 
 describe('The server URL of a new cloud account', function () {
-	let page: DocumentPage;
+	let originalRefresh: () => Promise<boolean>;
 
-	before(async function () {
-		this.timeout(60000);
-		page = await openDocumentPage(this, 'text');
+	before(function () {
+		// No download of the list of services.
+		originalRefresh = BackstageCloudKinds.refreshList;
+		(BackstageCloudKinds as any).refreshList = () => Promise.resolve(false);
 	});
 
 	after(function () {
-		page?.close();
+		(BackstageCloudKinds as any).refreshList = originalRefresh;
 	});
 
 	it('gets https:// in front of a host and port', function () {
 		let submitted: string | undefined;
-		const dialog = page.window.BackstageTemplates.addCloudDialog({
+		const dialog = BackstageTemplates.addCloudDialog({
 			isEdit: false,
-			initialKind: page.window.BackstageCloudKinds.defaultKind(),
+			initialKind: null,
 			initialDomain: '',
 			initialName: '',
 			onCancel: () => {},
@@ -33,20 +34,22 @@ describe('The server URL of a new cloud account', function () {
 				submitted = domain;
 			},
 		});
-		const inputs = dialog.querySelectorAll('.backstage-modal-input');
+		const inputs = dialog.querySelectorAll<HTMLInputElement>(
+			'.backstage-modal-input',
+		);
 		inputs[0].value = 'localhost:8080';
 		inputs[1].value = 'Cloud';
 		dialog
 			.querySelector('form')
-			.dispatchEvent(new page.window.Event('submit', { cancelable: true }));
+			.dispatchEvent(new window.Event('submit', { cancelable: true }));
 		nodeassert.equal(submitted, 'https://localhost:8080');
 	});
 
 	it('gets https:// in front of a host and path', function () {
 		let submitted: string | undefined;
-		const dialog = page.window.BackstageTemplates.addCloudDialog({
+		const dialog = BackstageTemplates.addCloudDialog({
 			isEdit: false,
-			initialKind: page.window.BackstageCloudKinds.defaultKind(),
+			initialKind: null,
 			initialDomain: '',
 			initialName: '',
 			onCancel: () => {},
@@ -54,20 +57,22 @@ describe('The server URL of a new cloud account', function () {
 				submitted = domain;
 			},
 		});
-		const inputs = dialog.querySelectorAll('.backstage-modal-input');
+		const inputs = dialog.querySelectorAll<HTMLInputElement>(
+			'.backstage-modal-input',
+		);
 		inputs[0].value = 'cloud.example.com/office/';
 		inputs[1].value = 'Cloud';
 		dialog
 			.querySelector('form')
-			.dispatchEvent(new page.window.Event('submit', { cancelable: true }));
+			.dispatchEvent(new window.Event('submit', { cancelable: true }));
 		nodeassert.equal(submitted, 'https://cloud.example.com/office/');
 	});
 
 	it('keeps an address that has http://', function () {
 		let submitted: string | undefined;
-		const dialog = page.window.BackstageTemplates.addCloudDialog({
+		const dialog = BackstageTemplates.addCloudDialog({
 			isEdit: false,
-			initialKind: page.window.BackstageCloudKinds.defaultKind(),
+			initialKind: null,
 			initialDomain: '',
 			initialName: '',
 			onCancel: () => {},
@@ -75,12 +80,14 @@ describe('The server URL of a new cloud account', function () {
 				submitted = domain;
 			},
 		});
-		const inputs = dialog.querySelectorAll('.backstage-modal-input');
+		const inputs = dialog.querySelectorAll<HTMLInputElement>(
+			'.backstage-modal-input',
+		);
 		inputs[0].value = 'http://localhost:8080';
 		inputs[1].value = 'Cloud';
 		dialog
 			.querySelector('form')
-			.dispatchEvent(new page.window.Event('submit', { cancelable: true }));
+			.dispatchEvent(new window.Event('submit', { cancelable: true }));
 		nodeassert.equal(submitted, 'http://localhost:8080');
 	});
 });

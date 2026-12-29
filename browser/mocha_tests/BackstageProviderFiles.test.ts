@@ -129,18 +129,30 @@ describe('Backstage provider files', function () {
 		);
 	}
 
-	// The logos that the tile of the account draws.
-	function tileLogos(): string[] {
-		const tile = accountTile();
-		if (!tile) return [];
-		return Array.from(tile.querySelectorAll('img')).map((image) =>
+	function logosIn(element: Element): string[] {
+		return Array.from(element.querySelectorAll('img')).map((image) =>
 			image.getAttribute('src'),
 		);
 	}
 
-	function offeredKinds(): string[] {
-		return page.window.BackstageCloudKinds.list().map(
-			(entry: any) => entry.kind,
+	// The logos that the tile of the account draws.
+	function tileLogos(): string[] {
+		const tile = accountTile();
+		return tile ? logosIn(tile) : [];
+	}
+
+	// The logos of each kind that the Add new account dialog offers.
+	function offeredLogos(): Map<string, string[]> {
+		view.container.querySelector('.backstage-open-add-cloud-button').click();
+		const options: Element[] = Array.from(
+			view.container.querySelectorAll('.backstage-modal-dropdown-option'),
+		);
+		view.container.querySelector('.backstage-modal-cancel').click();
+		return new Map(
+			options.map((option) => [
+				option.getAttribute('data-value'),
+				logosIn(option),
+			]),
 		);
 	}
 
@@ -244,14 +256,7 @@ describe('Backstage provider files', function () {
 		createBackstage();
 		await showOpenView();
 		await nextTask();
-		nodeassert.deepStrictEqual(
-			tileLogos(),
-			Array.from(
-				page.window.BackstageCloudKinds.icon(account.kind, '').querySelectorAll(
-					'img',
-				),
-			).map((image: any) => image.getAttribute('src')),
-		);
+		nodeassert.deepStrictEqual(tileLogos(), offeredLogos().get(account.kind));
 	});
 
 	it('shows Home when the backstage opens again after it was left on Open', async function () {
@@ -323,7 +328,7 @@ describe('Backstage provider files', function () {
 		createBackstage();
 		await showOpenView();
 		await page.waitFor(
-			() => offeredKinds().includes('ourcloud'),
+			() => offeredLogos().has('ourcloud'),
 			'the provider that the file adds',
 		);
 
@@ -332,7 +337,8 @@ describe('Backstage provider files', function () {
 		const confirm = view.container.querySelectorAll('.button-danger');
 		(confirm[confirm.length - 1] as HTMLElement).click();
 		await page.waitFor(() => !accountTile(), 'the tile to leave');
-		nodeassert.ok(!offeredKinds().includes('ourcloud'), offeredKinds().join());
+		const offered = Array.from(offeredLogos().keys());
+		nodeassert.ok(!offered.includes('ourcloud'), offered.join());
 	});
 
 	it('does not ask for the files in a browser', async function () {
