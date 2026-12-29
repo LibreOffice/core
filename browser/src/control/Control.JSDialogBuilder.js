@@ -2211,10 +2211,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 		// honest when the target widget was destroyed/rebuilt while
 		// the render_entry round-trip was in flight.
 		if (data.action_type === 'rendered_entry' || data.action_type === 'rendered_combobox_entry') {
-			const pendingKey = data.control_id + ':' + data.pos;
-			if (app.pendingOnDemandRenderRequests.delete(pendingKey) && app.pendingOnDemandRenders > 0)
-				app.pendingOnDemandRenders--;
-			JSDialog.OnDemandRenderAnswered(pendingKey);
+			JSDialog.OnDemandRenderAnswered(data.control_id + ':' + data.pos);
 		}
 
 		let control = this._getItemById(container, this._removeMenuId(data.control_id));

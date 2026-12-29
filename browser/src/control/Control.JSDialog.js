@@ -137,6 +137,8 @@ window.L.Control.JSDialog = window.L.Control.extend({
 		if (dialogInfo.overlay && !dialogInfo.isSubmenu)
 			window.L.DomUtil.remove(dialogInfo.overlay);
 
+		JSDialog.DropDeadRenders();
+
 		delete this.dialogs[id];
 
 		if (dialogInfo.isSnackbar)

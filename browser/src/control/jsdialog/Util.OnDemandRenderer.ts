@@ -25,6 +25,7 @@ declare var JSDialog: any;
 interface PendingRender {
 	send: () => void;
 	sent: boolean;
+	isAlive: () => boolean;
 }
 const pendingRenderSenders = new Map<string, PendingRender>();
 let resendOnLoadInstalled = false;
@@ -54,6 +55,11 @@ function resendPendingRenders() {
 		pending.send();
 }
 
+function stopCountingRender(key: string) {
+	if (app.pendingOnDemandRenderRequests.delete(key))
+		app.pendingOnDemandRenders--;
+}
+
 /// Sends a render request for one entry, or holds it until the document is loaded.
 /// isAlive tells whether the widget that asked still wants the image.
 function requestOnDemandRender(
@@ -67,9 +73,11 @@ function requestOnDemandRender(
 	const dpi = Math.floor(100 * window.devicePixelRatio);
 	const pending: PendingRender = {
 		sent: false,
+		isAlive,
 		send: () => {
 			if (!isAlive()) {
 				pendingRenderSenders.delete(key);
+				stopCountingRender(key);
 				return;
 			}
 			pending.sent = true;
@@ -91,8 +99,19 @@ function requestOnDemandRender(
 /// The engine answered the request with this key. A request for the same key that
 /// is still held has not gone out yet, so the answer is not its own and it stays.
 function onDemandRenderAnswered(key: string) {
+	stopCountingRender(key);
 	const pending = pendingRenderSenders.get(key);
 	if (pending && pending.sent) pendingRenderSenders.delete(key);
+}
+
+/// Stops waiting for the sent requests of widgets that are gone. The engine leaves
+/// a request unanswered when its dialog closed first.
+function dropDeadRenders() {
+	for (const [key, pending] of Array.from(pendingRenderSenders)) {
+		if (!pending.sent || pending.isAlive()) continue;
+		pendingRenderSenders.delete(key);
+		stopCountingRender(key);
+	}
 }
 
 function onDemandRenderer(
@@ -177,3 +196,4 @@ function onDemandRenderer(
 JSDialog.OnDemandRenderer = onDemandRenderer;
 JSDialog.RequestOnDemandRender = requestOnDemandRender;
 JSDialog.OnDemandRenderAnswered = onDemandRenderAnswered;
+JSDialog.DropDeadRenders = dropDeadRenders;
