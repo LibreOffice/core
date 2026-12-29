@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:37+0200\n"
-"PO-Revision-Date: 2026-10-04 12:51+0000\n"
-"Last-Translator: HM <goodlinuxuser@chmail.ir>\n"
+"PO-Revision-Date: 2026-12-28 23:14+0000\n"
+"Last-Translator: F Hariri <fhari1234@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/collabora-online/"
 "help/fa/>\n"
 "Language: fa\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
@@ -55,7 +55,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:19-38
 msgid "Paste as unformatted text"
-msgstr ""
+msgstr "چسباندن به‌صورت متن بدون قالب‌بندی"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:19-90
 msgid ""
@@ -63,6 +63,9 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>V</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:20-38
 msgid "Paste special"
