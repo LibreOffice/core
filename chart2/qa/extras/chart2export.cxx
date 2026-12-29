@@ -1583,6 +1583,20 @@ CPPUNIT_TEST_FIXTURE(Chart2ExportTest, testColorStyleImportExport)
     assertXPath(pXmlDoc, "/cs:colorStyle/a:schemeClr", "val", u"dk2");
 }
 
+CPPUNIT_TEST_FIXTURE(Chart2ExportTest, testStyleFoundByRelation)
+{
+    // The chart is in columns.xml, and its relations name style2.xml and colors2.xml.
+    loadFromFile(std::u16string_view(u"xlsx/column-style-by-relation.xlsx"));
+
+    save(TestFilter::XLSX);
+    xmlDocUniquePtr pStyleDoc = parseExport(u"xl/charts/style1.xml"_ustr);
+    CPPUNIT_ASSERT(pStyleDoc);
+    assertXPath(pStyleDoc, "/cs:chartStyle/cs:axisTitle/a:defRPr", "sz", u"777");
+    xmlDocUniquePtr pColorsDoc = parseExport(u"xl/charts/colors1.xml"_ustr);
+    CPPUNIT_ASSERT(pColorsDoc);
+    assertXPath(pColorsDoc, "/cs:colorStyle", "meth", u"acrossLinear");
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
