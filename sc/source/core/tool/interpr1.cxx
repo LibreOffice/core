@@ -8450,7 +8450,11 @@ void ScInterpreter::ScFilter()
 
     SCSIZE nResPos = 0;
     ScMatrixRef pResMat = nullptr;
-    if (nQueryCol2 == nCondResultColEnd && nCondResultColEnd > 0)
+    // tdf#175035: check the single-cell case (the condition result must be single-cell too)
+    const bool bSingleCell = nQueryCol2 == 0 && nQueryRow2 == 0
+                             && nCondResultColEnd == 0 && nCondResultRowEnd == 0;
+    if ((nQueryCol2 == nCondResultColEnd && nCondResultColEnd > 0)
+        || bSingleCell)
     {
         pResMat = GetNewMat(nMatch, nQueryRow2 + 1 , /*bEmpty*/true);
         for (SCROW iR = nQueryRow1; iR <= nQueryRow2; iR++)
