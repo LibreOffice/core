@@ -25,7 +25,7 @@
 #include <cpo/task/XInteractionAbort.hpp>
 #include <cpo/task/XInteractionApprove.hpp>
 #include <cpo/task/XInteractionRequest.hpp>
-#include <com/sun/star/ucb/CertificateValidationRequest.hpp>
+#include <cpo/ucb/CertificateValidationRequest.hpp>
 #include <cpo/uno/Reference.hxx>
 
 #include <comphelper/kit.hxx>

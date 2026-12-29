@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/ucb/XAnyCompare.hpp>
+#include <cpo/ucb/XAnyCompare.hpp>
 #include <xmloff/xmlprhdl.hxx>
 
 /**
@@ -28,9 +28,9 @@
 class XMLNumRulePropHdl : public XMLPropertyHandler
 {
 private:
-    cpo::uno::Reference< css::ucb::XAnyCompare > mxNumRuleCompare;
+    cpo::uno::Reference< cpo::ucb::XAnyCompare > mxNumRuleCompare;
 public:
-    explicit XMLNumRulePropHdl( cpo::uno::Reference< css::ucb::XAnyCompare > xNumRuleCompare );
+    explicit XMLNumRulePropHdl( cpo::uno::Reference< cpo::ucb::XAnyCompare > xNumRuleCompare );
     virtual ~XMLNumRulePropHdl() override;
 
     virtual bool equals( const cpo::uno::Any& r1, const cpo::uno::Any& r2 ) const override;

@@ -84,8 +84,8 @@
 #include <com/sun/star/text/GraphicCrop.hpp>
 #include <com/sun/star/text/WritingMode2.hpp>
 #include <com/sun/star/text/XTextColumns.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
 #include <com/sun/star/datatransfer/XTransferable.hpp>
 #include <com/sun/star/datatransfer/clipboard/XClipboard.hpp>
@@ -3402,7 +3402,7 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testSvgPicturesOnWebServer)
     // The UCB of the test does not have the HTTP content provider on its own:
     uno::Reference<ucb::XContentProvider> xProvider
         = m_xContext->getServiceManager()
-              ->createInstanceWithContext(u"com.sun.star.ucb.WebDAVContentProvider"_ustr,
+              ->createInstanceWithContext(u"cpo.ucb.WebDAVContentProvider"_ustr,
                                           m_xContext)
               .queryThrow<ucb::XContentProvider>();
     ucb::UniversalContentBroker::create(m_xContext)

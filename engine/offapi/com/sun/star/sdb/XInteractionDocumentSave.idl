@@ -35,7 +35,7 @@ interface XInteractionDocumentSave: cpo::task::XInteractionContinuation
         @param  Content
             the content where the document should store itself
     */
-    void setName( [in] string Name, [in] com::sun::star::ucb::XContent Content);
+    void setName( [in] string Name, [in] cpo::ucb::XContent Content);
 };
 
 

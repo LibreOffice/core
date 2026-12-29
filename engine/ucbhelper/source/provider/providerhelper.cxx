@@ -24,9 +24,9 @@
 #include <com/sun/star/beans/XPropertyAccess.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/container/XNamed.hpp>
-#include <com/sun/star/ucb/Store.hpp>
-#include <com/sun/star/ucb/XPropertySetRegistry.hpp>
-#include <com/sun/star/ucb/XPropertySetRegistryFactory.hpp>
+#include <cpo/ucb/Store.hpp>
+#include <cpo/ucb/XPropertySetRegistry.hpp>
+#include <cpo/ucb/XPropertySetRegistryFactory.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include <ucbhelper/contenthelper.hxx>
 #include <ucbhelper/providerhelper.hxx>
@@ -53,7 +53,7 @@ Contents;
 
 struct ContentProviderImplHelper_Impl
 {
-    uno::Reference< css::ucb::XPropertySetRegistry >  m_xPropertySetRegistry;
+    uno::Reference< cpo::ucb::XPropertySetRegistry >  m_xPropertySetRegistry;
     Contents                                          m_aContents;
 };
 
@@ -82,8 +82,8 @@ bool ContentProviderImplHelper::supportsService(
 
 // virtual
 sal_Int32 ContentProviderImplHelper::compareContentIds(
-        const uno::Reference< css::ucb::XContentIdentifier >& Id1,
-        const uno::Reference< css::ucb::XContentIdentifier >& Id2 )
+        const uno::Reference< cpo::ucb::XContentIdentifier >& Id1,
+        const uno::Reference< cpo::ucb::XContentIdentifier >& Id2 )
 {
     // Simply do a string compare.
 
@@ -132,7 +132,7 @@ void ContentProviderImplHelper::removeContent( ContentImplHelper* pContent )
 
 rtl::Reference< ContentImplHelper >
 ContentProviderImplHelper::queryExistingContent(
-    const uno::Reference< css::ucb::XContentIdentifier >& Identifier )
+    const uno::Reference< cpo::ucb::XContentIdentifier >& Identifier )
 {
     return queryExistingContent( Identifier->getContentIdentifier() );
 }
@@ -196,7 +196,7 @@ void ContentProviderImplHelper::registerNewContent(
         m_pImpl->m_aContents[ aURL ] = xContent;
 }
 
-uno::Reference< css::ucb::XPropertySetRegistry >
+uno::Reference< cpo::ucb::XPropertySetRegistry >
 ContentProviderImplHelper::getAdditionalPropertySetRegistry()
 {
     // Get propertyset registry.
@@ -205,8 +205,8 @@ ContentProviderImplHelper::getAdditionalPropertySetRegistry()
 
     if ( !m_pImpl->m_xPropertySetRegistry.is() )
     {
-        uno::Reference< css::ucb::XPropertySetRegistryFactory >
-            xRegFac = css::ucb::Store::create( m_xContext );
+        uno::Reference< cpo::ucb::XPropertySetRegistryFactory >
+            xRegFac = cpo::ucb::Store::create( m_xContext );
 
         // Open/create a registry.
         m_pImpl->m_xPropertySetRegistry
@@ -220,7 +220,7 @@ ContentProviderImplHelper::getAdditionalPropertySetRegistry()
     return m_pImpl->m_xPropertySetRegistry;
 }
 
-uno::Reference< css::ucb::XPersistentPropertySet >
+uno::Reference< cpo::ucb::XPersistentPropertySet >
 ContentProviderImplHelper::getAdditionalPropertySet(
     const OUString& rKey, bool bCreate )
 {
@@ -234,7 +234,7 @@ ContentProviderImplHelper::getAdditionalPropertySet(
                 rKey, bCreate );
     }
 
-    return uno::Reference< css::ucb::XPersistentPropertySet >();
+    return uno::Reference< cpo::ucb::XPersistentPropertySet >();
 }
 
 bool ContentProviderImplHelper::renameAdditionalPropertySet(
@@ -293,7 +293,7 @@ bool ContentProviderImplHelper::renameAdditionalPropertySet(
     else
     {
         // Get old property set, if exists.
-        uno::Reference< css::ucb::XPersistentPropertySet > xOldSet
+        uno::Reference< cpo::ucb::XPersistentPropertySet > xOldSet
             = getAdditionalPropertySet( rOldKey, false );
         if ( xOldSet.is() )
         {
@@ -366,7 +366,7 @@ bool ContentProviderImplHelper::copyAdditionalPropertySet(
     else
     {
         // Get old property set, if exists.
-        uno::Reference< css::ucb::XPersistentPropertySet >
+        uno::Reference< cpo::ucb::XPersistentPropertySet >
             xOldPropSet = getAdditionalPropertySet( rSourceKey, false );
         if ( !xOldPropSet.is() )
             return false;
@@ -391,7 +391,7 @@ bool ContentProviderImplHelper::copyAdditionalPropertySet(
         if ( aValues.hasElements() )
         {
             // Fail, if property set with new key already exists.
-            uno::Reference< css::ucb::XPersistentPropertySet >
+            uno::Reference< cpo::ucb::XPersistentPropertySet >
                 xNewPropSet
                     = getAdditionalPropertySet( rTargetKey, false );
             if ( xNewPropSet.is() )

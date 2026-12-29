@@ -90,7 +90,7 @@ static bool KillFile_Impl( const OUString& rURL )
     bool bRet = true;
     try
     {
-        Content aCnt( rURL, uno::Reference< css::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
+        Content aCnt( rURL, uno::Reference< cpo::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
         aCnt.executeCommand( u"delete"_ustr, Any( true ) );
     }
     catch( ... )

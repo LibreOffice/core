@@ -26,8 +26,8 @@
 
 #include <osl/diagnose.h>
 #include <com/sun/star/container/XNamed.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/ResultSetException.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/ResultSetException.hpp>
 #include <ucbhelper/contentidentifier.hxx>
 #include <ucbhelper/providerhelper.hxx>
 #include <utility>

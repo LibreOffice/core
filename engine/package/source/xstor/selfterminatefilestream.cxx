@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 
 #include "selfterminatefilestream.hxx"
 #include <comphelper/processfactory.hxx>

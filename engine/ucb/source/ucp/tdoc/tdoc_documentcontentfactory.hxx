@@ -46,7 +46,7 @@ public:
     getSupportedServiceNames() override;
 
     // XTransientDocumentsDocumentContentFactory
-    virtual cpo::uno::Reference< css::ucb::XContent >
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
     createDocumentContent( const cpo::uno::Reference< css::frame::XModel >& Model ) override;
 
 private:

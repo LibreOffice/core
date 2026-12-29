@@ -21,7 +21,7 @@
 #include "cachedcontentresultset.hxx"
 #include <com/sun/star/sdbc/FetchDirection.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
-#include <com/sun/star/ucb/FetchError.hpp>
+#include <cpo/ucb/FetchError.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/script/CannotConvertException.hpp>
 #include <com/sun/star/script/Converter.hpp>
@@ -39,7 +39,7 @@ using namespace com::sun::star::beans;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::script;
 using namespace com::sun::star::sdbc;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::util;
@@ -920,7 +920,7 @@ bool CachedContentResultSet::supportsService( const OUString& ServiceName )
 
 cpo::uno::Sequence< OUString > CachedContentResultSet::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.CachedContentResultSet"_ustr };
+    return { u"cpo.ucb.CachedContentResultSet"_ustr };
 }
 
 
@@ -1999,7 +1999,7 @@ bool CachedContentResultSetFactory::supportsService( const OUString& ServiceName
 }
 cpo::uno::Sequence< OUString > CachedContentResultSetFactory::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.CachedContentResultSetFactory"_ustr };
+    return { u"cpo.ucb.CachedContentResultSetFactory"_ustr };
 }
 
 // Service factory implementation.

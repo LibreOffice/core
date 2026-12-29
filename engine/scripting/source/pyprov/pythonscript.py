@@ -740,7 +740,7 @@ def getModelFromDocUrl(ctx, url):
     doc = None
     args = ("Local", "Office")
     ucb = ctx.getServiceManager().createInstanceWithArgumentsAndContext(
-        "com.sun.star.ucb.UniversalContentBroker", args, ctx
+        "cpo.ucb.UniversalContentBroker", args, ctx
     )
     identifier = ucb.createContentIdentifier(url)
     content = ucb.queryContent(identifier)
@@ -872,7 +872,7 @@ class PythonScriptProvider(unohelper.Base, XBrowseNode, XScriptProvider, XNameCo
             rootUrl = expandUri(urlHelper.getRootStorageURI())
             log.debug(storageType + " transformed to " + rootUrl)
 
-            ucbService = "com.sun.star.ucb.SimpleFileAccess"
+            ucbService = "cpo.ucb.SimpleFileAccess"
             sfa = ctx.ServiceManager.createInstanceWithContext(ucbService, ctx)
             if not sfa:
                 log.debug("PythonScriptProvider couldn't instantiate " + ucbService)

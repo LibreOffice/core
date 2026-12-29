@@ -23,14 +23,14 @@
 #include <osl/file.hxx>
 
 #include <comphelper/interfacecontainer4.hxx>
-#include <com/sun/star/ucb/XContentAccess.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
 #include <com/sun/star/sdbc/XCloseable.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
-#include <com/sun/star/ucb/XDynamicResultSetListener.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/XDynamicResultSetListener.hpp>
 #include <com/sun/star/sdbc/XResultSetMetaDataSupplier.hpp>
-#include <com/sun/star/ucb/NumberedSortingInfo.hpp>
-#include <com/sun/star/ucb/XContentIdentifier.hpp>
+#include <cpo/ucb/NumberedSortingInfo.hpp>
+#include <cpo/ucb/XContentIdentifier.hpp>
 #include <com/sun/star/beans/Property.hpp>
 #include "filrow.hxx"
 #include <cppuhelper/implbase.hxx>
@@ -41,11 +41,11 @@ class XResultSet_impl :
         public cppu::WeakImplHelper<  css::lang::XEventListener,
                                       css::sdbc::XRow,
                                       css::sdbc::XResultSet,
-                                      css::ucb::XDynamicResultSet,
+                                      cpo::ucb::XDynamicResultSet,
                                       css::sdbc::XCloseable,
                                       css::sdbc::XResultSetMetaDataSupplier,
                                       css::beans::XPropertySet,
-                                      css::ucb::XContentAccess >
+                                      cpo::ucb::XContentAccess >
     {
     public:
 
@@ -53,7 +53,7 @@ class XResultSet_impl :
                          const OUString& aUnqPath,
                          sal_Int32 OpenMode,
                          const cpo::uno::Sequence< css::beans::Property >& seq,
-                         const cpo::uno::Sequence< css::ucb::NumberedSortingInfo >& seqSort );
+                         const cpo::uno::Sequence< cpo::ucb::NumberedSortingInfo >& seqSort );
 
         virtual ~XResultSet_impl() override;
 
@@ -326,10 +326,10 @@ class XResultSet_impl :
         virtual void
         setListener(
             const cpo::uno::Reference<
-            css::ucb::XDynamicResultSetListener >& Listener ) override;
+            cpo::ucb::XDynamicResultSetListener >& Listener ) override;
 
         virtual void
-        connectToCache( const cpo::uno::Reference< css::ucb::XDynamicResultSet > & xCache ) override;
+        connectToCache( const cpo::uno::Reference< cpo::ucb::XDynamicResultSet > & xCache ) override;
 
         virtual sal_Int16
         getCapabilities() override;
@@ -345,10 +345,10 @@ class XResultSet_impl :
         virtual OUString
         queryContentIdentifierString() override;
 
-        virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+        virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
         queryContentIdentifier() override;
 
-        virtual cpo::uno::Reference< css::ucb::XContent >
+        virtual cpo::uno::Reference< cpo::ucb::XContent >
         queryContent() override;
 
         // XResultSetMetaDataSupplier
@@ -396,7 +396,7 @@ class XResultSet_impl :
         sal_Int32                           m_nOpenMode;
         bool                                m_bRowCountFinal;
 
-        typedef std::vector< cpo::uno::Reference< css::ucb::XContentIdentifier > > IdentSet;
+        typedef std::vector< cpo::uno::Reference< cpo::ucb::XContentIdentifier > > IdentSet;
         typedef std::vector< cpo::uno::Reference< css::sdbc::XRow > >         ItemSet;
 
         IdentSet                            m_aIdents;
@@ -406,14 +406,14 @@ class XResultSet_impl :
 
         osl::Directory                        m_aFolder;
         cpo::uno::Sequence< css::beans::Property >      m_sProperty;
-        cpo::uno::Sequence< css::ucb::NumberedSortingInfo >  m_sSortingInfo;
+        cpo::uno::Sequence< cpo::ucb::NumberedSortingInfo >  m_sSortingInfo;
 
         std::mutex                          m_aMutex;
         comphelper::OInterfaceContainerHelper4<css::lang::XEventListener> m_aDisposeEventListeners;
         comphelper::OInterfaceContainerHelper4<css::beans::XPropertyChangeListener> m_aRowCountListeners;
         comphelper::OInterfaceContainerHelper4<css::beans::XPropertyChangeListener> m_aIsFinalListeners;
 
-        cpo::uno::Reference< css::ucb::XDynamicResultSetListener >       m_xListener;
+        cpo::uno::Reference< cpo::ucb::XDynamicResultSetListener >       m_xListener;
 
         TaskHandlerErr                                     m_nErrorCode;
         sal_Int32                                          m_nMinorErrorCode;

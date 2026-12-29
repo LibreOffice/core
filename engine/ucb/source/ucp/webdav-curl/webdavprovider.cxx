@@ -25,7 +25,7 @@
 
 #include <cppuhelper/queryinterface.hxx>
 #include <osl/mutex.hxx>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
 
 #include <tools/urlobj.hxx>
 

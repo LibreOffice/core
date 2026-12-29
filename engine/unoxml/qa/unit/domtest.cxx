@@ -27,8 +27,8 @@
 #include <cppunit/plugin/TestPlugIn.h>
 #include <test/bootstrapfixture.hxx>
 
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/XSimpleFileAccess.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/XSimpleFileAccess.hpp>
 #include <cpo/xml/dom/DOMException.hpp>
 #include <cpo/xml/dom/XDocumentBuilder.hpp>
 #include <cpo/xml/sax/FastToken.hpp>
@@ -295,9 +295,9 @@ public:
         }
 
         uno::Reference<cpo::uno::XComponentContext> xContext(comphelper::getProcessComponentContext(), cpo::uno::UNO_SET_THROW);
-        const uno::Reference<css::ucb::XSimpleFileAccess> xFileAccess(
+        const uno::Reference<cpo::ucb::XSimpleFileAccess> xFileAccess(
         xContext->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.SimpleFileAccess"_ustr, xContext),
+            u"cpo.ucb.SimpleFileAccess"_ustr, xContext),
         uno::UNO_QUERY_THROW);
         uno::Reference<io::XInputStream> xInputStream(xFileAccess->openFileRead(m_directories.getURLFromSrc(u"/unoxml/qa/unit/data/example.rdf")),
                                                   uno::UNO_SET_THROW);
@@ -310,7 +310,7 @@ public:
             mxDomBuilder->parseURI(u""_ustr);
             CPPUNIT_FAIL("XDocumentBuilder.parseURI(\"\")");
         }
-        catch (css::ucb::ContentCreationException&)
+        catch (cpo::ucb::ContentCreationException&)
         {
         }
 

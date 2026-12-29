@@ -94,7 +94,7 @@ static void ooo_mount_operation_ask_password (GMountOperation *op,
     OOoMountOperation *pThis = reinterpret_cast<OOoMountOperation*>(op);
     GlibThreadDefaultMainContextScope scope(pThis->context.get());
 
-    const cpo::uno::Reference< css::ucb::XCommandEnvironment > &xEnv = pThis->xEnv;
+    const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > &xEnv = pThis->xEnv;
 
     if (xEnv.is())
       xIH = xEnv->getInteractionHandler();
@@ -175,13 +175,13 @@ static void ooo_mount_operation_ask_password (GMountOperation *op,
     switch (xSupp->getRememberPasswordMode())
     {
     default:
-        case css::ucb::RememberAuthentication_NO:
+        case cpo::ucb::RememberAuthentication_NO:
             g_mount_operation_set_password_save(op, G_PASSWORD_SAVE_NEVER);
             break;
-        case css::ucb::RememberAuthentication_SESSION:
+        case cpo::ucb::RememberAuthentication_SESSION:
             g_mount_operation_set_password_save(op, G_PASSWORD_SAVE_FOR_SESSION);
             break;
-        case css::ucb::RememberAuthentication_PERSISTENT:
+        case cpo::ucb::RememberAuthentication_PERSISTENT:
             g_mount_operation_set_password_save(op, G_PASSWORD_SAVE_PERMANENTLY);
             break;
     }
@@ -191,7 +191,7 @@ static void ooo_mount_operation_ask_password (GMountOperation *op,
     g_mount_operation_reply (op, G_MOUNT_OPERATION_HANDLED);
 }
 
-GMountOperation *ooo_mount_operation_new(ucb::ucp::gio::glib::MainContextRef && context, const cpo::uno::Reference< css::ucb::XCommandEnvironment >& rEnv)
+GMountOperation *ooo_mount_operation_new(ucb::ucp::gio::glib::MainContextRef && context, const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& rEnv)
 {
     void* pMem = g_object_new (OOO_TYPE_MOUNT_OPERATION, nullptr);
     OOoMountOperation *pRet = new (pMem) OOoMountOperation;

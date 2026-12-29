@@ -252,7 +252,7 @@ void ConvDicNameContainer::removeByName( const OUString& rName )
         try
         {
             ::ucbhelper::Content    aCnt( aObj.GetMainURL( INetURLObject::DecodeMechanism::NONE ),
-                                    uno::Reference< css::ucb::XCommandEnvironment >(),
+                                    uno::Reference< cpo::ucb::XCommandEnvironment >(),
                                     comphelper::getProcessComponentContext() );
             aCnt.executeCommand( u"delete"_ustr, Any( true ) );
         }

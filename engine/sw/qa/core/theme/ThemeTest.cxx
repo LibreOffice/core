@@ -10,7 +10,7 @@
 #include <swmodeltestbase.hxx>
 
 #include <com/sun/star/datatransfer/XTransferableSupplier.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 
 #include <memory>
 #include <docsh.hxx>

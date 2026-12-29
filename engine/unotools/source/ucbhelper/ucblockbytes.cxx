@@ -30,22 +30,22 @@
 #include <ucbhelper/interactionrequest.hxx>
 #include <com/sun/star/lang/XUnoTunnel.hpp>
 #include <cpo/task/XInteractionAbort.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkConnectException.hpp>
-#include <com/sun/star/ucb/CommandFailedException.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/ucb/UnsupportedDataSinkException.hpp>
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
-#include <com/sun/star/ucb/XContentIdentifier.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/InteractiveNetworkConnectException.hpp>
+#include <cpo/ucb/CommandFailedException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/UnsupportedDataSinkException.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/XContentIdentifier.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/io/XActiveDataStreamer.hpp>
 #include <com/sun/star/io/TempFile.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
+#include <cpo/ucb/XCommandProcessor.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/PostCommandArgument2.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/PostCommandArgument2.hpp>
+#include <cpo/ucb/OpenMode.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/beans/XPropertiesChangeNotifier.hpp>
 #include <com/sun/star/beans/XPropertiesChangeListener.hpp>
@@ -68,7 +68,7 @@
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::io;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::task;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;

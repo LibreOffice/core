@@ -22,9 +22,9 @@
 
 #include <comphelper/interaction.hxx>
 
-#include <com/sun/star/ucb/IOErrorCode.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
+#include <cpo/ucb/IOErrorCode.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/NameClashException.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 
 
@@ -33,7 +33,7 @@ using namespace com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::cpo::task;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace com::sun::star::beans;
 using namespace fileaccess;
 

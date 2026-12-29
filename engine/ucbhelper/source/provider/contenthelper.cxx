@@ -20,9 +20,9 @@
 #include <sal/config.h>
 
 #include <com/sun/star/lang/NoSupportException.hpp>
-#include <com/sun/star/ucb/ContentAction.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/XPersistentPropertySet.hpp>
+#include <cpo/ucb/ContentAction.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/XPersistentPropertySet.hpp>
 #include <com/sun/star/beans/IllegalTypeException.hpp>
 #include <com/sun/star/beans/NotRemoveableException.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
@@ -111,7 +111,7 @@ struct ContentImplHelper_Impl
     rtl::Reference< ::ucbhelper::PropertySetInfo >      m_xPropSetInfo;
     rtl::Reference< ::ucbhelper::CommandProcessorInfo > m_xCommandsInfo;
     std::unique_ptr<cppu::OInterfaceContainerHelper>    m_pDisposeEventListeners;
-    std::unique_ptr<comphelper::OInterfaceContainerHelper3<css::ucb::XContentEventListener>>
+    std::unique_ptr<comphelper::OInterfaceContainerHelper3<cpo::ucb::XContentEventListener>>
                                                         m_pContentEventListeners;
     std::unique_ptr<comphelper::OInterfaceContainerHelper3<beans::XPropertySetInfoChangeListener>>
                                                         m_pPropSetChangeListeners;
@@ -129,7 +129,7 @@ ContentImplHelper::ContentImplHelper(
             uno::Reference< cpo::uno::XComponentContext > xContext,
             rtl::Reference< ContentProviderImplHelper > xProvider,
             uno::Reference<
-            css::ucb::XContentIdentifier > Identifier )
+            cpo::ucb::XContentIdentifier > Identifier )
 : m_pImpl( new ContentImplHelper_Impl ),
   m_xContext(std::move( xContext )),
   m_xIdentifier(std::move( Identifier )),
@@ -161,10 +161,10 @@ cpo::uno::Any ContentImplHelper::queryInterface( const cpo::uno::Type & rType )
             static_cast< lang::XTypeProvider * >(this),
             static_cast< lang::XServiceInfo * >(this),
             static_cast< lang::XComponent * >(this),
-            static_cast< css::ucb::XContent * >(this),
-            static_cast< css::ucb::XCommandProcessor * >(this),
+            static_cast< cpo::ucb::XContent * >(this),
+            static_cast< cpo::ucb::XCommandProcessor * >(this),
             static_cast< beans::XPropertiesChangeNotifier * >(this),
-            static_cast< css::ucb::XCommandInfoChangeNotifier * >(this),
+            static_cast< cpo::ucb::XCommandInfoChangeNotifier * >(this),
             static_cast< beans::XPropertyContainer * >(this),
             static_cast< beans::XPropertySetInfoChangeNotifier * >(this),
             static_cast< container::XChild * >(this));
@@ -175,10 +175,10 @@ XTYPEPROVIDER_IMPL_10( ContentImplHelper,
                        lang::XTypeProvider,
                        lang::XServiceInfo,
                        lang::XComponent,
-                       css::ucb::XContent,
-                       css::ucb::XCommandProcessor,
+                       cpo::ucb::XContent,
+                       cpo::ucb::XCommandProcessor,
                        beans::XPropertiesChangeNotifier,
-                       css::ucb::XCommandInfoChangeNotifier,
+                       cpo::ucb::XCommandInfoChangeNotifier,
                        beans::XPropertyContainer,
                        beans::XPropertySetInfoChangeNotifier,
                        container::XChild );
@@ -207,7 +207,7 @@ void ContentImplHelper::dispose()
          m_pImpl->m_pContentEventListeners->getLength() )
     {
         lang::EventObject aEvt;
-        aEvt.Source = static_cast< css::ucb::XContent * >( this );
+        aEvt.Source = static_cast< cpo::ucb::XContent * >( this );
         m_pImpl->m_pContentEventListeners->disposeAndClear( aEvt );
     }
 
@@ -224,7 +224,7 @@ void ContentImplHelper::dispose()
          m_pImpl->m_pCommandChangeListeners->getLength() )
     {
         lang::EventObject aEvt;
-        aEvt.Source = static_cast<  css::ucb::XCommandInfoChangeNotifier * >( this );
+        aEvt.Source = static_cast<  cpo::ucb::XCommandInfoChangeNotifier * >( this );
         m_pImpl->m_pCommandChangeListeners->disposeAndClear( aEvt );
     }
 
@@ -261,7 +261,7 @@ void ContentImplHelper::removeEventListener(
 }
 
 // virtual
-uno::Reference< css::ucb::XContentIdentifier >
+uno::Reference< cpo::ucb::XContentIdentifier >
 ContentImplHelper::getIdentifier()
 {
     return m_xIdentifier;
@@ -269,20 +269,20 @@ ContentImplHelper::getIdentifier()
 
 // virtual
 void ContentImplHelper::addContentEventListener(
-        const uno::Reference< css::ucb::XContentEventListener >& Listener )
+        const uno::Reference< cpo::ucb::XContentEventListener >& Listener )
 {
     osl::MutexGuard aGuard( m_aMutex );
 
     if ( !m_pImpl->m_pContentEventListeners )
         m_pImpl->m_pContentEventListeners.reset(
-            new comphelper::OInterfaceContainerHelper3<css::ucb::XContentEventListener>( m_aMutex ));
+            new comphelper::OInterfaceContainerHelper3<cpo::ucb::XContentEventListener>( m_aMutex ));
 
     m_pImpl->m_pContentEventListeners->addInterface( Listener );
 }
 
 // virtual
 void ContentImplHelper::removeContentEventListener(
-        const uno::Reference< css::ucb::XContentEventListener >& Listener )
+        const uno::Reference< cpo::ucb::XContentEventListener >& Listener )
 {
     osl::MutexGuard aGuard( m_aMutex );
 
@@ -356,7 +356,7 @@ void ContentImplHelper::removePropertiesChangeListener(
 
 // virtual
 void ContentImplHelper::addCommandInfoChangeListener(
-        const uno::Reference< css::ucb::XCommandInfoChangeListener >& Listener )
+        const uno::Reference< cpo::ucb::XCommandInfoChangeListener >& Listener )
 {
     osl::MutexGuard aGuard( m_aMutex );
 
@@ -369,7 +369,7 @@ void ContentImplHelper::addCommandInfoChangeListener(
 
 // virtual
 void ContentImplHelper::removeCommandInfoChangeListener(
-        const uno::Reference< css::ucb::XCommandInfoChangeListener >& Listener )
+        const uno::Reference< cpo::ucb::XCommandInfoChangeListener >& Listener )
 {
     osl::MutexGuard aGuard( m_aMutex );
 
@@ -391,7 +391,7 @@ void ContentImplHelper::addProperty(
     // @@@ Need real command environment here, but where to get it from?
     //     XPropertyContainer interface should be replaced by
     //     XCommandProcessor commands!
-    uno::Reference< css::ucb::XCommandEnvironment > xEnv;
+    uno::Reference< cpo::ucb::XCommandEnvironment > xEnv;
 
     if ( getPropertySetInfo( xEnv )->hasPropertyByName( Name ) )
     {
@@ -401,7 +401,7 @@ void ContentImplHelper::addProperty(
 
     // Add a new dynamic property.
     // Open/create persistent property set.
-    uno::Reference< css::ucb::XPersistentPropertySet > xSet(
+    uno::Reference< cpo::ucb::XPersistentPropertySet > xSet(
                                     getAdditionalPropertySet( true ) );
 
     OSL_ENSURE( xSet.is(),
@@ -474,7 +474,7 @@ void ContentImplHelper::removeProperty( const OUString& Name )
         // @@@ Need real command environment here, but where to get it from?
         //     XPropertyContainer interface should be replaced by
         //     XCommandProcessor commands!
-        uno::Reference< css::ucb::XCommandEnvironment > xEnv;
+        uno::Reference< cpo::ucb::XCommandEnvironment > xEnv;
 
         beans::Property aProp
             = getPropertySetInfo( xEnv )->getPropertyByName( Name );
@@ -493,7 +493,7 @@ void ContentImplHelper::removeProperty( const OUString& Name )
 
     // Try to remove property from dynamic property set.
     // Open persistent property set, if exists.
-    uno::Reference< css::ucb::XPersistentPropertySet > xSet(
+    uno::Reference< cpo::ucb::XPersistentPropertySet > xSet(
         getAdditionalPropertySet( false ) );
     if ( !xSet.is() )
         return;
@@ -531,7 +531,7 @@ void ContentImplHelper::removeProperty( const OUString& Name )
     if ( !xSet->getPropertySetInfo()->getProperties().hasElements() )
     {
         // Remove empty propertyset from registry.
-        uno::Reference< css::ucb::XPropertySetRegistry >
+        uno::Reference< cpo::ucb::XPropertySetRegistry >
             xReg = xSet->getRegistry();
         if ( xReg.is() )
         {
@@ -591,13 +591,13 @@ uno::Reference< cpo::uno::XInterface > ContentImplHelper::getParent()
 
     if ( !aURL.isEmpty() )
     {
-        uno::Reference< css::ucb::XContentIdentifier > xId(
+        uno::Reference< cpo::ucb::XContentIdentifier > xId(
             new ContentIdentifier( aURL ) );
         try
         {
             xParent.set( m_xProvider->queryContent( xId ) );
         }
-        catch ( css::ucb::IllegalIdentifierException const & )
+        catch ( cpo::ucb::IllegalIdentifierException const & )
         {
         }
     }
@@ -612,7 +612,7 @@ void ContentImplHelper::setParent(
     throw lang::NoSupportException();
 }
 
-uno::Reference< css::ucb::XPersistentPropertySet >
+uno::Reference< cpo::ucb::XPersistentPropertySet >
 ContentImplHelper::getAdditionalPropertySet( bool bCreate )
 {
     // Get propertyset from provider.
@@ -730,13 +730,13 @@ void ContentImplHelper::notifyPropertySetInfoChange(
 }
 
 void ContentImplHelper::notifyContentEvent(
-    const css::ucb::ContentEvent& evt ) const
+    const cpo::ucb::ContentEvent& evt ) const
 {
     if ( !m_pImpl->m_pContentEventListeners )
         return;
 
     // Notify event listeners.
-    m_pImpl->m_pContentEventListeners->notifyEach( &css::ucb::XContentEventListener::contentEvent, evt);
+    m_pImpl->m_pContentEventListeners->notifyEach( &cpo::ucb::XContentEventListener::contentEvent, evt);
 }
 
 void ContentImplHelper::inserted()
@@ -752,9 +752,9 @@ void ContentImplHelper::inserted()
 
     if ( xParent.is() )
     {
-        css::ucb::ContentEvent aEvt(
+        cpo::ucb::ContentEvent aEvt(
             xParent->getXWeak(), // Source
-            css::ucb::ContentAction::INSERTED,        // Action
+            cpo::ucb::ContentAction::INSERTED,        // Action
             this,                                                // Content
             xParent->getIdentifier() );                          // Id
         xParent->notifyContentEvent( aEvt );
@@ -763,7 +763,7 @@ void ContentImplHelper::inserted()
 
 void ContentImplHelper::deleted()
 {
-    uno::Reference< css::ucb::XContent > xThis = this;
+    uno::Reference< cpo::ucb::XContent > xThis = this;
 
     rtl::Reference< ContentImplHelper > xParent
                     = m_xProvider->queryExistingContent( getParentURL() );
@@ -771,18 +771,18 @@ void ContentImplHelper::deleted()
     if ( xParent.is() )
     {
         // Let parent notify "REMOVED" event.
-        css::ucb::ContentEvent aEvt(
+        cpo::ucb::ContentEvent aEvt(
             xParent->getXWeak(),
-            css::ucb::ContentAction::REMOVED,
+            cpo::ucb::ContentAction::REMOVED,
             this,
             xParent->getIdentifier()    );
         xParent->notifyContentEvent( aEvt );
     }
 
     // Notify "DELETED" event.
-    css::ucb::ContentEvent aEvt1(
+    cpo::ucb::ContentEvent aEvt1(
         getXWeak(),
-        css::ucb::ContentAction::DELETED,
+        cpo::ucb::ContentAction::DELETED,
         this,
         getIdentifier() );
     notifyContentEvent( aEvt1 );
@@ -791,9 +791,9 @@ void ContentImplHelper::deleted()
 }
 
 bool ContentImplHelper::exchange(
-    const uno::Reference< css::ucb::XContentIdentifier >& rNewId )
+    const uno::Reference< cpo::ucb::XContentIdentifier >& rNewId )
 {
-    uno::Reference< css::ucb::XContent > xThis = this;
+    uno::Reference< cpo::ucb::XContent > xThis = this;
 
     osl::ClearableMutexGuard aGuard( m_aMutex );
 
@@ -807,7 +807,7 @@ bool ContentImplHelper::exchange(
         return false;
     }
 
-    uno::Reference< css::ucb::XContentIdentifier > xOldId
+    uno::Reference< cpo::ucb::XContentIdentifier > xOldId
         = getIdentifier();
 
     // Re-insert at provider.
@@ -818,18 +818,18 @@ bool ContentImplHelper::exchange(
     aGuard.clear();
 
     // Notify "EXCHANGED" event.
-    css::ucb::ContentEvent aEvt(
+    cpo::ucb::ContentEvent aEvt(
         getXWeak(),
-        css::ucb::ContentAction::EXCHANGED,
+        cpo::ucb::ContentAction::EXCHANGED,
         this,
         xOldId );
     notifyContentEvent( aEvt );
     return true;
 }
 
-uno::Reference< css::ucb::XCommandInfo >
+uno::Reference< cpo::ucb::XCommandInfo >
 ContentImplHelper::getCommandInfo(
-    const uno::Reference< css::ucb::XCommandEnvironment > & xEnv,
+    const uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv,
     bool bCache )
 {
     osl::MutexGuard aGuard( m_aMutex );
@@ -845,7 +845,7 @@ ContentImplHelper::getCommandInfo(
 
 uno::Reference< beans::XPropertySetInfo >
 ContentImplHelper::getPropertySetInfo(
-    const uno::Reference< css::ucb::XCommandEnvironment > & xEnv,
+    const uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv,
     bool bCache )
 {
     osl::MutexGuard aGuard( m_aMutex );

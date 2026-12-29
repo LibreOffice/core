@@ -22,8 +22,8 @@
 #include <file/FDatabaseMetaData.hxx>
 #include <FDatabaseMetaDataResultSet.hxx>
 #include <com/sun/star/sdbc/ResultSetType.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/SortedDynamicResultSetFactory.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/SortedDynamicResultSetFactory.hpp>
 #include <tools/urlobj.hxx>
 #include <sal/log.hxx>
 #include <file/FDriver.hxx>
@@ -32,7 +32,7 @@
 #include <comphelper/diagnose_ex.hxx>
 #include <ucbhelper/content.hxx>
 
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace connectivity::file;
 using namespace connectivity;
 using namespace ::cpo::uno;

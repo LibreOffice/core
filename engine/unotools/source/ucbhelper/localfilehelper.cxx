@@ -18,8 +18,8 @@
  */
 
 #include <com/sun/star/sdbc/XResultSet.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
 #include <comphelper/DirectoryHelper.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/sequence.hxx>
@@ -30,7 +30,7 @@
 #include <vector>
 
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 namespace utl
 {
@@ -51,7 +51,7 @@ cpo::uno::Sequence < OUString > LocalFileHelper::GetFolderContents( const OUStri
             ::ucbhelper::ResultSetInclude eInclude = bFolder ? ::ucbhelper::INCLUDE_FOLDERS_AND_DOCUMENTS : ::ucbhelper::INCLUDE_DOCUMENTS_ONLY;
             xResultSet = aCnt.createCursor( aProps, eInclude );
         }
-        catch( css::ucb::CommandAbortedException& )
+        catch( cpo::ucb::CommandAbortedException& )
         {
         }
         catch( cpo::uno::Exception& )
@@ -66,7 +66,7 @@ cpo::uno::Sequence < OUString > LocalFileHelper::GetFolderContents( const OUStri
                 while ( xResultSet->next() )
                     vFiles.push_back( xContentAccess->queryContentIdentifierString() );
             }
-            catch( css::ucb::CommandAbortedException& )
+            catch( cpo::ucb::CommandAbortedException& )
             {
             }
             catch( cpo::uno::Exception& )

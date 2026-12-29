@@ -120,7 +120,7 @@ public:
     virtual ::cppu::IPropertyArrayHelper& getInfoHelper() override;
 
     // XCommandProcessor
-    virtual cpo::uno::Any execute( const css::ucb::Command& aCommand, sal_Int32 CommandId, const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment ) override ;
+    virtual cpo::uno::Any execute( const cpo::ucb::Command& aCommand, sal_Int32 CommandId, const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment ) override ;
 
     // XRename
     virtual void rename( const OUString& newName ) override;
@@ -312,13 +312,13 @@ private:
 
     void onCommandGetDocumentProperties( cpo::uno::Any& _rProps );
     /// @throws cpo::uno::Exception
-    void onCommandInsert( const OUString& _sURL, const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment );
+    void onCommandInsert( const OUString& _sURL, const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment );
     void onCommandPreview( cpo::uno::Any& _rImage );
     cpo::uno::Any
         onCommandOpenSomething(
             const cpo::uno::Any& _rArgument,
             const bool _bActivate,
-            const cpo::uno::Reference< css::ucb::XCommandEnvironment >& _rxEnvironment
+            const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& _rxEnvironment
         );
 private:
     using ::cppu::OPropertySetHelper::getFastPropertyValue;

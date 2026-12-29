@@ -30,7 +30,7 @@ namespace dbaccess {
 class DynamicResultSet : public ::ucbhelper::ResultSetImplHelper
 {
     rtl::Reference< ODocumentContainer >                 m_xContent;
-    cpo::uno::Reference< css::ucb::XCommandEnvironment > m_xEnv;
+    cpo::uno::Reference< cpo::ucb::XCommandEnvironment > m_xEnv;
 
 private:
     virtual void initStatic() override;
@@ -40,8 +40,8 @@ public:
     DynamicResultSet(
             const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
             rtl::Reference< ODocumentContainer > xContent,
-            const css::ucb::OpenCommandArgument2& rCommand,
-            const cpo::uno::Reference< css::ucb::XCommandEnvironment >& rxEnv );
+            const cpo::ucb::OpenCommandArgument2& rCommand,
+            const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& rxEnv );
 };
 
 }

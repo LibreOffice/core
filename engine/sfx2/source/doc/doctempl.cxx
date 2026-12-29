@@ -46,13 +46,13 @@
 #include <com/sun/star/lang/XLocalizable.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
-#include <com/sun/star/ucb/AnyCompareFactory.hpp>
-#include <com/sun/star/ucb/NumberedSortingInfo.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/NameClash.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
+#include <cpo/ucb/XContent.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
+#include <cpo/ucb/AnyCompareFactory.hpp>
+#include <cpo/ucb/NumberedSortingInfo.hpp>
 
 #include <doctemplateslocal.hxx>
 #include <sfxurlrelocator.hxx>
@@ -77,7 +77,7 @@ using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::sdbc;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::document;
 using namespace ::rtl;
 using namespace ::ucbhelper;

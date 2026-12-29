@@ -47,12 +47,12 @@
 #include <comphelper/processfactory.hxx>
 #include <ucbhelper/content.hxx>
 #include <cppuhelper/exc_hlp.hxx>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
+#include <cpo/ucb/NameClash.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/OpenMode.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <com/sun/star/io/XActiveDataStreamer.hpp>
 #include <com/sun/star/embed/UseBackupException.hpp>
 #include <com/sun/star/embed/StorageFormats.hpp>
@@ -90,7 +90,7 @@ using namespace com::sun::star;
 using namespace com::sun::star::io;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace com::sun::star::util;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::beans;
@@ -1555,7 +1555,7 @@ void ZipPackage::commitChanges()
             if( isLocalFile() )
             {
                 // write directly in case of local file
-                uno::Reference< css::ucb::XSimpleFileAccess > xSimpleAccess(
+                uno::Reference< cpo::ucb::XSimpleFileAccess > xSimpleAccess(
                     SimpleFileAccess::create( m_xContext ) );
                 OSL_ENSURE( xSimpleAccess.is(), "Can't instantiate SimpleFileAccess service!" );
                 uno::Reference< io::XTruncate > xOrigTruncate;

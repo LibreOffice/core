@@ -22,7 +22,7 @@
 
 #include <vector>
 #include <memory>
-#include <com/sun/star/ucb/XContentProvider.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cppuhelper/implbase.hxx>
 
@@ -30,7 +30,7 @@
 #include <ucbhelper/ucbhelperdllapi.h>
 
 
-namespace com::sun::star::ucb {
+namespace cpo::ucb {
     class XPropertySetRegistry;
     class XPersistentPropertySet;
 }
@@ -48,7 +48,7 @@ typedef std::vector< ContentImplHelperRef > ContentRefList;
 
 /**
   * This is an abstract base class for implementations of the service
-  * com.sun.star.ucb.ContentProvider. It provides contents derived from
+  * cpo.ucb.ContentProvider. It provides contents derived from
   * class ucb::ContentImplHelper.
   *
   * Features of the base class implementation:
@@ -63,7 +63,7 @@ typedef std::vector< ContentImplHelperRef > ContentRefList;
 class UCBHELPER_DLLPUBLIC ContentProviderImplHelper :
                                     public cppu::WeakImplHelper<
                                         css::lang::XServiceInfo,
-                                        css::ucb::XContentProvider>
+                                        cpo::ucb::XContentProvider>
 {
     friend class ContentImplHelper;
 
@@ -76,7 +76,7 @@ protected:
 private:
     UCBHELPER_DLLPRIVATE void removeContent( ContentImplHelper* pContent );
 
-    UCBHELPER_DLLPRIVATE cpo::uno::Reference< css::ucb::XPropertySetRegistry >
+    UCBHELPER_DLLPRIVATE cpo::uno::Reference< cpo::ucb::XPropertySetRegistry >
     getAdditionalPropertySetRegistry();
 
     UCBHELPER_DLLPRIVATE void cleanupRegisteredContents();
@@ -93,7 +93,7 @@ protected:
       *         does not exist.
       */
     rtl::Reference< ContentImplHelper >
-    queryExistingContent( const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier );
+    queryExistingContent( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier );
 
     /**
       * This method returns a content with the given URL, if it already exists.
@@ -121,7 +121,7 @@ protected:
       * @param  the content instance that is to be registered.
      */
     void registerNewContent(
-        const cpo::uno::Reference< css::ucb::XContent > & xContent );
+        const cpo::uno::Reference< cpo::ucb::XContent > & xContent );
 
 public:
 
@@ -159,11 +159,11 @@ public:
       * - Return the possibly existing content.Create and return a new
       *   content, otherwise
       */
-    virtual cpo::uno::Reference< css::ucb::XContent >
-    queryContent( const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier ) override = 0;
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
+    queryContent( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier ) override = 0;
     virtual sal_Int32
-    compareContentIds( const cpo::uno::Reference< css::ucb::XContentIdentifier >& Id1,
-                       const cpo::uno::Reference< css::ucb::XContentIdentifier >& Id2 ) override;
+    compareContentIds( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Id1,
+                       const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Id2 ) override;
 
 
     // Non-interface methods.
@@ -195,7 +195,7 @@ public:
       *         be created in case it does not exist.
       * @return the propertyset containing the Additional Core Properties.
       */
-    cpo::uno::Reference< css::ucb::XPersistentPropertySet >
+    cpo::uno::Reference< cpo::ucb::XPersistentPropertySet >
     getAdditionalPropertySet( const OUString& rKey, bool bCreate );
 
     /**

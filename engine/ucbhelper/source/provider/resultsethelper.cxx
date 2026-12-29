@@ -23,12 +23,12 @@
    for changes notifications etc.
  */
 
-#include <com/sun/star/ucb/ListActionType.hpp>
-#include <com/sun/star/ucb/ListenerAlreadySetException.hpp>
-#include <com/sun/star/ucb/ServiceNotFoundException.hpp>
-#include <com/sun/star/ucb/WelcomeDynamicResultSetStruct.hpp>
-#include <com/sun/star/ucb/CachedDynamicResultSetStubFactory.hpp>
-#include <com/sun/star/ucb/XSourceInitialization.hpp>
+#include <cpo/ucb/ListActionType.hpp>
+#include <cpo/ucb/ListenerAlreadySetException.hpp>
+#include <cpo/ucb/ServiceNotFoundException.hpp>
+#include <cpo/ucb/WelcomeDynamicResultSetStruct.hpp>
+#include <cpo/ucb/CachedDynamicResultSetStubFactory.hpp>
+#include <cpo/ucb/XSourceInitialization.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include <ucbhelper/resultsethelper.hxx>
 #include <utility>
@@ -47,7 +47,7 @@ namespace ucbhelper {
 
 ResultSetImplHelper::ResultSetImplHelper(
     uno::Reference< cpo::uno::XComponentContext > xContext,
-    css::ucb::OpenCommandArgument2 aCommand )
+    cpo::ucb::OpenCommandArgument2 aCommand )
 : m_bStatic( false ),
   m_bInitDone( false ),
   m_aCommand(std::move( aCommand )),
@@ -126,7 +126,7 @@ ResultSetImplHelper::getStaticResultSet()
     std::unique_lock aGuard( m_aMutex );
 
     if ( m_xListener.is() )
-        throw css::ucb::ListenerAlreadySetException();
+        throw cpo::ucb::ListenerAlreadySetException();
 
     init( true );
     return m_xResultSet1;
@@ -135,12 +135,12 @@ ResultSetImplHelper::getStaticResultSet()
 
 // virtual
 void ResultSetImplHelper::setListener(
-        const uno::Reference< css::ucb::XDynamicResultSetListener >& Listener )
+        const uno::Reference< cpo::ucb::XDynamicResultSetListener >& Listener )
 {
     std::unique_lock aGuard( m_aMutex );
 
     if ( m_bStatic || m_xListener.is() )
-        throw css::ucb::ListenerAlreadySetException();
+        throw cpo::ucb::ListenerAlreadySetException();
 
     m_xListener = Listener;
 
@@ -156,20 +156,20 @@ void ResultSetImplHelper::setListener(
     init( false );
 
     cpo::uno::Any aInfo;
-    aInfo <<= css::ucb::WelcomeDynamicResultSetStruct(
+    aInfo <<= cpo::ucb::WelcomeDynamicResultSetStruct(
         m_xResultSet1 /* "old" */,
         m_xResultSet2 /* "new" */ );
 
-    cpo::uno::Sequence< css::ucb::ListAction > aActions {
-         css::ucb::ListAction(
+    cpo::uno::Sequence< cpo::ucb::ListAction > aActions {
+         cpo::ucb::ListAction(
             0, // Position; not used
             0, // Count; not used
-            css::ucb::ListActionType::WELCOME,
+            cpo::ucb::ListActionType::WELCOME,
             aInfo ) };
     aGuard.unlock();
 
     Listener->notify(
-        css::ucb::ListEvent(
+        cpo::ucb::ListEvent(
             getXWeak(), aActions ) );
 }
 
@@ -177,33 +177,33 @@ void ResultSetImplHelper::setListener(
 // virtual
 sal_Int16 ResultSetImplHelper::getCapabilities()
 {
-    // ! css::ucb::ContentResultSetCapability::SORTED
+    // ! cpo::ucb::ContentResultSetCapability::SORTED
     return 0;
 }
 
 
 // virtual
 void ResultSetImplHelper::connectToCache(
-        const uno::Reference< css::ucb::XDynamicResultSet > & xCache )
+        const uno::Reference< cpo::ucb::XDynamicResultSet > & xCache )
 {
     {
         std::unique_lock aGuard( m_aMutex );
 
         if ( m_xListener.is() )
-            throw css::ucb::ListenerAlreadySetException();
+            throw cpo::ucb::ListenerAlreadySetException();
 
         if ( m_bStatic )
-            throw css::ucb::ListenerAlreadySetException();
+            throw cpo::ucb::ListenerAlreadySetException();
     }
 
-    uno::Reference< css::ucb::XSourceInitialization > xTarget( xCache, uno::UNO_QUERY );
+    uno::Reference< cpo::ucb::XSourceInitialization > xTarget( xCache, uno::UNO_QUERY );
     if ( xTarget.is() )
     {
-        uno::Reference< css::ucb::XCachedDynamicResultSetStubFactory >  xStubFactory;
+        uno::Reference< cpo::ucb::XCachedDynamicResultSetStubFactory >  xStubFactory;
         try
         {
             xStubFactory
-                = css::ucb::CachedDynamicResultSetStubFactory::create(
+                = cpo::ucb::CachedDynamicResultSetStubFactory::create(
                       m_xContext );
         }
         catch ( cpo::uno::Exception const & )
@@ -217,7 +217,7 @@ void ResultSetImplHelper::connectToCache(
             return;
         }
     }
-    throw css::ucb::ServiceNotFoundException();
+    throw cpo::ucb::ServiceNotFoundException();
 }
 
 

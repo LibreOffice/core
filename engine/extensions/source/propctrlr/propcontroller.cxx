@@ -32,7 +32,7 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/lang/NoSupportException.hpp>
 #include <com/sun/star/inspection/PropertyControlType.hpp>
-#include <com/sun/star/ucb/AlreadyInitializedException.hpp>
+#include <cpo/ucb/AlreadyInitializedException.hpp>
 #include <com/sun/star/lang/XSingleComponentFactory.hpp>
 #include <com/sun/star/lang/XSingleServiceFactory.hpp>
 #include <com/sun/star/util/VetoException.hpp>
@@ -60,7 +60,7 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::frame;
     using namespace ::com::sun::star::util;
     using namespace ::com::sun::star::inspection;
-    using namespace ::com::sun::star::ucb;
+    using namespace ::cpo::ucb;
     using namespace ::comphelper;
 
     //= OPropertyBrowserController

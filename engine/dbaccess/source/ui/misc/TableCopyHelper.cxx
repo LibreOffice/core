@@ -53,7 +53,7 @@ using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::sdb;
 using namespace ::com::sun::star::sdb::application;
 using namespace ::com::sun::star::sdbc;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 OTableCopyHelper::OTableCopyHelper(OGenericUnoController* _pController)
     :m_pController(_pController)

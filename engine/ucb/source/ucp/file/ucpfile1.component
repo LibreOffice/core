@@ -21,6 +21,6 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.ucb.FileProvider"
     constructor="ucb_file_FileProvider_get_implementation">
-    <service name="com.sun.star.ucb.FileContentProvider"/>
+    <service name="cpo.ucb.FileContentProvider"/>
   </implementation>
 </component>

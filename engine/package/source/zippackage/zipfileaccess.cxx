@@ -19,7 +19,7 @@
 
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 #include <com/sun/star/io/NotConnectedException.hpp>
 #include <com/sun/star/io/XActiveDataSink.hpp>
 #include <com/sun/star/io/XStream.hpp>
@@ -182,7 +182,7 @@ void OZipFileAccess::initialize( const cpo::uno::Sequence< cpo::uno::Any >& aArg
     {
         ::ucbhelper::Content aContent(
             aParamURL,
-            uno::Reference< css::ucb::XCommandEnvironment >(),
+            uno::Reference< cpo::ucb::XCommandEnvironment >(),
             m_xContext );
         uno::Reference < io::XActiveDataSink > xSink = new ZipPackageSink;
         if ( aContent.openStream ( xSink ) )

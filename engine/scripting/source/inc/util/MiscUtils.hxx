@@ -26,8 +26,8 @@
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/frame/XTransientDocumentsDocumentContentFactory.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
 #include <comphelper/processfactory.hxx>
@@ -48,7 +48,7 @@ static cpo::uno::Sequence< OUString > allOpenTDocUrls( const  cpo::uno::Referenc
         {
             return result;
         }
-        cpo::uno::Reference < css::ucb::XSimpleFileAccess > xSFA( css::ucb::SimpleFileAccess::create(xCtx) );
+        cpo::uno::Reference < cpo::ucb::XSimpleFileAccess > xSFA( cpo::ucb::SimpleFileAccess::create(xCtx) );
         result = xSFA->getFolderContents( u"vnd.sun.star.tdoc:/"_ustr, true );
     }
     catch ( cpo::uno::Exception& )
@@ -80,7 +80,7 @@ static OUString xModelToTdocUrl( const cpo::uno::Reference< css::frame::XModel >
     {
         try
         {
-            cpo::uno::Reference< css::ucb::XContent > xContent(
+            cpo::uno::Reference< cpo::ucb::XContent > xContent(
                 xDocFac->createDocumentContent( xModel ) );
             return xContent->getIdentifier()->getContentIdentifier();
         }
@@ -103,7 +103,7 @@ static cpo::uno::Reference< css::frame::XModel > tDocUrlToModel( const OUString&
         ::ucbhelper::Content root( url, nullptr, comphelper::getProcessComponentContext() );
         result = getUCBProperty( root, u"DocumentModel"_ustr );
     }
-    catch ( css::ucb::ContentCreationException& )
+    catch ( cpo::ucb::ContentCreationException& )
     {
         // carry on, empty value will be returned
     }

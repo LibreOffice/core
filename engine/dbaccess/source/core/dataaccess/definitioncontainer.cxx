@@ -45,7 +45,7 @@ using namespace ::com::sun::star::sdb;
 using namespace ::osl;
 using namespace ::comphelper;
 using namespace ::cppu;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 namespace dbaccess
 {
@@ -157,7 +157,7 @@ OUString ODefinitionContainer::getImplementationName(  )
 
 Sequence< OUString > ODefinitionContainer::getSupportedServiceNames(  )
 {
-    return { u"com.sun.star.sdb.DefinitionContainer"_ustr, u"com.sun.star.ucb.Content"_ustr };
+    return { u"com.sun.star.sdb.DefinitionContainer"_ustr, u"cpo.ucb.Content"_ustr };
 }
 
 // XNameContainer

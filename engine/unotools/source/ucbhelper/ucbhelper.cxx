@@ -25,16 +25,16 @@
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/ucb/ContentInfo.hpp>
-#include <com/sun/star/ucb/ContentInfoAttribute.hpp>
-#include <com/sun/star/ucb/IOErrorCode.hpp>
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
-#include <com/sun/star/ucb/XUniversalContentBroker.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/ContentInfo.hpp>
+#include <cpo/ucb/ContentInfoAttribute.hpp>
+#include <cpo/ucb/IOErrorCode.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/NameClashException.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
+#include <cpo/ucb/XUniversalContentBroker.hpp>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Exception.hpp>
 #include <cpo/uno/Reference.hxx>
@@ -52,7 +52,7 @@
 #include <ucbhelper/content.hxx>
 #include <unotools/ucbhelper.hxx>
 
-namespace com::sun::star::ucb { class XProgressHandler; }
+namespace cpo::ucb { class XProgressHandler; }
 namespace cpo::uno { class XComponentContext; }
 namespace com::sun::star::util { struct DateTime; }
 
@@ -84,14 +84,14 @@ std::vector<OUString> getContents(OUString const & url) {
         ucbhelper::Content c(content(url));
         cpo::uno::Sequence<OUString> args { u"Title"_ustr };
         cpo::uno::Reference<css::sdbc::XResultSet> res( c.createCursor(args), cpo::uno::UNO_SET_THROW);
-        cpo::uno::Reference<css::ucb::XContentAccess> acc( res, cpo::uno::UNO_QUERY_THROW);
+        cpo::uno::Reference<cpo::ucb::XContentAccess> acc( res, cpo::uno::UNO_QUERY_THROW);
         while (res->next()) {
             cs.push_back(acc->queryContentIdentifierString());
         }
         return cs;
     } catch (cpo::uno::RuntimeException const &) {
         throw;
-    } catch (css::ucb::CommandAbortedException const &) {
+    } catch (cpo::ucb::CommandAbortedException const &) {
         assert(false && "this cannot happen");
         throw;
     } catch (cpo::uno::Exception const &) {
@@ -114,13 +114,13 @@ DateTime convert(css::util::DateTime const & dt) {
 
 }
 
-cpo::uno::Reference< css::ucb::XCommandEnvironment > utl::UCBContentHelper::getDefaultCommandEnvironment()
+cpo::uno::Reference< cpo::ucb::XCommandEnvironment > utl::UCBContentHelper::getDefaultCommandEnvironment()
 {
     cpo::uno::Reference< cpo::task::XInteractionHandler > xIH(
         cpo::task::InteractionHandler::createWithParent(
             comphelper::getProcessComponentContext(), nullptr ) );
 
-    cpo::uno::Reference< css::ucb::XProgressHandler > xProgress;
+    cpo::uno::Reference< cpo::ucb::XProgressHandler > xProgress;
     rtl::Reference<ucbhelper::CommandEnvironment> pCommandEnv =
         new ::ucbhelper::CommandEnvironment(
             new comphelper::SimpleFileAccessInteraction( xIH ), xProgress );
@@ -133,7 +133,7 @@ bool utl::UCBContentHelper::IsDocument(OUString const & url) {
         return content(url).isDocument();
     } catch (cpo::uno::RuntimeException const &) {
         throw;
-    } catch (css::ucb::CommandAbortedException const &) {
+    } catch (cpo::ucb::CommandAbortedException const &) {
         assert(false && "this cannot happen");
         throw;
     } catch (cpo::uno::Exception const &) {
@@ -149,7 +149,7 @@ cpo::uno::Any utl::UCBContentHelper::GetProperty(
         return content(url).getPropertyValue(property);
     } catch (cpo::uno::RuntimeException const &) {
         throw;
-    } catch (css::ucb::CommandAbortedException const &) {
+    } catch (cpo::ucb::CommandAbortedException const &) {
         assert(false && "this cannot happen");
         throw;
     } catch (cpo::uno::Exception const &) {
@@ -163,7 +163,7 @@ bool utl::UCBContentHelper::IsFolder(OUString const & url) {
         return content(url).isFolder();
     } catch (cpo::uno::RuntimeException const &) {
         throw;
-    } catch (css::ucb::CommandAbortedException const &) {
+    } catch (cpo::ucb::CommandAbortedException const &) {
         assert(false && "this cannot happen");
         throw;
     } catch (cpo::uno::Exception const &) {
@@ -180,7 +180,7 @@ bool utl::UCBContentHelper::GetTitle(
         return content(url).getPropertyValue(u"Title"_ustr) >>= *title;
     } catch (cpo::uno::RuntimeException const &) {
         throw;
-    } catch (css::ucb::CommandAbortedException const &) {
+    } catch (cpo::ucb::CommandAbortedException const &) {
         assert(false && "this cannot happen");
         throw;
     } catch (cpo::uno::Exception const &) {
@@ -197,7 +197,7 @@ bool utl::UCBContentHelper::Kill(OUString const & url) {
         return true;
     } catch (cpo::uno::RuntimeException const &) {
         throw;
-    } catch (css::ucb::CommandAbortedException const &) {
+    } catch (cpo::ucb::CommandAbortedException const &) {
         assert(false && "this cannot happen");
         throw;
     } catch (cpo::uno::Exception const &) {
@@ -212,12 +212,12 @@ bool utl::UCBContentHelper::MakeFolder(
 {
     bool exists = false;
     try {
-        const cpo::uno::Sequence<css::ucb::ContentInfo> info(
+        const cpo::uno::Sequence<cpo::ucb::ContentInfo> info(
             parent.queryCreatableContentsInfo());
         for (const auto& rInfo : info) {
             // Simply look for the first KIND_FOLDER:
             if ((rInfo.Attributes
-                 & css::ucb::ContentInfoAttribute::KIND_FOLDER)
+                 & cpo::ucb::ContentInfoAttribute::KIND_FOLDER)
                 != 0)
             {
                 // Make sure the only required bootstrap property is "Title":
@@ -231,19 +231,19 @@ bool utl::UCBContentHelper::MakeFolder(
                 }
             }
         }
-    } catch (css::ucb::InteractiveIOException const & e) {
-        if (e.Code == css::ucb::IOErrorCode_ALREADY_EXISTING) {
+    } catch (cpo::ucb::InteractiveIOException const & e) {
+        if (e.Code == cpo::ucb::IOErrorCode_ALREADY_EXISTING) {
             exists = true;
         } else {
             TOOLS_INFO_EXCEPTION(
                 "unotools.ucbhelper",
                 "UCBContentHelper::MakeFolder(" << title << ")");
         }
-    } catch (css::ucb::NameClashException const &) {
+    } catch (cpo::ucb::NameClashException const &) {
         exists = true;
     } catch (cpo::uno::RuntimeException const &) {
         throw;
-    } catch (css::ucb::CommandAbortedException const &) {
+    } catch (cpo::ucb::CommandAbortedException const &) {
         assert(false && "this cannot happen");
         throw;
     } catch (cpo::uno::Exception const &) {
@@ -276,7 +276,7 @@ bool utl::UCBContentHelper::IsYounger(
                 get<css::util::DateTime>());
     } catch (cpo::uno::RuntimeException const &) {
         throw;
-    } catch (css::ucb::CommandAbortedException const &) {
+    } catch (cpo::ucb::CommandAbortedException const &) {
         assert(false && "this cannot happen");
         throw;
     } catch (cpo::uno::Exception const &) {
@@ -358,7 +358,7 @@ bool utl::UCBContentHelper::IsSubPath(
             // modifying the URL, e.g., in case of "file:///"
     } catch (cpo::uno::RuntimeException const &) {
         throw;
-    } catch (css::ucb::CommandAbortedException const &) {
+    } catch (cpo::ucb::CommandAbortedException const &) {
         assert(false && "this cannot happen");
         throw;
     } catch (cpo::uno::Exception const &) {
@@ -375,8 +375,8 @@ bool utl::UCBContentHelper::EqualURLs(
     if (url1.isEmpty() || url2.isEmpty()) {
         return false;
     }
-    cpo::uno::Reference< css::ucb::XUniversalContentBroker > ucb(
-        css::ucb::UniversalContentBroker::create(
+    cpo::uno::Reference< cpo::ucb::XUniversalContentBroker > ucb(
+        cpo::ucb::UniversalContentBroker::create(
             comphelper::getProcessComponentContext()));
     return
         ucb->compareContentIds(
@@ -387,7 +387,7 @@ bool utl::UCBContentHelper::EqualURLs(
 
 bool utl::UCBContentHelper::ensureFolder(
     const cpo::uno::Reference< cpo::uno::XComponentContext >& xCtx,
-    const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv,
+    const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv,
     std::u16string_view rFolder, ucbhelper::Content & result) noexcept
 {
     try

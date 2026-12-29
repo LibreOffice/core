@@ -36,8 +36,8 @@ class ResultSetDataSupplier final : public ::ucbhelper::ResultSetDataSupplier
     struct ResultListEntry
     {
         OUString                                  aURL;
-        cpo::uno::Reference< css::ucb::XContentIdentifier > xId;
-        cpo::uno::Reference< css::ucb::XContent >           xContent;
+        cpo::uno::Reference< cpo::ucb::XContentIdentifier > xId;
+        cpo::uno::Reference< cpo::ucb::XContent >           xContent;
         cpo::uno::Reference< css::sdbc::XRow >              xRow;
 
         explicit ResultListEntry( OUString _aURL ) : aURL(std::move( _aURL )) {}
@@ -62,9 +62,9 @@ public:
     virtual ~ResultSetDataSupplier() override;
 
     virtual OUString queryContentIdentifierString( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex ) override;
-    virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+    virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
     queryContentIdentifier( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex ) override;
-    virtual cpo::uno::Reference< css::ucb::XContent >
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
     queryContent( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex ) override;
 
     virtual bool getResult( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex ) override;
@@ -83,7 +83,7 @@ public:
 
 private:
     OUString queryContentIdentifierStringImpl( std::unique_lock<std::mutex>& rResultSetGuard, std::unique_lock<std::mutex>& rGuard, sal_uInt32 nIndex );
-    cpo::uno::Reference< css::ucb::XContentIdentifier >
+    cpo::uno::Reference< cpo::ucb::XContentIdentifier >
       queryContentIdentifierImpl( std::unique_lock<std::mutex>& rResultSetGuard, std::unique_lock<std::mutex>& rGuard, sal_uInt32 nIndex );
     bool getResultImpl( std::unique_lock<std::mutex>& rResultSetGuard, std::unique_lock<std::mutex>& rGuard, sal_uInt32 nIndex );
 };

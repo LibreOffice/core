@@ -31,9 +31,9 @@
 
 #include <sal/log.hxx>
 
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
 #include <comphelper/fileformat.h>
 #include <comphelper/graphicmimetype.hxx>
 #include <comphelper/processfactory.hxx>
@@ -84,7 +84,7 @@ void GalleryFileStorage::ImplCreateSvDrawStorage()
                 false, GetSdvURL().GetMainURL(INetURLObject::DecodeMechanism::NONE),
                 StreamMode::READ);
     }
-    catch (const css::ucb::ContentCreationException&)
+    catch (const cpo::ucb::ContentCreationException&)
     {
         TOOLS_WARN_EXCEPTION("svx", "failed to open: " << GetSdvURL().GetMainURL(
                                                               INetURLObject::DecodeMechanism::NONE)
@@ -622,7 +622,7 @@ void GalleryFileStorage::updateTheme()
         GetSvDrawStorage()->CopyTo(aTempStorageRef.get());
         nStorErr = GetSvDrawStorage()->GetError();
     }
-    catch (const css::ucb::ContentCreationException&)
+    catch (const cpo::ucb::ContentCreationException&)
     {
         TOOLS_WARN_EXCEPTION("svx", "failed to open: "
                                         << aTmpURL.GetMainURL(INetURLObject::DecodeMechanism::NONE)

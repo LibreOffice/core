@@ -21,16 +21,16 @@
 #include "dynamicresultsetwrapper.hxx"
 #include <cppuhelper/queryinterface.hxx>
 #include <osl/diagnose.h>
-#include <com/sun/star/ucb/AlreadyInitializedException.hpp>
-#include <com/sun/star/ucb/ListActionType.hpp>
-#include <com/sun/star/ucb/ListenerAlreadySetException.hpp>
-#include <com/sun/star/ucb/ServiceNotFoundException.hpp>
-#include <com/sun/star/ucb/WelcomeDynamicResultSetStruct.hpp>
-#include <com/sun/star/ucb/CachedDynamicResultSetStubFactory.hpp>
+#include <cpo/ucb/AlreadyInitializedException.hpp>
+#include <cpo/ucb/ListActionType.hpp>
+#include <cpo/ucb/ListenerAlreadySetException.hpp>
+#include <cpo/ucb/ServiceNotFoundException.hpp>
+#include <cpo/ucb/WelcomeDynamicResultSetStruct.hpp>
+#include <cpo/ucb/CachedDynamicResultSetStubFactory.hpp>
 
 using namespace com::sun::star::lang;
 using namespace com::sun::star::sdbc;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace comphelper;

@@ -38,8 +38,8 @@
 #include <com/sun/star/sdbc/XDataSource.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
 #include <cpo/task/InteractionClassification.hpp>
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
-#include <com/sun/star/ucb/IOErrorCode.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/IOErrorCode.hpp>
 #include <cpo/uri/UriReferenceFactory.hpp>
 #include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
@@ -78,10 +78,10 @@ using namespace ::osl;
 using namespace ::utl;
 
 using ::cpo::task::InteractionClassification_ERROR;
-using ::com::sun::star::ucb::IOErrorCode_NO_FILE;
-using ::com::sun::star::ucb::InteractiveIOException;
-using ::com::sun::star::ucb::IOErrorCode_NOT_EXISTING;
-using ::com::sun::star::ucb::IOErrorCode_NOT_EXISTING_PATH;
+using ::cpo::ucb::IOErrorCode_NO_FILE;
+using ::cpo::ucb::InteractiveIOException;
+using ::cpo::ucb::IOErrorCode_NOT_EXISTING;
+using ::cpo::ucb::IOErrorCode_NOT_EXISTING_PATH;
 
 namespace dbaccess
 {

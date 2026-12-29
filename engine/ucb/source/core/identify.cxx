@@ -28,7 +28,7 @@
 #include "identify.hxx"
 
 using namespace com::sun::star::lang;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 // ContentIdentifier Implementation.
 ContentIdentifier::ContentIdentifier(OUString ContentId)

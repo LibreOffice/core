@@ -21,7 +21,7 @@
 
 #include "fpinteraction.hxx"
 
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 #include <ucbhelper/content.hxx>
 #include <rtl/ref.hxx>
 #include <memory>

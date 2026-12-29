@@ -18,7 +18,7 @@
  */
 
 #include <com/sun/star/container/XNameAccess.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <com/sun/star/document/XTypeDetection.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <com/sun/star/frame/XLoadable.hpp>

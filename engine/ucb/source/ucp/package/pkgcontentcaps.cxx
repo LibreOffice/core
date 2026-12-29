@@ -52,9 +52,9 @@
 #include <com/sun/star/beans/Property.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/ucb/CommandInfo.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
+#include <cpo/ucb/CommandInfo.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <sal/macros.h>
 #include "pkgcontent.hxx"

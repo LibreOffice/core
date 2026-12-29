@@ -22,16 +22,16 @@
 #include <ucbhelper/macros.hxx>
 #include <cppuhelper/queryinterface.hxx>
 #include <cppuhelper/weak.hxx>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
 #include "gio_provider.hxx"
 #include "gio_content.hxx"
 
 namespace gio
 {
-cpo::uno::Reference< css::ucb::XContent >
+cpo::uno::Reference< cpo::ucb::XContent >
 ContentProvider::queryContent(
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier )
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier )
 {
     SAL_INFO("ucb.ucp.gio", "QueryContent: " << Identifier->getContentIdentifier());
     osl::MutexGuard aGuard( m_aMutex );
@@ -45,13 +45,13 @@ ContentProvider::queryContent(
     {
         xContent = new ::gio::Content(m_xContext, this, Identifier);
     }
-    catch ( css::ucb::ContentCreationException const & )
+    catch ( cpo::ucb::ContentCreationException const & )
     {
-        throw css::ucb::IllegalIdentifierException();
+        throw cpo::ucb::IllegalIdentifierException();
     }
 
     if ( !xContent->getIdentifier().is() )
-        throw css::ucb::IllegalIdentifierException();
+        throw cpo::ucb::IllegalIdentifierException();
 
     return xContent;
 }
@@ -84,7 +84,7 @@ cpo::uno::Any ContentProvider::queryInterface( const cpo::uno::Type & rType )
     cpo::uno::Any aRet = cppu::queryInterface( rType,
                                                static_cast< css::lang::XTypeProvider* >(this),
                                                static_cast< css::lang::XServiceInfo* >(this),
-                                               static_cast< css::ucb::XContentProvider* >(this)
+                                               static_cast< cpo::ucb::XContentProvider* >(this)
                                                );
     return aRet.hasValue() ? aRet : OWeakObject::queryInterface( rType );
 }
@@ -92,11 +92,11 @@ cpo::uno::Any ContentProvider::queryInterface( const cpo::uno::Type & rType )
 XTYPEPROVIDER_IMPL_3( ContentProvider,
                       css::lang::XTypeProvider,
                       css::lang::XServiceInfo,
-                      css::ucb::XContentProvider );
+                      cpo::ucb::XContentProvider );
 
 cpo::uno::Sequence< OUString > ContentProvider::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.GIOContentProvider"_ustr };
+    return { u"cpo.ucb.GIOContentProvider"_ustr };
 }
 
 OUString ContentProvider::getImplementationName()

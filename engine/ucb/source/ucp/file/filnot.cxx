@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/ucb/ContentAction.hpp>
+#include <cpo/ucb/ContentAction.hpp>
 #include <com/sun/star/beans/PropertySetInfoChange.hpp>
 #include <rtl/ref.hxx>
 #include "filnot.hxx"
@@ -28,7 +28,7 @@
 
 using namespace fileaccess;
 using namespace com::sun::star;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo;
 
 

@@ -42,8 +42,8 @@
 #include <com/sun/star/frame/XStorable.hpp>
 #include <com/sun/star/frame/XSubToolbarController.hpp>
 #include <com/sun/star/frame/XController.hpp>
-#include <com/sun/star/ucb/CommandFailedException.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/CommandFailedException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <com/sun/star/util/XModifiable.hpp>
 
 using namespace framework;
@@ -627,10 +627,10 @@ void NewToolbarController::statusChanged( const css::frame::FeatureStateEvent& r
             // the toolbar item command will be used as a fallback
             functionExecuted( aState );
         }
-        catch (const css::ucb::CommandFailedException&)
+        catch (const cpo::ucb::CommandFailedException&)
         {
         }
-        catch (const css::ucb::ContentCreationException&)
+        catch (const cpo::ucb::ContentCreationException&)
         {
         }
     }

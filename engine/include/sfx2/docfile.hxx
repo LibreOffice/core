@@ -42,8 +42,8 @@ namespace com::sun::star::graphic { class XGraphic; }
 namespace com::sun::star::io { class XInputStream; }
 namespace cpo::security { class XCertificate; }
 namespace cpo::task { class XInteractionHandler; }
-namespace com::sun::star::ucb { class XCommandEnvironment; }
-namespace com::sun::star::ucb { class XContent; }
+namespace cpo::ucb { class XCommandEnvironment; }
+namespace cpo::ucb { class XContent; }
 namespace com::sun::star::util { struct DateTime; }
 namespace com::sun::star::util { struct RevisionTag; }
 namespace com::sun::star::frame
@@ -151,7 +151,7 @@ public:
     // Clear a previously cached 'DateModified' cache.
     void ClearInitFileDateCache();
 
-    cpo::uno::Reference< css::ucb::XContent > GetContent() const;
+    cpo::uno::Reference< cpo::ucb::XContent > GetContent() const;
     const OUString& GetPhysicalName() const;
     [[nodiscard]] bool IsRemote() const;
     [[nodiscard]] bool IsOpen() const; // { return aStorage.Is() || pInStream; }
@@ -284,13 +284,13 @@ public:
                                                 const OUString& aDestDir );
 
     SAL_DLLPRIVATE bool UseBackupToRestore_Impl( ::ucbhelper::Content& aOriginalContent,
-                             const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xComEnv );
+                             const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xComEnv );
 
     SAL_DLLPRIVATE bool StorageCommit_Impl();
 
     SAL_DLLPRIVATE void TransactedTransferForFS_Impl( const INetURLObject& aSource,
                              const INetURLObject& aDest,
-                             const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xComEnv );
+                             const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xComEnv );
 
     SAL_DLLPRIVATE void
     SignContents_Impl(weld::Window* pDialogParent,

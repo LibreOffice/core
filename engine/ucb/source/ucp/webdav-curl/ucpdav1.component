@@ -21,10 +21,10 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.WebDAVContentProvider"
     constructor="ucb_webdav_ContentProvider_get_implementation">
-    <service name="com.sun.star.ucb.WebDAVContentProvider"/>
+    <service name="cpo.ucb.WebDAVContentProvider"/>
   </implementation>
   <implementation name="com.sun.star.comp.WebDAVManager"
     constructor="ucb_webdav_manager_get_implementation" single-instance="true">
-    <service name="com.sun.star.ucb.WebDAVManager"/>
+    <service name="cpo.ucb.WebDAVManager"/>
   </implementation>
 </component>

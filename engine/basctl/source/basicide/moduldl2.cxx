@@ -49,7 +49,7 @@
 #include <com/sun/star/script/DocumentDialogLibraryContainer.hpp>
 #include <com/sun/star/script/XLibraryContainer.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <unotools/pathoptions.hxx>
 
 #include <com/sun/star/util/VetoException.hpp>
@@ -68,7 +68,7 @@ using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::ui::dialogs;
 
 namespace

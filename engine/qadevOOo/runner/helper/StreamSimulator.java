@@ -21,7 +21,7 @@ package helper;
 import com.sun.star.uno.UnoRuntime;
 
 
-import com.sun.star.ucb.XSimpleFileAccess;
+import cpo.ucb.XSimpleFileAccess;
 
 /**
  * It simulates an input and output stream and
@@ -81,7 +81,7 @@ public class StreamSimulator implements com.sun.star.io.XInputStream    ,
         try
         {
             XSimpleFileAccess xHelper = UnoRuntime.queryInterface(XSimpleFileAccess.class,
-                param.getMSF().createInstance("com.sun.star.ucb.SimpleFileAccess"));
+                param.getMSF().createInstance("cpo.ucb.SimpleFileAccess"));
 
             if (xHelper == null)
                 throw new com.sun.star.io.NotConnectedException("ucb helper not available. Can't create streams.");

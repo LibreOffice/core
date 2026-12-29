@@ -21,18 +21,18 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.ucb.CachedContentResultSetFactory"
     constructor="ucb_CachedContentResultSetFactory_get_implementation">
-    <service name="com.sun.star.ucb.CachedContentResultSetFactory"/>
+    <service name="cpo.ucb.CachedContentResultSetFactory"/>
   </implementation>
   <implementation name="com.sun.star.comp.ucb.CachedContentResultSetStubFactory"
     constructor="ucb_CachedContentResultSetStubFactory_get_implementation">
-    <service name="com.sun.star.ucb.CachedContentResultSetStubFactory"/>
+    <service name="cpo.ucb.CachedContentResultSetStubFactory"/>
   </implementation>
   <implementation name="com.sun.star.comp.ucb.CachedDynamicResultSetFactory"
     constructor="ucb_CachedDynamicResultSetFactory_get_implementation">
-    <service name="com.sun.star.ucb.CachedDynamicResultSetFactory"/>
+    <service name="cpo.ucb.CachedDynamicResultSetFactory"/>
   </implementation>
   <implementation name="com.sun.star.comp.ucb.CachedDynamicResultSetStubFactory"
     constructor="ucb_CachedDynamicResultSetStubFactory_get_implementation">
-    <service name="com.sun.star.ucb.CachedDynamicResultSetStubFactory"/>
+    <service name="cpo.ucb.CachedDynamicResultSetStubFactory"/>
   </implementation>
 </component>

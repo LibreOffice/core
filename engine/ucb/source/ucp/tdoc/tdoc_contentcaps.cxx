@@ -56,9 +56,9 @@
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/ucb/CommandInfo.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
+#include <cpo/ucb/CommandInfo.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
 #include <com/sun/star/util/DateTime.hpp>
 #include <osl/diagnose.h>
 #include <sal/macros.h>

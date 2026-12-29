@@ -33,7 +33,7 @@
 #include <com/sun/star/text/XTextField.hpp>
 #include <com/sun/star/table/BorderLine2.hpp>
 #include <com/sun/star/table/XCellRange.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
 
 #include <comphelper/kit.hxx>
 #include <comphelper/propertysequence.hxx>

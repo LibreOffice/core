@@ -21,6 +21,6 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.ucb.PackageContentProvider"
     constructor="ucb_package_ContentProvider_get_implementation" single-instance="true">
-    <service name="com.sun.star.ucb.PackageContentProvider"/>
+    <service name="cpo.ucb.PackageContentProvider"/>
   </implementation>
 </component>

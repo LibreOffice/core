@@ -24,7 +24,7 @@
 #include "modulepcr.hxx"
 #include "formmetadata.hxx"
 
-#include <com/sun/star/ucb/AlreadyInitializedException.hpp>
+#include <cpo/ucb/AlreadyInitializedException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <sal/macros.h>
@@ -39,7 +39,7 @@ namespace pcr
     using ::cpo::uno::XInterface;
     using ::cpo::uno::XComponentContext;
     using ::com::sun::star::inspection::PropertyCategoryDescriptor;
-    using ::com::sun::star::ucb::AlreadyInitializedException;
+    using ::cpo::ucb::AlreadyInitializedException;
     using ::com::sun::star::lang::IllegalArgumentException;
 
     DefaultFormComponentInspectorModel::DefaultFormComponentInspectorModel( bool _bUseFormFormComponentHandlers )

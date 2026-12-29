@@ -89,7 +89,7 @@ class ODefinitionContainer
             ,public ODefinitionContainer_Base
 {
 protected:
-    typedef std::map< OUString, cpo::uno::WeakReference< css::ucb::XContent > > Documents;
+    typedef std::map< OUString, cpo::uno::WeakReference< cpo::ucb::XContent > > Documents;
 
     enum ContainerOperation
     {
@@ -212,7 +212,7 @@ protected:
         @param      _rName          the name the object has within the container
         @return                     the newly created object or an empty reference if something went wrong
     */
-    virtual cpo::uno::Reference< css::ucb::XContent > createObject(
+    virtual cpo::uno::Reference< cpo::ucb::XContent > createObject(
         const OUString& _rName) = 0;
 
     /** get the object specified by the given name. If desired, the object will be read if not already done so.<BR>
@@ -223,7 +223,7 @@ protected:
         @throws                         NoSuchElementException if there is no object with the given name.
         @see    createObject
     */
-    cpo::uno::Reference< css::ucb::XContent >
+    cpo::uno::Reference< cpo::ucb::XContent >
                 implGetByName(const OUString& _rName, bool _bCreateIfNecessary);
 
     /** quickly checks if there already is an element with a given name. No access to the configuration occurs, i.e.
@@ -246,7 +246,7 @@ protected:
     */
     void    implAppend(
         const OUString& _rName,
-        const cpo::uno::Reference< css::ucb::XContent >& _rxNewObject
+        const cpo::uno::Reference< cpo::ucb::XContent >& _rxNewObject
         );
 
     /** remove all references to an object from the container. No plausibility checks are done, e.g. whether
@@ -272,7 +272,7 @@ protected:
     */
     void implReplace(
         const OUString& _rName,
-        const cpo::uno::Reference< css::ucb::XContent >& _rxNewObject
+        const cpo::uno::Reference< cpo::ucb::XContent >& _rxNewObject
         );
 
     /** notifies our container/approve listeners
@@ -280,8 +280,8 @@ protected:
     void notifyByName(
             ::osl::ResettableMutexGuard& _rGuard,
             const OUString& _rName,
-            const cpo::uno::Reference< css::ucb::XContent >& _xNewElement,
-            const cpo::uno::Reference< css::ucb::XContent >& xOldElement,
+            const cpo::uno::Reference< cpo::ucb::XContent >& _xNewElement,
+            const cpo::uno::Reference< cpo::ucb::XContent >& xOldElement,
             ContainerOperation _eOperation,
             ListenerType _eType
         );
@@ -292,8 +292,8 @@ protected:
     }
 
 private:
-    void    addObjectListener(const cpo::uno::Reference< css::ucb::XContent >& _xNewObject);
-    void    removeObjectListener(const cpo::uno::Reference< css::ucb::XContent >& _xNewObject);
+    void    addObjectListener(const cpo::uno::Reference< cpo::ucb::XContent >& _xNewObject);
+    void    removeObjectListener(const cpo::uno::Reference< cpo::ucb::XContent >& _xNewObject);
 
     /** approve that the object given may be inserted into the container.
         Should be overridden by derived classes,
@@ -309,7 +309,7 @@ private:
     */
     void approveNewObject(
             const OUString& _sName,
-            const cpo::uno::Reference< css::ucb::XContent >& _rxObject
+            const cpo::uno::Reference< cpo::ucb::XContent >& _rxObject
         ) const;
 
     bool impl_haveAnyListeners_nothrow() const

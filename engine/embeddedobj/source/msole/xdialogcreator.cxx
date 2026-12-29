@@ -28,7 +28,7 @@
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/datatransfer/DataFlavor.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
 #include <cpo/task/XStatusIndicatorFactory.hpp>
 
 #include <osl/thread.h>

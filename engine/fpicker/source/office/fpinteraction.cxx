@@ -18,7 +18,7 @@
  */
 
 #include "fpinteraction.hxx"
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
 #include <cpo/task/XInteractionAbort.hpp>
 #include <cpo/task/XInteractionApprove.hpp>
 #include <cpo/task/XInteractionDisapprove.hpp>
@@ -34,7 +34,7 @@ namespace svt
     using namespace ::cpo::uno;
 using namespace cpo::uno;
     using namespace ::cpo::task;
-    using namespace ::com::sun::star::ucb;
+    using namespace ::cpo::ucb;
 
     OFilePickerInteractionHandler::OFilePickerInteractionHandler( cpo::uno::Reference< cpo::task::XInteractionHandler > _xMaster )
         :m_xMaster(std::move( _xMaster ))

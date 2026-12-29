@@ -21,8 +21,8 @@
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/util/XCloseable.hpp>
 
@@ -33,7 +33,7 @@ namespace container = css::container;
 namespace document = css::document;
 namespace frame = css::frame;
 namespace lang = css::lang;
-namespace ucb = css::ucb;
+namespace ucb = cpo::ucb;
 namespace uno = cpo::uno;
 namespace util = css::util;
 

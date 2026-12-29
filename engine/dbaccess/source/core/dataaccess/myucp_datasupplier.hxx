@@ -30,7 +30,7 @@ namespace dbaccess
 struct ResultListEntry
 {
     OUString aId;
-    cpo::uno::Reference<css::ucb::XContentIdentifier> xId;
+    cpo::uno::Reference<cpo::ucb::XContentIdentifier> xId;
     ::rtl::Reference<OContentHelper> xContent;
     cpo::uno::Reference<css::sdbc::XRow> xRow;
     const ContentProperties& rData;
@@ -54,10 +54,10 @@ public:
 
     virtual OUString queryContentIdentifierString(std::unique_lock<std::mutex>& rResultSetGuard,
                                                   sal_uInt32 nIndex) override;
-    virtual cpo::uno::Reference<css::ucb::XContentIdentifier>
+    virtual cpo::uno::Reference<cpo::ucb::XContentIdentifier>
     queryContentIdentifier(std::unique_lock<std::mutex>& rResultSetGuard,
                            sal_uInt32 nIndex) override;
-    virtual cpo::uno::Reference<css::ucb::XContent>
+    virtual cpo::uno::Reference<cpo::ucb::XContent>
     queryContent(std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex) override;
 
     virtual bool getResult(std::unique_lock<std::mutex>& rResultSetGuard,

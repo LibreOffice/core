@@ -85,8 +85,8 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XSingleServiceFactory.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Reference.h>
 #include <cpo/uno/Reference.hxx>

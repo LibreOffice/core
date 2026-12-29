@@ -44,36 +44,36 @@
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
 #include <cpo/task/PasswordContainerInteractionHandler.hpp>
-#include <com/sun/star/ucb/CommandEnvironment.hpp>
-#include <com/sun/star/ucb/CommandFailedException.hpp>
-#include <com/sun/star/ucb/ContentInfoAttribute.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
-#include <com/sun/star/ucb/InteractiveBadTransferURLException.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
-#include <com/sun/star/ucb/InteractiveLockingLockedException.hpp>
-#include <com/sun/star/ucb/InteractiveLockingLockExpiredException.hpp>
-#include <com/sun/star/ucb/InteractiveLockingNotLockedException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkConnectException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkGeneralException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkReadException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkResolveNameException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkWriteException.hpp>
-#include <com/sun/star/ucb/MissingInputStreamException.hpp>
-#include <com/sun/star/ucb/MissingPropertiesException.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument3.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
-#include <com/sun/star/ucb/PostCommandArgument2.hpp>
-#include <com/sun/star/ucb/PropertyCommandArgument.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
-#include <com/sun/star/ucb/UnsupportedCommandException.hpp>
-#include <com/sun/star/ucb/UnsupportedDataSinkException.hpp>
-#include <com/sun/star/ucb/UnsupportedNameClashException.hpp>
-#include <com/sun/star/ucb/UnsupportedOpenModeException.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
-#include <com/sun/star/ucb/XPersistentPropertySet.hpp>
+#include <cpo/ucb/CommandEnvironment.hpp>
+#include <cpo/ucb/CommandFailedException.hpp>
+#include <cpo/ucb/ContentInfoAttribute.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/InteractiveBadTransferURLException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/InteractiveLockingLockedException.hpp>
+#include <cpo/ucb/InteractiveLockingLockExpiredException.hpp>
+#include <cpo/ucb/InteractiveLockingNotLockedException.hpp>
+#include <cpo/ucb/InteractiveNetworkConnectException.hpp>
+#include <cpo/ucb/InteractiveNetworkGeneralException.hpp>
+#include <cpo/ucb/InteractiveNetworkReadException.hpp>
+#include <cpo/ucb/InteractiveNetworkResolveNameException.hpp>
+#include <cpo/ucb/InteractiveNetworkWriteException.hpp>
+#include <cpo/ucb/MissingInputStreamException.hpp>
+#include <cpo/ucb/MissingPropertiesException.hpp>
+#include <cpo/ucb/NameClash.hpp>
+#include <cpo/ucb/NameClashException.hpp>
+#include <cpo/ucb/OpenCommandArgument3.hpp>
+#include <cpo/ucb/OpenMode.hpp>
+#include <cpo/ucb/PostCommandArgument2.hpp>
+#include <cpo/ucb/PropertyCommandArgument.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
+#include <cpo/ucb/UnsupportedCommandException.hpp>
+#include <cpo/ucb/UnsupportedDataSinkException.hpp>
+#include <cpo/ucb/UnsupportedNameClashException.hpp>
+#include <cpo/ucb/UnsupportedOpenModeException.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/XPersistentPropertySet.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 #include "webdavcontent.hxx"
@@ -799,7 +799,7 @@ void Content::abort( sal_Int32 /*CommandId*/ )
 // XPropertyContainer methods.
 
 
-void Content::addProperty( const css::ucb::PropertyCommandArgument &aCmdArg,
+void Content::addProperty( const cpo::ucb::PropertyCommandArgument &aCmdArg,
                            const uno::Reference< ucb::XCommandEnvironment >& xEnv  )
 {
 //    if ( m_bTransient )
@@ -4023,7 +4023,7 @@ void Content::initOptsCacheLifeTime()
 
 
 void Content::getResourceOptions(
-                    const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv,
+                    const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv,
                     DAVOptions& rDAVOptions,
                     const std::unique_ptr< DAVResourceAccess > & rResAccess,
                     bool * networkAccessAllowed )
@@ -4257,7 +4257,7 @@ void Content::getResourceOptions(
 }
 
 //static
-bool Content::isResourceAvailable( const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv,
+bool Content::isResourceAvailable( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv,
                                   const std::unique_ptr< DAVResourceAccess > & rResAccess,
                                   DAVOptions& rDAVOptions )
 {

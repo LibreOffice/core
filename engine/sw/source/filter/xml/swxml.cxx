@@ -34,7 +34,7 @@
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/packages/zip/ZipIOException.hpp>
 #include <com/sun/star/packages/WrongPasswordException.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
 #include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <o3tl/any.hxx>

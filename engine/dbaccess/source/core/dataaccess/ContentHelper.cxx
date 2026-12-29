@@ -21,7 +21,7 @@
 #include <rtl/ref.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <ucbhelper/cancelcommandexecution.hxx>
-#include <com/sun/star/ucb/UnsupportedCommandException.hpp>
+#include <cpo/ucb/UnsupportedCommandException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/lang/IllegalAccessException.hpp>
 #include <com/sun/star/beans/IllegalTypeException.hpp>
@@ -43,7 +43,7 @@ namespace dbaccess
 {
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::sdbc;
@@ -99,7 +99,7 @@ bool OContentHelper::supportsService(const OUString& _rServiceName)
     }
 cpo::uno::Sequence< OUString > OContentHelper::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.Content"_ustr };
+    return { u"cpo.ucb.Content"_ustr };
 }
 
 

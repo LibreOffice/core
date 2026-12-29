@@ -20,10 +20,10 @@
 #include <osl/diagnose.h>
 #include <rtl/ref.hxx>
 #include <cppuhelper/exc_hlp.hxx>
-#include <com/sun/star/ucb/CommandFailedException.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
+#include <cpo/ucb/CommandFailedException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandProcessor.hpp>
 #include <ucbhelper/interactionrequest.hxx>
 #include <ucbhelper/cancelcommandexecution.hxx>
 #include "simpleioerrorrequest.hxx"

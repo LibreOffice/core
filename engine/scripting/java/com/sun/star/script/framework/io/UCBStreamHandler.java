@@ -25,7 +25,7 @@ import com.sun.star.io.XTruncate;
 import com.sun.star.script.framework.log.LogUtils;
 import com.sun.star.script.framework.provider.PathUtils;
 
-import com.sun.star.ucb.XSimpleFileAccess;
+import cpo.ucb.XSimpleFileAccess;
 
 import com.sun.star.uno.UnoRuntime;
 
@@ -144,7 +144,7 @@ public class UCBStreamHandler extends URLStreamHandler {
                     throw new IOException("Failed to get OutputStream for "
                                           + sUrl);
                 }
-            } catch (com.sun.star.ucb.CommandAbortedException cae) {
+            } catch (cpo.ucb.CommandAbortedException cae) {
                 LogUtils.DEBUG("caught exception: " + cae.toString() +
                                " getting writable stream from " + url);
                 IOException newEx = new IOException(cae.getMessage());

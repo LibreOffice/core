@@ -33,7 +33,7 @@
 #include <com/sun/star/resource/XStringResourceSupplier.hpp>
 #include <com/sun/star/resource/XStringResourceManager.hpp>
 #include <com/sun/star/script/XLibraryContainer.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <cpo/uri/XUriReference.hpp>
 #include <cpo/uri/UriReferenceFactory.hpp>
 #include <cpo/uri/XVndSunStarScriptUrl.hpp>

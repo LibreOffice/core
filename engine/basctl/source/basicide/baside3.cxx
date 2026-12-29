@@ -37,7 +37,7 @@
 #include <com/sun/star/script/XStorageBasedLibraryContainer.hpp>
 #include <com/sun/star/script/XLibraryContainer.hpp>
 #include <com/sun/star/resource/StringResourceWithLocation.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
 #include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <cpo/ui/dialogs/XFilePicker.hpp>
@@ -67,7 +67,7 @@ namespace basctl
 using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::resource;
 using namespace ::cpo::ui::dialogs;

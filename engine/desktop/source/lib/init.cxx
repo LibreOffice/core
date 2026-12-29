@@ -2466,7 +2466,7 @@ static bool lcl_joinThreads(JoinThreads eCategory)
     if (eCategory == JoinThreads::ALL)
     {
         auto ucpWebdav = xContext->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVManager"_ustr, xContext);
+            u"cpo.ucb.WebDAVManager"_ustr, xContext);
         joinable = dynamic_cast<comphelper::COKit::ThreadJoinable *>(ucpWebdav.get());
         if (joinable && !joinable->joinThreads())
             return false;
@@ -2502,7 +2502,7 @@ void COKitImpl::startThreads()
     salhelper::Timer::startThread();
 
     auto ucpWebdav = xContext->getServiceManager()->createInstanceWithContext(
-        u"com.sun.star.ucb.WebDAVManager"_ustr, xContext);
+        u"cpo.ucb.WebDAVManager"_ustr, xContext);
     auto joinable = dynamic_cast<comphelper::COKit::ThreadJoinable *>(ucpWebdav.get());
     if (joinable)
         joinable->startThreads();

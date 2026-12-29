@@ -48,13 +48,13 @@
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
 #include <cpo/task/XStatusIndicator.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XContent.hpp>
 
 #include <algorithm>
 #include <memory>
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::frame;

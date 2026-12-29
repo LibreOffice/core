@@ -24,7 +24,7 @@
 #include <comphelper/processfactory.hxx>
 #include <comphelper/string.hxx>
 #include <ucbhelper/content.hxx>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <tools/urlobj.hxx>
 #include <vcl/graphicfilter.hxx>
 #include <svl/itempool.hxx>
@@ -42,8 +42,8 @@
 #include <svx/galmisc.hxx>
 #include <osl/diagnose.h>
 #include <com/sun/star/awt/XProgressMonitor.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
+#include <cpo/ucb/NameClash.hpp>
 #include <memory>
 
 using namespace ::com::sun::star;

@@ -21,7 +21,7 @@
 #include "defaulthelpprovider.hxx"
 #include "pcrcommon.hxx"
 
-#include <com/sun/star/ucb/AlreadyInitializedException.hpp>
+#include <cpo/ucb/AlreadyInitializedException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
@@ -44,7 +44,7 @@ namespace pcr
     using ::cpo::uno::Exception;
     using ::com::sun::star::inspection::XObjectInspectorUI;
     using ::cpo::uno::XInterface;
-    using ::com::sun::star::ucb::AlreadyInitializedException;
+    using ::cpo::ucb::AlreadyInitializedException;
     using ::com::sun::star::lang::IllegalArgumentException;
     using ::cpo::uno::UNO_QUERY;
     using ::com::sun::star::awt::XWindow;

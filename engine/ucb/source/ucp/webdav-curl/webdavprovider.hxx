@@ -35,7 +35,7 @@ namespace http_dav_ucp {
 
 // UNO service name for the provider. This name will be used by the UCB to
 // create instances of the provider.
-inline constexpr OUString WEBDAV_CONTENT_PROVIDER_SERVICE_NAME = u"com.sun.star.ucb.WebDAVContentProvider"_ustr;
+inline constexpr OUString WEBDAV_CONTENT_PROVIDER_SERVICE_NAME = u"cpo.ucb.WebDAVContentProvider"_ustr;
 
 // URL scheme. This is the scheme the provider will be able to create
 // contents for. The UCB will select the provider ( i.e. in order to create
@@ -81,8 +81,8 @@ public:
     virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
 
     // XContentProvider
-    virtual cpo::uno::Reference< css::ucb::XContent >
-    queryContent( const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier ) override;
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
+    queryContent( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier ) override;
 
 
     // Non-interface methods.

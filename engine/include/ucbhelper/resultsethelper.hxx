@@ -22,8 +22,8 @@
 
 #include <mutex>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
 #include <comphelper/interfacecontainer4.hxx>
 #include <cppuhelper/implbase.hxx>
 #include <ucbhelper/ucbhelperdllapi.h>
@@ -33,22 +33,22 @@ namespace cpo::uno { class XComponentContext; }
 namespace ucbhelper {
 
 
-inline constexpr OUString DYNAMICRESULTSET_SERVICE_NAME = u"com.sun.star.ucb.DynamicResultSet"_ustr;
+inline constexpr OUString DYNAMICRESULTSET_SERVICE_NAME = u"cpo.ucb.DynamicResultSet"_ustr;
 
 
 /**
   * This is an abstract base class for implementations of the service
-  * com.sun.star.ucb.DynamicResultSet, which is the result of the command
+  * cpo.ucb.DynamicResultSet, which is the result of the command
   * "open" executed at a UCB folder content.
   *
   * Features of the base class implementation:
   * - standard interfaces ( XInterface, XTypeProvider, XServiceInfo )
-  * - all required interfaces for service css::ucb::DynamicResultSet
+  * - all required interfaces for service cpo::ucb::DynamicResultSet
   */
 class UCBHELPER_DLLPUBLIC ResultSetImplHelper :
                 public cppu::WeakImplHelper<
                     css::lang::XServiceInfo,
-                    css::ucb::XDynamicResultSet>
+                    cpo::ucb::XDynamicResultSet>
 {
     comphelper::OInterfaceContainerHelper4<css::lang::XEventListener> m_aDisposeEventListeners;
     bool                         m_bStatic;
@@ -56,14 +56,14 @@ class UCBHELPER_DLLPUBLIC ResultSetImplHelper :
 
 protected:
     std::mutex                                                 m_aMutex;
-    css::ucb::OpenCommandArgument2                             m_aCommand;
+    cpo::ucb::OpenCommandArgument2                             m_aCommand;
     cpo::uno::Reference< cpo::uno::XComponentContext >         m_xContext;
     // Resultset #1
     cpo::uno::Reference< css::sdbc::XResultSet >               m_xResultSet1;
     // Resultset #2
     cpo::uno::Reference< css::sdbc::XResultSet >               m_xResultSet2;
     // Resultset changes listener.
-    cpo::uno::Reference< css::ucb::XDynamicResultSetListener > m_xListener;
+    cpo::uno::Reference< cpo::ucb::XDynamicResultSetListener > m_xListener;
 
 private:
     UCBHELPER_DLLPRIVATE void init( bool bStatic );
@@ -71,7 +71,7 @@ private:
     /**
       * Your implementation of this method has to fill the protected member
       * m_xResultSet1. This resultset must implement a complete static
-      * resultset ( service com.sun.star.ucb.ContentResultSet ). This method
+      * resultset ( service cpo.ucb.ContentResultSet ). This method
       * will be called at most once in the life of your implementation object.
       * After this method was called, the type of this resultset will be
       * "static". There is no way to change the type afterwards.
@@ -88,7 +88,7 @@ private:
       * Your implementation of this method has to fill the protected members
       * m_xResultSet1 and m_xResultSet2 of this base class. Each of these
       * resultsets must implement a complete static resultset
-      * ( service com.sun.star.ucb.ContentResultSet ). This method will be
+      * ( service cpo.ucb.ContentResultSet ). This method will be
       * called at most once in the life of your implementation object.
       * After this method was called, the type of this resultset will be
       * "dynamic". There is no way to change the type afterwards.
@@ -115,7 +115,7 @@ public:
     ResultSetImplHelper(
             cpo::uno::Reference<
                 cpo::uno::XComponentContext > xContext,
-            css::ucb::OpenCommandArgument2 aCommand );
+            cpo::ucb::OpenCommandArgument2 aCommand );
 
     /**
       * Destructor.
@@ -139,9 +139,9 @@ public:
     virtual cpo::uno::Reference< css::sdbc::XResultSet >
     getStaticResultSet() override;
     virtual void
-    setListener( const cpo::uno::Reference< css::ucb::XDynamicResultSetListener >& Listener ) override;
+    setListener( const cpo::uno::Reference< cpo::ucb::XDynamicResultSetListener >& Listener ) override;
     virtual void
-    connectToCache( const cpo::uno::Reference< css::ucb::XDynamicResultSet > & xCache ) override;
+    connectToCache( const cpo::uno::Reference< cpo::ucb::XDynamicResultSet > & xCache ) override;
 
     /**
       * The implementation of this method always returns 0. Override this

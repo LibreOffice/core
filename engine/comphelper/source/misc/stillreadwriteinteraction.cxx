@@ -19,17 +19,17 @@
 
 #include <comphelper/stillreadwriteinteraction.hxx>
 
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
 
 #include <cpo/task/XInteractionAbort.hpp>
 
 #include <cpo/task/XInteractionApprove.hpp>
 
-#include <com/sun/star/ucb/UnsupportedDataSinkException.hpp>
+#include <cpo/ucb/UnsupportedDataSinkException.hpp>
 
-#include <com/sun/star/ucb/AuthenticationRequest.hpp>
+#include <cpo/ucb/AuthenticationRequest.hpp>
 
-#include <com/sun/star/ucb/CertificateValidationRequest.hpp>
+#include <cpo/ucb/CertificateValidationRequest.hpp>
 #include <utility>
 
 namespace comphelper{
@@ -45,22 +45,22 @@ StillReadWriteInteraction::StillReadWriteInteraction(const cpo::uno::Reference< 
     ::ucbhelper::InterceptedInteraction::InterceptedRequest                  aInterceptedRequest;
 
     aInterceptedRequest.Handle = HANDLE_INTERACTIVEIOEXCEPTION;
-    aInterceptedRequest.Request <<= css::ucb::InteractiveIOException();
+    aInterceptedRequest.Request <<= cpo::ucb::InteractiveIOException();
     aInterceptedRequest.Continuation = cppu::UnoType<cpo::task::XInteractionAbort>::get();
     lInterceptions.push_back(aInterceptedRequest);
 
     aInterceptedRequest.Handle = HANDLE_UNSUPPORTEDDATASINKEXCEPTION;
-    aInterceptedRequest.Request <<= css::ucb::UnsupportedDataSinkException();
+    aInterceptedRequest.Request <<= cpo::ucb::UnsupportedDataSinkException();
     aInterceptedRequest.Continuation = cppu::UnoType<cpo::task::XInteractionAbort>::get();
     lInterceptions.push_back(aInterceptedRequest);
 
     aInterceptedRequest.Handle = HANDLE_AUTHENTICATIONREQUESTEXCEPTION;
-    aInterceptedRequest.Request <<= css::ucb::AuthenticationRequest();
+    aInterceptedRequest.Request <<= cpo::ucb::AuthenticationRequest();
     aInterceptedRequest.Continuation = cppu::UnoType<cpo::task::XInteractionApprove>::get();
     lInterceptions.push_back(aInterceptedRequest);
 
     aInterceptedRequest.Handle = HANDLE_CERTIFICATEVALIDATIONREQUESTEXCEPTION;
-    aInterceptedRequest.Request <<= css::ucb::CertificateValidationRequest();
+    aInterceptedRequest.Request <<= cpo::ucb::CertificateValidationRequest();
     aInterceptedRequest.Continuation = cppu::UnoType<cpo::task::XInteractionApprove>::get();
     lInterceptions.push_back(aInterceptedRequest);
 
@@ -92,20 +92,20 @@ ucbhelper::InterceptedInteraction::EInterceptionState StillReadWriteInteraction:
     {
     case HANDLE_INTERACTIVEIOEXCEPTION:
         {
-            css::ucb::InteractiveIOException exIO;
+            cpo::ucb::InteractiveIOException exIO;
             xRequest->getRequest() >>= exIO;
             bAbort = (
-                (exIO.Code == css::ucb::IOErrorCode_ACCESS_DENIED     )
-                || (exIO.Code == css::ucb::IOErrorCode_LOCKING_VIOLATION )
-                || (exIO.Code == css::ucb::IOErrorCode_NOT_EXISTING )
+                (exIO.Code == cpo::ucb::IOErrorCode_ACCESS_DENIED     )
+                || (exIO.Code == cpo::ucb::IOErrorCode_LOCKING_VIOLATION )
+                || (exIO.Code == cpo::ucb::IOErrorCode_NOT_EXISTING )
                 // At least on Linux, a request to open some fuse-mounted file O_RDWR may fail with
                 // EOPNOTSUPP (mapped to osl_File_E_NOSYS to IOErrorCode_NOT_SUPPORTED) when opening
                 // it O_RDONLY would succeed:
-                || (exIO.Code == css::ucb::IOErrorCode_NOT_SUPPORTED )
+                || (exIO.Code == cpo::ucb::IOErrorCode_NOT_SUPPORTED )
 #ifdef MACOSX
                 // this is a workaround for MAC, on this platform if the file is locked
                 // the returned error code looks to be wrong
-                || (exIO.Code == css::ucb::IOErrorCode_GENERAL )
+                || (exIO.Code == cpo::ucb::IOErrorCode_GENERAL )
 #endif
                 );
         }

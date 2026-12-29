@@ -23,8 +23,8 @@
 #include <cppuhelper/queryinterface.hxx>
 #include <comphelper/processfactory.hxx>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
-#include <com/sun/star/ucb/FileSystemNotation.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/FileSystemNotation.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include "filglob.hxx"
 #include "filid.hxx"
@@ -38,7 +38,7 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::beans;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 /****************************************************************************/
 /*                                                                          */
@@ -95,7 +95,7 @@ bool FileProvider::supportsService(const OUString& ServiceName )
 Sequence< OUString >
 FileProvider::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.FileContentProvider"_ustr };
+    return { u"cpo.ucb.FileContentProvider"_ustr };
 }
 
 // XContent

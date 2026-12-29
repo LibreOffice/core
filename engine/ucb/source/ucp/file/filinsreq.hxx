@@ -23,7 +23,7 @@
 #include <rtl/ustring.hxx>
 #include <cpo/uno/XInterface.hpp>
 #include <cpo/task/XInteractionAbort.hpp>
-#include <com/sun/star/ucb/XInteractionSupplyName.hpp>
+#include <cpo/ucb/XInteractionSupplyName.hpp>
 #include <cpo/task/XInteractionRequest.hpp>
 #include <cppuhelper/implbase.hxx>
 
@@ -35,7 +35,7 @@ namespace fileaccess {
 
 
 class XInteractionSupplyNameImpl : public cppu::WeakImplHelper<
-    css::ucb::XInteractionSupplyName >
+    cpo::ucb::XInteractionSupplyName >
     {
     public:
 

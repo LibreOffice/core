@@ -12,8 +12,8 @@
 #include <cassert>
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <cpo/uri/UriReferenceFactory.hpp>
 #include <comphelper/compbase.hxx>
@@ -37,7 +37,7 @@ namespace {
 
 class Provider final:
     public comphelper::WeakComponentImplHelper<
-        css::lang::XServiceInfo, css::ucb::XContentProvider>
+        css::lang::XServiceInfo, cpo::ucb::XContentProvider>
 {
 public:
     explicit Provider(
@@ -55,11 +55,11 @@ private:
     cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
         return cpo::uno::Sequence<OUString>{
-            u"com.sun.star.ucb.ImageContentProvider"_ustr};
+            u"cpo.ucb.ImageContentProvider"_ustr};
     }
 
-    cpo::uno::Reference<css::ucb::XContent> queryContent(
-        cpo::uno::Reference<css::ucb::XContentIdentifier> const & Identifier)
+    cpo::uno::Reference<cpo::ucb::XContent> queryContent(
+        cpo::uno::Reference<cpo::ucb::XContentIdentifier> const & Identifier)
         override
     {
         cpo::uno::Reference<cpo::uno::XComponentContext> context;
@@ -76,18 +76,18 @@ private:
               && uri->getScheme().equalsIgnoreAsciiCase(
                   "vnd.libreoffice.image")))
         {
-            throw css::ucb::IllegalIdentifierException(url);
+            throw cpo::ucb::IllegalIdentifierException(url);
         }
         auto auth(
             rtl::Uri::decode(
                 uri->getAuthority(), rtl_UriDecodeStrict,
                 RTL_TEXTENCODING_UTF8));
         if (auth.isEmpty()) {
-            throw css::ucb::IllegalIdentifierException(url);
+            throw cpo::ucb::IllegalIdentifierException(url);
         }
         auto path(uri->getPath());
         if (path.isEmpty()) {
-            throw css::ucb::IllegalIdentifierException(url);
+            throw cpo::ucb::IllegalIdentifierException(url);
         }
         OUStringBuffer buf;
         assert(path[0] == '/');
@@ -101,7 +101,7 @@ private:
                     path.copy(i, j - i), rtl_UriDecodeStrict,
                     RTL_TEXTENCODING_UTF8));
             if (seg.isEmpty()) {
-                throw css::ucb::IllegalIdentifierException(url);
+                throw cpo::ucb::IllegalIdentifierException(url);
             }
             if (i != 1) {
                 buf.append('/');
@@ -116,12 +116,12 @@ private:
         OUString lang;
         if (uri->hasQuery()) {
             if (!uri->getQuery().startsWith("lang=", &lang)) {
-                throw css::ucb::IllegalIdentifierException(url);
+                throw cpo::ucb::IllegalIdentifierException(url);
             }
             lang = rtl::Uri::decode(
                 lang, rtl_UriDecodeStrict, RTL_TEXTENCODING_UTF8);
             if (lang.isEmpty()) {
-                throw css::ucb::IllegalIdentifierException(url);
+                throw cpo::ucb::IllegalIdentifierException(url);
             }
         }
         OUString newUrl;
@@ -132,14 +132,14 @@ private:
         ucbhelper::Content content;
         return
             ucbhelper::Content::create(
-                newUrl, cpo::uno::Reference<css::ucb::XCommandEnvironment>(),
+                newUrl, cpo::uno::Reference<cpo::ucb::XCommandEnvironment>(),
                 context, content)
-            ? content.get() : cpo::uno::Reference<css::ucb::XContent>();
+            ? content.get() : cpo::uno::Reference<cpo::ucb::XContent>();
     }
 
     sal_Int32 compareContentIds(
-        cpo::uno::Reference<css::ucb::XContentIdentifier> const & Id1,
-        cpo::uno::Reference<css::ucb::XContentIdentifier> const & Id2) override
+        cpo::uno::Reference<cpo::ucb::XContentIdentifier> const & Id1,
+        cpo::uno::Reference<cpo::ucb::XContentIdentifier> const & Id2) override
     {
         return Id1->getContentIdentifier().compareTo(
             Id2->getContentIdentifier());

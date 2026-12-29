@@ -25,24 +25,24 @@
 #include <comphelper/interfacecontainer4.hxx>
 #include <cpo/uno/XInterface.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
+#include <cpo/ucb/XCommandProcessor.hpp>
 #include <com/sun/star/beans/XPropertiesChangeNotifier.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/XContent.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
 #include <com/sun/star/beans/Property.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <com/sun/star/beans/XPropertyContainer.hpp>
 #include <com/sun/star/beans/XPropertySetInfoChangeNotifier.hpp>
 #include <com/sun/star/beans/XPropertySetInfoChangeListener.hpp>
 #include <com/sun/star/container/XChild.hpp>
-#include <com/sun/star/ucb/XContentCreator.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
+#include <cpo/ucb/XContentCreator.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
 #include "filtask.hxx"
 
 
@@ -55,13 +55,13 @@ namespace fileaccess {
         public cppu::WeakImplHelper<
             css::lang::XComponent,
             css::lang::XServiceInfo,
-            css::ucb::XCommandProcessor,
+            cpo::ucb::XCommandProcessor,
             css::beans::XPropertiesChangeNotifier,
             css::beans::XPropertyContainer,
             css::beans::XPropertySetInfoChangeNotifier,
-            css::ucb::XContentCreator,
+            cpo::ucb::XContentCreator,
             css::container::XChild,
-            css::ucb::XContent>,
+            cpo::ucb::XContent>,
         public fileaccess::Notifier    // implementation class
     {
     private:
@@ -79,7 +79,7 @@ namespace fileaccess {
 
         BaseContent(
             TaskManager* pMyShell,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& xContentIdentifier,
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& xContentIdentifier,
             OUString aUnqPath, sal_uInt16 nState = FullFeatured);
 
         virtual ~BaseContent() override;
@@ -113,16 +113,16 @@ namespace fileaccess {
 
         virtual cpo::uno::Any
         execute(
-            const css::ucb::Command& aCommand,
+            const cpo::ucb::Command& aCommand,
             sal_Int32 CommandId,
-            const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment ) override;
+            const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment ) override;
 
         virtual void
         abort( sal_Int32 CommandId ) override;
 
 
         // XContent
-        virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+        virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
         getIdentifier() override;
 
         virtual OUString
@@ -130,11 +130,11 @@ namespace fileaccess {
 
         virtual void
         addContentEventListener(
-            const cpo::uno::Reference< css::ucb::XContentEventListener >& Listener ) override;
+            const cpo::uno::Reference< cpo::ucb::XContentEventListener >& Listener ) override;
 
         virtual void
         removeContentEventListener(
-            const cpo::uno::Reference< css::ucb::XContentEventListener >& Listener ) override;
+            const cpo::uno::Reference< cpo::ucb::XContentEventListener >& Listener ) override;
 
         // XPropertiesChangeNotifier
 
@@ -171,11 +171,11 @@ namespace fileaccess {
 
         // XContentCreator
 
-        virtual cpo::uno::Sequence< css::ucb::ContentInfo >
+        virtual cpo::uno::Sequence< cpo::ucb::ContentInfo >
         queryCreatableContentsInfo() override;
 
-        virtual cpo::uno::Reference< css::ucb::XContent >
-        createNewContent( const css::ucb::ContentInfo& Info ) override;
+        virtual cpo::uno::Reference< cpo::ucb::XContent >
+        createNewContent( const cpo::ucb::ContentInfo& Info ) override;
 
 
         // XChild
@@ -198,21 +198,21 @@ namespace fileaccess {
     private:
         // Data members
         TaskManager*                                                m_pMyShell;
-        cpo::uno::Reference< css::ucb::XContentIdentifier >   m_xContentIdentifier;
+        cpo::uno::Reference< cpo::ucb::XContentIdentifier >   m_xContentIdentifier;
         OUString                                              m_aUncPath;
         bool                                                  m_bFolder;
         sal_uInt16                                            m_nState;
 
         std::mutex                         m_aMutex;
         comphelper::OInterfaceContainerHelper4<css::lang::XEventListener>   m_aDisposeEventListeners;
-        comphelper::OInterfaceContainerHelper4<css::ucb::XContentEventListener> m_aContentEventListeners;
+        comphelper::OInterfaceContainerHelper4<cpo::ucb::XContentEventListener> m_aContentEventListeners;
         comphelper::OInterfaceContainerHelper4<css::beans::XPropertySetInfoChangeListener> m_aPropertySetInfoChangeListeners;
         std::unique_ptr<PropertyListeners>                  m_pPropertyListener;
 
 
         // Private Methods
         /// @throws cpo::uno::RuntimeException
-        cpo::uno::Reference< css::ucb::XCommandInfo >
+        cpo::uno::Reference< cpo::ucb::XCommandInfo >
         getCommandInfo();
 
         /// @throws cpo::uno::RuntimeException
@@ -230,10 +230,10 @@ namespace fileaccess {
             sal_Int32 nMyCommandIdentifier,
             const cpo::uno::Sequence< css::beans::PropertyValue >& Values );
 
-        cpo::uno::Reference< css::ucb::XDynamicResultSet >
+        cpo::uno::Reference< cpo::ucb::XDynamicResultSet >
         open(
             sal_Int32 nMyCommandIdentifier,
-            const css::ucb::OpenCommandArgument2& aCommandArgument );
+            const cpo::ucb::OpenCommandArgument2& aCommandArgument );
 
         void
         deleteContent( sal_Int32 nMyCommandIdentifier );
@@ -241,11 +241,11 @@ namespace fileaccess {
 
         void
         transfer( sal_Int32 nMyCommandIdentifier,
-                  const css::ucb::TransferInfo& aTransferInfo );
+                  const cpo::ucb::TransferInfo& aTransferInfo );
 
         void
         insert( sal_Int32 nMyCommandIdentifier,
-                const css::ucb::InsertCommandArgument& aInsertArgument );
+                const cpo::ucb::InsertCommandArgument& aInsertArgument );
 
         void endTask( sal_Int32 CommandId );
     };

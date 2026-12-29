@@ -39,8 +39,8 @@
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/text/TextContentAnchorType.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
 #include <boost/property_tree/json_parser.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/beans/XPropertyContainer.hpp>
@@ -1707,7 +1707,7 @@ void DesktopKitTest::testPasteInRemoteDocumentSendsNoRequestToAnotherHost() {
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -1748,7 +1748,7 @@ void DesktopKitTest::testPasteInRemoteDocumentReachesItsOrigin() {
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -2097,7 +2097,7 @@ void DesktopKitTest::testInsertPagesInLocalDocumentReadsTheAddress() {
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -2120,7 +2120,7 @@ void DesktopKitTest::testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost(
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -2149,7 +2149,7 @@ void DesktopKitTest::testScriptInLocalDocumentReadsTheAddress() {
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -2162,7 +2162,7 @@ void DesktopKitTest::testScriptInLocalDocumentReadsTheAddress() {
     office.executeScript(
         "() => {\n"
         "    try {\n"
-        "        uno.idl.com.sun.star.ucb.SimpleFileAccess.create(uno.componentContext).exists(\n"
+        "        uno.idl.cpo.ucb.SimpleFileAccess.create(uno.componentContext).exists(\n"
         "            'http://127.0.0.1:2039/local.odt');\n"
         "    } catch (e) {}\n"
         "}\n",
@@ -2190,7 +2190,7 @@ void DesktopKitTest::testScriptInRemoteDocumentSendsNoRequestToAnotherHost() {
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -2207,7 +2207,7 @@ void DesktopKitTest::testScriptInRemoteDocumentSendsNoRequestToAnotherHost() {
     office.executeScript(
         "() => {\n"
         "    try {\n"
-        "        uno.idl.com.sun.star.ucb.SimpleFileAccess.create(uno.componentContext).exists(\n"
+        "        uno.idl.cpo.ucb.SimpleFileAccess.create(uno.componentContext).exists(\n"
         "            'http://127.0.0.1:2040/remote.odt');\n"
         "    } catch (e) {}\n"
         "}\n",
@@ -2311,7 +2311,7 @@ void DesktopKitTest::testProofreaderInRemoteDocumentSendsNoRequestToAnotherHost(
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -2336,7 +2336,7 @@ void DesktopKitTest::testProofreaderInRemoteDocumentSendsNoRequestToAnotherHost(
         "        return;\n"
         "    }\n"
         "    try {\n"
-        "        uno.idl.com.sun.star.ucb.SimpleFileAccess.create(uno.componentContext).exists(\n"
+        "        uno.idl.cpo.ucb.SimpleFileAccess.create(uno.componentContext).exists(\n"
         "            'http://127.0.0.1:2041/remote.odt');\n"
         "    } catch (e) {}\n"
         "    return [{ start: 0, length: 4, message: 'checked' }];\n"

@@ -22,8 +22,8 @@
 #include "dynamicresultsetwrapper.hxx"
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XTypeProvider.hpp>
-#include <com/sun/star/ucb/XContentIdentifierMapping.hpp>
-#include <com/sun/star/ucb/XCachedDynamicResultSetFactory.hpp>
+#include <cpo/ucb/XContentIdentifierMapping.hpp>
+#include <cpo/ucb/XCachedDynamicResultSetFactory.hpp>
 #include <cppuhelper/implbase.hxx>
 
 
@@ -32,7 +32,7 @@ class CachedDynamicResultSet
                 , public css::lang::XTypeProvider
                 , public css::lang::XServiceInfo
 {
-    cpo::uno::Reference< css::ucb::XContentIdentifierMapping >
+    cpo::uno::Reference< cpo::ucb::XContentIdentifierMapping >
                             m_xContentIdentifierMapping;
 
 protected:
@@ -42,8 +42,8 @@ protected:
     impl_InitResultSetTwo( std::unique_lock<std::mutex>& rGuard, const cpo::uno::Reference< css::sdbc::XResultSet >& xResultSet ) override;
 
 public:
-    CachedDynamicResultSet( cpo::uno::Reference< css::ucb::XDynamicResultSet > const & xOrigin
-        , const cpo::uno::Reference< css::ucb::XContentIdentifierMapping > & xContentMapping
+    CachedDynamicResultSet( cpo::uno::Reference< cpo::ucb::XDynamicResultSet > const & xOrigin
+        , const cpo::uno::Reference< cpo::ucb::XContentIdentifierMapping > & xContentMapping
         , const cpo::uno::Reference< cpo::uno::XComponentContext > & xContext );
 
     virtual ~CachedDynamicResultSet() override;
@@ -76,7 +76,7 @@ public:
 class CachedDynamicResultSetFactory final :
                 public cppu::WeakImplHelper<
                     css::lang::XServiceInfo,
-                    css::ucb::XCachedDynamicResultSetFactory>
+                    cpo::ucb::XCachedDynamicResultSetFactory>
 {
     cpo::uno::Reference< cpo::uno::XComponentContext >    m_xContext;
 
@@ -94,10 +94,10 @@ public:
 
     // XCachedDynamicResultSetFactory
 
-    virtual cpo::uno::Reference< css::ucb::XDynamicResultSet >
+    virtual cpo::uno::Reference< cpo::ucb::XDynamicResultSet >
     createCachedDynamicResultSet(
-                  const cpo::uno::Reference< css::ucb::XDynamicResultSet > &          SourceStub
-                , const cpo::uno::Reference< css::ucb::XContentIdentifierMapping > &  ContentIdentifierMapping
+                  const cpo::uno::Reference< cpo::ucb::XDynamicResultSet > &          SourceStub
+                , const cpo::uno::Reference< cpo::ucb::XContentIdentifierMapping > &  ContentIdentifierMapping
                 ) override;
 };
 

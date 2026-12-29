@@ -72,16 +72,16 @@ public:
     virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
 
     // XContentProvider
-    virtual cpo::uno::Reference< css::ucb::XContent >
-    queryContent( const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier ) override;
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
+    queryContent( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier ) override;
 
     // XTransientDocumentsDocumentContentIdentifierFactory
-    virtual cpo::uno::Reference<css::ucb::XContentIdentifier>
+    virtual cpo::uno::Reference<cpo::ucb::XContentIdentifier>
     createDocumentContentIdentifier(
         cpo::uno::Reference<css::frame::XModel> const& xModel) override;
 
     // XTransientDocumentsDocumentContentFactory
-    virtual cpo::uno::Reference< css::ucb::XContent >
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
     createDocumentContent( const cpo::uno::Reference<
                                 css::frame::XModel >& Model ) override;
 

@@ -27,11 +27,11 @@
 #include <bitmaps.hlst>
 #include "contentenumeration.hxx"
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/XProgressHandler.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XProgressHandler.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <com/sun/star/container/XChild.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 
@@ -66,7 +66,7 @@
 
 using namespace ::com::sun::star::sdbc;
 using namespace ::cpo::task;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::io;
@@ -775,7 +775,7 @@ bool ViewTabListBox_Impl::Kill( const OUString& rContent )
         ::ucbhelper::Content aCnt( rContent, mxCmdEnv, comphelper::getProcessComponentContext() );
         aCnt.executeCommand( u"delete"_ustr, Any( true ) );
     }
-    catch( css::ucb::CommandAbortedException const & )
+    catch( cpo::ucb::CommandAbortedException const & )
     {
         SAL_INFO( "svtools.contnr", "CommandAbortedException" );
         bRet = false;

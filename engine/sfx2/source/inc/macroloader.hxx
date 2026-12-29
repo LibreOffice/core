@@ -60,7 +60,7 @@ public:
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override;
 
     /// @throws cpo::uno::RuntimeException
-    /// @throws css::ucb::ContentCreationException
+    /// @throws cpo::ucb::ContentCreationException
     static ErrCode loadMacro( const OUString& aURL, cpo::uno::Any& rRetval, SfxObjectShell* pDoc );
 
     virtual cpo::uno::Reference < css::frame::XDispatch > queryDispatch(

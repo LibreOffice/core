@@ -20,7 +20,7 @@
 #include "pcrcommon.hxx"
 #include "inspectormodelbase.hxx"
 
-#include <com/sun/star/ucb/AlreadyInitializedException.hpp>
+#include <cpo/ucb/AlreadyInitializedException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
@@ -35,7 +35,7 @@ namespace pcr
     using ::com::sun::star::inspection::PropertyCategoryDescriptor;
     using ::cpo::uno::XInterface;
     using ::com::sun::star::lang::IllegalArgumentException;
-    using ::com::sun::star::ucb::AlreadyInitializedException;
+    using ::cpo::ucb::AlreadyInitializedException;
 
 
     //= ObjectInspectorModel

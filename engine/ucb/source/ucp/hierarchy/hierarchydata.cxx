@@ -87,7 +87,7 @@ static void makeXMLName( std::u16string_view rIn, OUStringBuffer & rBuffer  )
 // HierarchyEntry Implementation.
 
 
-constexpr OUString READWRITE_SERVICE_NAME = u"com.sun.star.ucb.HierarchyDataReadWriteAccess"_ustr;
+constexpr OUString READWRITE_SERVICE_NAME = u"cpo.ucb.HierarchyDataReadWriteAccess"_ustr;
 
 // describe path of cfg entry
 constexpr OUString CFGPROPERTY_NODEPATH = u"nodepath"_ustr;
@@ -993,7 +993,7 @@ HierarchyEntry::getRootReadAccess()
 
                     m_xRootReadAccess.set(
                             m_xConfigProvider->createInstanceWithArguments(
-                                u"com.sun.star.ucb.HierarchyDataReadAccess"_ustr,
+                                u"cpo.ucb.HierarchyDataReadAccess"_ustr,
                                 aArguments ),
                             uno::UNO_QUERY );
                 }

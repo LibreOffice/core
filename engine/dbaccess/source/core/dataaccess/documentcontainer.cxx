@@ -21,13 +21,13 @@
 #include <stringconstants.hxx>
 #include "documentdefinition.hxx"
 #include <ModelImpl.hxx>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/OpenMode.hpp>
 #include <connectivity/dbtools.hxx>
 #include "myucp_resultset.hxx"
 #include <ucbhelper/cancelcommandexecution.hxx>
-#include <com/sun/star/ucb/UnsupportedOpenModeException.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/UnsupportedOpenModeException.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/sdb/ErrorCondition.hpp>
 #include <comphelper/mimeconfighelper.hxx>
@@ -49,7 +49,7 @@ using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::embed;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::sdbc;
 using namespace ::com::sun::star::sdb;
 using namespace ::osl;

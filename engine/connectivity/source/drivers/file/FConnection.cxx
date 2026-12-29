@@ -27,9 +27,9 @@
 #include <file/FStatement.hxx>
 #include <file/FPreparedStatement.hxx>
 #include <com/sun/star/container/XChild.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
-#include <com/sun/star/ucb/XContentIdentifier.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/XContent.hpp>
+#include <cpo/ucb/XContentIdentifier.hpp>
 #include <tools/urlobj.hxx>
 #include <file/FCatalog.hxx>
 #include <comphelper/configuration.hxx>
@@ -51,7 +51,7 @@ using namespace com::sun::star::beans;
 using namespace com::sun::star::sdbc;
 using namespace com::sun::star::sdbcx;
 using namespace com::sun::star::container;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::ucbhelper;
 typedef connectivity::OMetaConnection OConnection_BASE;
 

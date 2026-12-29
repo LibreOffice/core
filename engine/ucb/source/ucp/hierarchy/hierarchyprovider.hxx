@@ -78,8 +78,8 @@ public:
     virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
 
     // XContentProvider
-    virtual cpo::uno::Reference< css::ucb::XContent >
-    queryContent( const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier ) override;
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
+    queryContent( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier ) override;
 
     // XInitialization
     virtual void

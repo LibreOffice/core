@@ -24,9 +24,9 @@
 #include <osl/conditn.hxx>
 #include <cppuhelper/weak.hxx>
 #include <comphelper/interfacecontainer4.hxx>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
-#include <com/sun/star/ucb/XSourceInitialization.hpp>
-#include <com/sun/star/ucb/XDynamicResultSetListener.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/XSourceInitialization.hpp>
+#include <cpo/ucb/XDynamicResultSetListener.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <rtl/ref.hxx>
 
@@ -35,8 +35,8 @@
 class DynamicResultSetWrapperListener;
 class DynamicResultSetWrapper
                 : public cppu::OWeakObject
-                , public css::ucb::XDynamicResultSet
-                , public css::ucb::XSourceInitialization
+                , public cpo::ucb::XDynamicResultSet
+                , public cpo::ucb::XSourceInitialization
 {
 private:
     //management of listeners
@@ -56,7 +56,7 @@ protected:
     bool                    m_bGotWelcome;
 
     //different Interfaces from Origin:
-    cpo::uno::Reference< css::ucb::XDynamicResultSet >
+    cpo::uno::Reference< cpo::ucb::XDynamicResultSet >
                             m_xSource;
     cpo::uno::Reference< css::sdbc::XResultSet >
                             m_xSourceResultOne;
@@ -68,7 +68,7 @@ protected:
     cpo::uno::Reference< css::sdbc::XResultSet >
                             m_xMyResultTwo;
 
-    cpo::uno::Reference< css::ucb::XDynamicResultSetListener >
+    cpo::uno::Reference< cpo::ucb::XDynamicResultSetListener >
                             m_xListener;
 
     osl::Condition          m_aSourceSet;
@@ -92,7 +92,7 @@ protected:
 public:
 
     DynamicResultSetWrapper(
-        cpo::uno::Reference< css::ucb::XDynamicResultSet > const & xOrigin
+        cpo::uno::Reference< cpo::ucb::XDynamicResultSet > const & xOrigin
         , const cpo::uno::Reference< cpo::uno::XComponentContext > & rxContext );
 
     virtual ~DynamicResultSetWrapper() override;
@@ -108,10 +108,10 @@ public:
     getStaticResultSet() override;
 
     virtual void
-    setListener( const cpo::uno::Reference< css::ucb::XDynamicResultSetListener > & Listener ) override;
+    setListener( const cpo::uno::Reference< cpo::ucb::XDynamicResultSetListener > & Listener ) override;
 
     virtual void
-    connectToCache( const cpo::uno::Reference< css::ucb::XDynamicResultSet > & xCache ) override;
+    connectToCache( const cpo::uno::Reference< cpo::ucb::XDynamicResultSet > & xCache ) override;
 
     virtual sal_Int16
     getCapabilities() override;
@@ -141,13 +141,13 @@ public:
 
     /// @throws cpo::uno::RuntimeException
     void
-    impl_notify( const css::ucb::ListEvent& Changes );
+    impl_notify( const cpo::ucb::ListEvent& Changes );
 };
 
 
 class DynamicResultSetWrapperListener
                 : public cppu::OWeakObject
-                , public css::ucb::XDynamicResultSetListener
+                , public cpo::ucb::XDynamicResultSetListener
 {
     DynamicResultSetWrapper*    m_pOwner;
     std::mutex                  m_aMutex;
@@ -172,7 +172,7 @@ public:
 
     // XDynamicResultSetListener
     virtual void
-    notify( const css::ucb::ListEvent& Changes ) override;
+    notify( const cpo::ucb::ListEvent& Changes ) override;
 
 
     // own methods:

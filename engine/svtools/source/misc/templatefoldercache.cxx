@@ -23,10 +23,10 @@
 #include <svtools/templatefoldercache.hxx>
 #include <unotools/ucbstreamhelper.hxx>
 #include <com/sun/star/sdbc/XResultSet.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/util/theOfficeInstallationDirectories.hpp>
 #include <ucbhelper/content.hxx>
@@ -55,7 +55,7 @@ namespace svt
     using namespace ::utl;
     using namespace ::com::sun::star;
     using namespace ::com::sun::star::sdbc;
-    using namespace ::com::sun::star::ucb;
+    using namespace ::cpo::ucb;
     using namespace ::cpo;
     using namespace ::cpo::uno;
 

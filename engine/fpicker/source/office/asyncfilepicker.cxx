@@ -148,7 +148,7 @@ namespace svt
 
         if ( eTimeout == eResult )
         {
-            SvtFileDialog::displayIOException( m_sURL, css::ucb::IOErrorCode_CANT_READ );
+            SvtFileDialog::displayIOException( m_sURL, cpo::ucb::IOErrorCode_CANT_READ );
             return;
         }
 

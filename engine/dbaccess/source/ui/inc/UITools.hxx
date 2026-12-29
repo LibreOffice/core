@@ -53,8 +53,8 @@ namespace com::sun::star {
     {
         class XNumberFormatter;
     }
-    namespace ucb { class XContent; }
 }
+namespace cpo::ucb { class XContent; }
 namespace cpo::uno { class XComponentContext; }
 
 namespace svt

@@ -20,13 +20,13 @@
 #pragma once
 
 #include <optional>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <cppuhelper/implbase.hxx>
 
 #include <mutex>
 
-namespace com::sun::star::ucb { class XCommandEnvironment; }
+namespace cpo::ucb { class XCommandEnvironment; }
 
 namespace ucbhelper {
 
@@ -44,7 +44,7 @@ class ContentImplHelper;
 class PropertySetInfo :
                 public cppu::WeakImplHelper<css::beans::XPropertySetInfo>
 {
-    cpo::uno::Reference< css::ucb::XCommandEnvironment >
+    cpo::uno::Reference< cpo::ucb::XCommandEnvironment >
                                 m_xEnv;
     std::optional<cpo::uno::Sequence< css::beans::Property >>
                                 m_xProps;
@@ -57,7 +57,7 @@ private:
     const cpo::uno::Sequence< css::beans::Property > & getPropertiesImpl();
 
 public:
-    PropertySetInfo( cpo::uno::Reference< css::ucb::XCommandEnvironment > xEnv,
+    PropertySetInfo( cpo::uno::Reference< cpo::ucb::XCommandEnvironment > xEnv,
                      ContentImplHelper* pContent );
     virtual ~PropertySetInfo() override;
 
@@ -79,31 +79,31 @@ public:
   * ucb::ContentImplHelper.
   */
 class CommandProcessorInfo :
-                public cppu::WeakImplHelper<css::ucb::XCommandInfo>
+                public cppu::WeakImplHelper<cpo::ucb::XCommandInfo>
 {
-    cpo::uno::Reference< css::ucb::XCommandEnvironment >
+    cpo::uno::Reference< cpo::ucb::XCommandEnvironment >
                                 m_xEnv;
-    std::optional<cpo::uno::Sequence< css::ucb::CommandInfo >>
+    std::optional<cpo::uno::Sequence< cpo::ucb::CommandInfo >>
                                 m_xCommands;
     std::mutex                  m_aMutex;
     ContentImplHelper*          m_pContent;
 
 private:
     bool queryCommand( std::u16string_view rName,
-                           css::ucb::CommandInfo& rCommand );
+                           cpo::ucb::CommandInfo& rCommand );
     bool queryCommand( sal_Int32 nHandle,
-                           css::ucb::CommandInfo& rCommand );
-    const cpo::uno::Sequence< css::ucb::CommandInfo > & getCommandsImpl();
+                           cpo::ucb::CommandInfo& rCommand );
+    const cpo::uno::Sequence< cpo::ucb::CommandInfo > & getCommandsImpl();
 
 public:
-    CommandProcessorInfo( cpo::uno::Reference< css::ucb::XCommandEnvironment > xEnv,
+    CommandProcessorInfo( cpo::uno::Reference< cpo::ucb::XCommandEnvironment > xEnv,
                          ContentImplHelper* pContent );
     virtual ~CommandProcessorInfo() override;
 
     // XCommandInfo
-    virtual cpo::uno::Sequence< css::ucb::CommandInfo > getCommands() override;
-    virtual css::ucb::CommandInfo getCommandInfoByName( const OUString& Name ) override;
-    virtual css::ucb::CommandInfo getCommandInfoByHandle( sal_Int32 Handle ) override;
+    virtual cpo::uno::Sequence< cpo::ucb::CommandInfo > getCommands() override;
+    virtual cpo::ucb::CommandInfo getCommandInfoByName( const OUString& Name ) override;
+    virtual cpo::ucb::CommandInfo getCommandInfoByHandle( sal_Int32 Handle ) override;
     virtual bool hasCommandByName( const OUString& Name ) override;
     virtual bool hasCommandByHandle( sal_Int32 Handle ) override;
 

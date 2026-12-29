@@ -13,8 +13,8 @@
 #include <com/sun/star/container/XChild.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
+#include <cpo/ucb/XContent.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
 #include <sal/log.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/sequenceashashmap.hxx>
@@ -42,7 +42,7 @@ namespace MSWorksCalcImportFilterInternal
 {
 /// returns the list of stream name present in a folder
 static uno::Reference<sdbc::XResultSet>
-getResultSet(const cpo::uno::Reference<css::ucb::XContent>& xPackageContent)
+getResultSet(const cpo::uno::Reference<cpo::ucb::XContent>& xPackageContent)
 {
     try
     {
@@ -74,7 +74,7 @@ class FolderStream : public librevenge::RVNGInputStream
 {
 public:
     //! constructor
-    explicit FolderStream(cpo::uno::Reference<css::ucb::XContent> xContent)
+    explicit FolderStream(cpo::uno::Reference<cpo::ucb::XContent> xContent)
         : m_xContent(std::move(xContent))
     {
     }

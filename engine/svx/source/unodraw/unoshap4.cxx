@@ -24,8 +24,8 @@
 #include <com/sun/star/embed/Aspects.hpp>
 #include <com/sun/star/media/ZoomLevel.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
-#include <com/sun/star/ucb/CommandFailedException.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/CommandFailedException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 
 #include <svx/svdoole2.hxx>
 #include <svx/svdomedia.hxx>
@@ -804,7 +804,7 @@ bool SvxMediaShape::setPropertyValueImpl( const OUString& rName, const SfxItemPr
                     pMedia->SetInputStream(xStream);
                 }
             }
-            catch (const css::ucb::ContentCreationException&)
+            catch (const cpo::ucb::ContentCreationException&)
             {
                 cpo::uno::Any exc = cppu::getCaughtException();
                 throw css::lang::WrappedTargetException(
@@ -812,7 +812,7 @@ bool SvxMediaShape::setPropertyValueImpl( const OUString& rName, const SfxItemPr
                         getXWeak(),
                         exc);
             }
-            catch (const css::ucb::CommandFailedException&)
+            catch (const cpo::ucb::CommandFailedException&)
             {
                 cpo::uno::Any anyEx = cppu::getCaughtException();
                 throw css::lang::WrappedTargetException(
@@ -899,14 +899,14 @@ bool SvxMediaShape::getPropertyValueImpl( const OUString& rName, const SfxItemPr
                 {
                     rValue <<= pMedia->GetInputStream();
                 }
-                catch (const css::ucb::ContentCreationException&)
+                catch (const cpo::ucb::ContentCreationException&)
                 {
                     cpo::uno::Any anyEx = cppu::getCaughtException();
                     throw css::lang::WrappedTargetException(
                             u"ContentCreationException Getting InputStream!"_ustr,
                             getXWeak(), anyEx );
                 }
-                catch (const css::ucb::CommandFailedException&)
+                catch (const cpo::ucb::CommandFailedException&)
                 {
                     cpo::uno::Any anyEx = cppu::getCaughtException();
                     throw css::lang::WrappedTargetException(

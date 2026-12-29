@@ -21,21 +21,21 @@
 #include <sal/log.hxx>
 
 #include <com/sun/star/sdbc/SQLException.hpp>
-#include <com/sun/star/ucb/ListenerAlreadySetException.hpp>
-#include <com/sun/star/ucb/ServiceNotFoundException.hpp>
-#include <com/sun/star/ucb/WelcomeDynamicResultSetStruct.hpp>
+#include <cpo/ucb/ListenerAlreadySetException.hpp>
+#include <cpo/ucb/ServiceNotFoundException.hpp>
+#include <cpo/ucb/WelcomeDynamicResultSetStruct.hpp>
 #include "filid.hxx"
 #include "filtask.hxx"
 #include "filprp.hxx"
 #include "filrset.hxx"
-#include <com/sun/star/ucb/OpenMode.hpp>
+#include <cpo/ucb/OpenMode.hpp>
 #include "prov.hxx"
 #include <cpo/uno/Reference.h>
 
 #include <com/sun/star/beans/PropertyAttribute.hpp>
-#include <com/sun/star/ucb/ListActionType.hpp>
-#include <com/sun/star/ucb/XSourceInitialization.hpp>
-#include <com/sun/star/ucb/CachedDynamicResultSetStubFactory.hpp>
+#include <cpo/ucb/ListActionType.hpp>
+#include <cpo/ucb/XSourceInitialization.hpp>
+#include <cpo/ucb/CachedDynamicResultSetStubFactory.hpp>
 #include <ucbhelper/resultsetmetadata.hxx>
 
 using namespace fileaccess;

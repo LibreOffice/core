@@ -30,23 +30,23 @@
 #include <cppuhelper/queryinterface.hxx>
 
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/ucb/ContentCreationError.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
-#include <com/sun/star/ucb/Command.hpp>
-#include <com/sun/star/ucb/ContentAction.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
-#include <com/sun/star/ucb/GlobalTransferCommandArgument2.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
-#include <com/sun/star/ucb/XContentCreator.hpp>
-#include <com/sun/star/ucb/XContentEventListener.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
-#include <com/sun/star/ucb/SortedDynamicResultSetFactory.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/XUniversalContentBroker.hpp>
+#include <cpo/ucb/ContentCreationError.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/XCommandProcessor.hpp>
+#include <cpo/ucb/Command.hpp>
+#include <cpo/ucb/ContentAction.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/GlobalTransferCommandArgument2.hpp>
+#include <cpo/ucb/OpenMode.hpp>
+#include <cpo/ucb/XContentCreator.hpp>
+#include <cpo/ucb/XContentEventListener.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/SortedDynamicResultSetFactory.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/XUniversalContentBroker.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <com/sun/star/beans/Property.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
@@ -58,8 +58,8 @@
 #include "activedatastreamer.hxx"
 #include <ucbhelper/cancelcommandexecution.hxx>
 
-namespace com::sun::star::ucb { class XCommandEnvironment; }
-namespace com::sun::star::ucb { class XContentProvider; }
+namespace cpo::ucb { class XCommandEnvironment; }
+namespace cpo::ucb { class XContentProvider; }
 namespace com::sun::star::sdbc { class XResultSet; }
 
 using namespace com::sun::star::container;
@@ -68,7 +68,7 @@ using namespace com::sun::star::io;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::sdbc;
 using namespace ::cpo::task;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 

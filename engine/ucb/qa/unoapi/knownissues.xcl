@@ -16,4 +16,4 @@
 #   the License at http://www.apache.org/licenses/LICENSE-2.0 .
 #
 ### i86626 ###
-ucb.UniversalContentBroker::com::sun::star::ucb::XCommandProcessor
+ucb.UniversalContentBroker::cpo::ucb::XCommandProcessor

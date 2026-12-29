@@ -32,7 +32,7 @@
 #include <com/sun/star/linguistic2/DictionaryType.hpp>
 #include <com/sun/star/linguistic2/DictionaryList.hpp>
 #include <com/sun/star/linguistic2/LinguProperties.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <cpo/uno/Reference.h>
 #include <comphelper/kit.hxx>
@@ -433,7 +433,7 @@ bool    IsReadOnly( const OUString &rURL, bool *pbExist )
     {
         try
         {
-            uno::Reference< css::ucb::XCommandEnvironment > xCmdEnv;
+            uno::Reference< cpo::ucb::XCommandEnvironment > xCmdEnv;
             ::ucbhelper::Content aContent( rURL, xCmdEnv, comphelper::getProcessComponentContext() );
 
             bExists = aContent.isDocument();

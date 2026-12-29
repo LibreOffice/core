@@ -23,14 +23,14 @@
 #include <comphelper/diagnose_ex.hxx>
 #include "provprox.hxx"
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
 #include <cppuhelper/queryinterface.hxx>
 #include <cppuhelper/weak.hxx>
 #include <ucbhelper/macros.hxx>
 #include <utility>
 
 using namespace com::sun::star::lang;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 
@@ -61,7 +61,7 @@ bool UcbContentProviderProxyFactory::supportsService( const OUString& ServiceNam
 }
 cpo::uno::Sequence< OUString > UcbContentProviderProxyFactory::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.ContentProviderProxyFactory"_ustr };
+    return { u"cpo.ucb.ContentProviderProxyFactory"_ustr };
 }
 
 // Service factory implementation.
@@ -154,7 +154,7 @@ bool UcbContentProviderProxy::supportsService( const OUString& ServiceName )
 
 cpo::uno::Sequence< OUString > UcbContentProviderProxy::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.ContentProviderProxy"_ustr };
+    return { u"cpo.ucb.ContentProviderProxy"_ustr };
 }
 
 

@@ -47,7 +47,7 @@
 #include <com/sun/star/sdb/DatabaseContext.hpp>
 #include <com/sun/star/sdb/application/XDatabaseDocumentUI.hpp>
 #include <cpo/task/XStatusIndicator.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <cpo/ui/UIConfigurationManager.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
 #include <cpo/view/XSelectionSupplier.hpp>

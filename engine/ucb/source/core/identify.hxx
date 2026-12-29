@@ -19,10 +19,10 @@
 
 #pragma once
 
-#include <com/sun/star/ucb/XContentIdentifier.hpp>
+#include <cpo/ucb/XContentIdentifier.hpp>
 #include <cppuhelper/implbase.hxx>
 
-class ContentIdentifier : public cppu::WeakImplHelper<css::ucb::XContentIdentifier>
+class ContentIdentifier : public cppu::WeakImplHelper<cpo::ucb::XContentIdentifier>
 {
 public:
     explicit ContentIdentifier(OUString ContentId);

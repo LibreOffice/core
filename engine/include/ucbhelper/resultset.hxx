@@ -23,7 +23,7 @@
 #include <config_options.h>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XResultSetMetaDataSupplier.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
@@ -38,19 +38,19 @@
 #include <mutex>
 
 namespace cpo::uno { class XComponentContext; }
-namespace com::sun::star::ucb { class XCommandEnvironment; }
+namespace cpo::ucb { class XCommandEnvironment; }
 
 namespace ucbhelper {
 
 
-inline constexpr OUString RESULTSET_SERVICE_NAME = u"com.sun.star.ucb.ContentResultSet"_ustr;
+inline constexpr OUString RESULTSET_SERVICE_NAME = u"cpo.ucb.ContentResultSet"_ustr;
 
 
 class ResultSetDataSupplier;
 struct ResultSet_Impl;
 
 /**
- * This is an implementation of the service com.sun.star.ucb.ContentResultSet.
+ * This is an implementation of the service cpo.ucb.ContentResultSet.
  * It can be used to implement the method XDynamicResultSet::getStaticResultSet,
  * which needs to be implemented for instance to implement the command "open"
  * at folder objects. This class uses a user supplied ResultSetDataSupplier
@@ -62,7 +62,7 @@ class UNLESS_MERGELIBS(SAL_DLLPUBLIC_RTTI) ResultSet final :
                 public cppu::WeakImplHelper<
                     css::lang::XServiceInfo,
                     css::lang::XComponent,
-                    css::ucb::XContentAccess,
+                    cpo::ucb::XContentAccess,
                     css::sdbc::XResultSet,
                     css::sdbc::XResultSetMetaDataSupplier,
                     css::sdbc::XRow,
@@ -98,7 +98,7 @@ public:
             const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
             const cpo::uno::Sequence< css::beans::Property >& rProperties,
             const rtl::Reference< ResultSetDataSupplier >& rDataSupplier,
-            const cpo::uno::Reference< css::ucb::XCommandEnvironment >& rxEnv );
+            const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& rxEnv );
     virtual ~ResultSet() override;
 
     // XServiceInfo
@@ -117,9 +117,9 @@ public:
     // XContentAccess
     virtual OUString
     queryContentIdentifierString() override;
-    virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+    virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
     queryContentIdentifier() override;
-    virtual cpo::uno::Reference< css::ucb::XContent >
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
     queryContent() override;
 
     // XResultSetMetaDataSupplier
@@ -278,7 +278,7 @@ public:
       *
       * @return an environment or an empty reference.
       */
-    UCBHELPER_DLLPUBLIC const cpo::uno::Reference< css::ucb::XCommandEnvironment >&
+    UCBHELPER_DLLPUBLIC const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >&
     getEnvironment() const;
 };
 
@@ -323,7 +323,7 @@ public:
      *               of the supplier; must be non-negative.
      * @return the content's identifier.
      */
-    virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+    virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
     queryContentIdentifier( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex ) = 0;
 
     /**
@@ -333,7 +333,7 @@ public:
      *               of the supplier; must be non-negative.
      * @return the content.
      */
-    virtual cpo::uno::Reference< css::ucb::XContent >
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
     queryContent( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex ) = 0;
 
     /**

@@ -25,8 +25,8 @@
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <sal/log.hxx>
 #include <comphelper/diagnose_ex.hxx>

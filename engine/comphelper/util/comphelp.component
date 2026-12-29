@@ -21,7 +21,7 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="AnyCompareFactory"
       constructor="AnyCompareFactory_get_implementation">
-    <service name="com.sun.star.ucb.AnyCompareFactory"/>
+    <service name="cpo.ucb.AnyCompareFactory"/>
   </implementation>
   <implementation name="IndexedPropertyValuesContainer"
       constructor="IndexedPropertyValuesContainer_get_implementation">

@@ -34,7 +34,7 @@ namespace com { namespace sun { namespace star { namespace beans {
     struct NamedValue;
 } } } }
 
-namespace com::sun::star::ucb {
+namespace cpo::ucb {
     struct Lock;
 }
 
@@ -164,7 +164,7 @@ public:
     // set new lock.
     /// @throws DAVException
     virtual void LOCK( const OUString & inPath,
-                       css::ucb::Lock & inLock,
+                       cpo::ucb::Lock & inLock,
                        const DAVRequestEnvironment & rEnv ) = 0;
 
     /// @throws DAVException

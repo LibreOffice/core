@@ -49,9 +49,9 @@ namespace com::sun::star {
     namespace embed {
         class XStorage;
     }
-    namespace ucb {
-        class NameClashResolveRequest;
-    }
+}
+namespace cpo::ucb {
+    class NameClashResolveRequest;
 }
 
 typedef std::unordered_map< OUString, OUString >    StringHashMap;
@@ -137,7 +137,7 @@ private:
 
     void
     handleNameClashResolveRequest(
-        css::ucb::NameClashResolveRequest const & rRequest,
+        cpo::ucb::NameClashResolveRequest const & rRequest,
         cpo::uno::Sequence<
             cpo::uno::Reference< cpo::task::XInteractionContinuation > > const & rContinuations);
 

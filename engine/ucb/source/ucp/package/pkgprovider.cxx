@@ -31,7 +31,7 @@
 #include <ucbhelper/macros.hxx>
 #include <com/sun/star/container/XHierarchicalNameAccess.hpp>
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include "pkgprovider.hxx"
 #include "pkgcontent.hxx"
@@ -150,7 +150,7 @@ ContentProvider::supportsService(const OUString& s)
 cpo::uno::Sequence< OUString >
 ContentProvider::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.PackageContentProvider"_ustr };
+    return { u"cpo.ucb.PackageContentProvider"_ustr };
 }
 
 

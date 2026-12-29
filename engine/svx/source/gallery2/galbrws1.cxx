@@ -28,7 +28,7 @@
 #include <vcl/weld.hxx>
 #include <vcl/graphicfilter.hxx>
 #include <vcl/virdev.hxx>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <sfx2/app.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <sfx2/bindings.hxx>
@@ -60,7 +60,7 @@
 #include <osl/diagnose.h>
 #include <o3tl/string_view.hxx>
 
-using namespace ::com::sun::star;
+using namespace ::cpo;
 
 namespace
 {

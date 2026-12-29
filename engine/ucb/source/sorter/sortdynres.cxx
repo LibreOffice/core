@@ -20,18 +20,18 @@
 #include "sortdynres.hxx"
 #include <cppuhelper/supportsservice.hxx>
 #include <cppuhelper/weak.hxx>
-#include <com/sun/star/ucb/ContentResultSetCapability.hpp>
-#include <com/sun/star/ucb/ListActionType.hpp>
-#include <com/sun/star/ucb/ListenerAlreadySetException.hpp>
-#include <com/sun/star/ucb/ServiceNotFoundException.hpp>
-#include <com/sun/star/ucb/WelcomeDynamicResultSetStruct.hpp>
-#include <com/sun/star/ucb/CachedDynamicResultSetStubFactory.hpp>
-#include <com/sun/star/ucb/XSourceInitialization.hpp>
+#include <cpo/ucb/ContentResultSetCapability.hpp>
+#include <cpo/ucb/ListActionType.hpp>
+#include <cpo/ucb/ListenerAlreadySetException.hpp>
+#include <cpo/ucb/ServiceNotFoundException.hpp>
+#include <cpo/ucb/WelcomeDynamicResultSetStruct.hpp>
+#include <cpo/ucb/CachedDynamicResultSetStubFactory.hpp>
+#include <cpo/ucb/XSourceInitialization.hpp>
 
 using namespace com::sun::star::beans;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::sdbc;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace comphelper;
@@ -87,7 +87,7 @@ bool SortedDynamicResultSet::supportsService( const OUString& ServiceName )
 
 cpo::uno::Sequence< OUString > SortedDynamicResultSet::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.SortedDynamicResultSet"_ustr };
+    return { u"cpo.ucb.SortedDynamicResultSet"_ustr };
 }
 
 // XComponent methods.
@@ -420,7 +420,7 @@ bool SortedDynamicResultSetFactory::supportsService( const OUString& ServiceName
 
 cpo::uno::Sequence< OUString > SortedDynamicResultSetFactory::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.SortedDynamicResultSetFactory"_ustr };
+    return { u"cpo.ucb.SortedDynamicResultSetFactory"_ustr };
 }
 
 

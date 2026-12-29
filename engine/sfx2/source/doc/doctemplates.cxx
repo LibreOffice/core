@@ -41,7 +41,7 @@
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <com/sun/star/beans/XPropertyContainer.hpp>
 #include <com/sun/star/beans/StringPair.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <com/sun/star/util/theMacroExpander.hpp>
 #include <com/sun/star/util/theOfficeInstallationDirectories.hpp>
 #include <com/sun/star/configuration/theDefaultProvider.hpp>
@@ -50,15 +50,15 @@
 #include <com/sun/star/io/TempFile.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/NameClash.hpp>
+#include <cpo/ucb/NameClashException.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <cpo/uno/Exception.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/XProgressHandler.hpp>
+#include <cpo/ucb/XProgressHandler.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/frame/XDocumentTemplates.hpp>
 #include <com/sun/star/frame/XStorable.hpp>
@@ -66,7 +66,7 @@
 #include <com/sun/star/lang/XLocalizable.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <cpo/uno/RuntimeException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
@@ -111,7 +111,7 @@ using namespace ::com::sun::star::document;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::sdbc;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::container;
@@ -197,7 +197,7 @@ public:
     css::lang::Locale              getLocale() override;
 
     // --- XDocumentTemplates ---
-    cpo::uno::Reference< css::ucb::XContent >  getContent() override;
+    cpo::uno::Reference< cpo::ucb::XContent >  getContent() override;
     bool               storeTemplate( const OUString& GroupName,
                                                    const OUString& TemplateName,
                                                    const cpo::uno::Reference< css::frame::XStorable >& Storable ) override;

@@ -21,7 +21,7 @@
 #define INCLUDED_EDITENG_UNONRULE_HXX
 
 #include <com/sun/star/container/XIndexReplace.hpp>
-#include <com/sun/star/ucb/XAnyCompare.hpp>
+#include <cpo/ucb/XAnyCompare.hpp>
 #include <editeng/editengdllapi.h>
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -34,9 +34,9 @@ EDITENG_DLLPUBLIC cpo::uno::Reference< css::container::XIndexReplace > SvxCreate
 cpo::uno::Reference< css::container::XIndexReplace > SvxCreateNumRule();
 /// @throws css::lang::IllegalArgumentException
 const SvxNumRule& SvxGetNumRule( cpo::uno::Reference< css::container::XIndexReplace > const & xRule );
-EDITENG_DLLPUBLIC cpo::uno::Reference< css::ucb::XAnyCompare > SvxCreateNumRuleCompare() noexcept;
+EDITENG_DLLPUBLIC cpo::uno::Reference< cpo::ucb::XAnyCompare > SvxCreateNumRuleCompare() noexcept;
 
-class SvxUnoNumberingRules final : public ::cppu::WeakImplHelper< css::container::XIndexReplace, css::ucb::XAnyCompare,
+class SvxUnoNumberingRules final : public ::cppu::WeakImplHelper< css::container::XIndexReplace, cpo::ucb::XAnyCompare,
     css::util::XCloneable, css::lang::XServiceInfo >
 {
 private:

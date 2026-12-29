@@ -15,7 +15,7 @@
 #include <tools/long.hxx>
 #include <memory>
 
-namespace com::sun::star::ucb
+namespace cpo::ucb
 {
 class XContent;
 }
@@ -27,14 +27,14 @@ class WRITERPERFECT_DLLPUBLIC DirectoryStream final : public librevenge::RVNGInp
     struct Impl;
 
 public:
-    explicit DirectoryStream(const cpo::uno::Reference<css::ucb::XContent>& xContent);
+    explicit DirectoryStream(const cpo::uno::Reference<cpo::ucb::XContent>& xContent);
     virtual ~DirectoryStream() override;
 
-    static bool isDirectory(const cpo::uno::Reference<css::ucb::XContent>& xContent);
+    static bool isDirectory(const cpo::uno::Reference<cpo::ucb::XContent>& xContent);
     static std::unique_ptr<DirectoryStream>
-    createForParent(const cpo::uno::Reference<css::ucb::XContent>& xContent);
+    createForParent(const cpo::uno::Reference<cpo::ucb::XContent>& xContent);
 
-    cpo::uno::Reference<css::ucb::XContent> getContent() const;
+    cpo::uno::Reference<cpo::ucb::XContent> getContent() const;
 
     virtual bool isStructured() override;
     SAL_DLLPRIVATE virtual unsigned subStreamCount() override;

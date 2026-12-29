@@ -23,15 +23,15 @@
 #include <utility>
 
 #include <rtl/ustrbuf.hxx>
-#include <com/sun/star/ucb/OpenMode.hpp>
+#include <cpo/ucb/OpenMode.hpp>
 #include <ucbhelper/contentidentifier.hxx>
 #include <ucbhelper/providerhelper.hxx>
 #include "webdavdatasupplier.hxx"
 #include "webdavcontent.hxx"
 #include "DAVProperties.hxx"
 #include "CurlUri.hxx"
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/ResultSetException.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/ResultSetException.hpp>
 #include <comphelper/diagnose_ex.hxx>
 
 using namespace com::sun::star;

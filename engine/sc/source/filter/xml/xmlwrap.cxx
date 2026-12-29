@@ -52,7 +52,7 @@
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/rdf/XDocumentMetadataAccess.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
 #include <cpo/task/XStatusIndicator.hpp>
 
 #include <sfx2/DocumentMetadataAccess.hxx>

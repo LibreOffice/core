@@ -38,12 +38,12 @@
 #include <com/sun/star/sdbc/XResultSetMetaData.hpp>
 #include <com/sun/star/sdbc/ColumnValue.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
 #include <com/sun/star/sdb/XDocumentDataSource.hpp>
-#include <com/sun/star/ucb/IOErrorCode.hpp>
+#include <cpo/ucb/IOErrorCode.hpp>
 #include <vcl/syswin.hxx>
 #include <vcl/settings.hxx>
 #include <vcl/svapp.hxx>
@@ -101,14 +101,14 @@ using namespace ::com::sun::star::sdbcx;
 using namespace ::com::sun::star::sdbc;
 using namespace ::com::sun::star::sdb;
 using namespace ::com::sun::star::util;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::lang;
 using namespace ::svt;
-using ::com::sun::star::ucb::InteractiveIOException;
-using ::com::sun::star::ucb::IOErrorCode_NO_FILE;
-using ::com::sun::star::ucb::IOErrorCode_NOT_EXISTING;
+using ::cpo::ucb::InteractiveIOException;
+using ::cpo::ucb::IOErrorCode_NO_FILE;
+using ::cpo::ucb::IOErrorCode_NOT_EXISTING;
 
 SQLExceptionInfo createConnection(  const OUString& _rsDataSourceName,
                                      const Reference< css::container::XNameAccess >& _xDatabaseContext,

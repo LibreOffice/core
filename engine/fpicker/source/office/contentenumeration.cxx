@@ -22,9 +22,9 @@
 
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
 #include <com/sun/star/util/DateTime.hpp>
 #include <com/sun/star/document/DocumentProperties.hpp>
 #include <comphelper/processfactory.hxx>
@@ -70,10 +70,10 @@ namespace
     using ::com::sun::star::util::DateTime;
     using ::com::sun::star::sdbc::XResultSet;
     using ::com::sun::star::sdbc::XRow;
-    using ::com::sun::star::ucb::XDynamicResultSet;
-    using ::com::sun::star::ucb::CommandAbortedException;
-    using ::com::sun::star::ucb::XContentAccess;
-    using ::com::sun::star::ucb::XCommandEnvironment;
+    using ::cpo::ucb::XDynamicResultSet;
+    using ::cpo::ucb::CommandAbortedException;
+    using ::cpo::ucb::XContentAccess;
+    using ::cpo::ucb::XCommandEnvironment;
     using ::ucbhelper::INCLUDE_FOLDERS_AND_DOCUMENTS;
 
 

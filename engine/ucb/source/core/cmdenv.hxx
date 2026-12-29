@@ -23,18 +23,18 @@
 
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 
 namespace ucb_cmdenv {
 
 using UcbCommandEnvironment_Base = comphelper::WeakComponentImplHelper< css::lang::XInitialization,
                                       css::lang::XServiceInfo,
-                                      css::ucb::XCommandEnvironment >;
+                                      cpo::ucb::XCommandEnvironment >;
 
 class UcbCommandEnvironment : public UcbCommandEnvironment_Base
 {
     cpo::uno::Reference< cpo::task::XInteractionHandler > m_xIH;
-    cpo::uno::Reference< css::ucb::XProgressHandler >     m_xPH;
+    cpo::uno::Reference< cpo::ucb::XProgressHandler >     m_xPH;
 
 public:
     explicit UcbCommandEnvironment();
@@ -56,7 +56,7 @@ public:
     // XCommandEnvironment
     virtual cpo::uno::Reference< cpo::task::XInteractionHandler >
     getInteractionHandler() override;
-    virtual cpo::uno::Reference< css::ucb::XProgressHandler >
+    virtual cpo::uno::Reference< cpo::ucb::XProgressHandler >
     getProgressHandler() override;
 };
 

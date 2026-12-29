@@ -20,7 +20,7 @@
 #include "DialogModelProvider.hxx"
 #include "dlgprov.hxx"
 #include <com/sun/star/resource/XStringResourceManager.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 
 #include <cppuhelper/supportsservice.hxx>
 

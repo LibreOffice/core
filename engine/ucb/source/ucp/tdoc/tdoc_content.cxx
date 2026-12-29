@@ -46,24 +46,24 @@
 #include <com/sun/star/packages/WrongPasswordException.hpp>
 #include <cpo/task/DocumentPasswordRequest.hpp>
 #include <cpo/task/XInteractionPassword.hpp>
-#include <com/sun/star/ucb/CommandFailedException.hpp>
-#include <com/sun/star/ucb/ContentAction.hpp>
-#include <com/sun/star/ucb/ContentInfoAttribute.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
-#include <com/sun/star/ucb/InteractiveBadTransferURLException.hpp>
-#include <com/sun/star/ucb/MissingInputStreamException.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
-#include <com/sun/star/ucb/UnsupportedCommandException.hpp>
-#include <com/sun/star/ucb/UnsupportedDataSinkException.hpp>
-#include <com/sun/star/ucb/UnsupportedNameClashException.hpp>
-#include <com/sun/star/ucb/UnsupportedOpenModeException.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
-#include <com/sun/star/ucb/XPersistentPropertySet.hpp>
+#include <cpo/ucb/CommandFailedException.hpp>
+#include <cpo/ucb/ContentAction.hpp>
+#include <cpo/ucb/ContentInfoAttribute.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/InteractiveBadTransferURLException.hpp>
+#include <cpo/ucb/MissingInputStreamException.hpp>
+#include <cpo/ucb/NameClash.hpp>
+#include <cpo/ucb/NameClashException.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/OpenMode.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
+#include <cpo/ucb/UnsupportedCommandException.hpp>
+#include <cpo/ucb/UnsupportedDataSinkException.hpp>
+#include <cpo/ucb/UnsupportedNameClashException.hpp>
+#include <cpo/ucb/UnsupportedOpenModeException.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/XPersistentPropertySet.hpp>
 
 #include <comphelper/propertysequence.hxx>
 #include <cppuhelper/queryinterface.hxx>
@@ -277,13 +277,13 @@ cpo::uno::Sequence< OUString > Content::getSupportedServiceNames()
     cpo::uno::Sequence< OUString > aSNS( 1 );
 
     if ( m_aProps.getType() == STREAM )
-        aSNS.getArray()[ 0 ] = u"com.sun.star.ucb.TransientDocumentsStreamContent"_ustr;
+        aSNS.getArray()[ 0 ] = u"cpo.ucb.TransientDocumentsStreamContent"_ustr;
     else if ( m_aProps.getType() == FOLDER )
-        aSNS.getArray()[ 0 ] = u"com.sun.star.ucb.TransientDocumentsFolderContent"_ustr;
+        aSNS.getArray()[ 0 ] = u"cpo.ucb.TransientDocumentsFolderContent"_ustr;
     else if ( m_aProps.getType() == DOCUMENT )
-        aSNS.getArray()[ 0 ] = u"com.sun.star.ucb.TransientDocumentsDocumentContent"_ustr;
+        aSNS.getArray()[ 0 ] = u"cpo.ucb.TransientDocumentsDocumentContent"_ustr;
     else
-        aSNS.getArray()[ 0 ] = u"com.sun.star.ucb.TransientDocumentsRootContent"_ustr;
+        aSNS.getArray()[ 0 ] = u"cpo.ucb.TransientDocumentsRootContent"_ustr;
 
     return aSNS;
 }

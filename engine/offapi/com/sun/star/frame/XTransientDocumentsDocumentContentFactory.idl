@@ -21,33 +21,33 @@
 module com { module sun { module star { module frame {
 
 /** specifies a factory for
-    com::sun::star::ucb::TransientDocumentsDocumentContents.
+    cpo::ucb::TransientDocumentsDocumentContents.
 
      @version  1.0
      @see      com::sun::star::document::OfficeDocument
-     @see      com::sun::star::ucb::TransientDocumentsDocumentContent
+     @see      cpo::ucb::TransientDocumentsDocumentContent
 */
 interface XTransientDocumentsDocumentContentFactory : cpo::uno::XInterface
 {
     /** creates a
-        com::sun::star::ucb::TransientDocumentsDocumentContent
+        cpo::ucb::TransientDocumentsDocumentContent
         based on a given com::sun::star::document::OfficeDocument.
 
         @param Model
         the document model for that a
-        com::sun::star::ucb::TransientDocumentsDocumentContent
+        cpo::ucb::TransientDocumentsDocumentContent
         is requested. The model must be an implementation of service
         com::sun::star::document::OfficeDocument.
 
         @returns
         a document content based on the given document model. The content must
         be an implementation of service
-        com::sun::star::ucb::TransientDocumentsDocumentContent.
+        cpo::ucb::TransientDocumentsDocumentContent.
 
         @throws com::sun::star::lang::IllegalArgumentException
         if the document model cannot be associated with content for any reason.
     */
-    com::sun::star::ucb::XContent createDocumentContent(
+    cpo::ucb::XContent createDocumentContent(
             [in] com::sun::star::frame::XModel Model )
         raises ( com::sun::star::lang::IllegalArgumentException );
 

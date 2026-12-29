@@ -66,7 +66,7 @@ bool FileExists( const OUString &rMainURL )
         try
         {
             ::ucbhelper::Content aContent( rMainURL,
-                    uno::Reference< css::ucb::XCommandEnvironment >(),
+                    uno::Reference< cpo::ucb::XCommandEnvironment >(),
                     comphelper::getProcessComponentContext());
             bExists = aContent.isDocument();
         }

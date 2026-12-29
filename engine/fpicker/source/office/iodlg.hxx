@@ -23,7 +23,7 @@
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Sequence.hxx>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/ucb/IOErrorCode.hpp>
+#include <cpo/ucb/IOErrorCode.hpp>
 #include <unotools/confignode.hxx>
 #include "asyncfilepicker.hxx"
 #include "fpsmartcontent.hxx"
@@ -199,7 +199,7 @@ public:
 
     void                        RemovablePlaceSelected(bool enable = true);
 
-    static void                 displayIOException( const OUString& _rURL, css::ucb::IOErrorCode _eCode );
+    static void                 displayIOException( const OUString& _rURL, cpo::ucb::IOErrorCode _eCode );
 
     // inline
     inline void                 SetPath( const OUString& rNewURL ) override;

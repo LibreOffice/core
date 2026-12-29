@@ -12,7 +12,7 @@
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <comphelper/processfactory.hxx>
 #include <cppuhelper/supportsservice.hxx>
 
@@ -28,7 +28,7 @@
 using writerperfect::WPXSvInputStream;
 
 namespace beans = css::beans;
-namespace ucb = css::ucb;
+namespace ucb = cpo::ucb;
 
 bool KeynoteImportFilter::doImportDocument(weld::Window*, librevenge::RVNGInputStream& rInput,
                                            OdpGenerator& rGenerator, comphelper::SequenceAsHashMap&)

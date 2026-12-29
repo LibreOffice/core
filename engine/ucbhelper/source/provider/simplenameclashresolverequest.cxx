@@ -17,8 +17,8 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/ucb/NameClashResolveRequest.hpp>
-#include <com/sun/star/ucb/XInteractionSupplyName.hpp>
+#include <cpo/ucb/NameClashResolveRequest.hpp>
+#include <cpo/ucb/XInteractionSupplyName.hpp>
 #include <cppuhelper/typeprovider.hxx>
 #include <cppuhelper/queryinterface.hxx>
 #include <ucbhelper/simplenameclashresolverequest.hxx>
@@ -29,7 +29,7 @@ using namespace cpo;
 namespace ucbhelper {
 
 using InteractionSupplyName_BASE = cppu::ImplInheritanceHelper<InteractionContinuation,
-                                                               css::ucb::XInteractionSupplyName>;
+                                                               cpo::ucb::XInteractionSupplyName>;
 /**
   * This class implements a standard interaction continuation, namely the
   * interface XInteractionSupplyName. Instances of this class can be passed

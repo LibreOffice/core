@@ -147,7 +147,7 @@ namespace cpo::uno { class Any; }
     virtual void SetFixFields(const DateTime* pNewDateTime) = 0;
 
     // In Calculator set all SetExpression fields that are valid up to the indicated position
-    // (Node [ + css::ucb::Content]).
+    // (Node [ + cpo::ucb::Content]).
     // A generated list of all fields may be passed along too
     // (if the address != 0 and the pointer == 0 a new list will be returned).
     virtual void FieldsToCalc(SwCalc& rCalc, SwNodeOffset nLastNd, sal_Int32 nLastCnt) = 0;

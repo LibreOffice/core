@@ -37,7 +37,7 @@ public:
     DynamicResultSet(
             const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
             rtl::Reference< Content > xContent,
-            const css::ucb::OpenCommandArgument2& rCommand );
+            const cpo::ucb::OpenCommandArgument2& rCommand );
 };
 
 }

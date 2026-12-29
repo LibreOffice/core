@@ -29,9 +29,9 @@
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/document/XTypeDetection.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <ucbhelper/content.hxx>
 #include <svtools/strings.hrc>
@@ -333,7 +333,7 @@ static SvImageId GetFolderImageId_Impl( const OUString& rURL )
     try
     {
         ::svtools::VolumeInfo aVolumeInfo;
-        ::ucbhelper::Content aCnt( rURL, cpo::uno::Reference< css::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
+        ::ucbhelper::Content aCnt( rURL, cpo::uno::Reference< cpo::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
         if ( GetVolumeProperties_Impl( aCnt, aVolumeInfo ) )
         {
             if ( aVolumeInfo.m_bIsRemote )
@@ -358,13 +358,13 @@ static SvImageId GetFolderImageId_Impl( const OUString& rURL )
 }
 
 static bool isFolder(
-    OUString const & url, cpo::uno::Reference<css::ucb::XCommandEnvironment> const & env)
+    OUString const & url, cpo::uno::Reference<cpo::ucb::XCommandEnvironment> const & env)
 {
     try {
         return ucbhelper::Content(url, env, comphelper::getProcessComponentContext()).isFolder();
     } catch (cpo::uno::RuntimeException &) {
         throw;
-    } catch (css::ucb::CommandAbortedException &) {
+    } catch (cpo::ucb::CommandAbortedException &) {
         assert(false); // this cannot happen
         throw;
     } catch (cpo::uno::Exception &) {
@@ -375,7 +375,7 @@ static bool isFolder(
 
 static SvImageId GetImageId_Impl(
     const INetURLObject& rObject, bool bDetectFolder,
-    cpo::uno::Reference<css::ucb::XCommandEnvironment> const & env )
+    cpo::uno::Reference<cpo::ucb::XCommandEnvironment> const & env )
 {
     OUString aExt, sURL = rObject.GetMainURL( INetURLObject::DecodeMechanism::NONE );
     SvImageId nImage = SvImageId::File;
@@ -418,7 +418,7 @@ static SvImageId GetImageId_Impl(
                         nId = SvImageId::MathTemplate;
                 }
             }
-            catch (const css::ucb::ContentCreationException&)
+            catch (const cpo::ucb::ContentCreationException&)
             {
                 TOOLS_WARN_EXCEPTION("svtools.misc", "GetImageId_Impl");
             }
@@ -482,7 +482,7 @@ static TranslateId GetFolderDescriptionId_Impl( const OUString& rURL )
     TranslateId pRet = STR_DESCRIPTION_FOLDER;
     try
     {
-        ::ucbhelper::Content aCnt( rURL, cpo::uno::Reference< css::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
+        ::ucbhelper::Content aCnt( rURL, cpo::uno::Reference< cpo::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
         svtools::VolumeInfo aVolumeInfo;
         if ( GetVolumeProperties_Impl( aCnt, aVolumeInfo ) )
         {
@@ -820,7 +820,7 @@ const OUString & SvFileInformationManager::GetImageId(const INetURLObject& rObje
 
 Image SvFileInformationManager::GetImage(
     const INetURLObject& rObject, bool bBig,
-    cpo::uno::Reference<css::ucb::XCommandEnvironment> const & env)
+    cpo::uno::Reference<cpo::ucb::XCommandEnvironment> const & env)
 {
     SvImageId nImage = GetImageId_Impl( rObject, true, env );
     DBG_ASSERT( nImage != SvImageId::NONE, "invalid ImageId" );

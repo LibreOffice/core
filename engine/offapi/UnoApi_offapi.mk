@@ -351,7 +351,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/text,\
 	AutoTextContainer \
 	DefaultNumberingProvider \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/ucb,\
+$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,cpo/ucb,\
 	AnyCompareFactory \
 	CachedContentResultSetFactory \
 	CachedContentResultSetStubFactory \
@@ -1355,7 +1355,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/text/textfield
 	Subject \
 	Title \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/ucb,\
+$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,cpo/ucb,\
 	CachedContentResultSet \
 	CachedContentResultSetStub \
 	CachedDynamicResultSet \
@@ -3484,7 +3484,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/text,\
 	XWordCursor \
 	XTextViewTextRangeSupplier \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/ucb,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/ucb,\
 	AlreadyInitializedException \
 	AuthenticationRequest \
 	CertificateValidationRequest \

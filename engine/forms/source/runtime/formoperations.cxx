@@ -25,7 +25,7 @@
 #include <frm_resource.hxx>
 #include <strings.hrc>
 
-#include <com/sun/star/ucb/AlreadyInitializedException.hpp>
+#include <cpo/ucb/AlreadyInitializedException.hpp>
 #include <com/sun/star/util/XModifyBroadcaster.hpp>
 #include <com/sun/star/form/runtime/FormFeature.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
@@ -85,7 +85,7 @@ namespace frm
     using ::com::sun::star::sdbc::SQLException;
     using namespace ::com::sun::star::sdbc;
     using ::com::sun::star::form::XForm;
-    using ::com::sun::star::ucb::AlreadyInitializedException;
+    using ::cpo::ucb::AlreadyInitializedException;
     using ::cpo::uno::UNO_QUERY;
     using ::com::sun::star::lang::EventObject;
     using ::com::sun::star::beans::PropertyChangeEvent;

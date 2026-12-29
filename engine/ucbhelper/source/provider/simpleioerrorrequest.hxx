@@ -19,10 +19,10 @@
 
 #pragma once
 
-#include <com/sun/star/ucb/IOErrorCode.hpp>
+#include <cpo/ucb/IOErrorCode.hpp>
 #include <ucbhelper/interactionrequest.hxx>
 
-namespace com::sun::star::ucb { class XCommandProcessor; }
+namespace cpo::ucb { class XCommandProcessor; }
 
 namespace ucbhelper {
 
@@ -32,7 +32,7 @@ namespace ucbhelper {
   * instance contains an InteractiveIOException and one interaction
   * continuation: "Abort".
   *
-  * @see css::ucb::InteractiveIOException
+  * @see cpo::ucb::InteractiveIOException
   * @see InteractionAbort
   */
 class SimpleIOErrorRequest final : public ucbhelper::InteractionRequest
@@ -47,13 +47,13 @@ public:
       * @param eError is the error code to pass along with the request.
       *
       * qparam rArgs are additional parameters according to the specification
-      *        of the error code. Refer to com/sun/star/ucb/IOErrorCode.idl
+      *        of the error code. Refer to cpo/ucb/IOErrorCode.idl
       *        for details.
       */
-    SimpleIOErrorRequest( const css::ucb::IOErrorCode eError,
+    SimpleIOErrorRequest( const cpo::ucb::IOErrorCode eError,
                           const cpo::uno::Sequence< cpo::uno::Any > & rArgs,
                           const OUString & rMessage,
-                          const cpo::uno::Reference< css::ucb::XCommandProcessor > & xContext
+                          const cpo::uno::Reference< cpo::ucb::XCommandProcessor > & xContext
                          );
 };
 

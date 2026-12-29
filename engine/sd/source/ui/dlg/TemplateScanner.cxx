@@ -25,7 +25,7 @@
 #include <sfx2/doctempl.hxx>
 #include <com/sun/star/frame/DocumentTemplates.hpp>
 #include <com/sun/star/frame/XDocumentTemplates.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
 
@@ -45,7 +45,7 @@ public:
     FolderDescriptor (
         int nPriority,
         OUString sContentIdentifier,
-        const Reference<css::ucb::XCommandEnvironment>& rxFolderEnvironment)
+        const Reference<cpo::ucb::XCommandEnvironment>& rxFolderEnvironment)
         : mnPriority(nPriority),
           msContentIdentifier(std::move(sContentIdentifier)),
           mxFolderEnvironment(rxFolderEnvironment)
@@ -53,7 +53,7 @@ public:
     int mnPriority;
     OUString msContentIdentifier;
     //    Reference<sdbc::XResultSet> mxFolderResultSet;
-    Reference<css::ucb::XCommandEnvironment> mxFolderEnvironment;
+    Reference<cpo::ucb::XCommandEnvironment> mxFolderEnvironment;
 
     class Comparator
     {
@@ -151,7 +151,7 @@ TemplateScanner::State TemplateScanner::ScanEntry()
 {
     State eNextState (ERROR);
 
-    Reference<css::ucb::XContentAccess> xContentAccess (mxEntryResultSet, UNO_QUERY);
+    Reference<cpo::ucb::XContentAccess> xContentAccess (mxEntryResultSet, UNO_QUERY);
     Reference<css::sdbc::XRow> xRow (mxEntryResultSet, UNO_QUERY);
 
     if (xContentAccess.is() && xRow.is() && mxEntryResultSet.is())
@@ -225,7 +225,7 @@ TemplateScanner::State TemplateScanner::GatherFolderList()
 {
     State eNextState (ERROR);
 
-    Reference<css::ucb::XContentAccess> xContentAccess (mxFolderResultSet, UNO_QUERY);
+    Reference<cpo::ucb::XContentAccess> xContentAccess (mxFolderResultSet, UNO_QUERY);
     if (xContentAccess.is() && mxFolderResultSet.is())
     {
         while (mxFolderResultSet->next())

@@ -91,7 +91,7 @@ excludelist:
     - o3tl/char16_t2wchar_t.hxx
     sfx2/source/doc/doctempl.cxx:
     # Needed for template
-    - com/sun/star/ucb/NumberedSortingInfo.hpp
+    - cpo/ucb/NumberedSortingInfo.hpp
     sfx2/source/doc/guisaveas.cxx:
     # Needed on WIN32
     - o3tl/char16_t2wchar_t.hxx

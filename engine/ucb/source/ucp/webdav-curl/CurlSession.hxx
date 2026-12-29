@@ -126,7 +126,7 @@ public:
     virtual auto DESTROY(OUString const& rURIReference, DAVRequestEnvironment const& rEnv)
         -> void override;
 
-    virtual auto LOCK(OUString const& rURIReference, css::ucb::Lock /*const*/& rLock,
+    virtual auto LOCK(OUString const& rURIReference, cpo::ucb::Lock /*const*/& rLock,
                       DAVRequestEnvironment const& rEnv) -> void override;
 
     virtual auto UNLOCK(OUString const& rURIReference, DAVRequestEnvironment const& rEnv)

@@ -133,7 +133,7 @@ using namespace ::com::sun::star::lang;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::beans;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::task;
 using namespace ::com::sun::star::document;
 using namespace ::cppu;

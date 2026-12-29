@@ -27,8 +27,8 @@
 #include <comphelper/sequenceashashmap.hxx>
 #include <comphelper/stillreadwriteinteraction.hxx>
 
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
 #include <com/sun/star/io/XStream.hpp>
 #include <com/sun/star/io/XActiveDataSink.hpp>
@@ -36,7 +36,7 @@
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <cpo/uri/UriReferenceFactory.hpp>
 #include <cpo/uri/XUriReference.hpp>
-#include <com/sun/star/ucb/PostCommandArgument2.hpp>
+#include <cpo/ucb/PostCommandArgument2.hpp>
 #include <officecfg/Office/Common.hxx>
 #include <ucbhelper/content.hxx>
 #include <ucbhelper/commandenvironment.hxx>
@@ -110,14 +110,14 @@ bool impl_openStreamWithURL(comphelper::SequenceAsHashMap& rMediaDescriptor, con
     rtl::Reference<comphelper::StillReadWriteInteraction> xInteraction
         = new comphelper::StillReadWriteInteraction(xOrgInteraction, xAuthenticationInteraction);
 
-    cpo::uno::Reference<css::ucb::XProgressHandler> xProgress;
+    cpo::uno::Reference<cpo::ucb::XProgressHandler> xProgress;
     rtl::Reference<ucbhelper::CommandEnvironment> xCommandEnv
         = new ucbhelper::CommandEnvironment(xInteraction, xProgress);
 
     // try to create the content
     // no content -> no stream => return immediately with FALSE
     ucbhelper::Content aContent;
-    cpo::uno::Reference<css::ucb::XContent> xContent;
+    cpo::uno::Reference<cpo::ucb::XContent> xContent;
     try
     {
         aContent = ucbhelper::Content(sURL, xCommandEnv, comphelper::getProcessComponentContext());
@@ -127,7 +127,7 @@ bool impl_openStreamWithURL(comphelper::SequenceAsHashMap& rMediaDescriptor, con
     {
         throw;
     }
-    catch (const css::ucb::ContentCreationException&)
+    catch (const cpo::ucb::ContentCreationException&)
     {
         TOOLS_WARN_EXCEPTION("unotools.misc", "url: '" << sURL << "'");
         return false; // TODO error handling
@@ -197,7 +197,7 @@ bool impl_openStreamWithURL(comphelper::SequenceAsHashMap& rMediaDescriptor, con
 
         try
         {
-            cpo::uno::Reference<css::ucb::XContentIdentifier> xContId(
+            cpo::uno::Reference<cpo::ucb::XContentIdentifier> xContId(
                 aContent.get().is() ? aContent.get()->getIdentifier() : nullptr);
 
             if (xContId.is())
@@ -292,7 +292,7 @@ bool impl_openStreamWithPostData(comphelper::SequenceAsHashMap& rMediaDescriptor
     // prepare the environment
     auto xInteraction = rMediaDescriptor.getUnpackedValueOrDefault(
         PROP_INTERACTIONHANDLER, cpo::uno::Reference<cpo::task::XInteractionHandler>());
-    cpo::uno::Reference<css::ucb::XProgressHandler> xProgress;
+    cpo::uno::Reference<cpo::ucb::XProgressHandler> xProgress;
     rtl::Reference<::ucbhelper::CommandEnvironment> xCommandEnv
         = new ::ucbhelper::CommandEnvironment(xInteraction, xProgress);
 
@@ -319,7 +319,7 @@ bool impl_openStreamWithPostData(comphelper::SequenceAsHashMap& rMediaDescriptor
         ::ucbhelper::Content aContent(sURL, xCommandEnv, comphelper::getProcessComponentContext());
 
         // use post command
-        css::ucb::PostCommandArgument2 aPostArgument;
+        cpo::ucb::PostCommandArgument2 aPostArgument;
         aPostArgument.Source = _rxPostData;
         cpo::uno::Reference<css::io::XActiveDataSink> xSink(new ucbhelper::ActiveDataSink);
         aPostArgument.Sink = xSink;
@@ -429,10 +429,10 @@ bool isStreamReadOnly(const comphelper::SequenceAsHashMap& rMediaDescriptor)
     // switch to readonly mode.
     try
     {
-        auto xContent = rMediaDescriptor.getUnpackedValueOrDefault(PROP_UCBCONTENT, cpo::uno::Reference< css::ucb::XContent >());
+        auto xContent = rMediaDescriptor.getUnpackedValueOrDefault(PROP_UCBCONTENT, cpo::uno::Reference< cpo::ucb::XContent >());
         if (xContent.is())
         {
-            cpo::uno::Reference< css::ucb::XContentIdentifier > xId = xContent->getIdentifier();
+            cpo::uno::Reference< cpo::ucb::XContentIdentifier > xId = xContent->getIdentifier();
             OUString aScheme;
             if (xId.is())
                 aScheme = xId->getContentProviderScheme();

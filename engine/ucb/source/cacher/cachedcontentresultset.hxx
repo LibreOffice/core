@@ -23,11 +23,11 @@
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/lang/XTypeProvider.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ucb/XFetchProvider.hpp>
-#include <com/sun/star/ucb/XFetchProviderForContentAccess.hpp>
-#include <com/sun/star/ucb/FetchResult.hpp>
-#include <com/sun/star/ucb/XContentIdentifierMapping.hpp>
-#include <com/sun/star/ucb/XCachedContentResultSetFactory.hpp>
+#include <cpo/ucb/XFetchProvider.hpp>
+#include <cpo/ucb/XFetchProviderForContentAccess.hpp>
+#include <cpo/ucb/FetchResult.hpp>
+#include <cpo/ucb/XContentIdentifierMapping.hpp>
+#include <cpo/ucb/XCachedContentResultSetFactory.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
 
@@ -48,9 +48,9 @@ class CachedContentResultSet
     class CCRS_Cache
     {
     private:
-        std::optional<css::ucb::FetchResult>
+        std::optional<cpo::ucb::FetchResult>
                                          m_pResult;
-        cpo::uno::Reference< css::ucb::XContentIdentifierMapping >
+        cpo::uno::Reference< cpo::ucb::XContentIdentifierMapping >
                                          m_xContentIdentifierMapping;
         std::optional<cpo::uno::Sequence< bool >>  m_pMappedReminder;
 
@@ -69,11 +69,11 @@ class CachedContentResultSet
 
     public:
         CCRS_Cache( const cpo::uno::Reference<
-                css::ucb::XContentIdentifierMapping > & xMapping );
+                cpo::ucb::XContentIdentifierMapping > & xMapping );
         ~CCRS_Cache();
 
         void loadData(
-            const css::ucb::FetchResult& rResult );
+            const cpo::ucb::FetchResult& rResult );
 
         bool
         hasRow( sal_Int32 nRow ) const;
@@ -97,11 +97,11 @@ class CachedContentResultSet
         getContentIdentifierString( sal_Int32 nRow );
 
         /// @throws cpo::uno::RuntimeException
-        cpo::uno::Reference< css::ucb::XContentIdentifier >
+        cpo::uno::Reference< cpo::ucb::XContentIdentifier >
         getContentIdentifier( sal_Int32 nRow );
 
         /// @throws cpo::uno::RuntimeException
-        cpo::uno::Reference< css::ucb::XContent >
+        cpo::uno::Reference< cpo::ucb::XContent >
         getContent( sal_Int32 nRow );
     };
 
@@ -111,17 +111,17 @@ class CachedContentResultSet
                             m_xContext;
 
     //different Interfaces from Origin:
-    cpo::uno::Reference< css::ucb::XFetchProvider >
+    cpo::uno::Reference< cpo::ucb::XFetchProvider >
                             m_xFetchProvider; //XFetchProvider-interface from m_xOrigin
 
-    cpo::uno::Reference< css::ucb::XFetchProviderForContentAccess >
+    cpo::uno::Reference< cpo::ucb::XFetchProviderForContentAccess >
                             m_xFetchProviderForContentAccess; //XFetchProviderForContentAccess-interface from m_xOrigin
 
     rtl::Reference< CCRS_PropertySetInfo >
                             m_xMyPropertySetInfo;
 
 
-    cpo::uno::Reference< css::ucb::XContentIdentifierMapping >
+    cpo::uno::Reference< cpo::ucb::XContentIdentifierMapping >
                             m_xContentIdentifierMapping;// can be used for remote optimized ContentAccess
 
     //some Properties and helping variables
@@ -178,7 +178,7 @@ public:
     CachedContentResultSet(
                         const cpo::uno::Reference< cpo::uno::XComponentContext > &         rxContext,
                         const cpo::uno::Reference< css::sdbc::XResultSet > &               xOrigin,
-                        const cpo::uno::Reference< css::ucb::XContentIdentifierMapping > & xContentIdentifierMapping );
+                        const cpo::uno::Reference< cpo::ucb::XContentIdentifierMapping > & xContentIdentifierMapping );
 
     virtual ~CachedContentResultSet() override;
 
@@ -228,10 +228,10 @@ public:
     virtual OUString
     queryContentIdentifierStringImpl(std::unique_lock<std::mutex>& rGuard) override;
 
-    virtual cpo::uno::Reference<css::ucb::XContentIdentifier>
+    virtual cpo::uno::Reference<cpo::ucb::XContentIdentifier>
     queryContentIdentifierImpl(std::unique_lock<std::mutex>& rGuard) override;
 
-    virtual cpo::uno::Reference<css::ucb::XContent>
+    virtual cpo::uno::Reference<cpo::ucb::XContent>
     queryContentImpl(std::unique_lock<std::mutex>& rGuard) override;
 
 
@@ -358,7 +358,7 @@ private:
 class CachedContentResultSetFactory final :
                 public cppu::WeakImplHelper<
                     css::lang::XServiceInfo,
-                    css::ucb::XCachedContentResultSetFactory>
+                    cpo::ucb::XCachedContentResultSetFactory>
 {
     cpo::uno::Reference< cpo::uno::XComponentContext >    m_xContext;
 
@@ -378,7 +378,7 @@ public:
     virtual cpo::uno::Reference< css::sdbc::XResultSet >
     createCachedContentResultSet(
             const cpo::uno::Reference< css::sdbc::XResultSet > & xSource,
-            const cpo::uno::Reference< css::ucb::XContentIdentifierMapping > & xMapping ) override;
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifierMapping > & xMapping ) override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

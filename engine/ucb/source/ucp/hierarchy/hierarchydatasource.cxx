@@ -52,8 +52,8 @@ using namespace hierarchy_ucp;
 // describe path of cfg entry
 constexpr OUString CFGPROPERTY_NODEPATH = u"nodepath"_ustr;
 
-constexpr OUString READ_SERVICE_NAME = u"com.sun.star.ucb.HierarchyDataReadAccess"_ustr;
-constexpr OUString READWRITE_SERVICE_NAME = u"com.sun.star.ucb.HierarchyDataReadWriteAccess"_ustr;
+constexpr OUString READ_SERVICE_NAME = u"cpo.ucb.HierarchyDataReadAccess"_ustr;
+constexpr OUString READWRITE_SERVICE_NAME = u"cpo.ucb.HierarchyDataReadWriteAccess"_ustr;
 
 constexpr OUString CONFIG_DATA_ROOT_KEY =  u"/org.openoffice.ucb.Hierarchy/Root"_ustr;
 
@@ -208,7 +208,7 @@ bool HierarchyDataSource::supportsService( const OUString& ServiceName )
 }
 cpo::uno::Sequence< OUString > HierarchyDataSource::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.DefaultHierarchyDataSource"_ustr, u"com.sun.star.ucb.HierarchyDataSource"_ustr };
+    return { u"cpo.ucb.DefaultHierarchyDataSource"_ustr, u"cpo.ucb.HierarchyDataSource"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

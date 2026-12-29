@@ -54,12 +54,12 @@ import com.sun.star.script.provider.XScriptProvider;
 
 import com.sun.star.sdbc.XRow;
 
-import com.sun.star.ucb.Command;
-import com.sun.star.ucb.UniversalContentBroker;
-import com.sun.star.ucb.XCommandProcessor;
-import com.sun.star.ucb.XContent;
-import com.sun.star.ucb.XContentIdentifier;
-import com.sun.star.ucb.XUniversalContentBroker;
+import cpo.ucb.Command;
+import cpo.ucb.UniversalContentBroker;
+import cpo.ucb.XCommandProcessor;
+import cpo.ucb.XContent;
+import cpo.ucb.XContentIdentifier;
+import cpo.ucb.XUniversalContentBroker;
 
 import com.sun.star.uno.AnyConverter;
 import cpo.uno.Exception;
@@ -527,7 +527,7 @@ public abstract class ScriptProvider implements
             command.Name = "getPropertyValues";
             command.Argument = pArgs;
 
-            com.sun.star.ucb.XCommandEnvironment env = null ;
+            cpo.ucb.XCommandEnvironment env = null ;
             Object result =  xCmd.execute(command, 0, env) ;
 
             XRow values = UnoRuntime.queryInterface(XRow.class, result);

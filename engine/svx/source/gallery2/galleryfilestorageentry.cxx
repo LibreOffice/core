@@ -26,7 +26,7 @@
 #include <tools/urlobj.hxx>
 #include <tools/vcompat.hxx>
 
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 
 static bool FileExists(const INetURLObject& rURL, std::u16string_view rExt)
 {
@@ -165,7 +165,7 @@ GalleryFileStorageEntry::getCachedTheme(std::unique_ptr<GalleryTheme>& pNewTheme
                 if (pIStm->GetError())
                     pNewTheme.reset();
             }
-            catch (const css::ucb::ContentCreationException&)
+            catch (const cpo::ucb::ContentCreationException&)
             {
             }
         }

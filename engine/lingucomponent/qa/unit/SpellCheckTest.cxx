@@ -17,7 +17,7 @@
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <com/sun/star/lang/XSingleServiceFactory.hpp>
 #include <com/sun/star/linguistic2/XSpellChecker.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <com/sun/star/util/XChangesBatch.hpp>
 #include <i18nlangtag/languagetag.hxx>
 #include <unotools/lingucfg.hxx>

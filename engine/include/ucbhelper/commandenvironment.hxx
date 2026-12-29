@@ -20,7 +20,7 @@
 #ifndef INCLUDED_UCBHELPER_COMMANDENVIRONMENT_HXX
 #define INCLUDED_UCBHELPER_COMMANDENVIRONMENT_HXX
 
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 #include <ucbhelper/ucbhelperdllapi.h>
 #include <cppuhelper/implbase.hxx>
 #include <memory>
@@ -31,13 +31,13 @@ struct CommandEnvironment_Impl;
 
 // workaround for incremental linking bugs in MSVC2015
 class SAL_DLLPUBLIC_TEMPLATE CommandEnvironment_Base
-    : public cppu::WeakImplHelper<css::ucb::XCommandEnvironment>
+    : public cppu::WeakImplHelper<cpo::ucb::XCommandEnvironment>
 {
 };
 
 /**
   * This class implements the interface
-  * css::ucb::XCommandEnvironment. Instances of this class can
+  * cpo::ucb::XCommandEnvironment. Instances of this class can
   * be used to supply environments to commands executed by UCB contents.
   */
 class UCBHELPER_DLLPUBLIC CommandEnvironment final : public CommandEnvironment_Base
@@ -59,7 +59,7 @@ public:
       */
     CommandEnvironment(
         const cpo::uno::Reference<cpo::task::XInteractionHandler>& rxInteractionHandler,
-        const cpo::uno::Reference<css::ucb::XProgressHandler>& rxProgressHandler);
+        const cpo::uno::Reference<cpo::ucb::XProgressHandler>& rxProgressHandler);
     /**
       * Destructor.
       */
@@ -69,7 +69,7 @@ public:
     virtual cpo::uno::Reference<cpo::task::XInteractionHandler>
         getInteractionHandler() override;
 
-    virtual cpo::uno::Reference<css::ucb::XProgressHandler> getProgressHandler() override;
+    virtual cpo::uno::Reference<cpo::ucb::XProgressHandler> getProgressHandler() override;
 };
 
 } /* namespace ucbhelper */

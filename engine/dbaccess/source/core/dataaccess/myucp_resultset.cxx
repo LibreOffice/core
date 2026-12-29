@@ -32,7 +32,7 @@
 #include "myucp_resultset.hxx"
 
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::container;
 

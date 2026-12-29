@@ -34,7 +34,7 @@
 #include <com/sun/star/text/XTextGraphicObjectsSupplier.hpp>
 #include <com/sun/star/text/XTextEmbeddedObjectsSupplier.hpp>
 #include <com/sun/star/text/XFormField.hpp>
-#include <com/sun/star/ucb/XAnyCompare.hpp>
+#include <cpo/ucb/XAnyCompare.hpp>
 #include <com/sun/star/container/XNamed.hpp>
 #include <com/sun/star/style/XStyle.hpp>
 #include <xmloff/xmlnamespace.hxx>
@@ -71,7 +71,7 @@
 #include <txtlists.hxx>
 #include <xmloff/odffields.hxx>
 
-using ::com::sun::star::ucb::XAnyCompare;
+using ::cpo::ucb::XAnyCompare;
 
 using namespace ::com::sun::star;
 using namespace ::cpo;
@@ -84,7 +84,7 @@ using namespace ::com::sun::star::drawing;
 using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::lang;
 using namespace ::xmloff::token;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 
 struct XMLTextImportHelper::Impl

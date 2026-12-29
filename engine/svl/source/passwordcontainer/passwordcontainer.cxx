@@ -49,7 +49,7 @@ using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace com::sun::star::lang;
 using namespace ::cpo::task;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 static OUString createIndex(const std::vector< OUString >& lines)
 {

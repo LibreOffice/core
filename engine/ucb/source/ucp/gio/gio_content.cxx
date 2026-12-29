@@ -38,20 +38,20 @@
 #include <com/sun/star/lang/IllegalAccessException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
-#include <com/sun/star/ucb/ContentInfoAttribute.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkGeneralException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkResolveNameException.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
-#include <com/sun/star/ucb/MissingInputStreamException.hpp>
-#include <com/sun/star/ucb/UnsupportedCommandException.hpp>
-#include <com/sun/star/ucb/UnsupportedDataSinkException.hpp>
-#include <com/sun/star/ucb/UnsupportedOpenModeException.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
-#include <com/sun/star/ucb/XContentCreator.hpp>
+#include <cpo/ucb/ContentInfoAttribute.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/InteractiveNetworkGeneralException.hpp>
+#include <cpo/ucb/InteractiveNetworkResolveNameException.hpp>
+#include <cpo/ucb/NameClashException.hpp>
+#include <cpo/ucb/OpenMode.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/MissingInputStreamException.hpp>
+#include <cpo/ucb/UnsupportedCommandException.hpp>
+#include <cpo/ucb/UnsupportedDataSinkException.hpp>
+#include <cpo/ucb/UnsupportedOpenModeException.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/XContentCreator.hpp>
 
 #include <comphelper/seekableinput.hxx>
 #include <cppuhelper/exc_hlp.hxx>
@@ -75,7 +75,7 @@ namespace gio
 Content::Content(
     const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
     ContentProvider* pProvider,
-    const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier)
+    const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier)
     : ContentImplHelper( rxContext, pProvider, Identifier ),
       m_pProvider( pProvider ), mpFile (nullptr), mpInfo( nullptr ), mbTransient(false)
 {
@@ -85,7 +85,7 @@ Content::Content(
 Content::Content(
     const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
     ContentProvider* pProvider,
-    const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier,
+    const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier,
     bool bIsFolder)
     : ContentImplHelper( rxContext, pProvider, Identifier ),
       m_pProvider( pProvider ), mpFile (nullptr), mpInfo( nullptr ), mbTransient(true)
@@ -123,7 +123,7 @@ void Content::abort( sal_Int32 /*CommandId*/ )
 
 OUString Content::getContentType()
 {
-    return isFolder(cpo::uno::Reference< css::ucb::XCommandEnvironment >())
+    return isFolder(cpo::uno::Reference< cpo::ucb::XCommandEnvironment >())
         ? GIO_FOLDER_TYPE
         : GIO_FILE_TYPE;
 }
@@ -153,17 +153,17 @@ cpo::uno::Any convertToException(GError *pError, const cpo::uno::Reference< cpo:
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_NOT_MOUNTED:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NOT_EXISTING_PATH, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_NOT_EXISTING_PATH, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_NOT_FOUND:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NOT_EXISTING, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_NOT_EXISTING, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_EXISTS:
-            { css::ucb::NameClashException aExcept(sMessage, rContext,
+            { cpo::ucb::NameClashException aExcept(sMessage, rContext,
                 cpo::task::InteractionClassification_ERROR, sName);
               EXCEPT(aExcept); }
             break;
@@ -172,86 +172,86 @@ cpo::uno::Any convertToException(GError *pError, const cpo::uno::Reference< cpo:
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_PERMISSION_DENIED:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_ACCESS_DENIED, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_ACCESS_DENIED, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_IS_DIRECTORY:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NO_FILE, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_NO_FILE, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_NOT_REGULAR_FILE:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NO_FILE, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_NO_FILE, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_NOT_DIRECTORY:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NO_DIRECTORY, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_NO_DIRECTORY, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_FILENAME_TOO_LONG:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NAME_TOO_LONG, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_NAME_TOO_LONG, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_FAILED_HANDLED: /* Operation failed and a helper program
                                            has already interacted with the user. Do not display any error
                                            dialog */
         case G_IO_ERROR_PENDING:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_PENDING, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_PENDING, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_CLOSED:
         case G_IO_ERROR_CANCELLED:
         case G_IO_ERROR_TOO_MANY_LINKS:
         case G_IO_ERROR_WRONG_ETAG:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_GENERAL, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_GENERAL, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_NOT_SUPPORTED:
         case G_IO_ERROR_CANT_CREATE_BACKUP:
         case G_IO_ERROR_WOULD_MERGE:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NOT_SUPPORTED, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_NOT_SUPPORTED, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_NO_SPACE:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_OUT_OF_DISK_SPACE, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_OUT_OF_DISK_SPACE, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_INVALID_FILENAME:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_INVALID_CHARACTER, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_INVALID_CHARACTER, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_READ_ONLY:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_WRITE_PROTECTED, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_WRITE_PROTECTED, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_TIMED_OUT:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_DEVICE_NOT_READY, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_DEVICE_NOT_READY, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_WOULD_RECURSE:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_RECURSIVE, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_RECURSIVE, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_BUSY:
         case G_IO_ERROR_WOULD_BLOCK:
-            { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_LOCKING_VIOLATION, aArgs);
+            { cpo::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
+                cpo::task::InteractionClassification_ERROR, cpo::ucb::IOErrorCode_LOCKING_VIOLATION, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_HOST_NOT_FOUND:
-            { css::ucb::InteractiveNetworkResolveNameException aExcept(sMessage, rContext,
+            { cpo::ucb::InteractiveNetworkResolveNameException aExcept(sMessage, rContext,
                 cpo::task::InteractionClassification_ERROR, OUString());
               EXCEPT(aExcept);}
             break;
@@ -260,7 +260,7 @@ cpo::uno::Any convertToException(GError *pError, const cpo::uno::Reference< cpo:
         case G_IO_ERROR_NOT_EMPTY:
         case G_IO_ERROR_NOT_SYMBOLIC_LINK:
         case G_IO_ERROR_NOT_MOUNTABLE_FILE:
-            { css::ucb::InteractiveNetworkGeneralException aExcept(sMessage, rContext,
+            { cpo::ucb::InteractiveNetworkGeneralException aExcept(sMessage, rContext,
                 cpo::task::InteractionClassification_ERROR);
               EXCEPT(aExcept);}
             break;
@@ -316,14 +316,14 @@ class MountOperation
     GError *mpError;
     static void Completed(GObject *source, GAsyncResult *res, gpointer user_data);
 public:
-    explicit MountOperation(const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv);
+    explicit MountOperation(const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv);
     ~MountOperation();
     GError *Mount(GFile *pFile);
 };
 
 }
 
-MountOperation::MountOperation(const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv) : mpError(nullptr)
+MountOperation::MountOperation(const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv) : mpError(nullptr)
 {
     ucb::ucp::gio::glib::MainContextRef oldContext(g_main_context_ref_thread_default());
     mContext.reset(g_main_context_new());
@@ -368,7 +368,7 @@ MountOperation::~MountOperation()
     g_main_loop_unref(mpLoop);
 }
 
-GFileInfo* Content::getGFileInfo(const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv, GError **ppError)
+GFileInfo* Content::getGFileInfo(const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv, GError **ppError)
 {
     GError * err = nullptr;
     if (mpInfo == nullptr && !mbTransient) {
@@ -412,7 +412,7 @@ GFile* Content::getGFile()
     return mpFile;
 }
 
-bool Content::isFolder(const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv)
+bool Content::isFolder(const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv)
 {
     GFileInfo *pInfo = getGFileInfo(xEnv);
     return pInfo && (g_file_info_get_file_type(pInfo) == G_FILE_TYPE_DIRECTORY);
@@ -436,7 +436,7 @@ static css::util::DateTime getDateFromUnix (time_t t)
 
 cpo::uno::Reference< css::sdbc::XRow > Content::getPropertyValues(
                 const cpo::uno::Sequence< css::beans::Property >& rProperties,
-                const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv )
+                const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv )
 {
     rtl::Reference< ::ucbhelper::PropertyValueSet > xRow = new ::ucbhelper::PropertyValueSet( m_xContext );
 
@@ -594,12 +594,12 @@ void Content::queryChildren( ContentRefList& rChildren )
     }
 }
 
-bool Content::exchangeIdentity( const cpo::uno::Reference< css::ucb::XContentIdentifier >& xNewId )
+bool Content::exchangeIdentity( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& xNewId )
 {
     if ( !xNewId.is() )
         return false;
 
-    cpo::uno::Reference< css::ucb::XContent > xThis = this;
+    cpo::uno::Reference< cpo::ucb::XContent > xThis = this;
 
     if ( mbTransient )
     {
@@ -621,12 +621,12 @@ bool Content::exchangeIdentity( const cpo::uno::Reference< css::ucb::XContentIde
             ContentRef xChild = rChild;
 
             // Create new content identifier for the child...
-            cpo::uno::Reference< css::ucb::XContentIdentifier > xOldChildId = xChild->getIdentifier();
+            cpo::uno::Reference< cpo::ucb::XContentIdentifier > xOldChildId = xChild->getIdentifier();
             OUString aOldChildURL = xOldChildId->getContentIdentifier();
             OUString aNewChildURL = aOldChildURL.replaceAt(
                 0, aOldURL.getLength(), xNewId->getContentIdentifier() );
 
-            cpo::uno::Reference< css::ucb::XContentIdentifier > xNewChildId
+            cpo::uno::Reference< cpo::ucb::XContentIdentifier > xNewChildId
                 = new ::ucbhelper::ContentIdentifier( aNewChildURL );
 
             if ( !xChild->exchangeIdentity( xNewChildId ) )
@@ -639,7 +639,7 @@ bool Content::exchangeIdentity( const cpo::uno::Reference< css::ucb::XContentIde
 }
 
 void Content::getFileInfo(
-    cpo::uno::Reference<css::ucb::XCommandEnvironment> const & env, GFileInfo ** info, bool fail)
+    cpo::uno::Reference<cpo::ucb::XCommandEnvironment> const & env, GFileInfo ** info, bool fail)
 {
     assert(info != nullptr);
     if (*info != nullptr)
@@ -659,7 +659,7 @@ void Content::getFileInfo(
 
 cpo::uno::Sequence< cpo::uno::Any > Content::setPropertyValues(
     const cpo::uno::Sequence< css::beans::PropertyValue >& rValues,
-    const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv )
+    const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv )
 {
     GError *pError=nullptr;
     GFileInfo *pNewInfo=nullptr;
@@ -771,7 +771,7 @@ cpo::uno::Sequence< cpo::uno::Any > Content::setPropertyValues(
                     aNewURL += "/";
                 aNewURL += aNewTitle;
 
-                cpo::uno::Reference< css::ucb::XContentIdentifier > xNewId
+                cpo::uno::Reference< cpo::ucb::XContentIdentifier > xNewId
                     = new ::ucbhelper::ContentIdentifier( aNewURL );
 
                 if (!exchangeIdentity( xNewId ) )
@@ -870,8 +870,8 @@ bool Content::feedSink( const cpo::uno::Reference< cpo::uno::XInterface >& xSink
     return true;
 }
 
-cpo::uno::Any Content::open(const css::ucb::OpenCommandArgument2 & rOpenCommand,
-    const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv )
+cpo::uno::Any Content::open(const cpo::ucb::OpenCommandArgument2 & rOpenCommand,
+    const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv )
 {
     bool bIsFolder = isFolder(xEnv);
 
@@ -880,9 +880,9 @@ cpo::uno::Any Content::open(const css::ucb::OpenCommandArgument2 & rOpenCommand,
         cpo::uno::Sequence< cpo::uno::Any > aArgs{ cpo::uno::Any(
             m_xIdentifier->getContentIdentifier()) };
         cpo::uno::Any aErr(
-            css::ucb::InteractiveAugmentedIOException(OUString(), getXWeak(),
+            cpo::ucb::InteractiveAugmentedIOException(OUString(), getXWeak(),
                 cpo::task::InteractionClassification_ERROR,
-                bIsFolder ? css::ucb::IOErrorCode_NOT_EXISTING_PATH : css::ucb::IOErrorCode_NOT_EXISTING, aArgs)
+                bIsFolder ? cpo::ucb::IOErrorCode_NOT_EXISTING_PATH : cpo::ucb::IOErrorCode_NOT_EXISTING, aArgs)
         );
 
         ucbhelper::cancelCommandExecution(aErr, xEnv);
@@ -891,26 +891,26 @@ cpo::uno::Any Content::open(const css::ucb::OpenCommandArgument2 & rOpenCommand,
     cpo::uno::Any aRet;
 
     bool bOpenFolder = (
-        ( rOpenCommand.Mode == css::ucb::OpenMode::ALL ) ||
-        ( rOpenCommand.Mode == css::ucb::OpenMode::FOLDERS ) ||
-        ( rOpenCommand.Mode == css::ucb::OpenMode::DOCUMENTS )
+        ( rOpenCommand.Mode == cpo::ucb::OpenMode::ALL ) ||
+        ( rOpenCommand.Mode == cpo::ucb::OpenMode::FOLDERS ) ||
+        ( rOpenCommand.Mode == cpo::ucb::OpenMode::DOCUMENTS )
      );
 
     if ( bOpenFolder && bIsFolder )
     {
-        cpo::uno::Reference< css::ucb::XDynamicResultSet > xSet
+        cpo::uno::Reference< cpo::ucb::XDynamicResultSet > xSet
             = new DynamicResultSet( m_xContext, this, rOpenCommand, xEnv );
         aRet <<= xSet;
     }
     else if ( rOpenCommand.Sink.is() )
     {
         if (
-            ( rOpenCommand.Mode == css::ucb::OpenMode::DOCUMENT_SHARE_DENY_NONE ) ||
-            ( rOpenCommand.Mode == css::ucb::OpenMode::DOCUMENT_SHARE_DENY_WRITE )
+            ( rOpenCommand.Mode == cpo::ucb::OpenMode::DOCUMENT_SHARE_DENY_NONE ) ||
+            ( rOpenCommand.Mode == cpo::ucb::OpenMode::DOCUMENT_SHARE_DENY_WRITE )
            )
         {
             ucbhelper::cancelCommandExecution(
-                cpo::uno::Any ( css::ucb::UnsupportedOpenModeException
+                cpo::uno::Any ( cpo::ucb::UnsupportedOpenModeException
                     ( OUString(), getXWeak(),
                       sal_Int16( rOpenCommand.Mode ) ) ),
                     xEnv );
@@ -924,7 +924,7 @@ cpo::uno::Any Content::open(const css::ucb::OpenCommandArgument2 & rOpenCommand,
             SAL_WARN("ucb.ucp.gio", "Failed to load data from '" << m_xIdentifier->getContentIdentifier() << "'");
 
             ucbhelper::cancelCommandExecution(
-                cpo::uno::Any (css::ucb::UnsupportedDataSinkException
+                cpo::uno::Any (cpo::ucb::UnsupportedDataSinkException
                     ( OUString(), getXWeak(),
                       rOpenCommand.Sink ) ),
                     xEnv );
@@ -936,9 +936,9 @@ cpo::uno::Any Content::open(const css::ucb::OpenCommandArgument2 & rOpenCommand,
 }
 
 cpo::uno::Any Content::execute(
-        const css::ucb::Command& aCommand,
+        const cpo::ucb::Command& aCommand,
         sal_Int32 /*CommandId*/,
-        const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv )
+        const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv )
 {
     SAL_INFO("ucb.ucp.gio", "Content::execute " << aCommand.Name);
     cpo::uno::Any aRet;
@@ -956,14 +956,14 @@ cpo::uno::Any Content::execute(
         aRet <<= getCommandInfo( xEnv, false );
     else if ( aCommand.Name == "open" )
     {
-        css::ucb::OpenCommandArgument2 aOpenCommand;
+        cpo::ucb::OpenCommandArgument2 aOpenCommand;
         if ( !( aCommand.Argument >>= aOpenCommand ) )
             ucbhelper::cancelCommandExecution ( getBadArgExcept (), xEnv );
         aRet = open( aOpenCommand, xEnv );
     }
     else if ( aCommand.Name == "transfer" )
     {
-        css::ucb::TransferInfo transferArgs;
+        cpo::ucb::TransferInfo transferArgs;
         if ( !( aCommand.Argument >>= transferArgs ) )
             ucbhelper::cancelCommandExecution ( getBadArgExcept (), xEnv );
         transfer( transferArgs, xEnv );
@@ -978,14 +978,14 @@ cpo::uno::Any Content::execute(
     else if (aCommand.Name == "createNewContent"
              && isFolder( xEnv ) )
     {
-        css::ucb::ContentInfo arg;
+        cpo::ucb::ContentInfo arg;
         if ( !( aCommand.Argument >>= arg ) )
                 ucbhelper::cancelCommandExecution ( getBadArgExcept (), xEnv );
         aRet <<= createNewContent( arg );
     }
     else if ( aCommand.Name == "insert" )
     {
-        css::ucb::InsertCommandArgument arg;
+        cpo::ucb::InsertCommandArgument arg;
         if ( !( aCommand.Argument >>= arg ) )
                 ucbhelper::cancelCommandExecution ( getBadArgExcept (), xEnv );
         insert( arg.Data, arg.ReplaceExisting, xEnv );
@@ -1014,7 +1014,7 @@ cpo::uno::Any Content::execute(
         SAL_WARN("ucb.ucp.gio", "Unknown command " << aCommand.Name);
 
         ucbhelper::cancelCommandExecution
-            ( cpo::uno::Any( css::ucb::UnsupportedCommandException
+            ( cpo::uno::Any( cpo::ucb::UnsupportedCommandException
               ( OUString(),
                 getXWeak() ) ),
               xEnv );
@@ -1025,7 +1025,7 @@ cpo::uno::Any Content::execute(
 
 void Content::destroy( bool bDeletePhysical )
 {
-    cpo::uno::Reference< css::ucb::XContent > xThis = this;
+    cpo::uno::Reference< cpo::ucb::XContent > xThis = this;
 
     deleted();
 
@@ -1039,7 +1039,7 @@ void Content::destroy( bool bDeletePhysical )
 }
 
 void Content::insert(const cpo::uno::Reference< css::io::XInputStream > &xInputStream,
-    bool bReplaceExisting, const cpo::uno::Reference< css::ucb::XCommandEnvironment > &xEnv )
+    bool bReplaceExisting, const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > &xEnv )
 {
     GError *pError = nullptr;
     GFileInfo *pInfo = getGFileInfo(xEnv);
@@ -1057,7 +1057,7 @@ void Content::insert(const cpo::uno::Reference< css::io::XInputStream > &xInputS
     if ( !xInputStream.is() )
     {
         ucbhelper::cancelCommandExecution( cpo::uno::Any
-            ( css::ucb::MissingInputStreamException
+            ( cpo::ucb::MissingInputStreamException
               ( OUString(), getXWeak() ) ),
             xEnv );
     }
@@ -1087,7 +1087,7 @@ void Content::insert(const cpo::uno::Reference< css::io::XInputStream > &xInputS
 const GFileCopyFlags DEFAULT_COPYDATA_FLAGS =
     static_cast<GFileCopyFlags>(G_FILE_COPY_OVERWRITE|G_FILE_COPY_TARGET_DEFAULT_PERMS);
 
-void Content::transfer( const css::ucb::TransferInfo& aTransferInfo, const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv )
+void Content::transfer( const cpo::ucb::TransferInfo& aTransferInfo, const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv )
 {
     OUString sDest = m_xIdentifier->getContentIdentifier();
     if (!sDest.endsWith("/")) {
@@ -1123,8 +1123,8 @@ void Content::transfer( const css::ucb::TransferInfo& aTransferInfo, const cpo::
     }
 }
 
-cpo::uno::Sequence< css::ucb::ContentInfo > Content::queryCreatableContentsInfo(
-    const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv)
+cpo::uno::Sequence< cpo::ucb::ContentInfo > Content::queryCreatableContentsInfo(
+    const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv)
 {
     if ( isFolder( xEnv ) )
     {
@@ -1137,8 +1137,8 @@ cpo::uno::Sequence< css::ucb::ContentInfo > Content::queryCreatableContentsInfo(
 
         return
         {
-            { GIO_FILE_TYPE, ( css::ucb::ContentInfoAttribute::INSERT_WITH_INPUTSTREAM | css::ucb::ContentInfoAttribute::KIND_DOCUMENT ), props },
-            { GIO_FOLDER_TYPE, css::ucb::ContentInfoAttribute::KIND_FOLDER, props }
+            { GIO_FILE_TYPE, ( cpo::ucb::ContentInfoAttribute::INSERT_WITH_INPUTSTREAM | cpo::ucb::ContentInfoAttribute::KIND_DOCUMENT ), props },
+            { GIO_FOLDER_TYPE, cpo::ucb::ContentInfoAttribute::KIND_FOLDER, props }
         };
     }
     else
@@ -1147,13 +1147,13 @@ cpo::uno::Sequence< css::ucb::ContentInfo > Content::queryCreatableContentsInfo(
     }
 }
 
-cpo::uno::Sequence< css::ucb::ContentInfo > Content::queryCreatableContentsInfo()
+cpo::uno::Sequence< cpo::ucb::ContentInfo > Content::queryCreatableContentsInfo()
 {
-    return queryCreatableContentsInfo( cpo::uno::Reference< css::ucb::XCommandEnvironment >() );
+    return queryCreatableContentsInfo( cpo::uno::Reference< cpo::ucb::XCommandEnvironment >() );
 }
 
-cpo::uno::Reference< css::ucb::XContent >
-    Content::createNewContent( const css::ucb::ContentInfo& Info )
+cpo::uno::Reference< cpo::ucb::XContent >
+    Content::createNewContent( const cpo::ucb::ContentInfo& Info )
 {
     bool create_document;
     const char *name;
@@ -1165,7 +1165,7 @@ cpo::uno::Reference< css::ucb::XContent >
     else
     {
         SAL_WARN("ucb.ucp.gio", "Failed to create new content '" << Info.Type << "'");
-        return cpo::uno::Reference< css::ucb::XContent >();
+        return cpo::uno::Reference< cpo::ucb::XContent >();
     }
 
     SAL_INFO("ucb.ucp.gio", "createNewContent (" << create_document << ")");
@@ -1177,33 +1177,33 @@ cpo::uno::Reference< css::ucb::XContent >
     name = create_document ? "[New_Content]" : "[New_Collection]";
     aURL += OUString::createFromAscii( name );
 
-    cpo::uno::Reference< css::ucb::XContentIdentifier > xId(new ::ucbhelper::ContentIdentifier(aURL));
+    cpo::uno::Reference< cpo::ucb::XContentIdentifier > xId(new ::ucbhelper::ContentIdentifier(aURL));
 
     try
     {
         return new ::gio::Content( m_xContext, m_pProvider, xId, !create_document );
-    } catch ( css::ucb::ContentCreationException & )
+    } catch ( cpo::ucb::ContentCreationException & )
     {
-            return cpo::uno::Reference< css::ucb::XContent >();
+            return cpo::uno::Reference< cpo::ucb::XContent >();
     }
 }
 
 cpo::uno::Sequence< cpo::uno::Type > Content::getTypes()
 {
-    if ( isFolder( cpo::uno::Reference< css::ucb::XCommandEnvironment >() ) )
+    if ( isFolder( cpo::uno::Reference< cpo::ucb::XCommandEnvironment >() ) )
     {
         static cppu::OTypeCollection s_aFolderCollection
             (CPPU_TYPE_REF( css::lang::XTypeProvider ),
              CPPU_TYPE_REF( css::lang::XServiceInfo ),
              CPPU_TYPE_REF( css::lang::XComponent ),
-             CPPU_TYPE_REF( css::ucb::XContent ),
-             CPPU_TYPE_REF( css::ucb::XCommandProcessor ),
+             CPPU_TYPE_REF( cpo::ucb::XContent ),
+             CPPU_TYPE_REF( cpo::ucb::XCommandProcessor ),
              CPPU_TYPE_REF( css::beans::XPropertiesChangeNotifier ),
-             CPPU_TYPE_REF( css::ucb::XCommandInfoChangeNotifier ),
+             CPPU_TYPE_REF( cpo::ucb::XCommandInfoChangeNotifier ),
              CPPU_TYPE_REF( css::beans::XPropertyContainer ),
              CPPU_TYPE_REF( css::beans::XPropertySetInfoChangeNotifier ),
              CPPU_TYPE_REF( css::container::XChild ),
-             CPPU_TYPE_REF( css::ucb::XContentCreator ) );
+             CPPU_TYPE_REF( cpo::ucb::XContentCreator ) );
         return s_aFolderCollection.getTypes();
     }
     else
@@ -1212,10 +1212,10 @@ cpo::uno::Sequence< cpo::uno::Type > Content::getTypes()
             (CPPU_TYPE_REF( css::lang::XTypeProvider ),
              CPPU_TYPE_REF( css::lang::XServiceInfo ),
              CPPU_TYPE_REF( css::lang::XComponent ),
-             CPPU_TYPE_REF( css::ucb::XContent ),
-             CPPU_TYPE_REF( css::ucb::XCommandProcessor ),
+             CPPU_TYPE_REF( cpo::ucb::XContent ),
+             CPPU_TYPE_REF( cpo::ucb::XCommandProcessor ),
              CPPU_TYPE_REF( css::beans::XPropertiesChangeNotifier ),
-             CPPU_TYPE_REF( css::ucb::XCommandInfoChangeNotifier ),
+             CPPU_TYPE_REF( cpo::ucb::XCommandInfoChangeNotifier ),
              CPPU_TYPE_REF( css::beans::XPropertyContainer ),
              CPPU_TYPE_REF( css::beans::XPropertySetInfoChangeNotifier ),
              CPPU_TYPE_REF( css::container::XChild ) );
@@ -1225,7 +1225,7 @@ cpo::uno::Sequence< cpo::uno::Type > Content::getTypes()
 }
 
 cpo::uno::Sequence< css::beans::Property > Content::getProperties(
-    const cpo::uno::Reference< css::ucb::XCommandEnvironment > & /*xEnv*/ )
+    const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & /*xEnv*/ )
 {
     static const css::beans::Property aGenericProperties[] =
     {
@@ -1263,7 +1263,7 @@ cpo::uno::Sequence< css::beans::Property > Content::getProperties(
             -1, cppu::UnoType<bool>::get(),
             css::beans::PropertyAttribute::BOUND | css::beans::PropertyAttribute::READONLY ),
         css::beans::Property( u"CreatableContentsInfo"_ustr,
-            -1, cppu::UnoType<cpo::uno::Sequence< css::ucb::ContentInfo >>::get(),
+            -1, cppu::UnoType<cpo::uno::Sequence< cpo::ucb::ContentInfo >>::get(),
             css::beans::PropertyAttribute::BOUND | css::beans::PropertyAttribute::READONLY )
     };
 
@@ -1271,46 +1271,46 @@ cpo::uno::Sequence< css::beans::Property > Content::getProperties(
     return cpo::uno::Sequence< css::beans::Property > ( aGenericProperties, nProps );
 }
 
-cpo::uno::Sequence< css::ucb::CommandInfo > Content::getCommands( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv)
+cpo::uno::Sequence< cpo::ucb::CommandInfo > Content::getCommands( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv)
 {
-    static const css::ucb::CommandInfo aCommandInfoTable[] =
+    static const cpo::ucb::CommandInfo aCommandInfoTable[] =
     {
         // Required commands
-        css::ucb::CommandInfo
+        cpo::ucb::CommandInfo
         ( u"getCommandInfo"_ustr,
           -1, cppu::UnoType<void>::get() ),
-        css::ucb::CommandInfo
+        cpo::ucb::CommandInfo
         ( u"getPropertySetInfo"_ustr,
           -1, cppu::UnoType<void>::get() ),
-        css::ucb::CommandInfo
+        cpo::ucb::CommandInfo
         ( u"getPropertyValues"_ustr,
           -1, cppu::UnoType<cpo::uno::Sequence< css::beans::Property >>::get() ),
-        css::ucb::CommandInfo
+        cpo::ucb::CommandInfo
         ( u"setPropertyValues"_ustr,
           -1, cppu::UnoType<cpo::uno::Sequence< css::beans::PropertyValue >>::get() ),
 
         // Optional standard commands
-        css::ucb::CommandInfo
+        cpo::ucb::CommandInfo
         ( u"delete"_ustr,
           -1, cppu::UnoType<bool>::get() ),
-        css::ucb::CommandInfo
+        cpo::ucb::CommandInfo
         ( u"insert"_ustr,
-          -1, cppu::UnoType<css::ucb::InsertCommandArgument>::get() ),
-        css::ucb::CommandInfo
+          -1, cppu::UnoType<cpo::ucb::InsertCommandArgument>::get() ),
+        cpo::ucb::CommandInfo
         ( u"open"_ustr,
-          -1, cppu::UnoType<css::ucb::OpenCommandArgument2>::get() ),
+          -1, cppu::UnoType<cpo::ucb::OpenCommandArgument2>::get() ),
 
         // Folder Only, omitted if not a folder
-        css::ucb::CommandInfo
+        cpo::ucb::CommandInfo
         ( u"transfer"_ustr,
-          -1, cppu::UnoType<css::ucb::TransferInfo>::get() ),
-        css::ucb::CommandInfo
+          -1, cppu::UnoType<cpo::ucb::TransferInfo>::get() ),
+        cpo::ucb::CommandInfo
         ( u"createNewContent"_ustr,
-          -1, cppu::UnoType<css::ucb::ContentInfo>::get() )
+          -1, cppu::UnoType<cpo::ucb::ContentInfo>::get() )
     };
 
     const int nProps = SAL_N_ELEMENTS(aCommandInfoTable);
-    return cpo::uno::Sequence< css::ucb::CommandInfo >(aCommandInfoTable, isFolder(xEnv) ? nProps : nProps - 2);
+    return cpo::uno::Sequence< cpo::ucb::CommandInfo >(aCommandInfoTable, isFolder(xEnv) ? nProps : nProps - 2);
 }
 
 XTYPEPROVIDER_COMMON_IMPL( Content );
@@ -1327,7 +1327,7 @@ void Content::release() noexcept
 
 cpo::uno::Any Content::queryInterface( const cpo::uno::Type & rType )
 {
-    cpo::uno::Any aRet = cppu::queryInterface( rType, static_cast< css::ucb::XContentCreator * >( this ) );
+    cpo::uno::Any aRet = cppu::queryInterface( rType, static_cast< cpo::ucb::XContentCreator * >( this ) );
     return aRet.hasValue() ? aRet : ContentImplHelper::queryInterface(rType);
 }
 
@@ -1338,7 +1338,7 @@ OUString Content::getImplementationName()
 
 cpo::uno::Sequence< OUString > Content::getSupportedServiceNames()
 {
-       cpo::uno::Sequence<OUString> aSNS { u"com.sun.star.ucb.GIOContent"_ustr };
+       cpo::uno::Sequence<OUString> aSNS { u"cpo.ucb.GIOContent"_ustr };
        return aSNS;
 }
 

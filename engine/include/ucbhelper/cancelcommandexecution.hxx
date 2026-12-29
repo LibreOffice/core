@@ -21,13 +21,11 @@
 #define INCLUDED_UCBHELPER_CANCELCOMMANDEXECUTION_HXX
 
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/ucb/IOErrorCode.hpp>
+#include <cpo/ucb/IOErrorCode.hpp>
 #include <ucbhelper/ucbhelperdllapi.h>
 
-namespace com::sun::star {
-    namespace ucb { class XCommandEnvironment; }
-    namespace ucb { class XCommandProcessor; }
-}
+namespace cpo::ucb { class XCommandEnvironment; }
+namespace cpo::ucb { class XCommandProcessor; }
 namespace cpo::uno { class Any; }
 
 namespace ucbhelper
@@ -38,7 +36,7 @@ namespace ucbhelper
     If an Interaction Handler is given with the command environment and the
     handler handles the exception by selecting the supplied continuation,
     then this function will put the original exception supplied into a
-    css::ucb::CommandFailedException and throw the
+    cpo::ucb::CommandFailedException and throw the
     CommandFailedException. If no handler was given or the handler was not
     able to handle the exception, then the given exception will be thrown
     directly.
@@ -54,14 +52,14 @@ namespace ucbhelper
  */
 UCBHELPER_DLLPUBLIC void cancelCommandExecution( const cpo::uno::Any & rException,
                              const cpo::uno::Reference<
-                                css::ucb::XCommandEnvironment > &
+                                cpo::ucb::XCommandEnvironment > &
                                     xEnv );
 
 /** Cancel the execution of a command by throwing the appropriate exception.
     If an Interaction Handler is given with the command environment and the
     handler handles the exception by selecting the supplied continuation,
     then this function will put the original exception supplied into a
-    css::ucb::CommandFailedException and throw the
+    cpo::ucb::CommandFailedException and throw the
     CommandFailedException. If no handler was given or the handler was not
     able to handle the exception, then the given exception will be thrown
     directly.
@@ -72,7 +70,7 @@ UCBHELPER_DLLPUBLIC void cancelCommandExecution( const cpo::uno::Any & rExceptio
 
     @param rArgs is a sequence containing the arguments to pass along with
            the exception. Each IO error code can be combined with one or
-           more additional arguments. Refer to com/sun/star/ucb/IOErroprCode.idl
+           more additional arguments. Refer to cpo/ucb/IOErroprCode.idl
            for details.
 
     @param xEnv is the command environment that may contain an Interaction
@@ -88,11 +86,11 @@ UCBHELPER_DLLPUBLIC void cancelCommandExecution( const cpo::uno::Any & rExceptio
 
     @throws cpo::uno::Exception
  */
-UCBHELPER_DLLPUBLIC void cancelCommandExecution( const css::ucb::IOErrorCode eError,
+UCBHELPER_DLLPUBLIC void cancelCommandExecution( const cpo::ucb::IOErrorCode eError,
                              const cpo::uno::Sequence< cpo::uno::Any > & rArgs,
-                             const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv,
+                             const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv,
                              const OUString & rMessage = OUString(),
-                             const cpo::uno::Reference< css::ucb::XCommandProcessor > & xContext = nullptr );
+                             const cpo::uno::Reference< cpo::ucb::XCommandProcessor > & xContext = nullptr );
 }
 
 #endif // INCLUDED_UCBHELPER_CANCELCOMMANDEXECUTION_HXX

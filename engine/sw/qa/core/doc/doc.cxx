@@ -27,8 +27,8 @@
 #include <com/sun/star/text/XTextTable.hpp>
 #include <com/sun/star/text/XTextEmbeddedObjectsSupplier.hpp>
 #include <com/sun/star/text/XTextTablesSupplier.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
 #include <cpo/view/XControlAccess.hpp>
 #include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/document/UpdateDocMode.hpp>
@@ -2166,7 +2166,7 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testLocalDocumentSendsFormSubmission) {
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -2205,7 +2205,7 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentSendsNoFormSubmission) {
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -2246,7 +2246,7 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testLocalDocumentOpensButtonURLInItsFrame) {
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -2287,7 +2287,7 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentOpensNoButtonURLInItsFrame
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -2330,7 +2330,7 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testLocalDocumentOpensButtonURLAsHyperlink) 
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -2369,7 +2369,7 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentOpensNoButtonURLAsHyperlin
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -3022,7 +3022,7 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testBrushGraphicLinkProtocols)
 {
     // Register every configured content provider, as a running office does.
     uno::Reference<lang::XInitialization> xBroker(
-        m_xSFactory->createInstance(u"com.sun.star.ucb.UniversalContentBroker"_ustr),
+        m_xSFactory->createInstance(u"cpo.ucb.UniversalContentBroker"_ustr),
         uno::UNO_QUERY_THROW);
     xBroker->initialize({});
 

@@ -26,9 +26,7 @@
 #include <ucbhelper/ucbhelperdllapi.h>
 
 namespace cpo::uno { template <class interface_type> class Reference; }
-namespace com::sun::star {
-    namespace ucb { class XContentProviderManager; }
-}
+namespace cpo::ucb { class XContentProviderManager; }
 namespace cpo::uno { class XComponentContext; }
 
 namespace ucbhelper {
@@ -43,7 +41,7 @@ struct ContentProviderData
 
         If it is the empty string, a null provider will be used (see the
         documentation of the Provider argument to
-        com.sun.star.ucb.XContentProviderManager.registerContentProvider).
+        cpo.ucb.XContentProviderManager.registerContentProvider).
      */
     OUString ServiceName;
 
@@ -70,7 +68,7 @@ typedef std::vector< ContentProviderData > ContentProviderDataList;
     @param rName  The service name of the content provider.  If it is the empty
     string, a null provider will be used (see the documentation of the Provider
     argument to
-    com.sun.star.ucb.XContentProviderManager.registerContentProvider).
+    cpo.ucb.XContentProviderManager.registerContentProvider).
 
     @param rArguments  Any arguments to instantiate the content provider with.
 
@@ -83,7 +81,7 @@ typedef std::vector< ContentProviderData > ContentProviderDataList;
  */
 
 UCBHELPER_DLLPUBLIC bool registerAtUcb(
-    cpo::uno::Reference< css::ucb::XContentProviderManager > const & rManager,
+    cpo::uno::Reference< cpo::ucb::XContentProviderManager > const & rManager,
     cpo::uno::Reference< cpo::uno::XComponentContext > const & rxContext,
     OUString const & rName,
     OUString const & rArguments,

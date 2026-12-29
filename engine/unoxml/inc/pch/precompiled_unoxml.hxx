@@ -37,8 +37,8 @@
 #endif // PCH_LEVEL >= 2
 #if PCH_LEVEL >= 3
 #include <cpo/task/XInteractionHandler.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 #include <cpo/uno/Sequence.h>
 #include <cpo/xml/dom/DOMException.hpp>
 #include <cpo/xml/dom/DocumentBuilder.hpp>

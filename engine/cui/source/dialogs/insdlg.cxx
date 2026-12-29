@@ -23,7 +23,7 @@
 #include <com/sun/star/embed/XInsertObjectDialog.hpp>
 #include <com/sun/star/embed/MSOLEObjectSystemCreator.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
 #include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 #include <cpo/ui/dialogs/XFilePicker.hpp>

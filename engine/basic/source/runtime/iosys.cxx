@@ -32,8 +32,8 @@
 #include <comphelper/string.hxx>
 
 #include <cpo/uno/Sequence.hxx>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/io/XStream.hpp>
@@ -41,7 +41,7 @@
 #include <iosys.hxx>
 
 using namespace ::cpo::uno;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace com::sun::star::io;
 using namespace ::cpo::uno;
 

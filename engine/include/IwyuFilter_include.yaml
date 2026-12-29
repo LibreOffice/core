@@ -104,7 +104,7 @@ excludelist:
     - com/sun/star/io/XActiveDataSink.hpp
     include/ucbhelper/commandenvironment.hxx:
     # base class has to be a complete type
-    - com/sun/star/ucb/XCommandEnvironment.hpp
+    - cpo/ucb/XCommandEnvironment.hpp
     include/ucbhelper/interceptedinteraction.hxx:
     # base class has to be a complete type
     - cpo/task/XInteractionHandler.hpp
@@ -259,7 +259,7 @@ excludelist:
     - com/sun/star/document/XEventsSupplier.hpp
     include/unotools/progresshandlerwrap.hxx:
     # base class has to be a complete type
-    - com/sun/star/ucb/XProgressHandler.hpp
+    - cpo/ucb/XProgressHandler.hpp
     include/unotools/streamwrap.hxx:
     # base class has to be a complete type
     - com/sun/star/io/XOutputStream.hpp
@@ -655,7 +655,7 @@ excludelist:
     # base class has to be a complete type
     - com/sun/star/container/XIndexReplace.hpp
     - com/sun/star/lang/XServiceInfo.hpp
-    - com/sun/star/ucb/XAnyCompare.hpp
+    - cpo/ucb/XAnyCompare.hpp
     - com/sun/star/util/XCloneable.hpp
     include/editeng/unotext.hxx:
     # Needed for macro defines

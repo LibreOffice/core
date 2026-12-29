@@ -25,7 +25,7 @@
 #endif
 
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/ucb/XSimpleFileAccess.hpp>
+#include <cpo/ucb/XSimpleFileAccess.hpp>
 #include <comphelper/kit.hxx>
 #include <comphelper/processfactory.hxx>
 #include <osl/diagnose.h>
@@ -55,6 +55,7 @@
 #include <sal/macros.h>
 
 using namespace ::com::sun::star;
+using namespace ::cpo;
 
 #if defined(_WIN32)
 OString Win_AddLongPathPrefix( const OString &rPathName )
@@ -342,7 +343,7 @@ std::set< OUString > GetDicLocaleNames( const std::vector< SvtLinguConfigDiction
         return aLocaleNamesSet;
 
     cpo::uno::Reference< lang::XMultiServiceFactory > xServiceFactory(comphelper::getProcessServiceFactory());
-    cpo::uno::Reference< ucb::XSimpleFileAccess > xAccess(xServiceFactory->createInstance(u"com.sun.star.ucb.SimpleFileAccess"_ustr), cpo::uno::UNO_QUERY);
+    cpo::uno::Reference< ucb::XSimpleFileAccess > xAccess(xServiceFactory->createInstance(u"cpo.ucb.SimpleFileAccess"_ustr), cpo::uno::UNO_QUERY);
     for (auto const& dict : rDics)
     {
         const cpo::uno::Sequence< OUString > aLocaleNames( dict.aLocaleNames );

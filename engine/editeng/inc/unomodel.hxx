@@ -20,14 +20,14 @@
 #pragma once
 
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/ucb/XAnyCompareFactory.hpp>
+#include <cpo/ucb/XAnyCompareFactory.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <cppuhelper/implbase.hxx>
 
 class SvxSimpleUnoModel final : public cppu::WeakImplHelper<
                                     css::frame::XModel,
-                                    css::ucb::XAnyCompareFactory,
+                                    cpo::ucb::XAnyCompareFactory,
                                     css::style::XStyleFamiliesSupplier,
                                     css::lang::XMultiServiceFactory >
 {
@@ -43,7 +43,7 @@ public:
     virtual cpo::uno::Reference< css::style::XStyleFamilies > getStyleFamilies(  ) override;
 
     // XAnyCompareFactory
-    virtual cpo::uno::Reference< css::ucb::XAnyCompare > createAnyCompareByName( const OUString& PropertyName ) override;
+    virtual cpo::uno::Reference< cpo::ucb::XAnyCompare > createAnyCompareByName( const OUString& PropertyName ) override;
 
     // XModel
     virtual bool attachResource( const OUString& aURL, const cpo::uno::Sequence< css::beans::PropertyValue >& aArgs ) override;

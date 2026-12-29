@@ -27,10 +27,10 @@
 #include <com/sun/star/sdbc/XResultSetMetaData.hpp>
 #include <com/sun/star/sdbc/XResultSetMetaDataSupplier.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
-#include <com/sun/star/ucb/NumberedSortingInfo.hpp>
-#include <com/sun/star/ucb/XAnyCompareFactory.hpp>
-#include <com/sun/star/ucb/ListAction.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
+#include <cpo/ucb/NumberedSortingInfo.hpp>
+#include <cpo/ucb/XAnyCompareFactory.hpp>
+#include <cpo/ucb/ListAction.hpp>
 #include <comphelper/multiinterfacecontainer3.hxx>
 #include <comphelper/multiinterfacecontainer4.hxx>
 #include <comphelper/interfacecontainer3.hxx>
@@ -68,7 +68,7 @@ public:
 
 class EventList
 {
-    std::deque <css::ucb::ListAction > maData;
+    std::deque <cpo::ucb::ListAction > maData;
 
 public:
                      EventList(){}
@@ -76,19 +76,19 @@ public:
     sal_uInt32      Count() const { return static_cast<sal_uInt32>(maData.size()); }
 
     void            AddEvent( sal_IntPtr nType, sal_Int32 nPos );
-    void            Insert( const css::ucb::ListAction& rAction ) { maData.push_back( rAction ); }
+    void            Insert( const cpo::ucb::ListAction& rAction ) { maData.push_back( rAction ); }
     void            Clear();
-    css::ucb::ListAction&  GetAction( sal_Int32 nIndex ) { return maData[ nIndex ]; }
+    cpo::ucb::ListAction&  GetAction( sal_Int32 nIndex ) { return maData[ nIndex ]; }
 };
 
 
-inline constexpr OUString RESULTSET_SERVICE_NAME = u"com.sun.star.ucb.SortedResultSet"_ustr;
+inline constexpr OUString RESULTSET_SERVICE_NAME = u"cpo.ucb.SortedResultSet"_ustr;
 
 
 class SortedResultSet: public cppu::WeakImplHelper <
     css::lang::XServiceInfo,
     css::lang::XComponent,
-    css::ucb::XContentAccess,
+    cpo::ucb::XContentAccess,
     css::sdbc::XResultSet,
     css::sdbc::XRow,
     css::sdbc::XCloseable,
@@ -123,8 +123,8 @@ private:
     sal_Int32          Compare( SortListData const *pOne,
                                  SortListData const *pTwo );
     void                BuildSortInfo( const cpo::uno::Reference< css::sdbc::XResultSet >& aResult,
-                                       const cpo::uno::Sequence < css::ucb::NumberedSortingInfo > &xSortInfo,
-                                       const cpo::uno::Reference< css::ucb::XAnyCompareFactory > &xCompFac );
+                                       const cpo::uno::Sequence < cpo::ucb::NumberedSortingInfo > &xSortInfo,
+                                       const cpo::uno::Reference< cpo::ucb::XAnyCompareFactory > &xCompFac );
     /// @throws css::sdbc::SQLException
     /// @throws cpo::uno::RuntimeException
     static sal_Int32   CompareImpl( const cpo::uno::Reference < css::sdbc::XResultSet >& xResultOne,
@@ -145,8 +145,8 @@ public:
     sal_Int32          GetCount() const { return mnCount; }
 
     void                CopyData( SortedResultSet* pSource );
-    void                Initialize( const cpo::uno::Sequence < css::ucb::NumberedSortingInfo > &xSortInfo,
-                                    const cpo::uno::Reference< css::ucb::XAnyCompareFactory > &xCompFac );
+    void                Initialize( const cpo::uno::Sequence < cpo::ucb::NumberedSortingInfo > &xSortInfo,
+                                    const cpo::uno::Reference< cpo::ucb::XAnyCompareFactory > &xCompFac );
     void                CheckProperties( sal_Int32 nOldCount, bool bWasFinal );
 
     void                InsertNew( sal_Int32 nPos, sal_Int32 nCount );
@@ -176,10 +176,10 @@ public:
     virtual OUString
     queryContentIdentifierString() override;
     virtual cpo::uno::Reference<
-                css::ucb::XContentIdentifier >
+                cpo::ucb::XContentIdentifier >
     queryContentIdentifier() override;
     virtual cpo::uno::Reference<
-                css::ucb::XContent >
+                cpo::ucb::XContent >
     queryContent() override;
 
     // XResultSet

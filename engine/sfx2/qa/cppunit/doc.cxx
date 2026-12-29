@@ -21,8 +21,8 @@
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/text/XTextContent.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
 
 #include <comphelper/kit.hxx>
 #include <comphelper/processfactory.hxx>
@@ -277,7 +277,7 @@ CPPUNIT_TEST_FIXTURE(Test, testLocalDocumentReadsItsTemplate) {
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);
@@ -310,7 +310,7 @@ CPPUNIT_TEST_FIXTURE(Test, testRemoteDocumentReadsNoTemplate) {
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<ucb::XContentProvider> const provider(
         context->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            u"cpo.ucb.WebDAVContentProvider"_ustr, context),
         uno::UNO_QUERY_THROW);
     ucb::UniversalContentBroker::create(context)->registerContentProvider(
         provider, u"http"_ustr, true);

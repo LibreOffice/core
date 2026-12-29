@@ -19,7 +19,7 @@
 
 #include <config_folders.h>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <cpo/uri/XVndSunStarScriptUrl.hpp>
 #include <cpo/uri/UriReferenceFactory.hpp>
 #include <cppuhelper/supportsservice.hxx>
@@ -30,7 +30,7 @@ namespace func_provider
 {
 
 namespace uno = cpo::uno;
-namespace ucb = css::ucb;
+namespace ucb = cpo::ucb;
 namespace lang = css::lang;
 namespace uri = cpo::uri;
 

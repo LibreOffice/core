@@ -27,7 +27,7 @@
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/document/XStorageBasedDocument.hpp>
 #include <com/sun/star/media/ZoomLevel.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 #include <cpo/uri/UriReferenceFactory.hpp>
 #include <cpo/uri/XUriReference.hpp>
 #include <cpo/uri/XUriReferenceFactory.hpp>

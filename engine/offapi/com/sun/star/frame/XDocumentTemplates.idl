@@ -42,7 +42,7 @@ published interface XDocumentTemplates:  cpo::uno::XInterface
         @return
             the ucb content for template configuration
      */
-    com::sun::star::ucb::XContent getContent();
+    cpo::ucb::XContent getContent();
 
     /** creates the template with the given name in the given group using the
         data from the storable

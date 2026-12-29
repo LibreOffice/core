@@ -19,7 +19,7 @@
 
 #include <svx/dataaccessdescriptor.hxx>
 #include <osl/diagnose.h>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <tools/urlobj.hxx>

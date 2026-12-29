@@ -20,7 +20,7 @@
 #include "smdetect.hxx"
 #include <cppuhelper/supportsservice.hxx>
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <sfx2/docfile.hxx>
 #include <unotools/mediadescriptor.hxx>
@@ -84,7 +84,7 @@ OUString SmFilterDetect::detect( Sequence< PropertyValue >& lDescriptor )
             }
         }
     }
-    catch (const css::ucb::ContentCreationException &)
+    catch (const cpo::ucb::ContentCreationException &)
     {
         TOOLS_WARN_EXCEPTION("starmath", "SmFilterDetect::detect caught" );
     }

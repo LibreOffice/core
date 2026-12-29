@@ -137,7 +137,7 @@ namespace ucbhelper
 struct ResultSet_Impl
 {
     uno::Reference< cpo::uno::XComponentContext >   m_xContext;
-    uno::Reference< css::ucb::XCommandEnvironment > m_xEnv;
+    uno::Reference< cpo::ucb::XCommandEnvironment > m_xEnv;
     rtl::Reference< PropertySetInfo >               m_xPropSetInfo;
     rtl::Reference< ResultSetMetaData >             m_xMetaData;
     cpo::uno::Sequence< beans::Property >                m_aProperties;
@@ -153,14 +153,14 @@ struct ResultSet_Impl
         uno::Reference< cpo::uno::XComponentContext > xContext,
         const cpo::uno::Sequence< beans::Property >& rProperties,
         rtl::Reference< ResultSetDataSupplier > xDataSupplier,
-        uno::Reference< css::ucb::XCommandEnvironment > xEnv );
+        uno::Reference< cpo::ucb::XCommandEnvironment > xEnv );
 };
 
 inline ResultSet_Impl::ResultSet_Impl(
     uno::Reference< cpo::uno::XComponentContext > xContext,
     const cpo::uno::Sequence< beans::Property >& rProperties,
     rtl::Reference< ResultSetDataSupplier > xDataSupplier,
-    uno::Reference< css::ucb::XCommandEnvironment > xEnv )
+    uno::Reference< cpo::ucb::XCommandEnvironment > xEnv )
 : m_xContext(std::move( xContext )),
   m_xEnv(std::move( xEnv )),
   m_aProperties( rProperties ),
@@ -183,7 +183,7 @@ ResultSet::ResultSet(
                rxContext,
                rProperties,
                rDataSupplier,
-               uno::Reference< css::ucb::XCommandEnvironment >() ) )
+               uno::Reference< cpo::ucb::XCommandEnvironment >() ) )
 {
     rDataSupplier->m_pResultSet = this;
 }
@@ -193,7 +193,7 @@ ResultSet::ResultSet(
     const uno::Reference< cpo::uno::XComponentContext >& rxContext,
     const cpo::uno::Sequence< beans::Property >& rProperties,
     const rtl::Reference< ResultSetDataSupplier >& rDataSupplier,
-    const uno::Reference< css::ucb::XCommandEnvironment >& rxEnv )
+    const uno::Reference< cpo::ucb::XCommandEnvironment >& rxEnv )
 : m_pImpl( new ResultSet_Impl( rxContext, rProperties, rDataSupplier, rxEnv ) )
 {
     rDataSupplier->m_pResultSet = this;
@@ -1194,7 +1194,7 @@ OUString ResultSet::queryContentIdentifierString()
 
 
 // virtual
-uno::Reference< css::ucb::XContentIdentifier >
+uno::Reference< cpo::ucb::XContentIdentifier >
 ResultSet::queryContentIdentifier()
 {
     std::unique_lock aGuard( m_pImpl->m_aMutex );
@@ -1203,12 +1203,12 @@ ResultSet::queryContentIdentifier()
         return m_pImpl->m_xDataSupplier->queryContentIdentifier(aGuard,
                                                         m_pImpl->m_nPos - 1 );
 
-    return uno::Reference< css::ucb::XContentIdentifier >();
+    return uno::Reference< cpo::ucb::XContentIdentifier >();
 }
 
 
 // virtual
-uno::Reference< css::ucb::XContent >
+uno::Reference< cpo::ucb::XContent >
 ResultSet::queryContent()
 {
     std::unique_lock aGuard( m_pImpl->m_aMutex );
@@ -1216,7 +1216,7 @@ ResultSet::queryContent()
     if ( m_pImpl->m_nPos && !m_pImpl->m_bAfterLast )
         return m_pImpl->m_xDataSupplier->queryContent( aGuard, m_pImpl->m_nPos - 1 );
 
-    return uno::Reference< css::ucb::XContent >();
+    return uno::Reference< cpo::ucb::XContent >();
 }
 
 
@@ -1407,7 +1407,7 @@ const cpo::uno::Sequence< beans::Property >& ResultSet::getProperties() const
 }
 
 
-const uno::Reference< css::ucb::XCommandEnvironment >&
+const uno::Reference< cpo::ucb::XCommandEnvironment >&
 ResultSet::getEnvironment() const
 {
     return m_pImpl->m_xEnv;

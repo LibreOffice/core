@@ -42,22 +42,22 @@
 #include <com/sun/star/io/XActiveDataSink.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/lang/IllegalAccessException.hpp>
-#include <com/sun/star/ucb/ContentInfoAttribute.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
-#include <com/sun/star/ucb/InteractiveBadTransferURLException.hpp>
-#include <com/sun/star/ucb/MissingInputStreamException.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
-#include <com/sun/star/ucb/UnsupportedCommandException.hpp>
-#include <com/sun/star/ucb/UnsupportedDataSinkException.hpp>
-#include <com/sun/star/ucb/UnsupportedNameClashException.hpp>
-#include <com/sun/star/ucb/UnsupportedOpenModeException.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
-#include <com/sun/star/ucb/XPersistentPropertySet.hpp>
+#include <cpo/ucb/ContentInfoAttribute.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/InteractiveBadTransferURLException.hpp>
+#include <cpo/ucb/MissingInputStreamException.hpp>
+#include <cpo/ucb/NameClash.hpp>
+#include <cpo/ucb/NameClashException.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/OpenMode.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
+#include <cpo/ucb/UnsupportedCommandException.hpp>
+#include <cpo/ucb/UnsupportedDataSinkException.hpp>
+#include <cpo/ucb/UnsupportedNameClashException.hpp>
+#include <cpo/ucb/UnsupportedOpenModeException.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/XPersistentPropertySet.hpp>
 #include <com/sun/star/util/XChangesBatch.hpp>
 #include <com/sun/star/lang/XSingleServiceFactory.hpp>
 #include <cpo/uno/Any.hxx>
@@ -368,7 +368,7 @@ OUString Content::getImplementationName()
 // virtual
 cpo::uno::Sequence< OUString > Content::getSupportedServiceNames()
 {
-    return { isFolder()? u"com.sun.star.ucb.PackageFolderContent"_ustr:u"com.sun.star.ucb.PackageStreamContent"_ustr } ;
+    return { isFolder()? u"cpo.ucb.PackageFolderContent"_ustr:u"cpo.ucb.PackageStreamContent"_ustr } ;
 }
 
 

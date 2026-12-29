@@ -22,7 +22,7 @@
 #include "dynamicresultsetwrapper.hxx"
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XTypeProvider.hpp>
-#include <com/sun/star/ucb/XCachedDynamicResultSetStubFactory.hpp>
+#include <cpo/ucb/XCachedDynamicResultSetStubFactory.hpp>
 #include <cppuhelper/implbase.hxx>
 
 
@@ -39,7 +39,7 @@ protected:
     impl_InitResultSetTwo( std::unique_lock<std::mutex>& rGuard, const cpo::uno::Reference< css::sdbc::XResultSet >& xResultSet ) override;
 
 public:
-    CachedDynamicResultSetStub( cpo::uno::Reference< css::ucb::XDynamicResultSet > const & xOrigin
+    CachedDynamicResultSetStub( cpo::uno::Reference< cpo::ucb::XDynamicResultSet > const & xOrigin
         , const cpo::uno::Reference< cpo::uno::XComponentContext > & rxContext );
 
     virtual ~CachedDynamicResultSetStub() override;
@@ -67,7 +67,7 @@ public:
 class CachedDynamicResultSetStubFactory final :
                 public cppu::WeakImplHelper<
                     css::lang::XServiceInfo,
-                    css::ucb::XCachedDynamicResultSetStubFactory>
+                    cpo::ucb::XCachedDynamicResultSetStubFactory>
 {
     cpo::uno::Reference< cpo::uno::XComponentContext >    m_xContext;
 
@@ -85,16 +85,16 @@ public:
 
     // XCachedDynamicResultSetStubFactory
 
-    virtual cpo::uno::Reference< css::ucb::XDynamicResultSet >
+    virtual cpo::uno::Reference< cpo::ucb::XDynamicResultSet >
     createCachedDynamicResultSetStub(
-                const cpo::uno::Reference< css::ucb::XDynamicResultSet > & Source ) override;
+                const cpo::uno::Reference< cpo::ucb::XDynamicResultSet > & Source ) override;
 
 
     virtual void connectToCache(
-                  const cpo::uno::Reference< css::ucb::XDynamicResultSet > & Source
-                , const cpo::uno::Reference< css::ucb::XDynamicResultSet > & TargetCache
-                , const cpo::uno::Sequence< css::ucb::NumberedSortingInfo > & SortingInfo
-                , const cpo::uno::Reference< css::ucb::XAnyCompareFactory > & CompareFactory
+                  const cpo::uno::Reference< cpo::ucb::XDynamicResultSet > & Source
+                , const cpo::uno::Reference< cpo::ucb::XDynamicResultSet > & TargetCache
+                , const cpo::uno::Sequence< cpo::ucb::NumberedSortingInfo > & SortingInfo
+                , const cpo::uno::Reference< cpo::ucb::XAnyCompareFactory > & CompareFactory
                 ) override;
 };
 

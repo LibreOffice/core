@@ -8,7 +8,7 @@
  */
 
 #include <dataprovider.hxx>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <o3tl/string_view.hxx>
 #include <rtl/strbuf.hxx>

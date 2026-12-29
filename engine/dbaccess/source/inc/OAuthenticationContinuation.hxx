@@ -23,7 +23,7 @@
 
 #include <dbadllapi.hxx>
 
-#include <com/sun/star/ucb/XInteractionSupplyAuthentication.hpp>
+#include <cpo/ucb/XInteractionSupplyAuthentication.hpp>
 
 #include <rtl/ustring.hxx>
 #include <comphelper/interaction.hxx>
@@ -32,7 +32,7 @@ namespace dbaccess
 {
 
 class UNLESS_MERGELIBS(OOO_DLLPUBLIC_DBA) OAuthenticationContinuation :
-    public comphelper::OInteraction< css::ucb::XInteractionSupplyAuthentication >
+    public comphelper::OInteraction< cpo::ucb::XInteractionSupplyAuthentication >
 {
     bool    m_bRememberPassword : 1;      // remember the password for this session ?
 
@@ -49,12 +49,12 @@ public:
     void setUserName( const OUString& UserName ) override;
     bool canSetPassword(  ) override;
     void setPassword( const OUString& Password ) override;
-    cpo::uno::Sequence< css::ucb::RememberAuthentication > getRememberPasswordModes( css::ucb::RememberAuthentication& Default ) override;
-    void setRememberPassword( css::ucb::RememberAuthentication Remember ) override;
+    cpo::uno::Sequence< cpo::ucb::RememberAuthentication > getRememberPasswordModes( cpo::ucb::RememberAuthentication& Default ) override;
+    void setRememberPassword( cpo::ucb::RememberAuthentication Remember ) override;
     bool canSetAccount(  ) override;
     void setAccount( const OUString& Account ) override;
-    cpo::uno::Sequence< css::ucb::RememberAuthentication > getRememberAccountModes( css::ucb::RememberAuthentication& Default ) override;
-    void setRememberAccount( css::ucb::RememberAuthentication Remember ) override;
+    cpo::uno::Sequence< cpo::ucb::RememberAuthentication > getRememberAccountModes( cpo::ucb::RememberAuthentication& Default ) override;
+    void setRememberAccount( cpo::ucb::RememberAuthentication Remember ) override;
 
     void            setCanChangeUserName( bool bVal )  { m_bCanSetUserName = bVal; }
     const OUString& getUser() const             { return m_sUser; }

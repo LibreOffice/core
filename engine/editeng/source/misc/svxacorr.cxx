@@ -67,16 +67,16 @@
 #include "SvXMLAutoCorrectExport.hxx"
 #include "SvXMLAutoCorrectTokenHandler.hxx"
 #include <ucbhelper/content.hxx>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
+#include <cpo/ucb/NameClash.hpp>
 #include <comphelper/diagnose_ex.hxx>
 #include <xmloff/xmltoken.hxx>
 #include <unordered_map>
 #include <rtl/character.hxx>
 
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star;
@@ -2592,7 +2592,7 @@ SvStringsISortDtor* SvxAutoCorrectLanguageLists::LoadCplSttExceptList()
         if( xStg.is() && xStg->IsContained( pXMLImplCplStt_ExcptLstStr ) )
             LoadXMLExceptList_Imp( pCplStt_ExcptLst, pXMLImplCplStt_ExcptLstStr, xStg );
     }
-    catch (const css::ucb::ContentCreationException&)
+    catch (const cpo::ucb::ContentCreationException&)
     {
     }
     return pCplStt_ExcptLst.get();
@@ -2621,7 +2621,7 @@ SvStringsISortDtor* SvxAutoCorrectLanguageLists::LoadWordStartExceptList()
         if( xStg.is() && xStg->IsContained( pXMLImplWordStart_ExcptLstStr ) )
             LoadXMLExceptList_Imp( pWordStart_ExcptLst, pXMLImplWordStart_ExcptLstStr, xStg );
     }
-    catch (const css::ucb::ContentCreationException &)
+    catch (const cpo::ucb::ContentCreationException &)
     {
         TOOLS_WARN_EXCEPTION("editeng", "SvxAutoCorrectLanguageLists::LoadWordStartExceptList");
     }

@@ -185,8 +185,8 @@
 #include <com/sun/star/sdbcx/XRename.hpp>
 #include <com/sun/star/sdbcx/XTablesSupplier.hpp>
 #include <cpo/security/DocumentSignatureInformation.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XCommandProcessor.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <cpo/uno/Reference.h>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/RuntimeException.hpp>

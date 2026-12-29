@@ -28,7 +28,7 @@
 
 #include <helper/mischelper.hxx>
 
-#include <com/sun/star/ucb/NameClash.hpp>
+#include <cpo/ucb/NameClash.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/configuration/theDefaultProvider.hpp>
 #include <com/sun/star/frame/Desktop.hpp>
@@ -4049,7 +4049,7 @@ AutoRecovery::EFailureSafeResult AutoRecovery::implts_copyFile(const OUString& s
     {
         ::ucbhelper::Content aSourceContent(sSource, {}, m_xContext);
         aTargetContent.transferContent(aSourceContent, ::ucbhelper::InsertOperation::Copy,
-                                       sTargetName, css::ucb::NameClash::RENAME);
+                                       sTargetName, cpo::ucb::NameClash::RENAME);
     }
     catch(const cpo::uno::Exception&)
     {
@@ -4369,7 +4369,7 @@ void AutoRecovery::st_impl_removeFile(const OUString& sURL)
 
     try
     {
-        ::ucbhelper::Content aContent(sURL, cpo::uno::Reference< css::ucb::XCommandEnvironment >(), m_xContext);
+        ::ucbhelper::Content aContent(sURL, cpo::uno::Reference< cpo::ucb::XCommandEnvironment >(), m_xContext);
         aContent.executeCommand(u"delete"_ustr, cpo::uno::Any(true));
     }
     catch(const cpo::uno::Exception&)

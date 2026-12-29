@@ -44,9 +44,9 @@ public:
     virtual ~HierarchyResultSetDataSupplier() override;
 
     virtual OUString queryContentIdentifierString( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex ) final override;
-    virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+    virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
     queryContentIdentifier( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex ) override;
-    virtual cpo::uno::Reference< css::ucb::XContent >
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
     queryContent( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex ) override;
 
     virtual bool getResult( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex ) final override;
@@ -69,8 +69,8 @@ private:
     struct ResultListEntry
     {
         OUString                             aId;
-        cpo::uno::Reference< css::ucb::XContentIdentifier > xId;
-        cpo::uno::Reference< css::ucb::XContent >           xContent;
+        cpo::uno::Reference< cpo::ucb::XContentIdentifier > xId;
+        cpo::uno::Reference< cpo::ucb::XContent >           xContent;
         cpo::uno::Reference< css::sdbc::XRow >              xRow;
         HierarchyEntryData                        aData;
 

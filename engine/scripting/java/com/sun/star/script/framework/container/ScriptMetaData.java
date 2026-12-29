@@ -23,7 +23,7 @@ import com.sun.star.script.framework.io.XInputStreamImpl;
 import com.sun.star.script.framework.log.LogUtils;
 import com.sun.star.script.framework.provider.PathUtils;
 
-import com.sun.star.ucb.XSimpleFileAccess;
+import cpo.ucb.XSimpleFileAccess;
 
 import com.sun.star.uno.UnoRuntime;
 

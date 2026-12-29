@@ -29,13 +29,13 @@
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
-#include <com/sun/star/ucb/NumberedSortingInfo.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/XAnyCompareFactory.hpp>
-#include <com/sun/star/ucb/XCommandProcessor2.hpp>
-#include <com/sun/star/ucb/XProgressHandler.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
-#include <com/sun/star/ucb/SortedDynamicResultSetFactory.hpp>
+#include <cpo/ucb/NumberedSortingInfo.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/XAnyCompareFactory.hpp>
+#include <cpo/ucb/XCommandProcessor2.hpp>
+#include <cpo/ucb/XProgressHandler.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
+#include <cpo/ucb/SortedDynamicResultSetFactory.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/string.hxx>
 #include <salhelper/thread.hxx>
@@ -63,7 +63,7 @@ using namespace ::com::sun::star;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::sdbc;
 using namespace ::cpo::task;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 
@@ -95,7 +95,7 @@ class SvtMatchContext_Impl: public salhelper::Thread
 
     std::mutex mutex_;
     bool stopped_;
-    cpo::uno::Reference< css::ucb::XCommandProcessor > processor_;
+    cpo::uno::Reference< cpo::ucb::XCommandProcessor > processor_;
     sal_Int32 commandId_;
 
     DECL_LINK(                Select_Impl, void*, void );
@@ -156,7 +156,7 @@ void SvtMatchContext_Impl::FillPicklist(std::vector<OUString>& rPickList)
 
 void SvtMatchContext_Impl::Stop()
 {
-    cpo::uno::Reference< css::ucb::XCommandProcessor > proc;
+    cpo::uno::Reference< cpo::ucb::XCommandProcessor > proc;
     sal_Int32 id(0);
     {
         std::scoped_lock g(mutex_);
@@ -464,8 +464,8 @@ void SvtMatchContext_Impl::doExecute()
                             const cpo::uno::Reference< cpo::uno::XComponentContext >&
                                 ctx(comphelper::getProcessComponentContext());
                             cpo::uno::Reference<
-                                css::ucb::XUniversalContentBroker > ucb(
-                                    css::ucb::UniversalContentBroker::create(
+                                cpo::ucb::XUniversalContentBroker > ucb(
+                                    cpo::ucb::UniversalContentBroker::create(
                                         ctx));
                             cpo::uno::Sequence< css::beans::Property > prop{
                                 { /* Name       */ u"IsFolder"_ustr,
@@ -474,12 +474,12 @@ void SvtMatchContext_Impl::doExecute()
                                   /* Attributes */ {} }
                             };
                             cpo::uno::Any res;
-                            cpo::uno::Reference< css::ucb::XCommandProcessor >
+                            cpo::uno::Reference< cpo::ucb::XCommandProcessor >
                                 proc(
                                     ucb->queryContent(
                                         ucb->createContentIdentifier(aMainURL)),
                                     cpo::uno::UNO_QUERY_THROW);
-                            cpo::uno::Reference< css::ucb::XCommandProcessor2 >
+                            cpo::uno::Reference< cpo::ucb::XCommandProcessor2 >
                                 proc2(proc, cpo::uno::UNO_QUERY);
                             sal_Int32 id = proc->createCommandIdentifier();
                             try {
@@ -489,12 +489,12 @@ void SvtMatchContext_Impl::doExecute()
                                     commandId_ = id;
                                 }
                                 res = proc->execute(
-                                    css::ucb::Command(
+                                    cpo::ucb::Command(
                                         u"getPropertyValues"_ustr, -1,
                                         cpo::uno::Any(prop)),
                                     id,
                                     cpo::uno::Reference<
-                                        css::ucb::XCommandEnvironment >());
+                                        cpo::ucb::XCommandEnvironment >());
                             } catch (...) {
                                 if (proc2.is()) {
                                     try {

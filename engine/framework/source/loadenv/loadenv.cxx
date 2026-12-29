@@ -66,7 +66,7 @@
 #include <cpo/task/XStatusIndicatorFactory.hpp>
 #include <cpo/task/XStatusIndicator.hpp>
 #include <cpo/uno/RuntimeException.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
 #include <com/sun/star/util/XURLTransformer.hpp>
@@ -660,7 +660,7 @@ LoadEnv::EContentType LoadEnv::classifyContent(const OUString&                  
     // (v) Last but not least the UCB is used inside office to
     //     load contents. He has a special configuration to know
     //     which URL schemata can be used inside office.
-    cpo::uno::Reference< css::ucb::XUniversalContentBroker > xUCB(css::ucb::UniversalContentBroker::create(xContext));
+    cpo::uno::Reference< cpo::ucb::XUniversalContentBroker > xUCB(cpo::ucb::UniversalContentBroker::create(xContext));
     if (xUCB->queryContentProvider(sURL).is())
         return E_CAN_BE_LOADED;
 

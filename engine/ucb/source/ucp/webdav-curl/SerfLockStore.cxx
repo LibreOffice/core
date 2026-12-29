@@ -25,13 +25,13 @@
 #include <salhelper/thread.hxx>
 #include <condition_variable>
 
-#include <com/sun/star/ucb/LockScope.hpp>
+#include <cpo/ucb/LockScope.hpp>
 #include <thread>
 
 #include "CurlSession.hxx"
 #include "SerfLockStore.hxx"
 
-using namespace css;
+using namespace ::cpo;
 using namespace http_dav_ucp;
 
 namespace http_dav_ucp {
@@ -163,7 +163,7 @@ void SerfLockStore::startThreads()
 }
 
 OUString const*
-SerfLockStore::getLockTokenForURI(OUString const& rURI, css::ucb::Lock const*const pLock)
+SerfLockStore::getLockTokenForURI(OUString const& rURI, cpo::ucb::Lock const*const pLock)
 {
     assert(rURI.startsWith("http://") || rURI.startsWith("https://"));
 

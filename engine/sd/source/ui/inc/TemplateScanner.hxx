@@ -27,7 +27,7 @@
 #include <utility>
 #include <vector>
 
-namespace com::sun::star::ucb
+namespace cpo::ucb
 {
 class XContent;
 class XCommandEnvironment;
@@ -126,9 +126,9 @@ private:
         InitializeFolderScanning(), GatherFolderList(), ScanFolder(),
         InitializeEntryScanning(), and ScanEntry().
     */
-    cpo::uno::Reference<css::ucb::XContent> mxTemplateRoot;
-    cpo::uno::Reference<css::ucb::XCommandEnvironment> mxFolderEnvironment;
-    cpo::uno::Reference<css::ucb::XCommandEnvironment> mxEntryEnvironment;
+    cpo::uno::Reference<cpo::ucb::XContent> mxTemplateRoot;
+    cpo::uno::Reference<cpo::ucb::XCommandEnvironment> mxFolderEnvironment;
+    cpo::uno::Reference<cpo::ucb::XCommandEnvironment> mxEntryEnvironment;
     cpo::uno::Reference<css::sdbc::XResultSet> mxFolderResultSet;
     cpo::uno::Reference<css::sdbc::XResultSet> mxEntryResultSet;
 

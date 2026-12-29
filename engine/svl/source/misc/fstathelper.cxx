@@ -29,7 +29,7 @@
 using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 bool FStatHelper::GetModifiedDateTimeOfFile( const OUString& rURL,
                                         Date* pDate, tools::Time* pTime )

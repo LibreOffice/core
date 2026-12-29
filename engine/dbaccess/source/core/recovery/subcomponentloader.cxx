@@ -19,7 +19,7 @@
 
 #include "subcomponentloader.hxx"
 
-#include <com/sun/star/ucb/Command.hpp>
+#include <cpo/ucb/Command.hpp>
 #include <com/sun/star/frame/XController2.hpp>
 
 #include <comphelper/diagnose_ex.hxx>
@@ -36,8 +36,8 @@ namespace dbaccess
     using ::com::sun::star::awt::XWindow;
     using ::com::sun::star::awt::WindowEvent;
     using ::com::sun::star::lang::EventObject;
-    using ::com::sun::star::ucb::Command;
-    using ::com::sun::star::ucb::XCommandProcessor;
+    using ::cpo::ucb::Command;
+    using ::cpo::ucb::XCommandProcessor;
     using ::com::sun::star::frame::XController2;
     using ::com::sun::star::lang::XComponent;
 

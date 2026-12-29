@@ -22,7 +22,7 @@
 #include <sfx2/docfile.hxx>
 #include <ucbhelper/simpleinteractionrequest.hxx>
 #include <cpo/task/InteractionClassification.hpp>
-#include <com/sun/star/ucb/InteractiveAppException.hpp>
+#include <cpo/ucb/InteractiveAppException.hpp>
 #include <svx/svxerr.hxx>
 #include <rtl/ref.hxx>
 
@@ -31,7 +31,7 @@ using ::cpo::uno::Reference;
 using ::cpo::uno::XInterface;
 using ::cpo::task::InteractionClassification_QUERY;
 using ::cpo::task::XInteractionHandler;
-using ::com::sun::star::ucb::InteractiveAppException;
+using ::cpo::ucb::InteractiveAppException;
 
 bool ScWarnPassword::WarningOnPassword( SfxMedium& rMedium )
 {

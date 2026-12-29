@@ -12,20 +12,20 @@
 module com { module sun { module star { module frame {
 
 /** a factory for identifiers of
-    com::sun::star::ucb::TransientDocumentsDocumentContents.
+    cpo::ucb::TransientDocumentsDocumentContents.
 
     @see com::sun::star::document::OfficeDocument
-    @see com::sun::star::ucb::XContentIdentifier
+    @see cpo::ucb::XContentIdentifier
 */
 interface XTransientDocumentsDocumentContentIdentifierFactory
     : cpo::uno::XInterface
 {
-    /** creates a com::sun::star::ucb::XContentIdentifier
+    /** creates a cpo::ucb::XContentIdentifier
         based on a given com::sun::star::document::OfficeDocument.
 
         @param Model
             the document model for which a
-            com::sun::star::ucb::XContentIdentifier
+            cpo::ucb::XContentIdentifier
             is requested. The model must be an implementation of service
             com::sun::star::document::OfficeDocument.
 
@@ -35,7 +35,7 @@ interface XTransientDocumentsDocumentContentIdentifierFactory
         @throws com::sun::star::lang::IllegalArgumentException
             if the document model cannot be associated with content for any reason.
     */
-    com::sun::star::ucb::XContentIdentifier
+    cpo::ucb::XContentIdentifier
     createDocumentContentIdentifier(
             [in] com::sun::star::frame::XModel Model )
         raises ( com::sun::star::lang::IllegalArgumentException );

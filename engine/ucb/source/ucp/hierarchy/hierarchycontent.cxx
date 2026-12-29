@@ -43,19 +43,19 @@
 #include <com/sun/star/beans/PropertyExistException.hpp>
 #include <com/sun/star/beans/PropertyState.hpp>
 #include <com/sun/star/lang/IllegalAccessException.hpp>
-#include <com/sun/star/ucb/ContentInfoAttribute.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
-#include <com/sun/star/ucb/InteractiveBadTransferURLException.hpp>
-#include <com/sun/star/ucb/MissingPropertiesException.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
-#include <com/sun/star/ucb/UnsupportedCommandException.hpp>
-#include <com/sun/star/ucb/UnsupportedNameClashException.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
-#include <com/sun/star/ucb/XPersistentPropertySet.hpp>
+#include <cpo/ucb/ContentInfoAttribute.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/InteractiveBadTransferURLException.hpp>
+#include <cpo/ucb/MissingPropertiesException.hpp>
+#include <cpo/ucb/NameClash.hpp>
+#include <cpo/ucb/NameClashException.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
+#include <cpo/ucb/UnsupportedCommandException.hpp>
+#include <cpo/ucb/UnsupportedNameClashException.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/XPersistentPropertySet.hpp>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Sequence.hxx>
 #include <comphelper/propertysequence.hxx>
@@ -255,11 +255,11 @@ HierarchyContent::getSupportedServiceNames()
     cpo::uno::Sequence< OUString > aSNS( 1 );
 
     if ( m_eKind == LINK )
-        aSNS.getArray()[ 0 ] = u"com.sun.star.ucb.HierarchyLinkContent"_ustr;
+        aSNS.getArray()[ 0 ] = u"cpo.ucb.HierarchyLinkContent"_ustr;
     else if ( m_eKind == FOLDER )
-        aSNS.getArray()[ 0 ] = u"com.sun.star.ucb.HierarchyFolderContent"_ustr;
+        aSNS.getArray()[ 0 ] = u"cpo.ucb.HierarchyFolderContent"_ustr;
     else
-        aSNS.getArray()[ 0 ] = u"com.sun.star.ucb.HierarchyRootFolderContent"_ustr;
+        aSNS.getArray()[ 0 ] = u"cpo.ucb.HierarchyRootFolderContent"_ustr;
 
     return aSNS;
 }
@@ -684,7 +684,7 @@ bool HierarchyContent::isReadOnly()
             {
                 cpo::uno::Sequence< OUString > aNames
                     = xConfigProv->getAvailableServiceNames();
-                m_bIsReadOnly = comphelper::findValue(aNames, "com.sun.star.ucb.HierarchyDataReadWriteAccess") == -1;
+                m_bIsReadOnly = comphelper::findValue(aNames, "cpo.ucb.HierarchyDataReadWriteAccess") == -1;
             }
         }
     }

@@ -30,7 +30,7 @@ namespace http_dav_ucp {
 class DynamicResultSet : public ::ucbhelper::ResultSetImplHelper
 {
     rtl::Reference< Content > m_xContent;
-    cpo::uno::Reference< css::ucb::XCommandEnvironment > m_xEnv;
+    cpo::uno::Reference< cpo::ucb::XCommandEnvironment > m_xEnv;
 
 private:
     virtual void initStatic() override;
@@ -39,8 +39,8 @@ private:
 public:
     DynamicResultSet( const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
                       const rtl::Reference< Content >& rxContent,
-                      const css::ucb::OpenCommandArgument2& rCommand,
-                      const cpo::uno::Reference< css::ucb::XCommandEnvironment >& rxEnv );
+                      const cpo::ucb::OpenCommandArgument2& rCommand,
+                      const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& rxEnv );
 };
 
 }

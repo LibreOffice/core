@@ -48,7 +48,7 @@
 #include <memory>
 
 using ::com::sun::star::util::XCloneable;
-using ::com::sun::star::ucb::XAnyCompare;
+using ::cpo::ucb::XAnyCompare;
 
 
 using namespace ::com::sun::star;

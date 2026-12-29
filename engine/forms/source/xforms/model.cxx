@@ -51,13 +51,13 @@
 #include <cpo/xml/dom/XDocumentBuilder.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 
 
 using com::sun::star::beans::XPropertySet;
 using com::sun::star::beans::PropertyValue;
-using com::sun::star::ucb::SimpleFileAccess;
+using cpo::ucb::SimpleFileAccess;
 using com::sun::star::io::XInputStream;
 
 using namespace ::cpo::uno;

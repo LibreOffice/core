@@ -13,7 +13,7 @@
 #include <sal/config.h>
 
 #include <cppuhelper/exc_hlp.hxx>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
 #include <cpo/uno/Any.hxx>
 #include <sfx2/app.hxx>
 #include <vcl/svapp.hxx>

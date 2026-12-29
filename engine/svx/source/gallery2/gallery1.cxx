@@ -22,7 +22,7 @@
 #include <comphelper/kit.hxx>
 #include <comphelper/processfactory.hxx>
 #include <ucbhelper/content.hxx>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <o3tl/string_view.hxx>
 #include <comphelper/configuration.hxx>
 #include <comphelper/diagnose_ex.hxx>
@@ -39,7 +39,7 @@
 #include <galleryfilestorageentry.hxx>
 #include <vcl/weld.hxx>
 #include <com/sun/star/sdbc/XResultSet.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
 #include <com/sun/star/util/thePathSettings.hpp>
 #include <memory>
 

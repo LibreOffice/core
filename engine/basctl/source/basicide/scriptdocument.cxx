@@ -27,7 +27,7 @@
 #include <doceventnotifier.hxx>
 #include "documentenumeration.hxx"
 
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <cpo/uri/UriReferenceFactory.hpp>
 #include <com/sun/star/util/theMacroExpander.hpp>
 #include <com/sun/star/frame/XStorable.hpp>
@@ -407,7 +407,7 @@ namespace basctl
 
             return ::basic::BasicManagerRepository::getDocumentBasicManager( m_xDocument );
         }
-        catch (const css::ucb::ContentCreationException&)
+        catch (const cpo::ucb::ContentCreationException&)
         {
             TOOLS_WARN_EXCEPTION( "basctl.basicide", "ScriptDocument::getBasicManager" );
         }

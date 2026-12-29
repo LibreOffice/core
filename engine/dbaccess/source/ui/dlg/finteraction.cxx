@@ -18,13 +18,13 @@
  */
 
 #include "finteraction.hxx"
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
 
 namespace dbaui
 {
     using namespace ::cpo::uno;
     using namespace ::cpo::task;
-    using namespace ::com::sun::star::ucb;
+    using namespace ::cpo::ucb;
 
     // OFilePickerInteractionHandler
     OFilePickerInteractionHandler::OFilePickerInteractionHandler( const Reference< XInteractionHandler >& _rxMaster )

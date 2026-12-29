@@ -23,7 +23,7 @@
 #include <config_options.h>
 #include <unotools/unotoolsdllapi.h>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/ucb/XProgressHandler.hpp>
+#include <cpo/ucb/XProgressHandler.hpp>
 
 namespace cpo::task
 {
@@ -33,7 +33,7 @@ class XStatusIndicator;
 namespace utl
 {
 class UNLESS_MERGELIBS(UNOTOOLS_DLLPUBLIC) ProgressHandlerWrap final
-    : public ::cppu::WeakImplHelper<css::ucb::XProgressHandler>
+    : public ::cppu::WeakImplHelper<cpo::ucb::XProgressHandler>
 {
     cpo::uno::Reference<cpo::task::XStatusIndicator> m_xStatusIndicator;
 

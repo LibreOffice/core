@@ -32,7 +32,7 @@ service DefinitionContent
     /** provides the functionality for treating the object as part of a hierarchy
         of objects.
 
-        <p>The following commands are commonly supported by the com::sun::star::ucb::XCommandProcessor
+        <p>The following commands are commonly supported by the cpo::ucb::XCommandProcessor
         implementation of a <code>DefinitionContent</code>:
         <ul>
             <li><strong>getPropertyValues</strong></li>
@@ -43,7 +43,7 @@ service DefinitionContent
 
         <p>Additional commands might be supported by derived services.</p>
     */
-    service ::com::sun::star::ucb::Content;
+    service ::cpo::ucb::Content;
 
     /** provides access to the complete name of the content within its hierarchy
     */

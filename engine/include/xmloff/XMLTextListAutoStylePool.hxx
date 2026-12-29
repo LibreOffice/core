@@ -29,7 +29,7 @@
 #include <set>
 
 namespace com::sun::star::container { class XIndexReplace; }
-namespace com::sun::star::ucb { class XAnyCompare; }
+namespace cpo::ucb { class XAnyCompare; }
 
 
 class XMLTextListAutoStylePool_Impl;
@@ -49,7 +49,7 @@ class XMLOFF_DLLPUBLIC XMLTextListAutoStylePool
 
     /** this is an optional NumRule compare component for applications where
         the NumRules don't have names */
-    cpo::uno::Reference< css::ucb::XAnyCompare > mxNumRuleCompare;
+    cpo::uno::Reference< cpo::ucb::XAnyCompare > mxNumRuleCompare;
 
     SAL_DLLPRIVATE sal_uInt32 Find( const XMLTextListAutoStylePoolEntry_Impl* pEntry )
         const;

@@ -27,7 +27,7 @@
 #include <com/sun/star/sdb/application/XCopyTableWizard.hpp>
 #include <com/sun/star/sdb/application/CopyTableContinuation.hpp>
 #include <com/sun/star/sdb/application/CopyTableOperation.hpp>
-#include <com/sun/star/ucb/AlreadyInitializedException.hpp>
+#include <cpo/ucb/AlreadyInitializedException.hpp>
 #include <com/sun/star/lang/NotInitializedException.hpp>
 #include <com/sun/star/sdbc/XDataSource.hpp>
 #include <com/sun/star/sdbc/DataType.hpp>
@@ -90,7 +90,7 @@ namespace dbaui
     using ::com::sun::star::sdb::application::CopyTableRowEvent;
     using ::com::sun::star::beans::Optional;
     using ::com::sun::star::lang::IllegalArgumentException;
-    using ::com::sun::star::ucb::AlreadyInitializedException;
+    using ::cpo::ucb::AlreadyInitializedException;
     using ::com::sun::star::beans::XPropertySet;
     using ::com::sun::star::lang::NotInitializedException;
     using ::com::sun::star::lang::XServiceInfo;

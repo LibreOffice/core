@@ -5,7 +5,7 @@ to strings in content broker world, or connect LibreOffice with
 various DMS and fileshare systems like WebDAV or GIO.
 
 The UCPs implement the Universal Content Provider UNO interfaces in
-C++, in particular the `com.sun.star.ucb.ContentProvider` service.
+C++, in particular the `cpo.ucb.ContentProvider` service.
 
 ## WebDAV UCP
 
@@ -16,7 +16,7 @@ WebDAV as implemented here is defined in an IETF RFC 4918 extensions,
 and the code supports both unencrypted HTTP/1.1 (IETF RFC 2616) as
 well as TLS 1.2 or later.
 
-Our WebDAV `com.sun.star.ucb.ContentProvider` service implementation
+Our WebDAV `cpo.ucb.ContentProvider` service implementation
 registers the `vnd.sun.star.webdav` and `http` URI schemes (and their
 encrypted TLS variants). See here for the specification:
 https://wiki.documentfoundation.org/Documentation/DevGuide/Universal_Content_Providers#The_WebDAV_Content_Provider

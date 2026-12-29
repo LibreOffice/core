@@ -22,24 +22,24 @@
 #include <cpo/uno/RuntimeException.hpp>
 #include <ucbhelper/content.hxx>
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/ucb/NameClash.hpp>
+#include <cpo/ucb/NameClash.hpp>
 #include <unotools/tempfile.hxx>
 #include <unotools/ucbstreamhelper.hxx>
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
-#include <com/sun/star/ucb/ResultSetException.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/ResultSetException.hpp>
 #include <cpo/uno/Sequence.h>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
 #include <com/sun/star/datatransfer/DataFlavor.hpp>
-#include <com/sun/star/ucb/ContentInfo.hpp>
-#include <com/sun/star/ucb/ContentInfoAttribute.hpp>
+#include <cpo/ucb/ContentInfo.hpp>
+#include <cpo/ucb/ContentInfoAttribute.hpp>
 #include <com/sun/star/beans/Property.hpp>
 #include <com/sun/star/packages/manifest/ManifestWriter.hpp>
 #include <com/sun/star/packages/manifest/ManifestReader.hpp>
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 
 #include <memory>
 #include <optional>
@@ -68,13 +68,13 @@
 #include <utility>
 #include <vector>
 
-namespace com::sun::star::ucb { class XCommandEnvironment; }
+namespace cpo::ucb { class XCommandEnvironment; }
 
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::sdbc;
 using namespace ::ucbhelper;
@@ -2007,7 +2007,7 @@ CommitResult UCBStorage_Impl::Commit()
                 {
                     // if the element has never been opened, no content has been created until now
                     OUString aName = m_aURL + "/" + pElement->m_aOriginalName;
-                    pContent = new ::ucbhelper::Content( aName, Reference< css::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
+                    pContent = new ::ucbhelper::Content( aName, Reference< cpo::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
                     xDeleteContent.reset(pContent);  // delete it later on exit scope
                 }
 

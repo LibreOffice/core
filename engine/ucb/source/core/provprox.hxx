@@ -21,10 +21,10 @@
 
 #include <com/sun/star/lang/XTypeProvider.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ucb/XContentProviderFactory.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
-#include <com/sun/star/ucb/XParameterizedContentProvider.hpp>
-#include <com/sun/star/ucb/XContentProviderSupplier.hpp>
+#include <cpo/ucb/XContentProviderFactory.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
+#include <cpo/ucb/XParameterizedContentProvider.hpp>
+#include <cpo/ucb/XContentProviderSupplier.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <comphelper/compbase.hxx>
 #include <cppuhelper/weak.hxx>
@@ -33,7 +33,7 @@
 
 using UcbContentProviderProxyFactory_Base = comphelper::WeakComponentImplHelper <
                                                 css::lang::XServiceInfo,
-                                                css::ucb::XContentProviderFactory >;
+                                                cpo::ucb::XContentProviderFactory >;
 class UcbContentProviderProxyFactory : public UcbContentProviderProxyFactory_Base
 {
     cpo::uno::Reference< cpo::uno::XComponentContext > m_xContext;
@@ -49,16 +49,16 @@ public:
     virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
 
     // XContentProviderFactory
-    virtual cpo::uno::Reference< css::ucb::XContentProvider >
+    virtual cpo::uno::Reference< cpo::ucb::XContentProvider >
     createContentProvider( const OUString& Service ) override;
 };
 
 
 
 using UcbContentProviderProxy_BASE = comphelper::WeakImplHelper<css::lang::XServiceInfo,
-                                                                css::ucb::XContentProviderSupplier,
-                                                                css::ucb::XContentProvider,
-                                                                css::ucb::XParameterizedContentProvider>;
+                                                                cpo::ucb::XContentProviderSupplier,
+                                                                cpo::ucb::XContentProvider,
+                                                                cpo::ucb::XParameterizedContentProvider>;
 class UcbContentProviderProxy : public UcbContentProviderProxy_BASE
 {
     OUString m_aService;
@@ -69,9 +69,9 @@ class UcbContentProviderProxy : public UcbContentProviderProxy_BASE
 
     cpo::uno::Reference< cpo::uno::XComponentContext >
                                 m_xContext;
-    cpo::uno::Reference< css::ucb::XContentProvider >
+    cpo::uno::Reference< cpo::ucb::XContentProvider >
                                 m_xProvider;
-    cpo::uno::Reference< css::ucb::XContentProvider >
+    cpo::uno::Reference< cpo::ucb::XContentProvider >
                                 m_xTargetProvider;
 
 public:
@@ -93,23 +93,23 @@ public:
 
     // XContentProviderSupplier
     virtual cpo::uno::Reference<
-        css::ucb::XContentProvider >
+        cpo::ucb::XContentProvider >
     getContentProvider() override;
 
     // XContentProvider
     virtual cpo::uno::Reference<
-        css::ucb::XContent >
-    queryContent( const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier ) override;
+        cpo::ucb::XContent >
+    queryContent( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier ) override;
     virtual sal_Int32
-    compareContentIds( const cpo::uno::Reference< css::ucb::XContentIdentifier >& Id1,
-                       const cpo::uno::Reference< css::ucb::XContentIdentifier >& Id2 ) override;
+    compareContentIds( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Id1,
+                       const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Id2 ) override;
 
     // XParameterizedContentProvider
-    virtual cpo::uno::Reference< css::ucb::XContentProvider >
+    virtual cpo::uno::Reference< cpo::ucb::XContentProvider >
     registerInstance( const OUString& Template,
                       const OUString& Arguments,
                       bool ReplaceExisting ) override;
-    virtual cpo::uno::Reference< css::ucb::XContentProvider >
+    virtual cpo::uno::Reference< cpo::ucb::XContentProvider >
     deregisterInstance( const OUString& Template,
                         const OUString& Arguments ) override;
 };

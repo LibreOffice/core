@@ -26,7 +26,7 @@
 
 using namespace com::sun::star::lang;
 using namespace com::sun::star::sdbc;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 
@@ -127,7 +127,7 @@ bool CachedDynamicResultSet::supportsService( const OUString& ServiceName )
 
 cpo::uno::Sequence< OUString > CachedDynamicResultSet::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.CachedDynamicResultSet"_ustr };
+    return { u"cpo.ucb.CachedDynamicResultSet"_ustr };
 }
 
 
@@ -167,7 +167,7 @@ bool CachedDynamicResultSetFactory::supportsService( const OUString& ServiceName
 }
 cpo::uno::Sequence< OUString > CachedDynamicResultSetFactory::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.CachedDynamicResultSetFactory"_ustr };
+    return { u"cpo.ucb.CachedDynamicResultSetFactory"_ustr };
 }
 
 // Service factory implementation.

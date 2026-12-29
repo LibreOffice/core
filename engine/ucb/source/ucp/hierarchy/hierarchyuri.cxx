@@ -30,6 +30,10 @@ using namespace hierarchy_ucp;
 
 constexpr OUString HIERARCHY_URL_SCHEME = u"vnd.sun.star.hier"_ustr;
 constexpr OUString DEFAULT_DATA_SOURCE_SERVICE =
+                    u"cpo.ucb.DefaultHierarchyDataSource"_ustr;
+// After the com.sun.star.ucb -> cpo.ucb rename, we keep using this name
+// for backwards compatibility.
+constexpr OUString DEFAULT_DATA_SOURCE_ROOT_FOLDER =
                     u"com.sun.star.ucb.DefaultHierarchyDataSource"_ustr;
 
 
@@ -69,7 +73,7 @@ void HierarchyUri::init() const
         if ( m_aUri.getLength() == HIERARCHY_URL_SCHEME.getLength() + 1 )
         {
             // root folder URI without path and service specifier.
-            m_aUri += "//" + DEFAULT_DATA_SOURCE_SERVICE + "/";
+            m_aUri += "//" + DEFAULT_DATA_SOURCE_ROOT_FOLDER + "/";
             m_aService = DEFAULT_DATA_SOURCE_SERVICE ;
 
             nPos = m_aUri.getLength() - 1;
@@ -79,7 +83,7 @@ void HierarchyUri::init() const
                   ( m_aUri[ HIERARCHY_URL_SCHEME.getLength() + 1 ] == '/' ) )
         {
             // root folder URI without service specifier.
-            m_aUri += "/" + DEFAULT_DATA_SOURCE_SERVICE + "/";
+            m_aUri += "/" + DEFAULT_DATA_SOURCE_ROOT_FOLDER + "/";
             m_aService = DEFAULT_DATA_SOURCE_SERVICE;
 
             nPos = m_aUri.getLength() - 1;
@@ -92,7 +96,7 @@ void HierarchyUri::init() const
             m_aUri = m_aUri.replaceAt(
                         HIERARCHY_URL_SCHEME.getLength() + 2,
                         0,
-                        rtl::Concat2View("/" + DEFAULT_DATA_SOURCE_SERVICE + "/") );
+                        rtl::Concat2View("/" + DEFAULT_DATA_SOURCE_ROOT_FOLDER + "/") );
             m_aService = DEFAULT_DATA_SOURCE_SERVICE;
 
             nPos

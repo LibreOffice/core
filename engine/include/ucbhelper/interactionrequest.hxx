@@ -26,8 +26,8 @@
 #include <cpo/task/XInteractionRetry.hpp>
 #include <cpo/task/XInteractionApprove.hpp>
 #include <cpo/task/XInteractionDisapprove.hpp>
-#include <com/sun/star/ucb/XInteractionReplaceExistingData.hpp>
-#include <com/sun/star/ucb/XInteractionSupplyAuthentication2.hpp>
+#include <cpo/ucb/XInteractionReplaceExistingData.hpp>
+#include <cpo/ucb/XInteractionSupplyAuthentication2.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <ucbhelper/ucbhelperdllapi.h>
 #include <memory>
@@ -225,7 +225,7 @@ public:
 
 
 using InteractionSupplyAuthentication_BASE = cppu::ImplInheritanceHelper<InteractionContinuation,
-                                                                         css::ucb::XInteractionSupplyAuthentication2>;
+                                                                         cpo::ucb::XInteractionSupplyAuthentication2>;
 /**
   * This class implements a standard interaction continuation, namely the
   * interface XInteractionSupplyAuthentication. Instances of this class can be
@@ -235,16 +235,16 @@ using InteractionSupplyAuthentication_BASE = cppu::ImplInheritanceHelper<Interac
 class UCBHELPER_DLLPUBLIC InteractionSupplyAuthentication final :
                   public InteractionSupplyAuthentication_BASE
 {
-    cpo::uno::Sequence< css::ucb::RememberAuthentication >
+    cpo::uno::Sequence< cpo::ucb::RememberAuthentication >
                   m_aRememberPasswordModes;
-    cpo::uno::Sequence< css::ucb::RememberAuthentication >
+    cpo::uno::Sequence< cpo::ucb::RememberAuthentication >
                   m_aRememberAccountModes;
     OUString m_aRealm;
     OUString m_aUserName;
     OUString m_aPassword;
-    css::ucb::RememberAuthentication m_eRememberPasswordMode;
-    css::ucb::RememberAuthentication m_eDefaultRememberPasswordMode;
-    css::ucb::RememberAuthentication m_eDefaultRememberAccountMode;
+    cpo::ucb::RememberAuthentication m_eRememberPasswordMode;
+    cpo::ucb::RememberAuthentication m_eDefaultRememberPasswordMode;
+    cpo::ucb::RememberAuthentication m_eDefaultRememberAccountMode;
     bool m_bCanSetRealm    : 1;
     bool m_bCanSetUserName : 1;
     bool m_bCanSetPassword : 1;
@@ -282,8 +282,8 @@ public:
       *        authentication request can obtain and use system credentials
       *        for authentication.
       *
-      * @see css::ucb::AuthenticationRequest
-      * @see css::ucb::RememberAuthentication
+      * @see cpo::ucb::AuthenticationRequest
+      * @see cpo::ucb::RememberAuthentication
       */
     inline InteractionSupplyAuthentication(
                     InteractionRequest * pRequest,
@@ -291,10 +291,10 @@ public:
                     bool bCanSetUserName,
                     bool bCanSetPassword,
                     bool bCanSetAccount,
-                    const cpo::uno::Sequence< css::ucb::RememberAuthentication > & rRememberPasswordModes,
-                    const css::ucb::RememberAuthentication eDefaultRememberPasswordMode,
-                    const cpo::uno::Sequence< css::ucb::RememberAuthentication > & rRememberAccountModes,
-                    const css::ucb::RememberAuthentication  eDefaultRememberAccountMode,
+                    const cpo::uno::Sequence< cpo::ucb::RememberAuthentication > & rRememberPasswordModes,
+                    const cpo::ucb::RememberAuthentication eDefaultRememberPasswordMode,
+                    const cpo::uno::Sequence< cpo::ucb::RememberAuthentication > & rRememberAccountModes,
+                    const cpo::ucb::RememberAuthentication  eDefaultRememberAccountMode,
                     bool bCanUseSystemCredentials );
 
     // XInteractionContinuation
@@ -317,22 +317,22 @@ public:
     setPassword( const OUString& Password ) override;
 
     virtual cpo::uno::Sequence<
-                css::ucb::RememberAuthentication >
+                cpo::ucb::RememberAuthentication >
     getRememberPasswordModes(
-            css::ucb::RememberAuthentication& Default ) override;
+            cpo::ucb::RememberAuthentication& Default ) override;
     virtual void
-    setRememberPassword( css::ucb::RememberAuthentication Remember ) override;
+    setRememberPassword( cpo::ucb::RememberAuthentication Remember ) override;
 
     virtual bool
     canSetAccount() override;
     virtual void
     setAccount( const OUString& Account ) override;
 
-    virtual cpo::uno::Sequence< css::ucb::RememberAuthentication >
+    virtual cpo::uno::Sequence< cpo::ucb::RememberAuthentication >
     getRememberAccountModes(
-            css::ucb::RememberAuthentication& Default ) override;
+            cpo::ucb::RememberAuthentication& Default ) override;
     virtual void
-    setRememberAccount( css::ucb::RememberAuthentication Remember ) override;
+    setRememberAccount( cpo::ucb::RememberAuthentication Remember ) override;
 
     // XInteractionSupplyAuthentication2
     virtual bool canUseSystemCredentials( bool& Default ) override;
@@ -370,7 +370,7 @@ public:
       *
       * @return the remember-mode for the password.
       */
-    const css::ucb::RememberAuthentication &
+    const cpo::ucb::RememberAuthentication &
     getRememberPasswordMode() const { return m_eRememberPasswordMode; }
 
     bool getUseSystemCredentials() const { return m_bUseSystemCredentials; }
@@ -384,10 +384,10 @@ inline InteractionSupplyAuthentication::InteractionSupplyAuthentication(
     bool bCanSetUserName,
     bool bCanSetPassword,
     bool bCanSetAccount,
-    const cpo::uno::Sequence< css::ucb::RememberAuthentication > & rRememberPasswordModes,
-    const css::ucb::RememberAuthentication eDefaultRememberPasswordMode,
-    const cpo::uno::Sequence< css::ucb::RememberAuthentication > & rRememberAccountModes,
-    const css::ucb::RememberAuthentication eDefaultRememberAccountMode,
+    const cpo::uno::Sequence< cpo::ucb::RememberAuthentication > & rRememberPasswordModes,
+    const cpo::ucb::RememberAuthentication eDefaultRememberPasswordMode,
+    const cpo::uno::Sequence< cpo::ucb::RememberAuthentication > & rRememberAccountModes,
+    const cpo::ucb::RememberAuthentication eDefaultRememberAccountMode,
     bool bCanUseSystemCredentials )
 : InteractionSupplyAuthentication_BASE( pRequest ),
   m_aRememberPasswordModes( rRememberPasswordModes ),
@@ -406,7 +406,7 @@ inline InteractionSupplyAuthentication::InteractionSupplyAuthentication(
 
 
 using InteractionReplaceExistingData_BASE = cppu::ImplInheritanceHelper<InteractionContinuation,
-                                                                        css::ucb::XInteractionReplaceExistingData>;
+                                                                        cpo::ucb::XInteractionReplaceExistingData>;
 /**
   * This class implements a standard interaction continuation, namely the
   * interface XInteractionReplaceExistingData. Instances of this class can be

@@ -21,9 +21,9 @@
 #include <unotools/ucbstreamhelper.hxx>
 #include <comphelper/processfactory.hxx>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 
 #include <comphelper/simplefileaccessinteraction.hxx>
@@ -31,12 +31,12 @@
 #include <unotools/streamwrap.hxx>
 #include "ucblockbytes.hxx"
 
-namespace com::sun::star::ucb { class XCommandEnvironment; }
+namespace cpo::ucb { class XCommandEnvironment; }
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::io;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::task;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;

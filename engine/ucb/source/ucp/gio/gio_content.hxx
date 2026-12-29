@@ -21,10 +21,10 @@
 
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
-#include <com/sun/star/ucb/XContentCreator.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
+#include <cpo/ucb/XContentCreator.hpp>
 #include <ucbhelper/contenthelper.hxx>
 #include <gio/gio.h>
 
@@ -60,7 +60,7 @@ void convertToIOException(GError *pError,
     const cpo::uno::Reference< cpo::uno::XInterface >& rContext);
 
 class ContentProvider;
-class Content : public ::ucbhelper::ContentImplHelper, public css::ucb::XContentCreator
+class Content : public ::ucbhelper::ContentImplHelper, public cpo::ucb::XContentCreator
 {
 private:
     ContentProvider  *m_pProvider;
@@ -68,9 +68,9 @@ private:
     GFileInfo *mpInfo;
     bool mbTransient;
 
-    GFileInfo *getGFileInfo(const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv,
+    GFileInfo *getGFileInfo(const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv,
         GError **ppError=nullptr);
-    bool isFolder(const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv);
+    bool isFolder(const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv);
 
     cpo::uno::Any mapGIOError( GError *error );
     cpo::uno::Any getBadArgExcept();
@@ -78,7 +78,7 @@ private:
     cpo::uno::Reference< css::sdbc::XRow >
         getPropertyValues(
             const cpo::uno::Sequence< css::beans::Property >& rProperties,
-            const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
+            const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv );
 private:
     typedef rtl::Reference< Content > ContentRef;
     typedef std::vector< ContentRef > ContentRefList;
@@ -88,16 +88,16 @@ private:
     bool doSetFileInfo ( GFileInfo *pNewInfo );
 
     /// @throws cpo::uno::Exception
-    cpo::uno::Any open(const css::ucb::OpenCommandArgument2 & rArg,
-        const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+    cpo::uno::Any open(const cpo::ucb::OpenCommandArgument2 & rArg,
+        const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws cpo::uno::Exception
-    void transfer( const css::ucb::TransferInfo& rTransferInfo,
-        const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+    void transfer( const cpo::ucb::TransferInfo& rTransferInfo,
+        const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws cpo::uno::Exception
     void insert( const cpo::uno::Reference< css::io::XInputStream > & xInputStream,
-        bool bReplaceExisting, const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
+        bool bReplaceExisting, const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv );
 
     /// @throws cpo::uno::Exception
     void destroy( bool bDeletePhysical );
@@ -109,37 +109,37 @@ private:
         setPropertyValues( const cpo::uno::Sequence<
             css::beans::PropertyValue >& rValues,
             const cpo::uno::Reference<
-            css::ucb::XCommandEnvironment >& xEnv );
+            cpo::ucb::XCommandEnvironment >& xEnv );
 
     bool feedSink( const cpo::uno::Reference< cpo::uno::XInterface>& aSink );
 
-    bool exchangeIdentity(const cpo::uno::Reference< css::ucb::XContentIdentifier >&  xNewId);
+    bool exchangeIdentity(const cpo::uno::Reference< cpo::ucb::XContentIdentifier >&  xNewId);
 
     void getFileInfo(
-        cpo::uno::Reference<css::ucb::XCommandEnvironment> const & env, GFileInfo ** info,
+        cpo::uno::Reference<cpo::ucb::XCommandEnvironment> const & env, GFileInfo ** info,
         bool fail);
 
 public:
-    /// @throws css::ucb::ContentCreationException
+    /// @throws cpo::ucb::ContentCreationException
     Content( const cpo::uno::Reference<
         cpo::uno::XComponentContext >& rxContext, ContentProvider *pProvider,
-        const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier);
+        const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier);
 
-    /// @throws css::ucb::ContentCreationException
+    /// @throws cpo::ucb::ContentCreationException
     Content( const cpo::uno::Reference<
         cpo::uno::XComponentContext >& rxContext, ContentProvider *pProvider,
-        const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier,
+        const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier,
         bool bIsFolder);
 
     virtual ~Content() override;
 
     virtual cpo::uno::Sequence< css::beans::Property >
         getProperties( const cpo::uno::Reference<
-            css::ucb::XCommandEnvironment > & xEnv ) override;
+            cpo::ucb::XCommandEnvironment > & xEnv ) override;
 
-    virtual cpo::uno::Sequence< css::ucb::CommandInfo >
+    virtual cpo::uno::Sequence< cpo::ucb::CommandInfo >
         getCommands( const cpo::uno::Reference<
-            css::ucb::XCommandEnvironment > & xEnv ) override;
+            cpo::ucb::XCommandEnvironment > & xEnv ) override;
 
     virtual OUString getParentURL() override;
 
@@ -163,21 +163,21 @@ public:
     getContentType() override;
 
     virtual cpo::uno::Any
-        execute( const css::ucb::Command& aCommand,
+        execute( const cpo::ucb::Command& aCommand,
         sal_Int32 CommandId,
-        const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment ) override;
+        const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment ) override;
 
     virtual void abort( sal_Int32 CommandId ) override;
 
-    virtual cpo::uno::Sequence< css::ucb::ContentInfo >
+    virtual cpo::uno::Sequence< cpo::ucb::ContentInfo >
         queryCreatableContentsInfo() override;
-    virtual cpo::uno::Reference< css::ucb::XContent >
-        createNewContent( const css::ucb::ContentInfo& Info ) override;
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
+        createNewContent( const cpo::ucb::ContentInfo& Info ) override;
 
     /// @throws cpo::uno::RuntimeException
-    cpo::uno::Sequence< css::ucb::ContentInfo >
+    cpo::uno::Sequence< cpo::ucb::ContentInfo >
         queryCreatableContentsInfo(
-        const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv);
+        const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv);
 
     GFile* getGFile();
 };

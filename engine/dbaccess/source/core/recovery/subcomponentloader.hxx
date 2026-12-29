@@ -22,7 +22,7 @@
 #include <com/sun/star/awt/XWindowListener.hpp>
 #include <com/sun/star/frame/XController.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
+#include <cpo/ucb/XCommandProcessor.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -40,7 +40,7 @@ namespace dbaccess
     public:
         SubComponentLoader(
             const cpo::uno::Reference< css::frame::XController >& i_rApplicationController,
-            const cpo::uno::Reference< css::ucb::XCommandProcessor >& i_rSubDocumentDefinition
+            const cpo::uno::Reference< cpo::ucb::XCommandProcessor >& i_rSubDocumentDefinition
         );
 
         SubComponentLoader(
@@ -61,7 +61,7 @@ namespace dbaccess
         virtual ~SubComponentLoader() override;
 
     private:
-        const cpo::uno::Reference< css::ucb::XCommandProcessor >  mxDocDefCommands;
+        const cpo::uno::Reference< cpo::ucb::XCommandProcessor >  mxDocDefCommands;
         const cpo::uno::Reference< css::lang::XComponent >        mxNonDocComponent;
         cpo::uno::Reference< css::awt::XWindow >                  mxAppComponentWindow;
     };

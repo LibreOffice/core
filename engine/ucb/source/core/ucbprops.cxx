@@ -151,7 +151,7 @@ bool UcbPropertiesManager::supportsService( const OUString& ServiceName )
 }
 cpo::uno::Sequence< OUString > UcbPropertiesManager::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.PropertiesManager"_ustr };
+    return { u"cpo.ucb.PropertiesManager"_ustr };
 }
 
 

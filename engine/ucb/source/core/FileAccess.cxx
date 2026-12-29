@@ -36,30 +36,30 @@
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/CommandFailedException.hpp>
-#include <com/sun/star/ucb/ContentInfo.hpp>
-#include <com/sun/star/ucb/ContentInfoAttribute.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
-#include <com/sun/star/ucb/XSimpleFileAccess.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/CommandFailedException.hpp>
+#include <cpo/ucb/ContentInfo.hpp>
+#include <cpo/ucb/ContentInfoAttribute.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/NameClash.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/OpenMode.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XContent.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
+#include <cpo/ucb/XSimpleFileAccess.hpp>
 #include <com/sun/star/util/theMacroExpander.hpp>
 
 #include <vector>
 
-constexpr OUString SERVICE_NAME = u"com.sun.star.ucb.SimpleFileAccess"_ustr;
+constexpr OUString SERVICE_NAME = u"cpo.ucb.SimpleFileAccess"_ustr;
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::io;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::sdbc;
 using namespace ::cpo::task;
 using namespace ::com::sun::star::util;
@@ -262,9 +262,9 @@ void OFileAccess::transferImpl( const OUString& rSource,
                                          ? ucbhelper::InsertOperation::Move
                                          : ucbhelper::InsertOperation::Copy,
                                         aName,
-                                        css::ucb::NameClash::OVERWRITE);
+                                        cpo::ucb::NameClash::OVERWRITE);
     }
-    catch ( css::ucb::CommandFailedException const & )
+    catch ( cpo::ucb::CommandFailedException const & )
     {
         // Interaction Handler already handled the error that has occurred...
     }
@@ -289,7 +289,7 @@ void OFileAccess::kill( const OUString& FileURL )
     {
         aCnt.executeCommand( u"delete"_ustr, Any( true ) );
     }
-    catch ( css::ucb::CommandFailedException const & )
+    catch ( cpo::ucb::CommandFailedException const & )
     {
         // Interaction Handler already handled the error that has occurred...
     }
@@ -372,7 +372,7 @@ void OFileAccess::createFolder( const OUString& NewFolderURL )
                 // Success. We're done.
                 return;
             }
-            catch ( css::ucb::CommandFailedException const & )
+            catch ( cpo::ucb::CommandFailedException const & )
             {
                 // Interaction Handler already handled the error that has occurred...
                 continue;
@@ -430,14 +430,14 @@ Sequence< OUString > OFileAccess::getFolderContents( const OUString& FolderURL, 
     {
         xResultSet = aCnt.createCursor( {}, eInclude );
     }
-    catch ( css::ucb::CommandFailedException const & )
+    catch ( cpo::ucb::CommandFailedException const & )
     {
         // Interaction Handler already handled the error that has occurred...
     }
 
     if ( xResultSet.is() )
     {
-        Reference< css::ucb::XContentAccess > xContentAccess( xResultSet, UNO_QUERY );
+        Reference< cpo::ucb::XContentAccess > xContentAccess( xResultSet, UNO_QUERY );
 
         while ( xResultSet->next() )
         {
@@ -482,7 +482,7 @@ Reference< XInputStream > OFileAccess::openFileRead( const OUString& FileURL )
         if( bRet )
             xRet = xSink->getInputStream();
     }
-    catch ( css::ucb::CommandFailedException const & )
+    catch ( cpo::ucb::CommandFailedException const & )
     {
         // Interaction Handler already handled the error that has occurred...
     }

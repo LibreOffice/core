@@ -24,13 +24,13 @@
 #include <comphelper/diagnose_ex.hxx>
 #include <com/sun/star/lang/NoSupportException.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/OpenMode.hpp>
 #include <com/sun/star/beans/IllegalTypeException.hpp>
 #include <com/sun/star/io/XActiveDataStreamer.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/io/XActiveDataSink.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
+#include <cpo/ucb/NameClash.hpp>
 #include <comphelper/fileurl.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <utility>
@@ -46,7 +46,7 @@ using namespace fileaccess;
 using namespace com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 class fileaccess::PropertyListeners
 {
@@ -199,7 +199,7 @@ BaseContent::supportsService( const OUString& ServiceName )
 Sequence< OUString >
 BaseContent::getSupportedServiceNames()
 {
-    Sequence<OUString> ret { u"com.sun.star.ucb.FileContent"_ustr };
+    Sequence<OUString> ret { u"cpo.ucb.FileContent"_ustr };
     return ret;
 }
 

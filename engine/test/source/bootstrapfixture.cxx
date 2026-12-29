@@ -15,8 +15,8 @@
 #include <comphelper/processfactory.hxx>
 
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
-#include <com/sun/star/ucb/XUniversalContentBroker.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
+#include <cpo/ucb/XUniversalContentBroker.hpp>
 
 #include <vcl/outdev.hxx>
 #include <vcl/svapp.hxx>
@@ -73,10 +73,10 @@ static void test_init_impl(bool bAssertOnDialog, bool bNeedUCB,
     if (bNeedUCB)
     {
         // initialise unconfigured UCB:
-        uno::Reference<ucb::XUniversalContentBroker> xUcb(pSFactory->createInstance(u"com.sun.star.ucb.UniversalContentBroker"_ustr), uno::UNO_QUERY_THROW);
-        uno::Reference<ucb::XContentProvider> xFileProvider(pSFactory->createInstance(u"com.sun.star.ucb.FileContentProvider"_ustr), uno::UNO_QUERY_THROW);
+        uno::Reference<ucb::XUniversalContentBroker> xUcb(pSFactory->createInstance(u"cpo.ucb.UniversalContentBroker"_ustr), uno::UNO_QUERY_THROW);
+        uno::Reference<ucb::XContentProvider> xFileProvider(pSFactory->createInstance(u"cpo.ucb.FileContentProvider"_ustr), uno::UNO_QUERY_THROW);
         xUcb->registerContentProvider(xFileProvider, u"file"_ustr, true);
-        uno::Reference<ucb::XContentProvider> xTdocProvider(pSFactory->createInstance(u"com.sun.star.ucb.TransientDocumentsContentProvider"_ustr), uno::UNO_QUERY);
+        uno::Reference<ucb::XContentProvider> xTdocProvider(pSFactory->createInstance(u"cpo.ucb.TransientDocumentsContentProvider"_ustr), uno::UNO_QUERY);
         if (xTdocProvider.is())
         {
             xUcb->registerContentProvider(xTdocProvider, u"vnd.sun.star.tdoc"_ustr, true);

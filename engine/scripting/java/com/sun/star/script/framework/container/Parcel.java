@@ -24,7 +24,7 @@ import com.sun.star.script.framework.io.XInputStreamImpl;
 import com.sun.star.script.framework.log.LogUtils;
 import com.sun.star.script.framework.provider.PathUtils;
 
-import com.sun.star.ucb.XSimpleFileAccess;
+import cpo.ucb.XSimpleFileAccess;
 
 import cpo.uno.Type;
 import com.sun.star.uno.UnoRuntime;
@@ -203,7 +203,7 @@ public class Parcel implements XNameContainer {
     }
 
     private void writeParcelDescriptor()
-    throws com.sun.star.ucb.CommandAbortedException,
+    throws cpo.ucb.CommandAbortedException,
         com.sun.star.io.IOException,
         cpo.uno.Exception, java.io.IOException {
 

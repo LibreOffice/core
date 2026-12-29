@@ -21,10 +21,10 @@
 
 #include <com/sun/star/container/XChild.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/ContentInfo.hpp>
-#include <com/sun/star/ucb/ContentInfoAttribute.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentInfo.hpp>
+#include <cpo/ucb/ContentInfoAttribute.hpp>
+#include <cpo/ucb/XContent.hpp>
 
 #include <comphelper/processfactory.hxx>
 #include <ucbhelper/commandenvironment.hxx>
@@ -38,7 +38,7 @@ namespace svt
     using namespace ::cpo::uno;
 using namespace cpo::uno;
     using namespace ::cpo::task;
-    using namespace ::com::sun::star::ucb;
+    using namespace ::cpo::ucb;
     using namespace ::com::sun::star::container;
 
 
@@ -262,7 +262,7 @@ using namespace cpo::uno;
         bool bRet = false;
         try
         {
-            const cpo::uno::Sequence<css::ucb::ContentInfo> aContentsInfo = m_oContent->queryCreatableContentsInfo();
+            const cpo::uno::Sequence<cpo::ucb::ContentInfo> aContentsInfo = m_oContent->queryCreatableContentsInfo();
             for ( auto const& rInfo : aContentsInfo )
             {
                 // Simply look for the first KIND_FOLDER...
@@ -291,7 +291,7 @@ using namespace cpo::uno;
         {
             OUString sFolderType;
 
-            const cpo::uno::Sequence<css::ucb::ContentInfo> aContentsInfo = m_oContent->queryCreatableContentsInfo();
+            const cpo::uno::Sequence<cpo::ucb::ContentInfo> aContentsInfo = m_oContent->queryCreatableContentsInfo();
             for ( auto const& rInfo : aContentsInfo )
             {
                 // Simply look for the first KIND_FOLDER...

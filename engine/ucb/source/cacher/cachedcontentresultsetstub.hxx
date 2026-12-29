@@ -22,17 +22,17 @@
 #include "contentresultsetwrapper.hxx"
 #include <com/sun/star/lang/XTypeProvider.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ucb/XFetchProvider.hpp>
-#include <com/sun/star/ucb/XFetchProviderForContentAccess.hpp>
-#include <com/sun/star/ucb/XCachedContentResultSetStubFactory.hpp>
+#include <cpo/ucb/XFetchProvider.hpp>
+#include <cpo/ucb/XFetchProviderForContentAccess.hpp>
+#include <cpo/ucb/XCachedContentResultSetStubFactory.hpp>
 #include <cppuhelper/implbase.hxx>
 
 class CachedContentResultSetStub
                 : public ContentResultSetWrapper
                 , public css::lang::XTypeProvider
                 , public css::lang::XServiceInfo
-                , public css::ucb::XFetchProvider
-                , public css::ucb::XFetchProviderForContentAccess
+                , public cpo::ucb::XFetchProvider
+                , public cpo::ucb::XFetchProviderForContentAccess
 {
 private:
     sal_Int32       m_nColumnCount;
@@ -62,27 +62,27 @@ private:
     impl_getCurrentContentIdentifierString(
             std::unique_lock<std::mutex>& rGuard,
             cpo::uno::Any& rAny
-            , const cpo::uno::Reference< css::ucb::XContentAccess >& xContentAccess );
+            , const cpo::uno::Reference< cpo::ucb::XContentAccess >& xContentAccess );
 
     /// @throws cpo::uno::RuntimeException
     static void
     impl_getCurrentContentIdentifier(
             std::unique_lock<std::mutex>& rGuard,
             cpo::uno::Any& rAny
-            , const cpo::uno::Reference< css::ucb::XContentAccess >& xContentAccess );
+            , const cpo::uno::Reference< cpo::ucb::XContentAccess >& xContentAccess );
 
     /// @throws cpo::uno::RuntimeException
     static void
     impl_getCurrentContent(
             std::unique_lock<std::mutex>& rGuard,
             cpo::uno::Any& rAny
-            , const cpo::uno::Reference< css::ucb::XContentAccess >& xContentAccess );
+            , const cpo::uno::Reference< cpo::ucb::XContentAccess >& xContentAccess );
 
     /// @throws cpo::uno::RuntimeException
     void
     impl_propagateFetchSizeAndDirection( std::unique_lock<std::mutex>& rGuard, sal_Int32 nFetchSize, bool bFetchDirection );
 
-    css::ucb::FetchResult impl_fetchHelper(
+    cpo::ucb::FetchResult impl_fetchHelper(
         std::unique_lock<std::mutex>& rGuard,
         sal_Int32 nRowStartPosition, sal_Int32 nRowCount, bool bDirection,
         std::function<void(std::unique_lock<std::mutex>&, cpo::uno::Any& rRowContent)> impl_loadRow);
@@ -121,22 +121,22 @@ public:
     // XFetchProvider
 
 
-    virtual css::ucb::FetchResult
+    virtual cpo::ucb::FetchResult
     fetch( sal_Int32 nRowStartPosition
         , sal_Int32 nRowCount, bool bDirection ) override;
 
 
     // XFetchProviderForContentAccess
 
-    virtual css::ucb::FetchResult
+    virtual cpo::ucb::FetchResult
          fetchContentIdentifierStrings( sal_Int32 nRowStartPosition
         , sal_Int32 nRowCount, bool bDirection ) override;
 
-    virtual css::ucb::FetchResult
+    virtual cpo::ucb::FetchResult
          fetchContentIdentifiers( sal_Int32 nRowStartPosition
         , sal_Int32 nRowCount, bool bDirection ) override;
 
-    virtual css::ucb::FetchResult
+    virtual cpo::ucb::FetchResult
          fetchContents( sal_Int32 nRowStartPosition
         , sal_Int32 nRowCount, bool bDirection ) override;
 };
@@ -145,7 +145,7 @@ public:
 class CachedContentResultSetStubFactory final :
                 public cppu::WeakImplHelper<
                     css::lang::XServiceInfo,
-                    css::ucb::XCachedContentResultSetStubFactory>
+                    cpo::ucb::XCachedContentResultSetStubFactory>
 {
 public:
 

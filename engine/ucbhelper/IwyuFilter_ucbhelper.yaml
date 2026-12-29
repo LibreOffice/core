@@ -3,7 +3,7 @@ assumeFilename: ucbhelper/source/provider/resultset.cxx
 excludelist:
     ucbhelper/source/client/content.cxx:
     # Needed for direct member access
-    - com/sun/star/ucb/XCommandInfo.hpp
+    - cpo/ucb/XCommandInfo.hpp
     - com/sun/star/beans/XPropertySetInfo.hpp
     ucbhelper/source/provider/cancelcommandexecution.cxx:
     # Needed for linker visibility
@@ -20,4 +20,4 @@ excludelist:
     - com/sun/star/util/DateTime.hpp
     ucbhelper/source/provider/simpleioerrorrequest.cxx:
     # Actually used
-    - com/sun/star/ucb/XCommandProcessor.hpp
+    - cpo/ucb/XCommandProcessor.hpp

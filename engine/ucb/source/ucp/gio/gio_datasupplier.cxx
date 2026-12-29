@@ -19,8 +19,8 @@
 
 #include <ucbhelper/contentidentifier.hxx>
 #include <ucbhelper/providerhelper.hxx>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/OpenMode.hpp>
 #include <utility>
 
 #include "gio_datasupplier.hxx"
@@ -54,15 +54,15 @@ bool DataSupplier::getData()
     {
         switch ( mnOpenMode )
         {
-            case css::ucb::OpenMode::FOLDERS:
+            case cpo::ucb::OpenMode::FOLDERS:
                 if (g_file_info_get_file_type(pInfo) != G_FILE_TYPE_DIRECTORY)
                     continue;
                 break;
-            case css::ucb::OpenMode::DOCUMENTS:
+            case cpo::ucb::OpenMode::DOCUMENTS:
                 if (g_file_info_get_file_type(pInfo) != G_FILE_TYPE_REGULAR)
                     continue;
                 break;
-            case css::ucb::OpenMode::ALL:
+            case cpo::ucb::OpenMode::ALL:
             default:
                 break;
         }
@@ -117,11 +117,11 @@ OUString DataSupplier::queryContentIdentifierString( std::unique_lock<std::mutex
     return OUString();
 }
 
-cpo::uno::Reference< css::ucb::XContentIdentifier > DataSupplier::queryContentIdentifier( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex )
+cpo::uno::Reference< cpo::ucb::XContentIdentifier > DataSupplier::queryContentIdentifier( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex )
 {
     if ( nIndex < maResults.size() )
     {
-        cpo::uno::Reference< css::ucb::XContentIdentifier > xId = maResults[ nIndex ]->xId;
+        cpo::uno::Reference< cpo::ucb::XContentIdentifier > xId = maResults[ nIndex ]->xId;
         if ( xId.is() )
         {
             // Already cached.
@@ -132,19 +132,19 @@ cpo::uno::Reference< css::ucb::XContentIdentifier > DataSupplier::queryContentId
     OUString aId = queryContentIdentifierString( rResultSetGuard, nIndex );
     if ( aId.getLength() )
     {
-        cpo::uno::Reference< css::ucb::XContentIdentifier > xId = new ucbhelper::ContentIdentifier( aId );
+        cpo::uno::Reference< cpo::ucb::XContentIdentifier > xId = new ucbhelper::ContentIdentifier( aId );
         maResults[ nIndex ]->xId = xId;
         return xId;
     }
 
-    return cpo::uno::Reference< css::ucb::XContentIdentifier >();
+    return cpo::uno::Reference< cpo::ucb::XContentIdentifier >();
 }
 
-cpo::uno::Reference< css::ucb::XContent > DataSupplier::queryContent( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex )
+cpo::uno::Reference< cpo::ucb::XContent > DataSupplier::queryContent( std::unique_lock<std::mutex>& rResultSetGuard, sal_uInt32 nIndex )
 {
     if ( nIndex < maResults.size() )
     {
-        cpo::uno::Reference< css::ucb::XContent > xContent = maResults[ nIndex ]->xContent;
+        cpo::uno::Reference< cpo::ucb::XContent > xContent = maResults[ nIndex ]->xContent;
         if ( xContent.is() )
         {
             // Already cached.
@@ -152,20 +152,20 @@ cpo::uno::Reference< css::ucb::XContent > DataSupplier::queryContent( std::uniqu
         }
     }
 
-    cpo::uno::Reference< css::ucb::XContentIdentifier > xId = queryContentIdentifier( rResultSetGuard, nIndex );
+    cpo::uno::Reference< cpo::ucb::XContentIdentifier > xId = queryContentIdentifier( rResultSetGuard, nIndex );
     if ( xId.is() )
     {
         try
         {
-            cpo::uno::Reference< css::ucb::XContent > xContent = mxContent->getProvider()->queryContent( xId );
+            cpo::uno::Reference< cpo::ucb::XContent > xContent = mxContent->getProvider()->queryContent( xId );
             maResults[ nIndex ]->xContent = xContent;
             return xContent;
         }
-        catch ( css::ucb::IllegalIdentifierException& )
+        catch ( cpo::ucb::IllegalIdentifierException& )
         {
         }
     }
-    return cpo::uno::Reference< css::ucb::XContent >();
+    return cpo::uno::Reference< cpo::ucb::XContent >();
 }
 
 bool DataSupplier::getResult( std::unique_lock<std::mutex>& /*rResultSetGuard*/, sal_uInt32 nIndex )
@@ -210,17 +210,17 @@ cpo::uno::Reference< css::sdbc::XRow > DataSupplier::queryPropertyValues( std::u
     if ( !getResult( rResultSetGuard, nIndex ) )
         return {};
 
-    cpo::uno::Reference< css::ucb::XContent > xContent( queryContent( rResultSetGuard, nIndex ) );
+    cpo::uno::Reference< cpo::ucb::XContent > xContent( queryContent( rResultSetGuard, nIndex ) );
     if ( !xContent )
         return {};
 
     try
     {
-        cpo::uno::Reference< css::ucb::XCommandProcessor > xCmdProc( xContent, cpo::uno::UNO_QUERY );
+        cpo::uno::Reference< cpo::ucb::XCommandProcessor > xCmdProc( xContent, cpo::uno::UNO_QUERY );
         if ( !xCmdProc )
             return {};
         sal_Int32 nCmdId( xCmdProc->createCommandIdentifier() );
-        css::ucb::Command aCmd;
+        cpo::ucb::Command aCmd;
         aCmd.Name = u"getPropertyValues"_ustr;
         aCmd.Handle = -1;
         aCmd.Argument <<= getResultSet()->getProperties();

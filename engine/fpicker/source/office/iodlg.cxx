@@ -48,9 +48,9 @@
 #include <svtools/inettbc.hxx>
 #include "QueryFolderName.hxx"
 #include <rtl/ustring.hxx>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
 #include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
@@ -68,7 +68,7 @@
 #include <vcl/dibtools.hxx>
 
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
 #include "fpinteraction.hxx"
 #include <osl/process.h>
 #include <o3tl/deleter.hxx>
@@ -84,7 +84,7 @@ using namespace ::com::sun::star::beans;
 using namespace ::cpo::ui::dialogs;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::container;
 using namespace ::cpo::task;
 using namespace ::com::sun::star::sdbc;

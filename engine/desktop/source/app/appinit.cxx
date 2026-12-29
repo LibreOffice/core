@@ -30,7 +30,7 @@
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <cpo/uno/Exception.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
 #include <cppuhelper/bootstrap.hxx>
 #include <officecfg/Setup.hxx>
 #include <osl/file.hxx>
@@ -51,7 +51,7 @@
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 namespace desktop
 {

@@ -102,7 +102,7 @@ module org.libreoffice.uno
     exports cpo.task;
     exports com.sun.star.text;
     exports com.sun.star.text.textfield;
-    exports com.sun.star.ucb;
+    exports cpo.ucb;
     exports cpo.ui;
     exports cpo.ui.dialogs;
     exports cpo.ui.test;

@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/ucb/XAnyCompareFactory.hpp>
+#include <cpo/ucb/XAnyCompareFactory.hpp>
 #include <com/sun/star/i18n/Collator.hpp>
 #include <com/sun/star/lang/Locale.hpp>
 #include <cpo/uno/Sequence.h>
@@ -29,7 +29,7 @@
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::i18n;
 
@@ -124,7 +124,7 @@ bool AnyCompareFactory::supportsService( const OUString& ServiceName )
 
 Sequence< OUString > AnyCompareFactory::getSupportedServiceNames(  )
 {
-    return { u"com.sun.star.ucb.AnyCompareFactory"_ustr };
+    return { u"cpo.ucb.AnyCompareFactory"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface *

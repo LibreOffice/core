@@ -423,8 +423,8 @@ fpicker/source/office/autocmpledit.hxx:41
     int nEndPos
     -1
 fpicker/source/office/iodlg.hxx:203
-    void SvtFileDialog::displayIOException(const class rtl::OUString &,enum com::sun::star::ucb::IOErrorCode)
-    enum com::sun::star::ucb::IOErrorCode _eCode
+    void SvtFileDialog::displayIOException(const class rtl::OUString &,enum cpo::ucb::IOErrorCode)
+    enum cpo::ucb::IOErrorCode _eCode
     5
 framework/inc/uielement/macrosmenucontroller.hxx:49
     void framework::MacrosMenuController::addScriptItems(const class cpo::uno::Reference<class com::sun::star::awt::XPopupMenu> &,unsigned short)

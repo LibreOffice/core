@@ -21,7 +21,7 @@
 #include <string_view>
 
 #include <com/sun/star/container/XNamed.hpp>
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
 
 #include <comphelper/diagnose_ex.hxx>
 #include <comphelper/processfactory.hxx>

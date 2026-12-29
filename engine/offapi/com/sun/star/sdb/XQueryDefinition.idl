@@ -27,7 +27,7 @@ published interface XQueryDefinition
      */
     interface com::sun::star::beans::XPropertySet;
 
-    interface com::sun::star::ucb::XContent;
+    interface cpo::ucb::XContent;
 
     interface com::sun::star::lang::XComponent;
 

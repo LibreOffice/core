@@ -43,7 +43,7 @@
 #include <com/sun/star/sdbc/ConnectionPool.hpp>
 #include <com/sun/star/sdbc/XDriver.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/AuthenticationRequest.hpp>
+#include <cpo/ucb/AuthenticationRequest.hpp>
 
 #include <comphelper/interaction.hxx>
 #include <comphelper/sequence.hxx>
@@ -70,7 +70,7 @@ using namespace ::dbtools;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace com::sun::star;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::task;
 using namespace com::sun::star::sdbc;
 using namespace com::sun::star::sdb;

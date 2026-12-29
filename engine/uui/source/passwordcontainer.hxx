@@ -26,13 +26,10 @@
 #include <cpo/task/XPasswordContainer2.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
-namespace com {
-    namespace sun {
-        namespace star {
-            namespace ucb {
-                class AuthenticationRequest;
-                class XInteractionSupplyAuthentication;
-} } } }
+namespace cpo::ucb {
+    class AuthenticationRequest;
+    class XInteractionSupplyAuthentication;
+}
 
 namespace uui {
 
@@ -76,8 +73,8 @@ public:
             False, otherwise.
      */
     bool handleAuthenticationRequest(
-        css::ucb::AuthenticationRequest const & rRequest,
-        cpo::uno::Reference< css::ucb::XInteractionSupplyAuthentication > const & xSupplyAuthentication,
+        cpo::ucb::AuthenticationRequest const & rRequest,
+        cpo::uno::Reference< cpo::ucb::XInteractionSupplyAuthentication > const & xSupplyAuthentication,
         OUString const & rURL,
         cpo::uno::Reference< cpo::task::XInteractionHandler2 > const & xIH );
 

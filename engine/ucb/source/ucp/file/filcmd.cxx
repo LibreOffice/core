@@ -20,14 +20,14 @@
 #include <sal/config.h>
 #include <cppuhelper/queryinterface.hxx>
 
-#include <com/sun/star/ucb/UnsupportedCommandException.hpp>
+#include <cpo/ucb/UnsupportedCommandException.hpp>
 
 #include "filcmd.hxx"
 #include "filtask.hxx"
 
 using namespace fileaccess;
 using namespace com::sun::star;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 XCommandInfo_impl::XCommandInfo_impl( TaskManager* pMyShell )
     : m_pMyShell( pMyShell )

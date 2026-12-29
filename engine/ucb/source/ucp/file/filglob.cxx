@@ -26,18 +26,18 @@
 #include "bc.hxx"
 #include <osl/file.hxx>
 #include <ucbhelper/cancelcommandexecution.hxx>
-#include <com/sun/star/ucb/UnsupportedCommandException.hpp>
-#include <com/sun/star/ucb/UnsupportedOpenModeException.hpp>
+#include <cpo/ucb/UnsupportedCommandException.hpp>
+#include <cpo/ucb/UnsupportedOpenModeException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/ucb/IOErrorCode.hpp>
-#include <com/sun/star/ucb/MissingPropertiesException.hpp>
-#include <com/sun/star/ucb/MissingInputStreamException.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
-#include <com/sun/star/ucb/InteractiveBadTransferURLException.hpp>
-#include <com/sun/star/ucb/UnsupportedNameClashException.hpp>
+#include <cpo/ucb/IOErrorCode.hpp>
+#include <cpo/ucb/MissingPropertiesException.hpp>
+#include <cpo/ucb/MissingInputStreamException.hpp>
+#include <cpo/ucb/NameClashException.hpp>
+#include <cpo/ucb/InteractiveBadTransferURLException.hpp>
+#include <cpo/ucb/UnsupportedNameClashException.hpp>
 #include <com/sun/star/beans/PropertyState.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Sequence.hxx>
 #include <o3tl/string_view.hxx>
@@ -55,7 +55,7 @@ using namespace com::sun::star::beans;
 using namespace com::sun::star::lang;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 namespace {
 

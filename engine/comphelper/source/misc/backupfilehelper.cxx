@@ -26,8 +26,8 @@
 #include <comphelper/processfactory.hxx>
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/ucb/CommandFailedException.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/CommandFailedException.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/xml/dom/XDocumentBuilder.hpp>

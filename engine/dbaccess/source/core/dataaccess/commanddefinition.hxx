@@ -94,13 +94,13 @@ public:
         { OComponentDefinition::addVetoableChangeListener(p1, p2); }
     virtual void removeVetoableChangeListener(const OUString& p1, const cpo::uno::Reference<css::beans::XVetoableChangeListener>& p2) override
         { OComponentDefinition::removeVetoableChangeListener(p1, p2); }
-    virtual cpo::uno::Reference<css::ucb::XContentIdentifier> getIdentifier() override
+    virtual cpo::uno::Reference<cpo::ucb::XContentIdentifier> getIdentifier() override
         { return OComponentDefinition::getIdentifier(); }
     virtual OUString getContentType() override
         { return OComponentDefinition::getContentType(); }
-    virtual void addContentEventListener(const cpo::uno::Reference<css::ucb::XContentEventListener>& p1) override
+    virtual void addContentEventListener(const cpo::uno::Reference<cpo::ucb::XContentEventListener>& p1) override
         { OComponentDefinition::addContentEventListener(p1); }
-    virtual void removeContentEventListener(const cpo::uno::Reference<css::ucb::XContentEventListener>& p1) override
+    virtual void removeContentEventListener(const cpo::uno::Reference<cpo::ucb::XContentEventListener>& p1) override
         { OComponentDefinition::removeContentEventListener(p1); }
      virtual void dispose() override
         { OComponentDefinition::dispose(); }

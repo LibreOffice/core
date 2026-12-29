@@ -30,7 +30,7 @@
 #include <cppuhelper/supportsservice.hxx>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/ElementExistException.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 
 #include <osl/diagnose.h>
 #include <o3tl/numeric.hxx>
@@ -47,7 +47,7 @@ using namespace ::com::sun::star;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::embed;
 using namespace ::com::sun::star::container;
@@ -939,7 +939,7 @@ void StringResourcePersistenceImpl::implKillRemovedLocaleFiles
 (
     std::u16string_view Location,
     const OUString& aNameBase,
-    const cpo::uno::Reference< css::ucb::XSimpleFileAccess >& xFileAccess
+    const cpo::uno::Reference< cpo::ucb::XSimpleFileAccess >& xFileAccess
 )
 {
     // Delete files for deleted locales
@@ -962,7 +962,7 @@ void StringResourcePersistenceImpl::implKillChangedDefaultFiles
 (
     std::u16string_view Location,
     const OUString& aNameBase,
-    const cpo::uno::Reference< css::ucb::XSimpleFileAccess >& xFileAccess
+    const cpo::uno::Reference< cpo::ucb::XSimpleFileAccess >& xFileAccess
 )
 {
     // Delete files for changed defaults

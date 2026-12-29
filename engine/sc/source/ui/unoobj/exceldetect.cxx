@@ -10,7 +10,7 @@
 #include "exceldetect.hxx"
 
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <cppuhelper/supportsservice.hxx>
 
@@ -70,7 +70,7 @@ bool hasStream(const uno::Reference<io::XInputStream>& xInStream, const OUString
             return false;
         return xStorage->IsStream(rName);
     }
-    catch (const css::ucb::ContentCreationException &)
+    catch (const cpo::ucb::ContentCreationException &)
     {
         TOOLS_WARN_EXCEPTION("sc", "hasStream");
     }

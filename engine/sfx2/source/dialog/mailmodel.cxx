@@ -35,7 +35,7 @@
 #include <com/sun/star/system/SimpleCommandMail.hpp>
 #include <com/sun/star/system/XSimpleMailClientSupplier.hpp>
 #include <com/sun/star/system/SimpleMailClientFlags.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
 #include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <cpo/uno/Reference.h>
 #include <com/sun/star/util/URLTransformer.hpp>

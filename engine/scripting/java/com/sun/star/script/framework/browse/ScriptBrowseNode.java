@@ -40,7 +40,7 @@ import com.sun.star.script.framework.log.LogUtils;
 import com.sun.star.script.framework.provider.ScriptProvider;
 import com.sun.star.script.provider.XScriptContext;
 
-import com.sun.star.ucb.XSimpleFileAccess;
+import cpo.ucb.XSimpleFileAccess;
 
 import com.sun.star.uno.Any;
 import com.sun.star.uno.AnyConverter;
@@ -77,7 +77,7 @@ public class ScriptBrowseNode extends PropertySet implements
             XSimpleFileAccess xSFA = UnoRuntime.queryInterface(
                                          XSimpleFileAccess.class,
                                          xFac.createInstanceWithContext(
-                                             "com.sun.star.ucb.SimpleFileAccess",
+                                             "cpo.ucb.SimpleFileAccess",
                                              xCtx));
 
             uri = data.getShortFormScriptURL();

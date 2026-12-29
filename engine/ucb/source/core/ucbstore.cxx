@@ -53,7 +53,7 @@ using namespace com::sun::star::beans;
 using namespace com::sun::star::configuration;
 using namespace com::sun::star::container;
 using namespace com::sun::star::lang;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::util;
@@ -148,7 +148,7 @@ bool UcbStore::supportsService( const OUString& ServiceName )
 }
 cpo::uno::Sequence< OUString > UcbStore::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.Store"_ustr };
+    return { u"cpo.ucb.Store"_ustr };
 }
 
 // Service factory implementation.
@@ -226,7 +226,7 @@ bool PropertySetRegistry::supportsService( const OUString& ServiceName )
 
 cpo::uno::Sequence< OUString > PropertySetRegistry::getSupportedServiceNames()
 {
-    return {  u"com.sun.star.ucb.PropertySetRegistry"_ustr };
+    return {  u"cpo.ucb.PropertySetRegistry"_ustr };
 }
 
 
@@ -1033,7 +1033,7 @@ bool PersistentPropertySet::supportsService( const OUString& ServiceName )
 
 cpo::uno::Sequence< OUString > PersistentPropertySet::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.PersistentPropertySet"_ustr };
+    return { u"cpo.ucb.PersistentPropertySet"_ustr };
 }
 
 

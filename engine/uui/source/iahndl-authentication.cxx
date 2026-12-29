@@ -28,8 +28,8 @@
 #include <cpo/task/XInteractionPassword.hpp>
 #include <cpo/task/XInteractionPassword2.hpp>
 #include <cpo/task/XInteractionRetry.hpp>
-#include <com/sun/star/ucb/XInteractionSupplyAuthentication.hpp>
-#include <com/sun/star/ucb/URLAuthenticationRequest.hpp>
+#include <cpo/ucb/XInteractionSupplyAuthentication.hpp>
+#include <cpo/ucb/URLAuthenticationRequest.hpp>
 
 #include <osl/diagnose.h>
 #include <rtl/digest.h>

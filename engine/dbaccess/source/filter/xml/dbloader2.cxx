@@ -54,7 +54,7 @@ using namespace ::ucbhelper;
 using namespace ::cpo::task;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::frame;

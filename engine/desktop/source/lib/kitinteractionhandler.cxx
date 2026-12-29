@@ -31,15 +31,15 @@
 #include <cpo/task/XInteractionPassword2.hpp>
 #include <cpo/task/DocumentMacroConfirmationRequest.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkConnectException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkOffLineException.hpp>
+#include <cpo/ucb/InteractiveNetworkConnectException.hpp>
+#include <cpo/ucb/InteractiveNetworkOffLineException.hpp>
 #include <cpo/task/InteractionRequestStringResolver.hpp>
 
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkReadException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkResolveNameException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkWriteException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/InteractiveNetworkReadException.hpp>
+#include <cpo/ucb/InteractiveNetworkResolveNameException.hpp>
+#include <cpo/ucb/InteractiveNetworkWriteException.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 
 #include <cpo/task/DocumentPasswordRequest2.hpp>

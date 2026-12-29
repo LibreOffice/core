@@ -26,8 +26,8 @@
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/util/theMacroExpander.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
 #include <comphelper/diagnose_ex.hxx>
 
 
@@ -98,8 +98,8 @@ cpo::uno::Sequence< OUString > ExpandContentProviderImpl::getSupportedServiceNam
 {
     check();
     return {
-        u"com.sun.star.ucb.ExpandContentProvider"_ustr,
-        u"com.sun.star.ucb.ContentProvider"_ustr
+        u"cpo.ucb.ExpandContentProvider"_ustr,
+        u"cpo.ucb.ContentProvider"_ustr
     };
 }
 

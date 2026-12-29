@@ -24,7 +24,7 @@
 
 #include <rtl/ustring.hxx>
 #include <osl/file.hxx>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 
 enum class TaskHandlerErr;
 
@@ -85,7 +85,7 @@ namespace fileaccess {
 
     extern void throw_handler( TaskHandlerErr errorCode,
                                sal_Int32 minorCode,
-                               const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv,
+                               const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv,
                                const OUString& aUncPath,
                                BaseContent* pContent,
                                bool isHandled);

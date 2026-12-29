@@ -115,7 +115,7 @@ cpo::uno::Sequence<OUString> OCommandDefinition::getSupportedServiceNames()
     return {
         u"com.sun.star.sdb.QueryDefinition"_ustr,
         u"com.sun.star.sdb.CommandDefinition"_ustr,
-        u"com.sun.star.ucb.Content"_ustr
+        u"cpo.ucb.Content"_ustr
     };
 }
 

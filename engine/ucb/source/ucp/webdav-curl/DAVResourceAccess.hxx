@@ -27,9 +27,9 @@
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>
-#include <com/sun/star/ucb/Lock.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/WebDAVHTTPMethod.hpp>
+#include <cpo/ucb/Lock.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/WebDAVHTTPMethod.hpp>
 #include "DAVAuthListener.hxx"
 #include "DAVException.hxx"
 #include "DAVSession.hxx"
@@ -79,7 +79,7 @@ public:
     void
     OPTIONS(
               DAVOptions & rOptions,
-              const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+              const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     // allprop & named
     /// @throws DAVException
@@ -87,40 +87,40 @@ public:
     PROPFIND( const Depth nDepth,
               const std::vector< OUString > & rPropertyNames,
               std::vector< DAVResource > & rResources,
-              const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+              const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     // propnames
     /// @throws DAVException
     void
     PROPFIND( const Depth nDepth,
               std::vector< DAVResourceInfo > & rResInfo,
-              const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+              const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws DAVException
     void
     PROPPATCH( const std::vector< ProppatchValue > & rValues,
-               const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
+               const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv );
 
     /// @throws DAVException
     void
     HEAD( const std::vector< OUString > & rHeaderNames, // empty == 'all'
           DAVResource & rResource,
-          const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
+          const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv );
 
     /// @throws DAVException
     cpo::uno::Reference< css::io::XInputStream >
-    GET( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+    GET( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws DAVException
     void
     GET( cpo::uno::Reference< css::io::XOutputStream > & rStream,
-         const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+         const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws DAVException
     cpo::uno::Reference< css::io::XInputStream >
     GET( const std::vector< OUString > & rHeaderNames, // empty == 'all'
          DAVResource & rResource,
-         const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+         const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// used as HEAD substitute when HEAD is not implemented on server
     /// @throws DAVException
@@ -128,26 +128,26 @@ public:
     GET0( DAVRequestHeaders & rRequestHeaders,
           const std::vector< OUString > & rHeaderNames, // empty == 'all'
           DAVResource & rResource,
-          const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+          const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws DAVException
     void
     GET( cpo::uno::Reference< css::io::XOutputStream > & rStream,
          const std::vector< OUString > & rHeaderNames, // empty == 'all'
          DAVResource & rResource,
-         const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+         const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws DAVException
     void
     PUT( const cpo::uno::Reference< css::io::XInputStream > & rStream,
-         const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+         const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws DAVException
     cpo::uno::Reference< css::io::XInputStream >
     POST( const OUString & rContentType,
           const OUString & rReferer,
           const cpo::uno::Reference< css::io::XInputStream > & rInputStream,
-          const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
+          const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv );
 
     /// @throws DAVException
     void
@@ -155,39 +155,39 @@ public:
           const OUString & rReferer,
           const cpo::uno::Reference< css::io::XInputStream > & rInputStream,
           cpo::uno::Reference< css::io::XOutputStream > & rOutputStream,
-          const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
+          const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv );
 
     /// @throws DAVException
     void
-    MKCOL( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+    MKCOL( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws DAVException
     void
     COPY( const OUString & rSourcePath,
           const OUString & rDestinationURI,
           bool bOverwrite,
-          const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+          const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws DAVException
     void
     MOVE( const OUString & rSourcePath,
           const OUString & rDestinationURI,
           bool bOverwrite,
-          const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+          const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws DAVException
     void
-    DESTROY( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+    DESTROY( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     // set new lock.
     /// @throws DAVException
     void
-    LOCK( css::ucb::Lock & inLock,
-          const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+    LOCK( cpo::ucb::Lock & inLock,
+          const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws DAVException
     void
-    UNLOCK( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+    UNLOCK( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws DAVException
     void
@@ -196,9 +196,9 @@ public:
     // helper
     static void
     getUserRequestHeaders(
-        const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv,
+        const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv,
         const OUString & rURI,
-        css::ucb::WebDAVHTTPMethod eMethod,
+        cpo::ucb::WebDAVHTTPMethod eMethod,
         DAVRequestHeaders & rRequestHeaders );
 
     /// @throws DAVException

@@ -25,7 +25,7 @@
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/NotInitializedException.hpp>
-#include <com/sun/star/ucb/AlreadyInitializedException.hpp>
+#include <cpo/ucb/AlreadyInitializedException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/awt/grid/XGridDataListener.hpp>
 #include <com/sun/star/awt/grid/XSortableMutableGridDataModel.hpp>
@@ -45,7 +45,7 @@ using namespace css::awt;
 using namespace css::awt::grid;
 using namespace css::i18n;
 using namespace css::lang;
-using namespace css::ucb;
+using namespace cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 

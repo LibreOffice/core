@@ -59,7 +59,7 @@ using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::graphic;
 using namespace ::com::sun::star::io;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace cpo::ui::dialogs;
 
 namespace {

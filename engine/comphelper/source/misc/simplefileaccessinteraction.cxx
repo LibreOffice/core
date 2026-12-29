@@ -10,23 +10,23 @@
 #include <comphelper/simplefileaccessinteraction.hxx>
 #include <cpo/task/XInteractionAbort.hpp>
 #include <cpo/task/XInteractionApprove.hpp>
-#include <com/sun/star/ucb/AuthenticationRequest.hpp>
-#include <com/sun/star/ucb/CertificateValidationRequest.hpp>
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkException.hpp>
-#include <com/sun/star/ucb/UnsupportedDataSinkException.hpp>
+#include <cpo/ucb/AuthenticationRequest.hpp>
+#include <cpo/ucb/CertificateValidationRequest.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/InteractiveNetworkException.hpp>
+#include <cpo/ucb/UnsupportedDataSinkException.hpp>
 
 namespace comphelper
 {
-/// Will handle com::sun::star::ucb::InteractiveIOException and derived classes
+/// Will handle cpo::ucb::InteractiveIOException and derived classes
 const sal_Int32 HANDLE_INTERACTIVEIOEXCEPTION = 0;
-/// Will handle com::sun::star::ucb::UnsupportedDataSinkException
+/// Will handle cpo::ucb::UnsupportedDataSinkException
 const sal_Int32 HANDLE_UNSUPPORTEDDATASINKEXCEPTION = 1;
-/// Will handle com::sun::star::ucb::InteractiveNetworkException
+/// Will handle cpo::ucb::InteractiveNetworkException
 const sal_Int32 HANDLE_INTERACTIVENETWORKEXCEPTION = 2;
-/// Will handle com::sun::star::ucb::CertificateValidationRequest
+/// Will handle cpo::ucb::CertificateValidationRequest
 const sal_Int32 HANDLE_CERTIFICATEREQUEST = 3;
-/// Will handle com::sun::star::ucb::AuthenticationRequest
+/// Will handle cpo::ucb::AuthenticationRequest
 const sal_Int32 HANDLE_AUTHENTICATIONREQUEST = 4;
 
 SimpleFileAccessInteraction::SimpleFileAccessInteraction(
@@ -34,22 +34,22 @@ SimpleFileAccessInteraction::SimpleFileAccessInteraction(
 {
     std::vector<::ucbhelper::InterceptedInteraction::InterceptedRequest> lInterceptions{
         { //intercept standard IO error exception (local file and WebDAV)
-          cpo::uno::Any(css::ucb::InteractiveIOException()),
+          cpo::uno::Any(cpo::ucb::InteractiveIOException()),
           cppu::UnoType<cpo::task::XInteractionAbort>::get(), HANDLE_INTERACTIVEIOEXCEPTION },
         { //intercept internal error
-          cpo::uno::Any(css::ucb::UnsupportedDataSinkException()),
+          cpo::uno::Any(cpo::ucb::UnsupportedDataSinkException()),
           cppu::UnoType<cpo::task::XInteractionAbort>::get(), HANDLE_UNSUPPORTEDDATASINKEXCEPTION },
         {
             //intercept network error exception (WebDAV ucp provider)
-            cpo::uno::Any(css::ucb::InteractiveNetworkException()),
+            cpo::uno::Any(cpo::ucb::InteractiveNetworkException()),
             cppu::UnoType<cpo::task::XInteractionAbort>::get(),
             HANDLE_INTERACTIVENETWORKEXCEPTION,
         },
         { //intercept certificate validation request (WebDAV ucp provider)
-          cpo::uno::Any(css::ucb::CertificateValidationRequest()),
+          cpo::uno::Any(cpo::ucb::CertificateValidationRequest()),
           cppu::UnoType<cpo::task::XInteractionAbort>::get(), HANDLE_CERTIFICATEREQUEST },
         { //intercept authentication request (WebDAV ucp provider)
-          cpo::uno::Any(css::ucb::AuthenticationRequest()),
+          cpo::uno::Any(cpo::ucb::AuthenticationRequest()),
           cppu::UnoType<cpo::task::XInteractionApprove>::get(), HANDLE_AUTHENTICATIONREQUEST }
     };
 

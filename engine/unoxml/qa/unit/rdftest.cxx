@@ -25,7 +25,7 @@
 #include <com/sun/star/rdf/Repository.hpp>
 #include <com/sun/star/rdf/URI.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
-#include <com/sun/star/ucb/XSimpleFileAccess.hpp>
+#include <cpo/ucb/XSimpleFileAccess.hpp>
 
 using namespace com::sun::star;
 using namespace ::cpo;
@@ -64,9 +64,9 @@ CPPUNIT_TEST_FIXTURE(RDFStreamTest, testCVE_2012_0037)
 {
     const uno::Reference<cpo::uno::XComponentContext> xContext(comphelper::getProcessComponentContext(),
                                                           cpo::uno::UNO_SET_THROW);
-    const uno::Reference<css::ucb::XSimpleFileAccess> xFileAccess(
+    const uno::Reference<cpo::ucb::XSimpleFileAccess> xFileAccess(
         xContext->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.SimpleFileAccess"_ustr, xContext),
+            u"cpo.ucb.SimpleFileAccess"_ustr, xContext),
         uno::UNO_QUERY_THROW);
     const uno::Reference<io::XInputStream> xInputStream(
         xFileAccess->openFileRead(
@@ -204,9 +204,9 @@ CPPUNIT_TEST_FIXTURE(RDFStreamTest, testSPARQL)
 {
     const uno::Reference<cpo::uno::XComponentContext> xContext(comphelper::getProcessComponentContext(),
                                                           cpo::uno::UNO_SET_THROW);
-    const uno::Reference<css::ucb::XSimpleFileAccess> xFileAccess(
+    const uno::Reference<cpo::ucb::XSimpleFileAccess> xFileAccess(
         xContext->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.SimpleFileAccess"_ustr, xContext),
+            u"cpo.ucb.SimpleFileAccess"_ustr, xContext),
         uno::UNO_QUERY_THROW);
     const uno::Reference<io::XInputStream> xInputStream(
         xFileAccess->openFileRead(createFileURL(u"example.rdf")), uno::UNO_SET_THROW);
@@ -410,9 +410,9 @@ CPPUNIT_TEST_FIXTURE(RDFStreamTest, testRDF)
     // 8. empty: stmts
     CPPUNIT_ASSERT(!xEnum->hasMoreElements());
 
-    const uno::Reference<css::ucb::XSimpleFileAccess> xFileAccess(
+    const uno::Reference<cpo::ucb::XSimpleFileAccess> xFileAccess(
         xContext->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.SimpleFileAccess"_ustr, xContext),
+            u"cpo.ucb.SimpleFileAccess"_ustr, xContext),
         uno::UNO_QUERY_THROW);
     uno::Reference<io::XOutputStream> xOutputStream(
         xFileAccess->openFileWrite(maTempFile.GetURL()));
@@ -954,9 +954,9 @@ CPPUNIT_TEST_FIXTURE(RDFStreamTest, testTdf123293)
 {
     const uno::Reference<cpo::uno::XComponentContext> xContext(comphelper::getProcessComponentContext(),
                                                           cpo::uno::UNO_SET_THROW);
-    const uno::Reference<css::ucb::XSimpleFileAccess> xFileAccess(
+    const uno::Reference<cpo::ucb::XSimpleFileAccess> xFileAccess(
         xContext->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.SimpleFileAccess"_ustr, xContext),
+            u"cpo.ucb.SimpleFileAccess"_ustr, xContext),
         uno::UNO_QUERY_THROW);
     const uno::Reference<io::XInputStream> xInputStream(
         xFileAccess->openFileRead(createFileURL(u"TESTRDFA.odt")), uno::UNO_SET_THROW);
@@ -1133,9 +1133,9 @@ CPPUNIT_TEST_FIXTURE(RDFStreamTest, testDocumentMetadataAccess)
     {
     }
 
-    const uno::Reference<css::ucb::XSimpleFileAccess> xFileAccess(
+    const uno::Reference<cpo::ucb::XSimpleFileAccess> xFileAccess(
         xContext->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.ucb.SimpleFileAccess"_ustr, xContext),
+            u"cpo.ucb.SimpleFileAccess"_ustr, xContext),
         uno::UNO_QUERY_THROW);
     const uno::Reference<io::XInputStream> xInputStream(
         xFileAccess->openFileRead(m_directories.getURLFromSrc(u"/unoxml/qa/unit/data/empty.rdf")),

@@ -41,7 +41,7 @@
 #include <com/sun/star/lang/SystemDependent.hpp>
 #include <com/sun/star/mozilla/MozillaBootstrap.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ucb/XProgressHandler.hpp>
+#include <cpo/ucb/XProgressHandler.hpp>
 #include <ucbhelper/commandenvironment.hxx>
 #include <ucbhelper/content.hxx>
 #include "finteraction.hxx"
@@ -63,7 +63,7 @@ namespace dbaui
     using namespace ::com::sun::star;
     using namespace ::cpo;
     using namespace ::cpo::uno;
-    using namespace ::com::sun::star::ucb;
+    using namespace ::cpo::ucb;
     using namespace ::cpo::ui::dialogs;
     using namespace ::com::sun::star::sdbc;
     using namespace ::com::sun::star::mozilla;

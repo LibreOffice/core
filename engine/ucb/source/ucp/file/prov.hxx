@@ -22,10 +22,10 @@
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
-#include <com/sun/star/ucb/XContentIdentifierFactory.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
+#include <cpo/ucb/XContentIdentifierFactory.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/ucb/XFileIdentifierConverter.hpp>
+#include <cpo/ucb/XFileIdentifierConverter.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
 #include <memory>
@@ -44,10 +44,10 @@ namespace fileaccess {
     class FileProvider: public cppu::WeakImplHelper <
         css::lang::XServiceInfo,
         css::lang::XInitialization,
-        css::ucb::XContentProvider,
-        css::ucb::XContentIdentifierFactory,
+        cpo::ucb::XContentProvider,
+        cpo::ucb::XContentIdentifierFactory,
         css::beans::XPropertySet,
-        css::ucb::XFileIdentifierConverter >
+        cpo::ucb::XFileIdentifierConverter >
     {
         friend class BaseContent;
     public:
@@ -73,21 +73,21 @@ namespace fileaccess {
 
 
         // XContentProvider
-        virtual cpo::uno::Reference< css::ucb::XContent >
+        virtual cpo::uno::Reference< cpo::ucb::XContent >
         queryContent(
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier ) override;
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier ) override;
 
         // XContentIdentifierFactory
 
-        virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+        virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
         createContentIdentifier(
             const OUString& ContentId ) override;
 
 
         virtual sal_Int32
         compareContentIds(
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Id1,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Id2 ) override;
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Id1,
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Id2 ) override;
 
         // XPropertySet
 

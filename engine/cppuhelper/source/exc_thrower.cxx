@@ -24,8 +24,8 @@
 #include <uno/lbnames.h>
 #include <uno/mapping.hxx>
 #include <cppuhelper/detail/XExceptionThrower.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/NameClashException.hpp>
 #include <cpo/uno/RuntimeException.hpp>
 
 #include <cppuhelper/exc_hlp.hxx>
@@ -206,8 +206,8 @@ void lo_mobile_throwException(cpo::uno::Any const& aException)
 {
     assert(aException.getValueTypeClass() == cpo::uno::TypeClass_EXCEPTION);
 
-    tryThrow<css::ucb::InteractiveAugmentedIOException>(aException);
-    tryThrow<css::ucb::NameClashException>(aException);
+    tryThrow<cpo::ucb::InteractiveAugmentedIOException>(aException);
+    tryThrow<cpo::ucb::NameClashException>(aException);
     tryThrow<cpo::uno::RuntimeException>(aException);
 
     SAL_WARN("cppuhelper", "lo_mobile_throwException: Unhandled exception type: " << aException.getValueTypeName());

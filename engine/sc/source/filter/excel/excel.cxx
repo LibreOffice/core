@@ -27,7 +27,7 @@
 #include <tools/globname.hxx>
 #include <com/sun/star/document/UpdateDocMode.hpp>
 #include <com/sun/star/packages/XPackageEncryption.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <unotools/streamwrap.hxx>
 #include <unotools/defaultencoding.hxx>
@@ -482,7 +482,7 @@ extern "C" SAL_DLLPUBLIC_EXPORT bool TestImportXLS(SvStream& rStream)
     {
         bRet = ScFormatFilter::Get().ScImportExcel(aMedium, &rDoc, EIF_AUTO) == ERRCODE_NONE;
     }
-    catch (const css::ucb::ContentCreationException&)
+    catch (const cpo::ucb::ContentCreationException&)
     {
     }
     catch (const std::out_of_range&)

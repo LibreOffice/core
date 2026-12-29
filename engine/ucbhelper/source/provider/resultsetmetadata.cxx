@@ -30,7 +30,7 @@
 #include <com/sun/star/util/Date.hpp>
 #include <com/sun/star/util/Time.hpp>
 #include <com/sun/star/util/DateTime.hpp>
-#include <com/sun/star/ucb/PropertiesManager.hpp>
+#include <cpo/ucb/PropertiesManager.hpp>
 #include <ucbhelper/resultsetmetadata.hxx>
 #include <mutex>
 
@@ -38,7 +38,7 @@ using namespace com::sun::star::beans;
 using namespace com::sun::star::io;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::sdbc;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 using namespace com::sun::star::util;
 using namespace cpo::uno;

@@ -27,7 +27,7 @@
 #include <com/sun/star/embed/XTransactedObject.hpp>
 #include <com/sun/star/frame/XTransientDocumentsDocumentContentIdentifierFactory.hpp>
 #include <cpo/task/ErrorCodeIOException.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
 #include <com/sun/star/rdf/FileFormat.hpp>
 #include <com/sun/star/rdf/ParseException.hpp>
 #include <com/sun/star/rdf/RepositoryException.hpp>
@@ -138,7 +138,7 @@ uno::Reference<rdf::XURI> createBaseURI(
         uno::Reference<frame::XTransientDocumentsDocumentContentIdentifierFactory>
             const xTDDCIF(
                     i_xContext->getServiceManager()->createInstanceWithContext(
-                        u"com.sun.star.ucb.TransientDocumentsContentProvider"_ustr,
+                        u"cpo.ucb.TransientDocumentsContentProvider"_ustr,
                         i_xContext),
                 uno::UNO_QUERY_THROW);
         uno::Reference<ucb::XContentIdentifier> const xContentId(

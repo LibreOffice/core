@@ -158,7 +158,7 @@ OUString OComponentDefinition::getImplementationName()
 
 Sequence< OUString > OComponentDefinition::getSupportedServiceNames()
 {
-    return { u"com.sun.star.sdb.TableDefinition"_ustr, u"com.sun.star.ucb.Content"_ustr };
+    return { u"com.sun.star.sdb.TableDefinition"_ustr, u"cpo.ucb.Content"_ustr };
 }
 
 void OComponentDefinition::disposing()

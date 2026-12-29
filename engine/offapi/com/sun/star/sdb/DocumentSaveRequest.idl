@@ -32,7 +32,7 @@ exception DocumentSaveRequest: cpo::task::ClassifiedInteractionRequest
         Somebody handling the request could, e.g., use the content as root content
         to display the hierarchy of the sub contents.
     */
-    com::sun::star::ucb::XContent Content;
+    cpo::ucb::XContent Content;
 
     /** The default name of the document, may be empty.
      */

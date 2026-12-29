@@ -21,7 +21,7 @@
 #define INCLUDED_UCBHELPER_CONTENTIDENTIFIER_HXX
 
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/ucb/XContentIdentifier.hpp>
+#include <cpo/ucb/XContentIdentifier.hpp>
 #include <ucbhelper/ucbhelperdllapi.h>
 #include <memory>
 
@@ -36,7 +36,7 @@ struct ContentIdentifier_Impl;
   * be done, because URL schemes are never case sensitive.
   */
 class UCBHELPER_DLLPUBLIC ContentIdentifier final
-    : public cppu::WeakImplHelper<css::ucb::XContentIdentifier>
+    : public cppu::WeakImplHelper<cpo::ucb::XContentIdentifier>
 {
 public:
     ContentIdentifier(const OUString& rURL);

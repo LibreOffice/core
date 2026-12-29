@@ -38,8 +38,8 @@
 #include <comphelper/processfactory.hxx>
 
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
-#include <com/sun/star/ucb/XUniversalContentBroker.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
+#include <cpo/ucb/XUniversalContentBroker.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <comphelper/configuration.hxx>
 #include <vcl/dibtools.hxx>
@@ -134,11 +134,11 @@ SAL_IMPLEMENT_MAIN_WITH_ARGS(argc, argv)
         comphelper::EnableFuzzing();
 
         // initialise unconfigured UCB:
-        cpo::uno::Reference<css::ucb::XUniversalContentBroker> xUcb(comphelper::getProcessServiceFactory()->
-            createInstance(u"com.sun.star.ucb.UniversalContentBroker"_ustr), cpo::uno::UNO_QUERY_THROW);
+        cpo::uno::Reference<cpo::ucb::XUniversalContentBroker> xUcb(comphelper::getProcessServiceFactory()->
+            createInstance(u"cpo.ucb.UniversalContentBroker"_ustr), cpo::uno::UNO_QUERY_THROW);
         cpo::uno::Sequence<cpo::uno::Any> aArgs{ cpo::uno::Any(u"NoConfig"_ustr) };
-        cpo::uno::Reference<css::ucb::XContentProvider> xFileProvider(comphelper::getProcessServiceFactory()->
-            createInstanceWithArguments(u"com.sun.star.ucb.FileContentProvider"_ustr, aArgs), cpo::uno::UNO_QUERY_THROW);
+        cpo::uno::Reference<cpo::ucb::XContentProvider> xFileProvider(comphelper::getProcessServiceFactory()->
+            createInstanceWithArguments(u"cpo.ucb.FileContentProvider"_ustr, aArgs), cpo::uno::UNO_QUERY_THROW);
         xUcb->registerContentProvider(xFileProvider, u"file"_ustr, true);
 
         Application::EnableHeadlessMode(false);

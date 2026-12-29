@@ -26,7 +26,7 @@
 #include <sfx2/docfilt.hxx>
 #include <sfx2/fcontnr.hxx>
 #include <sfx2/docfile.hxx>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <com/sun/star/embed/XStorage.hpp>
 #include <unicode/ucsdet.h>
 
@@ -205,7 +205,7 @@ std::shared_ptr<const SfxFilter> SwIoSystem::GetFileFilter(const OUString& rFile
                 if ( pStream && SotStorage::IsStorageFile(pStream) )
                     xStg = new SotStorage( pStream, false );
             }
-            catch (const css::ucb::ContentCreationException &)
+            catch (const cpo::ucb::ContentCreationException &)
             {
             }
 

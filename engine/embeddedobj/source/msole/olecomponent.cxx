@@ -25,7 +25,7 @@
 #include <com/sun/star/embed/WrongStateException.hpp>
 #include <com/sun/star/embed/UnreachableStateException.hpp>
 #include <com/sun/star/embed/EmbedStates.hpp>
-#include <com/sun/star/ucb/XSimpleFileAccess.hpp>
+#include <cpo/ucb/XSimpleFileAccess.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/io/TempFile.hpp>
 #include <com/sun/star/io/XTruncate.hpp>

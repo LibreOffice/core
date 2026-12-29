@@ -34,7 +34,7 @@
 #include <IDocumentMarkAccess.hxx>
 #include <numrule.hxx>
 #include <swerror.h>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 
 using namespace css;
 using namespace ::cpo;
@@ -212,7 +212,7 @@ ErrCodeMsg Writer::Write( SwPaM& rPaM, SvStream& rStrm, const OUString* pFName )
             if ( nResult == ERRCODE_NONE )
                 aRef->Commit();
         }
-        catch (const css::ucb::ContentCreationException &)
+        catch (const cpo::ucb::ContentCreationException &)
         {
             TOOLS_WARN_EXCEPTION("sw", "Writer::Write caught");
         }

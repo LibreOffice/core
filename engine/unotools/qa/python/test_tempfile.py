@@ -34,7 +34,7 @@ class TestTempFile(unittest.TestCase):
             raise RuntimeError("Cannot create service factory!")
 
         try:
-            self.file_access = service_manager.createInstance("com.sun.star.ucb.SimpleFileAccess")
+            self.file_access = service_manager.createInstance("cpo.ucb.SimpleFileAccess")
             if self.file_access is None:
                 raise RuntimeError("Cannot get simple access!")
         except Exception as e:

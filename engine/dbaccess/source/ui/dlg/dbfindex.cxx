@@ -35,7 +35,7 @@ namespace dbaui
 {
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::svt;
 
 constexpr OString aGroupIdent("dBase III"_ostr);
@@ -247,7 +247,7 @@ void ODbaseIndexDialog::Init()
     bool bFolder=true;
     try
     {
-        aFile = ::ucbhelper::Content(m_aDSN,Reference< css::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext());
+        aFile = ::ucbhelper::Content(m_aDSN,Reference< cpo::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext());
         bFolder = aFile.isFolder();
     }
     catch(Exception&)

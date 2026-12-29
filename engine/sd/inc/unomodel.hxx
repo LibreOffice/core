@@ -29,7 +29,7 @@
 #include <com/sun/star/presentation/XCustomPresentationSupplier.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/drawing/XDrawPages.hpp>
-#include <com/sun/star/ucb/XAnyCompareFactory.hpp>
+#include <cpo/ucb/XAnyCompareFactory.hpp>
 #include <com/sun/star/presentation/XHandoutMasterSupplier.hpp>
 #include <cpo/view/XRenderable.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
@@ -112,7 +112,7 @@ class SAL_DLLPUBLIC_RTTI SdXImpressDocument final : public SfxBaseModel, // impl
                            public css::beans::XPropertySet,
                            public css::style::XStyleFamiliesSupplier,
                            public css::lang::XServiceInfo,
-                           public css::ucb::XAnyCompareFactory,
+                           public cpo::ucb::XAnyCompareFactory,
                            public css::presentation::XHandoutMasterSupplier,
                            public cpo::view::XRenderable,
                            public vcl::ITiledRenderable,
@@ -454,7 +454,7 @@ public:
     virtual cpo::uno::Reference< css::style::XStyleFamilies > getStyleFamilies(  ) override;
 
     // XAnyCompareFactory
-    virtual cpo::uno::Reference< css::ucb::XAnyCompare > createAnyCompareByName( const OUString& PropertyName ) override;
+    virtual cpo::uno::Reference< cpo::ucb::XAnyCompare > createAnyCompareByName( const OUString& PropertyName ) override;
 
     // XRenderable
     virtual sal_Int32 getRendererCount( const cpo::uno::Any& aSelection, const cpo::uno::Sequence< css::beans::PropertyValue >& xOptions ) override;

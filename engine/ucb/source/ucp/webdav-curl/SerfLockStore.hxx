@@ -24,7 +24,7 @@
 #include <mutex>
 #include <rtl/ref.hxx>
 #include <rtl/ustring.hxx>
-#include <com/sun/star/ucb/Lock.hpp>
+#include <cpo/ucb/Lock.hpp>
 #include <utility>
 #include <comphelper/kit.hxx>
 #include <condition_variable>
@@ -39,7 +39,7 @@ class TickerThread;
 struct LockInfo
 {
     OUString m_sToken;
-    css::ucb::Lock m_Lock;
+    cpo::ucb::Lock m_Lock;
     rtl::Reference<CurlSession> m_xSession;
     sal_Int32 m_nLastChanceToSendRefreshRequest;
 
@@ -47,7 +47,7 @@ struct LockInfo
         : m_nLastChanceToSendRefreshRequest( -1 ) {}
 
     LockInfo( OUString  sToken,
-              css::ucb::Lock aLock,
+              cpo::ucb::Lock aLock,
               rtl::Reference<CurlSession> xSession,
               sal_Int32 nLastChanceToSendRefreshRequest )
         : m_sToken(std::move(sToken))
@@ -72,10 +72,10 @@ public:
     SerfLockStore();
     ~SerfLockStore();
 
-    OUString const* getLockTokenForURI(OUString const& rURI, css::ucb::Lock const* pLock);
+    OUString const* getLockTokenForURI(OUString const& rURI, cpo::ucb::Lock const* pLock);
 
     void addLock( const OUString& rURI,
-                  css::ucb::Lock const& rLock,
+                  cpo::ucb::Lock const& rLock,
                   const OUString& sToken,
                   rtl::Reference<CurlSession> const & xSession,
                   // time in seconds since Jan 1 1970

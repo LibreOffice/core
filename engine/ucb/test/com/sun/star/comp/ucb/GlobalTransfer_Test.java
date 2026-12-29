@@ -24,15 +24,15 @@ import com.sun.star.lang.XMultiServiceFactory;
 import cpo.task.XInteractionHandler;
 import cpo.task.XInteractionRequest;
 import cpo.task.XInteractionContinuation;
-import com.sun.star.ucb.Command;
-import com.sun.star.ucb.GlobalTransferCommandArgument;
-import com.sun.star.ucb.NameClash;
-import com.sun.star.ucb.NameClashResolveRequest;
-import com.sun.star.ucb.TransferCommandOperation;
-import com.sun.star.ucb.XCommandEnvironment;
-import com.sun.star.ucb.XCommandProcessor;
-import com.sun.star.ucb.XInteractionSupplyName;
-import com.sun.star.ucb.XProgressHandler;
+import cpo.ucb.Command;
+import cpo.ucb.GlobalTransferCommandArgument;
+import cpo.ucb.NameClash;
+import cpo.ucb.NameClashResolveRequest;
+import cpo.ucb.TransferCommandOperation;
+import cpo.ucb.XCommandEnvironment;
+import cpo.ucb.XCommandProcessor;
+import cpo.ucb.XInteractionSupplyName;
+import cpo.ucb.XProgressHandler;
 import com.sun.star.uno.AnyConverter;
 import com.sun.star.uno.UnoRuntime;
 import java.io.PrintWriter;
@@ -61,20 +61,20 @@ public final class GlobalTransfer_Test extends ComplexTestCase {
         try {
            XMultiServiceFactory xMSF = param.getMSF();
            oObj
-            = xMSF.createInstance( "com.sun.star.ucb.UniversalContentBroker" );
+            = xMSF.createInstance( "cpo.ucb.UniversalContentBroker" );
                // unconfigured instance
         }
         catch(cpo.uno.Exception e) {
             e.printStackTrace((PrintWriter)log);
 
             // After this exception the test has failed and cannot continue.
-            failed( "Cannot create service instance: com.sun.star.ucb." +
+            failed( "Cannot create service instance: cpo.ucb." +
                     "UniversalContentBroker. message:" + e.getMessage() );
             return;
         }
 
         if ( oObj == null ) {
-            failed( "Cannot create service instance: com.sun.star.ucb." +
+            failed( "Cannot create service instance: cpo.ucb." +
                     "UniversalContentBroker");
             return;
         }

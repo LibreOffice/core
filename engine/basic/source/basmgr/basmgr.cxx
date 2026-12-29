@@ -63,7 +63,7 @@
 #include <com/sun/star/script/ModuleInfo.hpp>
 #include <com/sun/star/script/vba/XVBACompatibility.hpp>
 #include <com/sun/star/script/vba/XVBAModuleInfo.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -914,7 +914,7 @@ bool BasicManager::ImpLoadLibrary( BasicLibInfo* pLibInfo, SotStorage* pCurStora
         }
     }
     }
-    catch (const css::ucb::ContentCreationException&)
+    catch (const cpo::ucb::ContentCreationException&)
     {
     }
     return false;
@@ -1099,7 +1099,7 @@ bool BasicManager::RemoveLib( sal_uInt16 nLib, bool bDelBasicFromStorage )
                 xStorage = new SotStorage(false, (*itLibInfo)->GetStorageName());
             }
         }
-        catch (const css::ucb::ContentCreationException&)
+        catch (const cpo::ucb::ContentCreationException&)
         {
             TOOLS_WARN_EXCEPTION("basic", "BasicManager::RemoveLib:");
         }
@@ -1286,7 +1286,7 @@ StarBASIC* BasicManager::CreateLib( const OUString& rLibName, const OUString& Pa
                     pLib = AddLib(*xStorage, rLibName, true);
                 }
             }
-            catch (const css::ucb::ContentCreationException&)
+            catch (const cpo::ucb::ContentCreationException&)
             {
                 TOOLS_WARN_EXCEPTION("basic", "BasicManager::RemoveLib:");
             }

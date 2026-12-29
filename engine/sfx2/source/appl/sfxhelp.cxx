@@ -31,7 +31,7 @@
 #include <com/sun/star/frame/XFrame.hpp>
 #include <comphelper/processfactory.hxx>
 #include <com/sun/star/frame/ModuleManager.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 #include <i18nlangtag/languagetag.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <unotools/configmgr.hxx>
@@ -92,7 +92,7 @@ static bool GetHelpAnchor_Impl( std::u16string_view _rURL, OUString& _rAnchor )
     try
     {
         ::ucbhelper::Content aCnt( INetURLObject( _rURL ).GetMainURL( INetURLObject::DecodeMechanism::NONE ),
-                             Reference< css::ucb::XCommandEnvironment >(),
+                             Reference< cpo::ucb::XCommandEnvironment >(),
                              comphelper::getProcessComponentContext() );
         OUString sAnchor;
         if ( aCnt.getPropertyValue(u"AnchorName"_ustr) >>= sAnchor )

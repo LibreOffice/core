@@ -20,7 +20,7 @@
 #pragma once
 
 #include <vcl/weld.hxx>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 namespace ucbhelper { class CommandEnvironment; }
@@ -31,7 +31,7 @@ namespace dbaui
     */
     class OCollectionView : public weld::GenericDialogController
     {
-        cpo::uno::Reference< css::ucb::XContent>                  m_xContent;
+        cpo::uno::Reference< cpo::ucb::XContent>                  m_xContent;
         cpo::uno::Reference< cpo::uno::XComponentContext >        m_xContext;
         rtl::Reference< ::ucbhelper::CommandEnvironment >         m_xCmdEnv;
         bool                   m_bCreateForm;
@@ -54,11 +54,11 @@ namespace dbaui
         void Initialize();
     public:
         OCollectionView(weld::Window * pParent,
-                        const cpo::uno::Reference< css::ucb::XContent>& _xContent,
+                        const cpo::uno::Reference< cpo::ucb::XContent>& _xContent,
                         const OUString& _sDefaultName,
                         cpo::uno::Reference< cpo::uno::XComponentContext > _xContext);
         virtual ~OCollectionView() override;
-        const cpo::uno::Reference< css::ucb::XContent>& getSelectedFolder() const { return m_xContent;}
+        const cpo::uno::Reference< cpo::ucb::XContent>& getSelectedFolder() const { return m_xContent;}
         OUString getName() const;
     };
 }   // namespace dbaui

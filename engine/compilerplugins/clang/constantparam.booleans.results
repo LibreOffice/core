@@ -1153,7 +1153,7 @@ include/sot/stg.hxx:253
     _Bool bIsRoot
     1
 include/sot/stg.hxx:258
-    void UCBStorage::UCBStorage(const class rtl::OUString &,enum StreamMode,_Bool,_Bool,_Bool,const class cpo::uno::Reference<class com::sun::star::ucb::XProgressHandler> &)
+    void UCBStorage::UCBStorage(const class rtl::OUString &,enum StreamMode,_Bool,_Bool,_Bool,const class cpo::uno::Reference<class cpo::ucb::XProgressHandler> &)
     _Bool bIsRoot
     0
 include/sot/stg.hxx:268
@@ -1241,7 +1241,7 @@ include/svtools/ctrlbox.hxx:283
     _Bool bUseLabel
     1
 include/svtools/imagemgr.hxx:124
-    class Image SvFileInformationManager::GetImage(const class INetURLObject &,_Bool,const class cpo::uno::Reference<class com::sun::star::ucb::XCommandEnvironment> &)
+    class Image SvFileInformationManager::GetImage(const class INetURLObject &,_Bool,const class cpo::uno::Reference<class cpo::ucb::XCommandEnvironment> &)
     _Bool bBig
     1
 include/svtools/inettbc.hxx:80
@@ -4153,7 +4153,7 @@ ucb/source/ucp/webdav-curl/CurlSession.cxx:219
     const char *const i_pExceptionString
     0
 ucb/source/ucp/webdav-curl/DAVResourceAccess.hxx:97
-    void http_dav_ucp::DAVResourceAccess::PROPFIND(const enum http_dav_ucp::Depth,class std::vector<struct http_dav_ucp::DAVResourceInfo> &,const class cpo::uno::Reference<class com::sun::star::ucb::XCommandEnvironment> &)
+    void http_dav_ucp::DAVResourceAccess::PROPFIND(const enum http_dav_ucp::Depth,class std::vector<struct http_dav_ucp::DAVResourceInfo> &,const class cpo::uno::Reference<class cpo::ucb::XCommandEnvironment> &)
     const enum http_dav_ucp::Depth nDepth
     0
 ucb/source/ucp/webdav-curl/DAVTypes.hxx:171

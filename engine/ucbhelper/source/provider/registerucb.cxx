@@ -19,11 +19,11 @@
 
 #include <ucbhelper/registerucb.hxx>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/ucb/DuplicateProviderException.hpp>
-#include <com/sun/star/ucb/XContentProviderManager.hpp>
-#include <com/sun/star/ucb/XParameterizedContentProvider.hpp>
-#include <com/sun/star/ucb/ContentProviderProxyFactory.hpp>
-#include <com/sun/star/ucb/XContentProviderFactory.hpp>
+#include <cpo/ucb/DuplicateProviderException.hpp>
+#include <cpo/ucb/XContentProviderManager.hpp>
+#include <cpo/ucb/XParameterizedContentProvider.hpp>
+#include <cpo/ucb/ContentProviderProxyFactory.hpp>
+#include <cpo/ucb/XContentProviderFactory.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <cpo/uno/RuntimeException.hpp>
 

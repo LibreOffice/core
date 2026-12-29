@@ -20,7 +20,7 @@
 #pragma once
 
 
-#include <com/sun/star/ucb/XUniversalContentBroker.hpp>
+#include <cpo/ucb/XUniversalContentBroker.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/util/XChangesListener.hpp>
@@ -35,14 +35,14 @@
 #include <memory>
 
 
-namespace com::sun::star::ucb {
+namespace cpo::ucb {
     class XCommandInfo;
     struct GlobalTransferCommandArgument2;
 }
 
 class UniversalContentBroker :
                 public cppu::WeakImplHelper<
-                    css::ucb::XUniversalContentBroker,
+                    cpo::ucb::XUniversalContentBroker,
                     css::lang::XServiceInfo,
                     css::lang::XInitialization,
                     css::util::XChangesListener>
@@ -70,36 +70,36 @@ public:
     initialize( const cpo::uno::Sequence< cpo::uno::Any >& aArguments ) override;
 
     // XContentProviderManager
-    virtual cpo::uno::Reference< css::ucb::XContentProvider >
-    registerContentProvider( const cpo::uno::Reference< css::ucb::XContentProvider >&  Provider,
+    virtual cpo::uno::Reference< cpo::ucb::XContentProvider >
+    registerContentProvider( const cpo::uno::Reference< cpo::ucb::XContentProvider >&  Provider,
                              const OUString& Scheme,
                              bool ReplaceExisting ) override;
     virtual void
-    deregisterContentProvider( const cpo::uno::Reference< css::ucb::XContentProvider >&  Provider,
+    deregisterContentProvider( const cpo::uno::Reference< cpo::ucb::XContentProvider >&  Provider,
                                const OUString& Scheme ) override;
-    virtual cpo::uno::Sequence< css::ucb::ContentProviderInfo >
+    virtual cpo::uno::Sequence< cpo::ucb::ContentProviderInfo >
     queryContentProviders() override;
-    virtual cpo::uno::Reference< css::ucb::XContentProvider >
+    virtual cpo::uno::Reference< cpo::ucb::XContentProvider >
     queryContentProvider( const OUString& Identifier ) override;
 
     // XContentProvider
-    virtual cpo::uno::Reference< css::ucb::XContent >
-    queryContent( const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier ) override;
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
+    queryContent( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier ) override;
     virtual sal_Int32
-    compareContentIds( const cpo::uno::Reference< css::ucb::XContentIdentifier >& Id1,
-                       const cpo::uno::Reference< css::ucb::XContentIdentifier >& Id2 ) override;
+    compareContentIds( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Id1,
+                       const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Id2 ) override;
 
     // XContentIdentifierFactory
-    virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+    virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
     createContentIdentifier( const OUString& ContentId ) override;
 
     // XCommandProcessor
     virtual sal_Int32
     createCommandIdentifier() override;
     virtual cpo::uno::Any
-    execute( const css::ucb::Command& aCommand,
+    execute( const cpo::ucb::Command& aCommand,
              sal_Int32 CommandId,
-             const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment ) override;
+             const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment ) override;
     virtual void
     abort( sal_Int32 CommandId ) override;
 
@@ -113,18 +113,18 @@ public:
     virtual void disposing( const css::lang::EventObject& Source ) override;
 
 private:
-    cpo::uno::Reference< css::ucb::XContentProvider >
+    cpo::uno::Reference< cpo::ucb::XContentProvider >
     queryContentProvider( const OUString& Identifier,
                           bool bResolved );
 
-    static cpo::uno::Reference< css::ucb::XCommandInfo >
+    static cpo::uno::Reference< cpo::ucb::XCommandInfo >
     getCommandInfo();
 
     /// @throws cpo::uno::Exception
     void
     globalTransfer(
-            const css::ucb::GlobalTransferCommandArgument2 & rArg,
-            const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
+            const cpo::ucb::GlobalTransferCommandArgument2 & rArg,
+            const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv );
 
 
     /// @throws cpo::uno::RuntimeException

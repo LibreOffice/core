@@ -21,7 +21,7 @@
 
 #include <vector>
 #include <rtl/ref.hxx>
-#include <com/sun/star/ucb/XContentCreator.hpp>
+#include <cpo/ucb/XContentCreator.hpp>
 #include <ucbhelper/contenthelper.hxx>
 #include "hierarchydata.hxx"
 #include "hierarchyprovider.hxx"
@@ -35,7 +35,7 @@ namespace com::sun::star::sdbc {
     class XRow;
 }
 
-namespace com::sun::star::ucb {
+namespace cpo::ucb {
     struct TransferInfo;
 }
 
@@ -79,7 +79,7 @@ public:
 
     bool getIsDocument() const { return !getIsFolder(); }
 
-    cpo::uno::Sequence< css::ucb::ContentInfo >
+    cpo::uno::Sequence< cpo::ucb::ContentInfo >
     getCreatableContentsInfo() const;
 
     const HierarchyEntryData & getHierarchyEntryData() const { return m_aData; }
@@ -91,7 +91,7 @@ private:
 
 
 class HierarchyContent : public ::ucbhelper::ContentImplHelper,
-                         public css::ucb::XContentCreator
+                         public cpo::ucb::XContentCreator
 {
     enum ContentKind  { LINK, FOLDER, ROOT };
     enum ContentState { TRANSIENT,  // created via CreateNewContent,
@@ -111,44 +111,44 @@ private:
     HierarchyContent(
             const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
             HierarchyContentProvider* pProvider,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier,
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier,
             HierarchyContentProperties aProps );
     HierarchyContent(
             const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
             HierarchyContentProvider* pProvider,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier,
-            const css::ucb::ContentInfo& Info );
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier,
+            const cpo::ucb::ContentInfo& Info );
 
     virtual cpo::uno::Sequence< css::beans::Property >
-    getProperties( const cpo::uno::Reference<css::ucb::XCommandEnvironment > & xEnv ) override;
-    virtual cpo::uno::Sequence< css::ucb::CommandInfo >
-    getCommands( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv ) override;
+    getProperties( const cpo::uno::Reference<cpo::ucb::XCommandEnvironment > & xEnv ) override;
+    virtual cpo::uno::Sequence< cpo::ucb::CommandInfo >
+    getCommands( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv ) override;
     virtual OUString getParentURL() override;
 
     static bool hasData(
             const cpo::uno::Reference<  cpo::uno::XComponentContext >& rxContext,
             HierarchyContentProvider* pProvider,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier );
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier );
     bool hasData(
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier )
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier )
     { return hasData( m_xContext, m_pProvider, Identifier ); }
     static bool loadData(
             const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
             HierarchyContentProvider* pProvider,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier,
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier,
             HierarchyContentProperties& rProps );
     bool storeData();
-    void renameData( const cpo::uno::Reference< css::ucb::XContentIdentifier >& xOldId,
-                     const cpo::uno::Reference< css::ucb::XContentIdentifier >& xNewId );
+    void renameData( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& xOldId,
+                     const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& xNewId );
     bool removeData();
 
-    void setKind( const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier );
+    void setKind( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier );
 
     bool isReadOnly();
 
     bool isFolder() const { return ( m_eKind > LINK ); }
 
-    cpo::uno::Reference< css::ucb::XContentIdentifier >
+    cpo::uno::Reference< cpo::ucb::XContentIdentifier >
     makeNewIdentifier( const OUString& rTitle );
 
     typedef rtl::Reference< HierarchyContent > HierarchyContentRef;
@@ -156,7 +156,7 @@ private:
     void queryChildren( HierarchyContentRefVector& rChildren );
 
     bool exchangeIdentity(
-                const cpo::uno::Reference< css::ucb::XContentIdentifier >& xNewId );
+                const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& xNewId );
 
     cpo::uno::Reference< css::sdbc::XRow >
     getPropertyValues( const cpo::uno::Sequence< css::beans::Property >& rProperties );
@@ -164,19 +164,19 @@ private:
     cpo::uno::Sequence< cpo::uno::Any >
     setPropertyValues(
             const cpo::uno::Sequence< css::beans::PropertyValue >& rValues,
-            const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+            const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws cpo::uno::Exception
     void insert( sal_Int32 nNameClashResolve,
-                 const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+                 const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws cpo::uno::Exception
     void destroy( bool bDeletePhysical,
-                  const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+                  const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws cpo::uno::Exception
-    void transfer( const css::ucb::TransferInfo& rInfo,
-                   const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+    void transfer( const cpo::ucb::TransferInfo& rInfo,
+                   const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
 public:
     // Create existing content. Fail, if not already exists.
@@ -184,14 +184,14 @@ public:
             const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
             HierarchyContentProvider* pProvider,
             const cpo::uno::Reference<
-                css::ucb::XContentIdentifier >& Identifier );
+                cpo::ucb::XContentIdentifier >& Identifier );
 
     // Create new content. Fail, if already exists.
     static rtl::Reference<HierarchyContent> create(
             const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
             HierarchyContentProvider* pProvider,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier,
-            const css::ucb::ContentInfo& Info );
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier,
+            const cpo::ucb::ContentInfo& Info );
 
     virtual ~HierarchyContent() override;
 
@@ -215,14 +215,14 @@ public:
     // XContent
     virtual OUString
     getContentType() override;
-    virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+    virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
     getIdentifier() override;
 
     // XCommandProcessor
     virtual cpo::uno::Any
-    execute( const css::ucb::Command& aCommand,
+    execute( const cpo::ucb::Command& aCommand,
              sal_Int32 CommandId,
-             const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment ) override;
+             const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment ) override;
     virtual void
     abort( sal_Int32 CommandId ) override;
 
@@ -231,10 +231,10 @@ public:
 
 
     // XContentCreator
-    virtual cpo::uno::Sequence< css::ucb::ContentInfo >
+    virtual cpo::uno::Sequence< cpo::ucb::ContentInfo >
     queryCreatableContentsInfo() override;
-    virtual cpo::uno::Reference< css::ucb::XContent >
-    createNewContent( const css::ucb::ContentInfo& Info ) override;
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
+    createNewContent( const cpo::ucb::ContentInfo& Info ) override;
 
 
     // Non-interface methods.

@@ -52,7 +52,7 @@ namespace dbaui
     };
 
     // Wizard Page: OWizTypeSelectList
-    // just defines the css::ucb::Command for the Contextmenu
+    // just defines the cpo::ucb::Command for the Contextmenu
     class OWizTypeSelectList
     {
         std::unique_ptr<weld::TreeView> m_xControl;

@@ -18,12 +18,12 @@
  */
 #pragma once
 
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <connectivity/CommonTools.hxx>
 #include <rtl/ustring.hxx>
 #include <com/sun/star/sdbcx/XTablesSupplier.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
 #include <TConnection.hxx>
 #include <file/filedllapi.hxx>
 #include <unotools/weakref.hxx>
@@ -45,8 +45,8 @@ namespace connectivity::file
         OUString                    m_aFilenameExtension;
         OFileDriver*                m_pDriver;      //  Pointer to the owning
                                                     //  driver object
-        cpo::uno::Reference< css::ucb::XDynamicResultSet >    m_xDir; // directory
-        cpo::uno::Reference< css::ucb::XContent>              m_xContent;
+        cpo::uno::Reference< cpo::ucb::XDynamicResultSet >    m_xDir; // directory
+        cpo::uno::Reference< cpo::ucb::XContent>              m_xContent;
 
         bool                    m_bAutoCommit;
         bool                    m_bReadOnly;
@@ -103,8 +103,8 @@ namespace connectivity::file
         static const cpo::uno::Sequence< sal_Int8 > & getUnoTunnelId();
 
         // no interface methods
-        cpo::uno::Reference< css::ucb::XDynamicResultSet > getDir() const;
-        const cpo::uno::Reference< css::ucb::XContent>&  getContent() const { return m_xContent; }
+        cpo::uno::Reference< cpo::ucb::XDynamicResultSet > getDir() const;
+        const cpo::uno::Reference< cpo::ucb::XContent>&  getContent() const { return m_xContent; }
         // create a catalog or return the catalog already created
         virtual cpo::uno::Reference< css::sdbcx::XTablesSupplier > createCatalog();
 

@@ -23,11 +23,11 @@
 #include <com/sun/star/embed/XTransactedObject.hpp>
 #include <com/sun/star/packages/NoEncryptionException.hpp>
 #include <com/sun/star/packages/WrongPasswordException.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/NameClash.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
-#include <com/sun/star/ucb/IOErrorCode.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/IOErrorCode.hpp>
 #include <com/sun/star/container/ElementExistException.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>

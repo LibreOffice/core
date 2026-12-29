@@ -4359,6 +4359,10 @@ module com {
      };
     };
    };
+  };
+ };
+};
+module cpo {
    module ucb {
     published exception CommandAbortedException: ::cpo::uno::Exception {
     };
@@ -4374,15 +4378,19 @@ module com {
      CONTENT_CREATION_FAILED = 5
     };
     published exception ContentCreationException: ::cpo::uno::Exception {
-     ::com::sun::star::ucb::ContentCreationError eError;
+     ::cpo::ucb::ContentCreationError eError;
     };
     published interface XProgressHandler;
     published interface XCommandEnvironment {
      interface ::cpo::uno::XInterface;
      ::cpo::task::XInteractionHandler getInteractionHandler();
-     ::com::sun::star::ucb::XProgressHandler getProgressHandler();
+     ::cpo::ucb::XProgressHandler getProgressHandler();
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module document {
     published exception AmbigousFilterRequest: ::cpo::uno::Exception {
      string URL;
@@ -7291,13 +7299,21 @@ module com {
      const short SUCCESS = 1;
     };
    };
+  };
+ };
+};
+module cpo {
    module ucb {
     published interface XContent;
    };
+};
+module com {
+ module sun {
+  module star {
    module frame {
     published interface XDocumentTemplates {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XContent getContent();
+     ::cpo::ucb::XContent getContent();
      boolean storeTemplate([in] string GroupName, [in] string TemplateName, [in] ::com::sun::star::frame::XStorable Storable);
      boolean addTemplate([in] string GroupName, [in] string TemplateName, [in] string SourceURL);
      boolean removeTemplate([in] string GroupName, [in] string TemplateName);
@@ -9053,10 +9069,6 @@ module cpo {
      ::cpo::task::InteractionClassification Classification;
     };
    };
-};
-module com {
- module sun {
-  module star {
    module ucb {
     published enum IOErrorCode {
      ABORT = 0,
@@ -9097,9 +9109,13 @@ module com {
      WRONG_VERSION = 35
     };
     published exception InteractiveIOException: ::cpo::task::ClassifiedInteractionRequest {
-     ::com::sun::star::ucb::IOErrorCode Code;
+     ::cpo::ucb::IOErrorCode Code;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module packages {
     module zip {
      published exception ZipIOException: ::com::sun::star::io::IOException {
@@ -9910,6 +9926,10 @@ module com {
      string ProgrammaticName;
     };
    };
+  };
+ };
+};
+module cpo {
    module ucb {
     published enum RememberAuthentication {
      NO = 0,
@@ -9917,6 +9937,10 @@ module com {
      PERSISTENT = 2
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module sdb {
     published interface XDatabaseRegistrationsListener;
     published interface XDatabaseRegistrations {
@@ -9979,12 +10003,16 @@ module com {
      [optional] interface ::com::sun::star::lang::XSingleServiceFactory;
     };
    };
+  };
+ };
+};
+module cpo {
    module ucb {
     published interface XCommandInfoChangeListener;
     published interface XCommandInfoChangeNotifier {
      interface ::cpo::uno::XInterface;
-     void addCommandInfoChangeListener([in] ::com::sun::star::ucb::XCommandInfoChangeListener Listener);
-     void removeCommandInfoChangeListener([in] ::com::sun::star::ucb::XCommandInfoChangeListener Listener);
+     void addCommandInfoChangeListener([in] ::cpo::ucb::XCommandInfoChangeListener Listener);
+     void removeCommandInfoChangeListener([in] ::cpo::ucb::XCommandInfoChangeListener Listener);
     };
     published struct Command {
      string Name;
@@ -9994,21 +10022,21 @@ module com {
     published interface XCommandProcessor {
      interface ::cpo::uno::XInterface;
      long createCommandIdentifier();
-     any execute([in] ::com::sun::star::ucb::Command aCommand, [in] long CommandId, [in] ::com::sun::star::ucb::XCommandEnvironment Environment) raises (::cpo::uno::Exception, ::com::sun::star::ucb::CommandAbortedException);
+     any execute([in] ::cpo::ucb::Command aCommand, [in] long CommandId, [in] ::cpo::ucb::XCommandEnvironment Environment) raises (::cpo::uno::Exception, ::cpo::ucb::CommandAbortedException);
      void abort([in] long CommandId);
     };
     published interface XCommandProcessor2 {
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XCommandProcessor;
      void releaseCommandIdentifier([in] long CommandId);
     };
     published interface XContentEventListener;
     published interface XContentIdentifier;
     published interface XContent {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XContentIdentifier getIdentifier();
+     ::cpo::ucb::XContentIdentifier getIdentifier();
      string getContentType();
-     void addContentEventListener([in] ::com::sun::star::ucb::XContentEventListener Listener);
-     void removeContentEventListener([in] ::com::sun::star::ucb::XContentEventListener Listener);
+     void addContentEventListener([in] ::cpo::ucb::XContentEventListener Listener);
+     void removeContentEventListener([in] ::cpo::ucb::XContentEventListener Listener);
     };
     published struct ContentInfo {
      string Type;
@@ -10017,22 +10045,26 @@ module com {
     };
     /** @deprecated */ published interface XContentCreator {
      interface ::cpo::uno::XInterface;
-     sequence< ::com::sun::star::ucb::ContentInfo > queryCreatableContentsInfo();
-     ::com::sun::star::ucb::XContent createNewContent([in] ::com::sun::star::ucb::ContentInfo Info);
+     sequence< ::cpo::ucb::ContentInfo > queryCreatableContentsInfo();
+     ::cpo::ucb::XContent createNewContent([in] ::cpo::ucb::ContentInfo Info);
     };
     published service Content {
-     interface ::com::sun::star::ucb::XContent;
+     interface ::cpo::ucb::XContent;
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      /** @deprecated */ interface ::com::sun::star::beans::XPropertyContainer;
-     [optional] interface ::com::sun::star::ucb::XCommandProcessor2;
+     [optional] interface ::cpo::ucb::XCommandProcessor2;
      [optional] interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     [optional] interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
-     /** @deprecated */ [optional] interface ::com::sun::star::ucb::XContentCreator;
+     [optional] interface ::cpo::ucb::XCommandInfoChangeNotifier;
+     /** @deprecated */ [optional] interface ::cpo::ucb::XContentCreator;
      [optional] interface ::com::sun::star::container::XChild;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module sdb {
     /** @deprecated */ published service Document {
      interface ::com::sun::star::beans::XPropertySet;
@@ -10049,7 +10081,7 @@ module com {
     };
     published interface XQueryDefinition {
      interface ::com::sun::star::beans::XPropertySet;
-     interface ::com::sun::star::ucb::XContent;
+     interface ::cpo::ucb::XContent;
      interface ::com::sun::star::lang::XComponent;
     };
     published service Query {
@@ -15230,15 +15262,19 @@ module com {
      };
     };
    };
+  };
+ };
+};
+module cpo {
    module ucb {
     published exception AlreadyInitializedException: ::cpo::uno::Exception {
     };
     published interface XAnyCompare;
     published interface XAnyCompareFactory {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XAnyCompare createAnyCompareByName([in] string PropertyName);
+     ::cpo::ucb::XAnyCompare createAnyCompareByName([in] string PropertyName);
     };
-    published service AnyCompareFactory: ::com::sun::star::ucb::XAnyCompareFactory {
+    published service AnyCompareFactory: ::cpo::ucb::XAnyCompareFactory {
      createWithLocale([in] ::com::sun::star::lang::Locale aLocale);
     };
     published exception AuthenticationRequest: ::cpo::task::ClassifiedInteractionRequest {
@@ -15256,8 +15292,8 @@ module com {
     published interface XContentAccess {
      interface ::cpo::uno::XInterface;
      string queryContentIdentifierString();
-     ::com::sun::star::ucb::XContentIdentifier queryContentIdentifier();
-     ::com::sun::star::ucb::XContent queryContent();
+     ::cpo::ucb::XContentIdentifier queryContentIdentifier();
+     ::cpo::ucb::XContent queryContent();
     };
     published service ContentResultSet {
      service ::com::sun::star::sdbc::ResultSet;
@@ -15267,22 +15303,22 @@ module com {
      interface ::com::sun::star::sdbc::XRow;
      interface ::com::sun::star::sdbc::XCloseable;
      interface ::com::sun::star::beans::XPropertySet;
-     interface ::com::sun::star::ucb::XContentAccess;
+     interface ::cpo::ucb::XContentAccess;
      [property, optional] long CursorTravelMode;
      [property, readonly] long RowCount;
      [property, readonly] boolean IsRowCountFinal;
     };
     published service CachedContentResultSet {
-     service ::com::sun::star::ucb::ContentResultSet;
+     service ::cpo::ucb::ContentResultSet;
      [property] long FetchSize;
      [property] long FetchDirection;
     };
     published interface XContentIdentifierMapping;
     published interface XCachedContentResultSetFactory {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::sdbc::XResultSet createCachedContentResultSet([in] ::com::sun::star::sdbc::XResultSet xSource, [in] ::com::sun::star::ucb::XContentIdentifierMapping xMapping);
+     ::com::sun::star::sdbc::XResultSet createCachedContentResultSet([in] ::com::sun::star::sdbc::XResultSet xSource, [in] ::cpo::ucb::XContentIdentifierMapping xMapping);
     };
-    published service CachedContentResultSetFactory: ::com::sun::star::ucb::XCachedContentResultSetFactory;
+    published service CachedContentResultSetFactory: ::cpo::ucb::XCachedContentResultSetFactory;
     published struct FetchResult {
      sequence< any > Rows;
      long StartIndex;
@@ -15291,24 +15327,24 @@ module com {
     };
     published interface XFetchProvider {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::FetchResult fetch([in] long nRowStartPosition, [in] long nRowCount, [in] boolean bDirection);
+     ::cpo::ucb::FetchResult fetch([in] long nRowStartPosition, [in] long nRowCount, [in] boolean bDirection);
     };
     published interface XFetchProviderForContentAccess {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::FetchResult fetchContentIdentifierStrings([in] long nRowStartPosition, [in] long nRowCount, [in] boolean bDirection);
-     ::com::sun::star::ucb::FetchResult fetchContentIdentifiers([in] long nRowStartPosition, [in] long nRowCount, [in] boolean bDirection);
-     ::com::sun::star::ucb::FetchResult fetchContents([in] long nRowStartPosition, [in] long nRowCount, [in] boolean bDirection);
+     ::cpo::ucb::FetchResult fetchContentIdentifierStrings([in] long nRowStartPosition, [in] long nRowCount, [in] boolean bDirection);
+     ::cpo::ucb::FetchResult fetchContentIdentifiers([in] long nRowStartPosition, [in] long nRowCount, [in] boolean bDirection);
+     ::cpo::ucb::FetchResult fetchContents([in] long nRowStartPosition, [in] long nRowCount, [in] boolean bDirection);
     };
     published service CachedContentResultSetStub {
-     service ::com::sun::star::ucb::ContentResultSet;
-     interface ::com::sun::star::ucb::XFetchProvider;
-     interface ::com::sun::star::ucb::XFetchProviderForContentAccess;
+     service ::cpo::ucb::ContentResultSet;
+     interface ::cpo::ucb::XFetchProvider;
+     interface ::cpo::ucb::XFetchProviderForContentAccess;
     };
     published interface XCachedContentResultSetStubFactory {
      interface ::cpo::uno::XInterface;
      ::com::sun::star::sdbc::XResultSet createCachedContentResultSetStub([in] ::com::sun::star::sdbc::XResultSet xSource);
     };
-    published service CachedContentResultSetStubFactory: ::com::sun::star::ucb::XCachedContentResultSetStubFactory;
+    published service CachedContentResultSetStubFactory: ::cpo::ucb::XCachedContentResultSetStubFactory;
     published exception ListenerAlreadySetException: ::cpo::uno::Exception {
     };
     published exception ServiceNotFoundException: ::cpo::uno::Exception {
@@ -15316,27 +15352,27 @@ module com {
     published interface XDynamicResultSetListener;
     published interface XDynamicResultSet {
      interface ::com::sun::star::lang::XComponent;
-     ::com::sun::star::sdbc::XResultSet getStaticResultSet() raises (::com::sun::star::ucb::ListenerAlreadySetException);
-     void setListener([in] ::com::sun::star::ucb::XDynamicResultSetListener Listener) raises (::com::sun::star::ucb::ListenerAlreadySetException);
-     void connectToCache([in] ::com::sun::star::ucb::XDynamicResultSet Cache) raises (::com::sun::star::ucb::ListenerAlreadySetException, ::com::sun::star::ucb::AlreadyInitializedException, ::com::sun::star::ucb::ServiceNotFoundException);
+     ::com::sun::star::sdbc::XResultSet getStaticResultSet() raises (::cpo::ucb::ListenerAlreadySetException);
+     void setListener([in] ::cpo::ucb::XDynamicResultSetListener Listener) raises (::cpo::ucb::ListenerAlreadySetException);
+     void connectToCache([in] ::cpo::ucb::XDynamicResultSet Cache) raises (::cpo::ucb::ListenerAlreadySetException, ::cpo::ucb::AlreadyInitializedException, ::cpo::ucb::ServiceNotFoundException);
      short getCapabilities();
     };
     published interface XSourceInitialization {
      interface ::cpo::uno::XInterface;
-     void setSource([in] ::cpo::uno::XInterface Source) raises (::com::sun::star::ucb::AlreadyInitializedException);
+     void setSource([in] ::cpo::uno::XInterface Source) raises (::cpo::ucb::AlreadyInitializedException);
     };
     published service CachedDynamicResultSet {
-     interface ::com::sun::star::ucb::XDynamicResultSet;
-     interface ::com::sun::star::ucb::XSourceInitialization;
+     interface ::cpo::ucb::XDynamicResultSet;
+     interface ::cpo::ucb::XSourceInitialization;
     };
     published interface XCachedDynamicResultSetFactory {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XDynamicResultSet createCachedDynamicResultSet([in] ::com::sun::star::ucb::XDynamicResultSet SourceStub, [in] ::com::sun::star::ucb::XContentIdentifierMapping ContentIdentifierMapping);
+     ::cpo::ucb::XDynamicResultSet createCachedDynamicResultSet([in] ::cpo::ucb::XDynamicResultSet SourceStub, [in] ::cpo::ucb::XContentIdentifierMapping ContentIdentifierMapping);
     };
-    published service CachedDynamicResultSetFactory: ::com::sun::star::ucb::XCachedDynamicResultSetFactory;
+    published service CachedDynamicResultSetFactory: ::cpo::ucb::XCachedDynamicResultSetFactory;
     published service CachedDynamicResultSetStub {
-     interface ::com::sun::star::ucb::XDynamicResultSet;
-     interface ::com::sun::star::ucb::XSourceInitialization;
+     interface ::cpo::ucb::XDynamicResultSet;
+     interface ::cpo::ucb::XSourceInitialization;
     };
     published struct NumberedSortingInfo {
      long ColumnIndex;
@@ -15344,19 +15380,19 @@ module com {
     };
     published interface XCachedDynamicResultSetStubFactory {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XDynamicResultSet createCachedDynamicResultSetStub([in] ::com::sun::star::ucb::XDynamicResultSet Source);
-     void connectToCache([in] ::com::sun::star::ucb::XDynamicResultSet Source, [in] ::com::sun::star::ucb::XDynamicResultSet TargetCache, [in] sequence< ::com::sun::star::ucb::NumberedSortingInfo > SortingInfo, [in] ::com::sun::star::ucb::XAnyCompareFactory CompareFactory) raises (::com::sun::star::ucb::ListenerAlreadySetException, ::com::sun::star::ucb::AlreadyInitializedException);
+     ::cpo::ucb::XDynamicResultSet createCachedDynamicResultSetStub([in] ::cpo::ucb::XDynamicResultSet Source);
+     void connectToCache([in] ::cpo::ucb::XDynamicResultSet Source, [in] ::cpo::ucb::XDynamicResultSet TargetCache, [in] sequence< ::cpo::ucb::NumberedSortingInfo > SortingInfo, [in] ::cpo::ucb::XAnyCompareFactory CompareFactory) raises (::cpo::ucb::ListenerAlreadySetException, ::cpo::ucb::AlreadyInitializedException);
     };
-    published service CachedDynamicResultSetStubFactory: ::com::sun::star::ucb::XCachedDynamicResultSetStubFactory;
+    published service CachedDynamicResultSetStubFactory: ::cpo::ucb::XCachedDynamicResultSetStubFactory;
     published exception IllegalIdentifierException: ::cpo::uno::Exception {
     };
     published interface XContentProvider {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XContent queryContent([in] ::com::sun::star::ucb::XContentIdentifier Identifier) raises (::com::sun::star::ucb::IllegalIdentifierException);
-     long compareContentIds([in] ::com::sun::star::ucb::XContentIdentifier Id1, [in] ::com::sun::star::ucb::XContentIdentifier Id2);
+     ::cpo::ucb::XContent queryContent([in] ::cpo::ucb::XContentIdentifier Identifier) raises (::cpo::ucb::IllegalIdentifierException);
+     long compareContentIds([in] ::cpo::ucb::XContentIdentifier Id1, [in] ::cpo::ucb::XContentIdentifier Id2);
     };
-    published service CommandEnvironment: ::com::sun::star::ucb::XCommandEnvironment {
-     create([in] ::cpo::task::XInteractionHandler InteractionHandler, [in] ::com::sun::star::ucb::XProgressHandler ProgressHandler);
+    published service CommandEnvironment: ::cpo::ucb::XCommandEnvironment {
+     create([in] ::cpo::task::XInteractionHandler InteractionHandler, [in] ::cpo::ucb::XProgressHandler ProgressHandler);
     };
     published struct CommandInfo {
      string Name;
@@ -15385,8 +15421,8 @@ module com {
     };
     published struct ContentEvent: ::com::sun::star::lang::EventObject {
      long Action;
-     ::com::sun::star::ucb::XContent Content;
-     ::com::sun::star::ucb::XContentIdentifier Id;
+     ::cpo::ucb::XContent Content;
+     ::cpo::ucb::XContentIdentifier Id;
     };
     published constants ContentInfoAttribute {
      const short INSERT_WITH_INPUTSTREAM = 1;
@@ -15397,37 +15433,37 @@ module com {
     };
     published interface XContentIdentifierFactory {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XContentIdentifier createContentIdentifier([in] string ContentId);
+     ::cpo::ucb::XContentIdentifier createContentIdentifier([in] string ContentId);
     };
     published interface XParameterizedContentProvider {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XContentProvider registerInstance([in] string Template, [in] string Arguments, [in] boolean ReplaceExisting) raises (::com::sun::star::lang::IllegalArgumentException);
-     ::com::sun::star::ucb::XContentProvider deregisterInstance([in] string Template, [in] string Arguments) raises (::com::sun::star::lang::IllegalArgumentException);
+     ::cpo::ucb::XContentProvider registerInstance([in] string Template, [in] string Arguments, [in] boolean ReplaceExisting) raises (::com::sun::star::lang::IllegalArgumentException);
+     ::cpo::ucb::XContentProvider deregisterInstance([in] string Template, [in] string Arguments) raises (::com::sun::star::lang::IllegalArgumentException);
     };
     published service ContentProvider {
-     interface ::com::sun::star::ucb::XContentProvider;
-     [optional] interface ::com::sun::star::ucb::XContentIdentifierFactory;
-     [optional] interface ::com::sun::star::ucb::XParameterizedContentProvider;
+     interface ::cpo::ucb::XContentProvider;
+     [optional] interface ::cpo::ucb::XContentIdentifierFactory;
+     [optional] interface ::cpo::ucb::XParameterizedContentProvider;
     };
     published struct ContentProviderInfo {
-     ::com::sun::star::ucb::XContentProvider ContentProvider;
+     ::cpo::ucb::XContentProvider ContentProvider;
      string Scheme;
     };
     published interface XContentProviderSupplier {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XContentProvider getContentProvider();
+     ::cpo::ucb::XContentProvider getContentProvider();
     };
     published service ContentProviderProxy {
      interface ::cpo::uno::XInterface;
-     interface ::com::sun::star::ucb::XContentProviderSupplier;
-     interface ::com::sun::star::ucb::XContentProvider;
-     interface ::com::sun::star::ucb::XParameterizedContentProvider;
+     interface ::cpo::ucb::XContentProviderSupplier;
+     interface ::cpo::ucb::XContentProvider;
+     interface ::cpo::ucb::XParameterizedContentProvider;
     };
     published interface XContentProviderFactory {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XContentProvider createContentProvider([in] string Service);
+     ::cpo::ucb::XContentProvider createContentProvider([in] string Service);
     };
-    published service ContentProviderProxyFactory: ::com::sun::star::ucb::XContentProviderFactory;
+    published service ContentProviderProxyFactory: ::cpo::ucb::XContentProviderFactory;
     published constants ContentResultSetCapability {
      const short SORTED = 1;
     };
@@ -15436,14 +15472,14 @@ module com {
      interface ::com::sun::star::lang::XComponent;
     };
     published service DefaultHierarchyDataSource {
-     service ::com::sun::star::ucb::HierarchyDataSource;
+     service ::cpo::ucb::HierarchyDataSource;
     };
     published exception DuplicateCommandIdentifierException: ::cpo::uno::Exception {
     };
     published exception DuplicateProviderException: ::cpo::uno::Exception {
     };
     published service DynamicResultSet {
-     interface ::com::sun::star::ucb::XDynamicResultSet;
+     interface ::cpo::ucb::XDynamicResultSet;
     };
     /** @deprecated */ published constants Error {
      const long ACCOUNT_SYNTAX = 122977;
@@ -15552,17 +15588,17 @@ module com {
     };
     published service FTPContent {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContent;
-     interface ::com::sun::star::ucb::XContentCreator;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XContent;
+     interface ::cpo::ucb::XContentCreator;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
+     interface ::cpo::ucb::XCommandInfoChangeNotifier;
      interface ::com::sun::star::container::XChild;
     };
     published service FTPContentProvider {
-     interface ::com::sun::star::ucb::XContentProvider;
+     interface ::cpo::ucb::XContentProvider;
     };
     published constants FetchError {
      const short ENDOFDATA = 1;
@@ -15571,15 +15607,15 @@ module com {
     };
     published service FileContent {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContent;
-     interface ::com::sun::star::ucb::XContentCreator;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XContent;
+     interface ::cpo::ucb::XContentCreator;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
+     interface ::cpo::ucb::XCommandInfoChangeNotifier;
      interface ::com::sun::star::container::XChild;
-     [optional] interface ::com::sun::star::ucb::XCommandProcessor2;
+     [optional] interface ::cpo::ucb::XCommandProcessor2;
     };
     published interface XFileIdentifierConverter {
      interface ::cpo::uno::XInterface;
@@ -15588,10 +15624,10 @@ module com {
      string getSystemPathFromFileURL([in] string URL);
     };
     published service FileContentProvider {
-     interface ::com::sun::star::ucb::XContentProvider;
-     interface ::com::sun::star::ucb::XContentIdentifierFactory;
+     interface ::cpo::ucb::XContentProvider;
+     interface ::cpo::ucb::XContentIdentifierFactory;
      interface ::com::sun::star::beans::XPropertySet;
-     interface ::com::sun::star::ucb::XFileIdentifierConverter;
+     interface ::cpo::ucb::XFileIdentifierConverter;
     };
     published constants FileSystemNotation {
      const long DOS_NOTATION = 2;
@@ -15613,8 +15649,8 @@ module com {
      boolean Purge;
     };
     published struct FolderList {
-     ::com::sun::star::ucb::FolderListCommand Command;
-     sequence< ::com::sun::star::ucb::FolderListEntry > List;
+     ::cpo::ucb::FolderListCommand Command;
+     sequence< ::cpo::ucb::FolderListEntry > List;
     };
     published enum TransferCommandOperation {
      COPY = 0,
@@ -15622,7 +15658,7 @@ module com {
      LINK = 2
     };
     published struct GlobalTransferCommandArgument {
-     ::com::sun::star::ucb::TransferCommandOperation Operation;
+     ::cpo::ucb::TransferCommandOperation Operation;
      string SourceURL;
      string TargetURL;
      string NewTitle;
@@ -15630,20 +15666,20 @@ module com {
     };
     published service HelpContent {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContent;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XContent;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
+     interface ::cpo::ucb::XCommandInfoChangeNotifier;
      interface ::com::sun::star::container::XChild;
-     [optional] interface ::com::sun::star::ucb::XCommandProcessor2;
+     [optional] interface ::cpo::ucb::XCommandProcessor2;
     };
     published service HelpContentProvider {
-     interface ::com::sun::star::ucb::XContentProvider;
+     interface ::cpo::ucb::XContentProvider;
     };
     published service HierarchyContentProvider {
-     interface ::com::sun::star::ucb::XContentProvider;
+     interface ::cpo::ucb::XContentProvider;
     };
     published service HierarchyDataReadAccess {
      interface ::com::sun::star::container::XNameAccess;
@@ -15652,45 +15688,45 @@ module com {
      interface ::com::sun::star::lang::XComponent;
     };
     published service HierarchyDataReadWriteAccess {
-     service ::com::sun::star::ucb::HierarchyDataReadAccess;
+     service ::cpo::ucb::HierarchyDataReadAccess;
      interface ::com::sun::star::container::XNameContainer;
      interface ::com::sun::star::lang::XSingleServiceFactory;
      interface ::com::sun::star::util::XChangesBatch;
     };
     published service HierarchyFolderContent {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContent;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XContent;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
+     interface ::cpo::ucb::XCommandInfoChangeNotifier;
      interface ::com::sun::star::container::XChild;
-     interface ::com::sun::star::ucb::XContentCreator;
-     [optional] interface ::com::sun::star::ucb::XCommandProcessor2;
+     interface ::cpo::ucb::XContentCreator;
+     [optional] interface ::cpo::ucb::XCommandProcessor2;
     };
     published service HierarchyLinkContent {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContent;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XContent;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
+     interface ::cpo::ucb::XCommandInfoChangeNotifier;
      interface ::com::sun::star::container::XChild;
-     [optional] interface ::com::sun::star::ucb::XCommandProcessor2;
+     [optional] interface ::cpo::ucb::XCommandProcessor2;
     };
     published service HierarchyRootFolderContent {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContent;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XContent;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
+     interface ::cpo::ucb::XCommandInfoChangeNotifier;
      interface ::com::sun::star::container::XChild;
-     interface ::com::sun::star::ucb::XContentCreator;
-     [optional] interface ::com::sun::star::ucb::XCommandProcessor2;
+     interface ::cpo::ucb::XContentCreator;
+     [optional] interface ::cpo::ucb::XCommandProcessor2;
     };
     published struct InsertCommandArgument {
      ::com::sun::star::io::XInputStream Data;
@@ -15699,27 +15735,27 @@ module com {
     published exception InteractiveAppException: ::cpo::task::ClassifiedInteractionRequest {
      unsigned long Code;
     };
-    published exception InteractiveAugmentedIOException: ::com::sun::star::ucb::InteractiveIOException {
+    published exception InteractiveAugmentedIOException: ::cpo::ucb::InteractiveIOException {
      sequence< any > Arguments;
     };
     published exception InteractiveBadTransferURLException: ::cpo::uno::Exception {
     };
     published exception InteractiveNetworkException: ::cpo::task::ClassifiedInteractionRequest {
     };
-    published exception InteractiveNetworkConnectException: ::com::sun::star::ucb::InteractiveNetworkException {
+    published exception InteractiveNetworkConnectException: ::cpo::ucb::InteractiveNetworkException {
      string Server;
     };
-    published exception InteractiveNetworkGeneralException: ::com::sun::star::ucb::InteractiveNetworkException {
+    published exception InteractiveNetworkGeneralException: ::cpo::ucb::InteractiveNetworkException {
     };
-    published exception InteractiveNetworkOffLineException: ::com::sun::star::ucb::InteractiveNetworkException {
+    published exception InteractiveNetworkOffLineException: ::cpo::ucb::InteractiveNetworkException {
     };
-    published exception InteractiveNetworkReadException: ::com::sun::star::ucb::InteractiveNetworkException {
+    published exception InteractiveNetworkReadException: ::cpo::ucb::InteractiveNetworkException {
      string Diagnostic;
     };
-    published exception InteractiveNetworkResolveNameException: ::com::sun::star::ucb::InteractiveNetworkException {
+    published exception InteractiveNetworkResolveNameException: ::cpo::ucb::InteractiveNetworkException {
      string Server;
     };
-    published exception InteractiveNetworkWriteException: ::com::sun::star::ucb::InteractiveNetworkException {
+    published exception InteractiveNetworkWriteException: ::cpo::ucb::InteractiveNetworkException {
      string Diagnostic;
     };
     published exception InteractiveWrongMediumException: ::cpo::task::ClassifiedInteractionRequest {
@@ -15745,7 +15781,7 @@ module com {
      const long WELCOME = 20;
     };
     published struct ListEvent: ::com::sun::star::lang::EventObject {
-     sequence< ::com::sun::star::ucb::ListAction > Changes;
+     sequence< ::cpo::ucb::ListAction > Changes;
     };
     published enum LockDepth {
      ZERO = 0,
@@ -15760,11 +15796,11 @@ module com {
      WRITE = 0
     };
     published struct LockEntry {
-     ::com::sun::star::ucb::LockScope Scope;
-     ::com::sun::star::ucb::LockType Type;
+     ::cpo::ucb::LockScope Scope;
+     ::cpo::ucb::LockType Type;
     };
-    published struct Lock: ::com::sun::star::ucb::LockEntry {
-     ::com::sun::star::ucb::LockDepth Depth;
+    published struct Lock: ::cpo::ucb::LockEntry {
+     ::cpo::ucb::LockDepth Depth;
      any Owner;
      hyper Timeout;
      sequence< string > LockTokens;
@@ -15791,17 +15827,17 @@ module com {
     };
     published service ODMAContent {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContent;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XContent;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
+     interface ::cpo::ucb::XCommandInfoChangeNotifier;
      interface ::com::sun::star::container::XChild;
-     [optional] interface ::com::sun::star::ucb::XCommandProcessor2;
+     [optional] interface ::cpo::ucb::XCommandProcessor2;
     };
     published service ODMAContentProvider {
-     interface ::com::sun::star::ucb::XContentProvider;
+     interface ::cpo::ucb::XContentProvider;
     };
     published struct OpenCommandArgument {
      long Mode;
@@ -15809,10 +15845,10 @@ module com {
      ::cpo::uno::XInterface Sink;
      sequence< ::com::sun::star::beans::Property > Properties;
     };
-    published struct OpenCommandArgument2: ::com::sun::star::ucb::OpenCommandArgument {
-     sequence< ::com::sun::star::ucb::NumberedSortingInfo > SortingInfo;
+    published struct OpenCommandArgument2: ::cpo::ucb::OpenCommandArgument {
+     sequence< ::cpo::ucb::NumberedSortingInfo > SortingInfo;
     };
-    published struct OpenCommandArgument3: ::com::sun::star::ucb::OpenCommandArgument2 {
+    published struct OpenCommandArgument3: ::cpo::ucb::OpenCommandArgument2 {
      sequence< ::com::sun::star::beans::NamedValue > OpeningFlags;
     };
     published constants OpenMode {
@@ -15824,39 +15860,39 @@ module com {
      const short FOLDERS = 1;
     };
     published service PackageContentProvider {
-     interface ::com::sun::star::ucb::XContentProvider;
+     interface ::cpo::ucb::XContentProvider;
     };
     published service PackageFolderContent {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContent;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XContent;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
+     interface ::cpo::ucb::XCommandInfoChangeNotifier;
      interface ::com::sun::star::container::XChild;
-     interface ::com::sun::star::ucb::XContentCreator;
-     [optional] interface ::com::sun::star::ucb::XCommandProcessor2;
+     interface ::cpo::ucb::XContentCreator;
+     [optional] interface ::cpo::ucb::XCommandProcessor2;
     };
     published service PackageStreamContent {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContent;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XContent;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
+     interface ::cpo::ucb::XCommandInfoChangeNotifier;
      interface ::com::sun::star::container::XChild;
-     [optional] interface ::com::sun::star::ucb::XCommandProcessor2;
+     [optional] interface ::cpo::ucb::XCommandProcessor2;
     };
     published interface XPropertySetRegistry;
     published interface XPersistentPropertySet {
      interface ::com::sun::star::beans::XPropertySet;
-     ::com::sun::star::ucb::XPropertySetRegistry getRegistry();
+     ::cpo::ucb::XPropertySetRegistry getRegistry();
      string getKey();
     };
     published service PersistentPropertySet {
-     interface ::com::sun::star::ucb::XPersistentPropertySet;
+     interface ::cpo::ucb::XPersistentPropertySet;
      interface ::com::sun::star::container::XNamed;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertyAccess;
@@ -15865,18 +15901,18 @@ module com {
      ::com::sun::star::io::XInputStream Source;
      ::cpo::uno::XInterface Sink;
     };
-    published struct PostCommandArgument2: ::com::sun::star::ucb::PostCommandArgument {
+    published struct PostCommandArgument2: ::cpo::ucb::PostCommandArgument {
      string MediaType;
      string Referer;
     };
     published service PropertiesManager: ::com::sun::star::beans::XPropertySetInfo;
     published interface XPropertySetRegistry {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XPersistentPropertySet openPropertySet([in] string key, [in] boolean create);
+     ::cpo::ucb::XPersistentPropertySet openPropertySet([in] string key, [in] boolean create);
      void removePropertySet([in] string key);
     };
     published service PropertySetRegistry {
-     interface ::com::sun::star::ucb::XPropertySetRegistry;
+     interface ::cpo::ucb::XPropertySetRegistry;
      interface ::com::sun::star::container::XNameAccess;
     };
     published enum PropertyValueState {
@@ -15886,26 +15922,26 @@ module com {
      INVALID_TYPE = 3
     };
     published struct PropertyValueInfo: ::com::sun::star::beans::PropertyValue {
-     ::com::sun::star::ucb::PropertyValueState ValueState;
+     ::cpo::ucb::PropertyValueState ValueState;
     };
     published service RemoteAccessContentProvider {
-     service ::com::sun::star::ucb::ContentProvider;
-     interface ::com::sun::star::ucb::XParameterizedContentProvider;
+     service ::cpo::ucb::ContentProvider;
+     interface ::cpo::ucb::XParameterizedContentProvider;
     };
     published interface XRemoteContentProviderDoneListener;
     published interface XRemoteContentProviderAcceptor {
      interface ::cpo::uno::XInterface;
-     boolean addRemoteContentProvider([in] string Identifier, [in] ::com::sun::star::lang::XMultiServiceFactory Factory, [in] sequence< string > Templates, [in] ::com::sun::star::ucb::XRemoteContentProviderDoneListener DoneListener);
+     boolean addRemoteContentProvider([in] string Identifier, [in] ::com::sun::star::lang::XMultiServiceFactory Factory, [in] sequence< string > Templates, [in] ::cpo::ucb::XRemoteContentProviderDoneListener DoneListener);
      boolean removeRemoteContentProvider([in] string Identifier);
     };
     published interface XContentProviderManager;
     /** @deprecated */ published interface XRemoteContentProviderActivator {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XContentProviderManager activateRemoteContentProviders();
+     ::cpo::ucb::XContentProviderManager activateRemoteContentProviders();
     };
     published service RemoteContentProviderAcceptor {
-     interface ::com::sun::star::ucb::XRemoteContentProviderAcceptor;
-     /** @deprecated */ [optional] interface ::com::sun::star::ucb::XRemoteContentProviderActivator;
+     interface ::cpo::ucb::XRemoteContentProviderAcceptor;
+     /** @deprecated */ [optional] interface ::cpo::ucb::XRemoteContentProviderActivator;
     };
     published enum RemoteContentProviderChangeAction {
      ADDED = 0,
@@ -15913,52 +15949,52 @@ module com {
     };
     published struct RemoteContentProviderChangeEvent: ::com::sun::star::lang::EventObject {
      string Identifier;
-     ::com::sun::star::ucb::RemoteContentProviderChangeAction Action;
+     ::cpo::ucb::RemoteContentProviderChangeAction Action;
     };
     /** @deprecated */ published service RemoteProxyContentProvider {
-     interface ::com::sun::star::ucb::XContentProvider;
-     [optional] interface ::com::sun::star::ucb::XContentIdentifierFactory;
-     [optional] interface ::com::sun::star::ucb::XParameterizedContentProvider;
+     interface ::cpo::ucb::XContentProvider;
+     [optional] interface ::cpo::ucb::XContentIdentifierFactory;
+     [optional] interface ::cpo::ucb::XParameterizedContentProvider;
     };
     published exception ResultSetException: ::com::sun::star::sdbc::SQLException {
     };
     published interface XSimpleFileAccess {
      interface ::cpo::uno::XInterface;
-     void copy([in] string SourceURL, [in] string DestURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     void move([in] string SourceURL, [in] string DestURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     void kill([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     boolean isFolder([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     boolean isReadOnly([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     void setReadOnly([in] string FileURL, [in] boolean bReadOnly) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     void createFolder([in] string NewFolderURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     long getSize([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     string getContentType([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     ::com::sun::star::util::DateTime getDateTimeModified([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     sequence< string > getFolderContents([in] string FolderURL, [in] boolean bIncludeFolders) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     boolean exists([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     ::com::sun::star::io::XInputStream openFileRead([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     ::com::sun::star::io::XOutputStream openFileWrite([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     ::com::sun::star::io::XStream openFileReadWrite([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     void copy([in] string SourceURL, [in] string DestURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     void move([in] string SourceURL, [in] string DestURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     void kill([in] string FileURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     boolean isFolder([in] string FileURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     boolean isReadOnly([in] string FileURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     void setReadOnly([in] string FileURL, [in] boolean bReadOnly) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     void createFolder([in] string NewFolderURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     long getSize([in] string FileURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     string getContentType([in] string FileURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     ::com::sun::star::util::DateTime getDateTimeModified([in] string FileURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     sequence< string > getFolderContents([in] string FolderURL, [in] boolean bIncludeFolders) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     boolean exists([in] string FileURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     ::com::sun::star::io::XInputStream openFileRead([in] string FileURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     ::com::sun::star::io::XOutputStream openFileWrite([in] string FileURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     ::com::sun::star::io::XStream openFileReadWrite([in] string FileURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
      void setInteractionHandler([in] ::cpo::task::XInteractionHandler Handler);
      void writeFile([in] string FileURL, [in] ::com::sun::star::io::XInputStream data) raises (::cpo::uno::Exception);
-     boolean isHidden([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     void setHidden([in] string FileURL, [in] boolean bHidden) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     boolean isHidden([in] string FileURL) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
+     void setHidden([in] string FileURL, [in] boolean bHidden) raises (::cpo::ucb::CommandAbortedException, ::cpo::uno::Exception);
     };
-    published service SimpleFileAccess: ::com::sun::star::ucb::XSimpleFileAccess;
+    published service SimpleFileAccess: ::cpo::ucb::XSimpleFileAccess;
     published interface XSortedDynamicResultSetFactory {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XDynamicResultSet createSortedDynamicResultSet([in] ::com::sun::star::ucb::XDynamicResultSet Source, [in] sequence< ::com::sun::star::ucb::NumberedSortingInfo > Info, [in] ::com::sun::star::ucb::XAnyCompareFactory CompareFactory);
+     ::cpo::ucb::XDynamicResultSet createSortedDynamicResultSet([in] ::cpo::ucb::XDynamicResultSet Source, [in] sequence< ::cpo::ucb::NumberedSortingInfo > Info, [in] ::cpo::ucb::XAnyCompareFactory CompareFactory);
     };
-    published service SortedDynamicResultSetFactory: ::com::sun::star::ucb::XSortedDynamicResultSetFactory;
+    published service SortedDynamicResultSetFactory: ::cpo::ucb::XSortedDynamicResultSetFactory;
     published struct SortingInfo {
      string PropertyName;
      boolean Ascending;
     };
     published interface XPropertySetRegistryFactory {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XPropertySetRegistry createPropertySetRegistry([in] string URL);
+     ::cpo::ucb::XPropertySetRegistry createPropertySetRegistry([in] string URL);
     };
-    published service Store: ::com::sun::star::ucb::XPropertySetRegistryFactory;
+    published service Store: ::cpo::ucb::XPropertySetRegistryFactory;
     published struct TransferInfo {
      boolean MoveData;
      string SourceURL;
@@ -15972,19 +16008,19 @@ module com {
     };
     published interface XContentProviderManager {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ucb::XContentProvider registerContentProvider([in] ::com::sun::star::ucb::XContentProvider Provider, [in] string Scheme, [in] boolean ReplaceExisting) raises (::com::sun::star::ucb::DuplicateProviderException);
-     void deregisterContentProvider([in] ::com::sun::star::ucb::XContentProvider Provider, [in] string Scheme);
-     sequence< ::com::sun::star::ucb::ContentProviderInfo > queryContentProviders();
-     ::com::sun::star::ucb::XContentProvider queryContentProvider([in] string Identifier);
+     ::cpo::ucb::XContentProvider registerContentProvider([in] ::cpo::ucb::XContentProvider Provider, [in] string Scheme, [in] boolean ReplaceExisting) raises (::cpo::ucb::DuplicateProviderException);
+     void deregisterContentProvider([in] ::cpo::ucb::XContentProvider Provider, [in] string Scheme);
+     sequence< ::cpo::ucb::ContentProviderInfo > queryContentProviders();
+     ::cpo::ucb::XContentProvider queryContentProvider([in] string Identifier);
     };
     published interface XUniversalContentBroker {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContentProvider;
-     interface ::com::sun::star::ucb::XContentProviderManager;
-     interface ::com::sun::star::ucb::XContentIdentifierFactory;
-     interface ::com::sun::star::ucb::XCommandProcessor2;
+     interface ::cpo::ucb::XContentProvider;
+     interface ::cpo::ucb::XContentProviderManager;
+     interface ::cpo::ucb::XContentIdentifierFactory;
+     interface ::cpo::ucb::XCommandProcessor2;
     };
-    published service UniversalContentBroker: ::com::sun::star::ucb::XUniversalContentBroker {
+    published service UniversalContentBroker: ::cpo::ucb::XUniversalContentBroker {
      create();
     };
     published exception UnsupportedCommandException: ::cpo::uno::Exception {
@@ -15999,30 +16035,30 @@ module com {
      short Mode;
     };
     published service WebDAVContentProvider {
-     interface ::com::sun::star::ucb::XContentProvider;
+     interface ::cpo::ucb::XContentProvider;
     };
     published service WebDAVDocumentContent {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContent;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XContent;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
+     interface ::cpo::ucb::XCommandInfoChangeNotifier;
      interface ::com::sun::star::container::XChild;
-     [optional] interface ::com::sun::star::ucb::XCommandProcessor2;
+     [optional] interface ::cpo::ucb::XCommandProcessor2;
     };
     published service WebDAVFolderContent {
      interface ::com::sun::star::lang::XComponent;
-     interface ::com::sun::star::ucb::XContent;
-     interface ::com::sun::star::ucb::XCommandProcessor;
+     interface ::cpo::ucb::XContent;
+     interface ::cpo::ucb::XCommandProcessor;
      interface ::com::sun::star::beans::XPropertiesChangeNotifier;
      interface ::com::sun::star::beans::XPropertyContainer;
      interface ::com::sun::star::beans::XPropertySetInfoChangeNotifier;
-     interface ::com::sun::star::ucb::XCommandInfoChangeNotifier;
+     interface ::cpo::ucb::XCommandInfoChangeNotifier;
      interface ::com::sun::star::container::XChild;
-     interface ::com::sun::star::ucb::XContentCreator;
-     [optional] interface ::com::sun::star::ucb::XCommandProcessor2;
+     interface ::cpo::ucb::XContentCreator;
+     [optional] interface ::cpo::ucb::XCommandProcessor2;
     };
     published struct WelcomeDynamicResultSetStruct {
      ::com::sun::star::sdbc::XResultSet Old;
@@ -16034,19 +16070,19 @@ module com {
     };
     published interface XCommandInfo {
      interface ::cpo::uno::XInterface;
-     sequence< ::com::sun::star::ucb::CommandInfo > getCommands();
-     ::com::sun::star::ucb::CommandInfo getCommandInfoByName([in] string Name) raises (::com::sun::star::ucb::UnsupportedCommandException);
-     ::com::sun::star::ucb::CommandInfo getCommandInfoByHandle([in] long Handle) raises (::com::sun::star::ucb::UnsupportedCommandException);
+     sequence< ::cpo::ucb::CommandInfo > getCommands();
+     ::cpo::ucb::CommandInfo getCommandInfoByName([in] string Name) raises (::cpo::ucb::UnsupportedCommandException);
+     ::cpo::ucb::CommandInfo getCommandInfoByHandle([in] long Handle) raises (::cpo::ucb::UnsupportedCommandException);
      boolean hasCommandByName([in] string Name);
      boolean hasCommandByHandle([in] long Handle);
     };
     published interface XCommandInfoChangeListener {
      interface ::com::sun::star::lang::XEventListener;
-     void commandInfoChange([in] ::com::sun::star::ucb::CommandInfoChangeEvent evt);
+     void commandInfoChange([in] ::cpo::ucb::CommandInfoChangeEvent evt);
     };
     published interface XContentEventListener {
      interface ::com::sun::star::lang::XEventListener;
-     void contentEvent([in] ::com::sun::star::ucb::ContentEvent evt);
+     void contentEvent([in] ::cpo::ucb::ContentEvent evt);
     };
     published interface XContentIdentifier {
      interface ::cpo::uno::XInterface;
@@ -16056,13 +16092,13 @@ module com {
     published interface XContentIdentifierMapping {
      interface ::cpo::uno::XInterface;
      string mapContentIdentifierString([in] string Source);
-     ::com::sun::star::ucb::XContentIdentifier mapContentIdentifier([in] ::com::sun::star::ucb::XContentIdentifier Source);
-     ::com::sun::star::ucb::XContent mapContent([in] ::com::sun::star::ucb::XContent Source);
+     ::cpo::ucb::XContentIdentifier mapContentIdentifier([in] ::cpo::ucb::XContentIdentifier Source);
+     ::cpo::ucb::XContent mapContent([in] ::cpo::ucb::XContent Source);
      boolean mapRow([inout] sequence< any > Value);
     };
     published interface XDynamicResultSetListener {
      interface ::com::sun::star::lang::XEventListener;
-     void notify([in] ::com::sun::star::ucb::ListEvent Changes);
+     void notify([in] ::cpo::ucb::ListEvent Changes);
     };
     published interface XInteractionHandlerSupplier {
      interface ::cpo::uno::XInterface;
@@ -16079,12 +16115,12 @@ module com {
      void setUserName([in] string UserName);
      boolean canSetPassword();
      void setPassword([in] string Password);
-     sequence< ::com::sun::star::ucb::RememberAuthentication > getRememberPasswordModes([out] ::com::sun::star::ucb::RememberAuthentication Default);
-     void setRememberPassword([in] ::com::sun::star::ucb::RememberAuthentication Remember);
+     sequence< ::cpo::ucb::RememberAuthentication > getRememberPasswordModes([out] ::cpo::ucb::RememberAuthentication Default);
+     void setRememberPassword([in] ::cpo::ucb::RememberAuthentication Remember);
      boolean canSetAccount();
      void setAccount([in] string Account);
-     sequence< ::com::sun::star::ucb::RememberAuthentication > getRememberAccountModes([out] ::com::sun::star::ucb::RememberAuthentication Default);
-     void setRememberAccount([in] ::com::sun::star::ucb::RememberAuthentication Remember);
+     sequence< ::cpo::ucb::RememberAuthentication > getRememberAccountModes([out] ::cpo::ucb::RememberAuthentication Default);
+     void setRememberAccount([in] ::cpo::ucb::RememberAuthentication Remember);
     };
     published interface XInteractionSupplyName {
      interface ::cpo::task::XInteractionContinuation;
@@ -16098,20 +16134,20 @@ module com {
     };
     published interface XRecycler {
      interface ::cpo::uno::XInterface;
-     void trashContent([in] ::com::sun::star::ucb::XCommandProcessor Properties, [in] ::com::sun::star::ucb::XContentIdentifier Identifier);
+     void trashContent([in] ::cpo::ucb::XCommandProcessor Properties, [in] ::cpo::ucb::XContentIdentifier Identifier);
     };
     published interface XRemoteContentProviderChangeListener {
      interface ::com::sun::star::lang::XEventListener;
-     void remoteContentProviderChange([in] ::com::sun::star::ucb::RemoteContentProviderChangeEvent Event);
+     void remoteContentProviderChange([in] ::cpo::ucb::RemoteContentProviderChangeEvent Event);
     };
     published interface XRemoteContentProviderChangeNotifier {
      interface ::cpo::uno::XInterface;
-     void addRemoteContentProviderChangeListener([in] ::com::sun::star::ucb::XRemoteContentProviderChangeListener Listener);
-     void removeRemoteContentProviderChangeListener([in] ::com::sun::star::ucb::XRemoteContentProviderChangeListener Listener);
+     void addRemoteContentProviderChangeListener([in] ::cpo::ucb::XRemoteContentProviderChangeListener Listener);
+     void removeRemoteContentProviderChangeListener([in] ::cpo::ucb::XRemoteContentProviderChangeListener Listener);
     };
     published interface XRemoteContentProviderConnectionControl {
      interface ::cpo::uno::XInterface;
-     void enableConnectionControl([in] ::com::sun::star::ucb::XRemoteContentProviderAcceptor Acceptor, [in] ::cpo::uno::XInterface Token);
+     void enableConnectionControl([in] ::cpo::ucb::XRemoteContentProviderAcceptor Acceptor, [in] ::cpo::uno::XInterface Token);
     };
     published interface XRemoteContentProviderDistributor {
      interface ::cpo::uno::XInterface;
@@ -16121,17 +16157,13 @@ module com {
     };
     published interface XRemoteContentProviderDoneListener {
      interface ::cpo::uno::XInterface;
-     void doneWithRemoteContentProviders([in] ::com::sun::star::ucb::XRemoteContentProviderAcceptor Acceptor);
+     void doneWithRemoteContentProviders([in] ::cpo::ucb::XRemoteContentProviderAcceptor Acceptor);
     };
     published interface XRemoteContentProviderSupplier {
      interface ::cpo::uno::XInterface;
      ::com::sun::star::lang::XMultiServiceFactory queryRemoteContentProvider([in] string Identifier);
     };
    };
-  };
- };
-};
-module cpo {
    module ui {
     published service ActionTrigger {
      [property] string Text;

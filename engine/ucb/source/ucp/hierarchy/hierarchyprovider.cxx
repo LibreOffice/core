@@ -28,7 +28,7 @@
 #include <osl/diagnose.h>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/container/XHierarchicalNameAccess.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
 #include <com/sun/star/util/theOfficeInstallationDirectories.hpp>
 #include <cppuhelper/queryinterface.hxx>
 #include <cppuhelper/weak.hxx>
@@ -72,7 +72,7 @@ bool HierarchyContentProvider::supportsService( const OUString& ServiceName )
 }
 cpo::uno::Sequence< OUString > HierarchyContentProvider::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.HierarchyContentProvider"_ustr };
+    return { u"cpo.ucb.HierarchyContentProvider"_ustr };
 }
 
 // Service factory implementation.
@@ -137,21 +137,25 @@ uno::Reference< lang::XMultiServiceFactory >
 HierarchyContentProvider::getConfigProvider(
                                 const OUString & rServiceSpecifier )
 {
+    // After the com.sun.star.ucb -> cpo.ucb rename, we keep using this name
+    // for backwards compatibility.
+    OUString sService = rServiceSpecifier;
+    if (sService == u"com.sun.star.ucb.DefaultHierarchyDataSource"_ustr)
+        sService = u"cpo.ucb.DefaultHierarchyDataSource"_ustr;
     osl::MutexGuard aGuard( m_aMutex );
-    ConfigProviderMap::iterator it = m_aConfigProviderMap.find(
-                                                    rServiceSpecifier );
+    ConfigProviderMap::iterator it = m_aConfigProviderMap.find( sService );
     if ( it == m_aConfigProviderMap.end() )
     {
         try
         {
             ConfigProviderMapEntry aEntry;
             aEntry.xConfigProvider.set(
-                                m_xContext->getServiceManager()->createInstanceWithContext(rServiceSpecifier, m_xContext),
+                                m_xContext->getServiceManager()->createInstanceWithContext(sService, m_xContext),
                                 uno::UNO_QUERY );
 
             if ( aEntry.xConfigProvider.is() )
             {
-                m_aConfigProviderMap[ rServiceSpecifier ] = aEntry;
+                m_aConfigProviderMap[ sService ] = aEntry;
                 return aEntry.xConfigProvider;
             }
         }
@@ -161,8 +165,7 @@ HierarchyContentProvider::getConfigProvider(
 //                        "caught exception!" );
         }
 
-        OSL_FAIL( "HierarchyContentProvider::getConfigProvider - "
-                    "No config provider!" );
+        assert( false && "HierarchyContentProvider::getConfigProvider - No config provider!" );
 
         return uno::Reference< lang::XMultiServiceFactory >();
     }
@@ -205,7 +208,7 @@ HierarchyContentProvider::getRootConfigReadNameAccess(
 
                 (*it).second.xRootReadAccess.set(
                         xConfigProv->createInstanceWithArguments(
-                            u"com.sun.star.ucb.HierarchyDataReadAccess"_ustr,
+                            u"cpo.ucb.HierarchyDataReadAccess"_ustr,
                             aArguments ),
                         uno::UNO_QUERY );
             }

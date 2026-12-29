@@ -126,8 +126,8 @@
 #include <com/sun/star/sdbcx/XColumnsSupplier.hpp>
 #include <com/sun/star/sdbcx/XTablesSupplier.hpp>
 #include <com/sun/star/sdbcx/XViewsSupplier.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/XContent.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
 #include <cpo/uno/Reference.h>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/RuntimeException.hpp>

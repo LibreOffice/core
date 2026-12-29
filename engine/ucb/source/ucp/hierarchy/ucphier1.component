@@ -21,11 +21,11 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.ucb.HierarchyContentProvider"
     constructor="ucb_HierarchyContentProvider_get_implementation" single-instance="true">
-    <service name="com.sun.star.ucb.HierarchyContentProvider"/>
+    <service name="cpo.ucb.HierarchyContentProvider"/>
   </implementation>
   <implementation name="com.sun.star.comp.ucb.HierarchyDataSource"
     constructor="ucb_HierarchyDataSource_get_implementation" single-instance="true">
-    <service name="com.sun.star.ucb.DefaultHierarchyDataSource"/>
-    <service name="com.sun.star.ucb.HierarchyDataSource"/>
+    <service name="cpo.ucb.DefaultHierarchyDataSource"/>
+    <service name="cpo.ucb.HierarchyDataSource"/>
   </implementation>
 </component>

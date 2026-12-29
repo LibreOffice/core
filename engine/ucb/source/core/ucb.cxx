@@ -34,11 +34,11 @@
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertysequence.hxx>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/ucb/DuplicateProviderException.hpp>
-#include <com/sun/star/ucb/GlobalTransferCommandArgument2.hpp>
-#include <com/sun/star/ucb/UnsupportedCommandException.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
-#include <com/sun/star/ucb/XContentProviderSupplier.hpp>
+#include <cpo/ucb/DuplicateProviderException.hpp>
+#include <cpo/ucb/GlobalTransferCommandArgument2.hpp>
+#include <cpo/ucb/UnsupportedCommandException.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/XContentProviderSupplier.hpp>
 #include <com/sun/star/configuration/theDefaultProvider.hpp>
 #include <com/sun/star/container/XHierarchicalNameAccess.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
@@ -56,7 +56,7 @@ using namespace comphelper;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace com::sun::star::lang;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ucb_impl;
 using namespace com::sun::star;
 using namespace ucbhelper;
@@ -290,7 +290,7 @@ bool UniversalContentBroker::supportsService( const OUString& ServiceName )
 }
 cpo::uno::Sequence< OUString > UniversalContentBroker::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.UniversalContentBroker"_ustr };
+    return { u"cpo.ucb.UniversalContentBroker"_ustr };
 }
 
 

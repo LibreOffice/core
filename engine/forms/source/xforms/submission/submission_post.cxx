@@ -25,12 +25,12 @@
 #include <osl/diagnose.h>
 #include <ucbhelper/content.hxx>
 #include <ucbhelper/activedatasink.hxx>
-#include <com/sun/star/ucb/PostCommandArgument2.hpp>
+#include <cpo/ucb/PostCommandArgument2.hpp>
 #include <comphelper/diagnose_ex.hxx>
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace css::ucb;
+using namespace cpo::ucb;
 using namespace cpo::task;
 using namespace css::io;
 using namespace ucbhelper;

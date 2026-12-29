@@ -24,7 +24,7 @@
 #include <ucbhelper/interactionrequest.hxx>
 #include <ucbhelper/ucbhelperdllapi.h>
 
-namespace com::sun::star::ucb {
+namespace cpo::ucb {
   class URLAuthenticationRequest;
 }
 
@@ -43,8 +43,8 @@ namespace ucbhelper {
   * Read-write values: username, password, account
   * All remember-authentication values: RememberAuthentication_NO
   *
-  * @see css::ucb::AuthenticationRequest
-  * @see css::ucb::RememberAuthentication
+  * @see cpo::ucb::AuthenticationRequest
+  * @see cpo::ucb::RememberAuthentication
   * @see InteractionAbort
   * @see InteractionRetry
   * @see InteractionSupplyAuthentication
@@ -55,7 +55,7 @@ class UCBHELPER_DLLPUBLIC SimpleAuthenticationRequest final : public ucbhelper::
         ucbhelper::InteractionSupplyAuthentication > m_xAuthSupplier;
 
 private:
-    void initialize( const css::ucb::URLAuthenticationRequest & rRequest,
+    void initialize( const cpo::ucb::URLAuthenticationRequest & rRequest,
                      bool bCanSetRealm,
                      bool bCanSetUserName,
                      bool bCanSetPassword,

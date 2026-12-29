@@ -20,15 +20,15 @@
 
 #include "cacheddynamicresultsetstub.hxx"
 #include "cachedcontentresultsetstub.hxx"
-#include <com/sun/star/ucb/ContentResultSetCapability.hpp>
-#include <com/sun/star/ucb/SortedDynamicResultSetFactory.hpp>
+#include <cpo/ucb/ContentResultSetCapability.hpp>
+#include <cpo/ucb/SortedDynamicResultSetFactory.hpp>
 #include <osl/diagnose.h>
 #include <ucbhelper/macros.hxx>
 #include <cppuhelper/queryinterface.hxx>
 
 using namespace com::sun::star::lang;
 using namespace com::sun::star::sdbc;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 
@@ -129,7 +129,7 @@ bool CachedDynamicResultSetStub::supportsService( const OUString& ServiceName )
 
 cpo::uno::Sequence< OUString > CachedDynamicResultSetStub::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.CachedDynamicResultSetStub"_ustr };
+    return { u"cpo.ucb.CachedDynamicResultSetStub"_ustr };
 }
 
 
@@ -158,7 +158,7 @@ bool CachedDynamicResultSetStubFactory::supportsService( const OUString& Service
 }
 cpo::uno::Sequence< OUString > CachedDynamicResultSetStubFactory::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.CachedDynamicResultSetStubFactory"_ustr };
+    return { u"cpo.ucb.CachedDynamicResultSetStubFactory"_ustr };
 }
 
 // Service factory implementation.

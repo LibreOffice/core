@@ -18,9 +18,9 @@
  */
 
 
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/NameClashException.hpp>
 #include <com/sun/star/io/WrongFormatException.hpp>
 #include <com/sun/star/io/TempFile.hpp>
 #include <com/sun/star/io/XStream.hpp>
@@ -58,7 +58,7 @@ GenDocumentLockFile::~GenDocumentLockFile()
 
 uno::Reference< io::XInputStream > GenDocumentLockFile::OpenStream(std::unique_lock<std::mutex>& /*rGuard*/)
 {
-    uno::Reference < css::ucb::XCommandEnvironment > xEnv;
+    uno::Reference < cpo::ucb::XCommandEnvironment > xEnv;
     ::ucbhelper::Content aSourceContent( GetURL(), xEnv, comphelper::getProcessComponentContext() );
 
     // the file can be opened readonly, no locking will be done
@@ -88,7 +88,7 @@ bool GenDocumentLockFile::CreateOwnLockFile()
 
         xSeekable->seek( 0 );
 
-        uno::Reference < css::ucb::XCommandEnvironment > xEnv;
+        uno::Reference < cpo::ucb::XCommandEnvironment > xEnv;
         ::ucbhelper::Content aTargetContent( GetURL(), xEnv, comphelper::getProcessComponentContext() );
 
         ucb::InsertCommandArgument aInsertArg;
@@ -118,7 +118,7 @@ bool GenDocumentLockFile::OverwriteOwnLockFile()
     // allows to overwrite the lock file with the current data
     try
     {
-        uno::Reference < css::ucb::XCommandEnvironment > xEnv;
+        uno::Reference < cpo::ucb::XCommandEnvironment > xEnv;
         ::ucbhelper::Content aTargetContent( GetURL(), xEnv, comphelper::getProcessComponentContext() );
 
         LockFileEntry aNewEntry = GenerateOwnEntry();
@@ -157,7 +157,7 @@ void GenDocumentLockFile::RemoveFile()
 
 void GenDocumentLockFile::RemoveFileDirectly()
 {
-    uno::Reference < css::ucb::XCommandEnvironment > xEnv;
+    uno::Reference < cpo::ucb::XCommandEnvironment > xEnv;
     ::ucbhelper::Content aCnt(GetURL(), xEnv, comphelper::getProcessComponentContext());
     aCnt.executeCommand(u"delete"_ustr,
         cpo::uno::Any(true));

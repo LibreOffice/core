@@ -35,15 +35,15 @@
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/lang/IllegalAccessException.hpp>
 #include <cpo/task/InteractionClassification.hpp>
-#include <com/sun/star/ucb/ContentInfoAttribute.hpp>
-#include <com/sun/star/ucb/DuplicateCommandIdentifierException.hpp>
-#include <com/sun/star/ucb/IOErrorCode.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument.hpp>
-#include <com/sun/star/ucb/Store.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
+#include <cpo/ucb/ContentInfoAttribute.hpp>
+#include <cpo/ucb/DuplicateCommandIdentifierException.hpp>
+#include <cpo/ucb/IOErrorCode.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/NameClash.hpp>
+#include <cpo/ucb/OpenCommandArgument.hpp>
+#include <cpo/ucb/Store.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
 #include <comphelper/propertysequence.hxx>
 #include <osl/diagnose.h>
 #include <rtl/ref.hxx>
@@ -69,7 +69,7 @@ using namespace fileaccess;
 using namespace com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 TaskManager::UnqPathData::UnqPathData() = default;
 

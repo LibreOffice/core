@@ -24,9 +24,9 @@
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XContent.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/Sequence.hxx>
@@ -43,7 +43,7 @@
 
 namespace io = css::io;
 namespace sdbc = css::sdbc;
-namespace ucb = css::ucb;
+namespace ucb = cpo::ucb;
 namespace uno = cpo::uno;
 
 namespace writerperfect
@@ -107,14 +107,14 @@ DirectoryStream::Impl::Impl(uno::Reference<ucb::XContent> _xContent)
 {
 }
 
-DirectoryStream::DirectoryStream(const cpo::uno::Reference<css::ucb::XContent>& xContent)
+DirectoryStream::DirectoryStream(const cpo::uno::Reference<cpo::ucb::XContent>& xContent)
     : m_pImpl(isDirectory(xContent) ? new Impl(xContent) : nullptr)
 {
 }
 
 DirectoryStream::~DirectoryStream() {}
 
-bool DirectoryStream::isDirectory(const cpo::uno::Reference<css::ucb::XContent>& xContent)
+bool DirectoryStream::isDirectory(const cpo::uno::Reference<cpo::ucb::XContent>& xContent)
 {
     try
     {
@@ -132,7 +132,7 @@ bool DirectoryStream::isDirectory(const cpo::uno::Reference<css::ucb::XContent>&
 }
 
 std::unique_ptr<DirectoryStream>
-DirectoryStream::createForParent(const cpo::uno::Reference<css::ucb::XContent>& xContent)
+DirectoryStream::createForParent(const cpo::uno::Reference<cpo::ucb::XContent>& xContent)
 {
     try
     {
@@ -161,10 +161,10 @@ DirectoryStream::createForParent(const cpo::uno::Reference<css::ucb::XContent>& 
     }
 }
 
-cpo::uno::Reference<css::ucb::XContent> DirectoryStream::getContent() const
+cpo::uno::Reference<cpo::ucb::XContent> DirectoryStream::getContent() const
 {
     if (!m_pImpl)
-        return cpo::uno::Reference<css::ucb::XContent>();
+        return cpo::uno::Reference<cpo::ucb::XContent>();
     return m_pImpl->xContent;
 }
 

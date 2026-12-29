@@ -23,8 +23,8 @@
 #include <memory>
 #include <list>
 #include <rtl/ref.hxx>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/XContentCreator.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/XContentCreator.hpp>
 #include <ucbhelper/contenthelper.hxx>
 #include "DAVResourceAccess.hxx"
 #include "PropertyMap.hxx"
@@ -42,7 +42,7 @@ namespace com::sun::star::sdbc {
     class XRow;
 }
 
-namespace com::sun::star::ucb {
+namespace cpo::ucb {
     struct OpenCommandArgument3;
     struct PropertyCommandArgument;
     struct PostCommandArgument2;
@@ -54,7 +54,7 @@ namespace http_dav_ucp
 
 
 // UNO service name for the content.
-inline constexpr OUString WEBDAV_CONTENT_SERVICE_NAME = u"com.sun.star.ucb.WebDAVContent"_ustr;
+inline constexpr OUString WEBDAV_CONTENT_SERVICE_NAME = u"cpo.ucb.WebDAVContent"_ustr;
 
 
 class ContentProvider;
@@ -62,7 +62,7 @@ class ContentProperties;
 class CachableContentProperties;
 
 class Content : public ::ucbhelper::ContentImplHelper,
-                public css::ucb::XContentCreator
+                public cpo::ucb::XContentCreator
 {
     enum ResourceType
     {
@@ -105,66 +105,66 @@ class Content : public ::ucbhelper::ContentImplHelper,
 
 private:
     virtual cpo::uno::Sequence< css::beans::Property >
-    getProperties( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv ) override;
-    virtual cpo::uno::Sequence< css::ucb::CommandInfo >
-    getCommands( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv ) override;
+    getProperties( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv ) override;
+    virtual cpo::uno::Sequence< cpo::ucb::CommandInfo >
+    getCommands( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv ) override;
     virtual OUString getParentURL() override;
 
     /// @throws cpo::uno::Exception
-    bool isFolder( const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
+    bool isFolder( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv );
 
     /// @throws cpo::uno::Exception
     cpo::uno::Reference< css::sdbc::XRow >
     getPropertyValues( const cpo::uno::Sequence< css::beans::Property >& rProperties,
-                       const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
+                       const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv );
 
     /// @throws cpo::uno::Exception
     cpo::uno::Sequence< cpo::uno::Any >
     setPropertyValues( const cpo::uno::Sequence< css::beans::PropertyValue >& rValues,
-                       const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
+                       const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv );
 
     typedef rtl::Reference< Content > ContentRef;
     typedef std::vector< ContentRef > ContentRefList;
     void queryChildren( ContentRefList& rChildren);
 
     bool
-    exchangeIdentity( const cpo::uno::Reference< css::ucb::XContentIdentifier >& xNewId );
+    exchangeIdentity( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& xNewId );
 
     OUString
     getBaseURI( const std::unique_ptr< DAVResourceAccess > & rResAccess );
 
     /// @throws cpo::uno::Exception
     ResourceType
-    getResourceType( const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
+    getResourceType( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv );
 
     /// @throws cpo::uno::Exception
     ResourceType
-    getResourceType( const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv,
+    getResourceType( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv,
                      const std::unique_ptr< DAVResourceAccess > & rResAccess,
                      bool * networkAccessAllowed = nullptr );
 
     // Command "open"
     /// @throws cpo::uno::Exception
     cpo::uno::Any open(
-                const css::ucb::OpenCommandArgument3 & rArg,
+                const cpo::ucb::OpenCommandArgument3 & rArg,
                 const cpo::uno::Reference<
-                    css::ucb::XCommandEnvironment > & xEnv );
+                    cpo::ucb::XCommandEnvironment > & xEnv );
 
     // Command "post"
     /// @throws cpo::uno::Exception
-    void post( const css::ucb::PostCommandArgument2 & rArg,
-               const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+    void post( const cpo::ucb::PostCommandArgument2 & rArg,
+               const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     // Command "insert"
     /// @throws cpo::uno::Exception
     void insert( const cpo::uno::Reference< css::io::XInputStream > & xInputStream,
                  bool bReplaceExisting,
-                 const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment );
+                 const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment );
 
     // Command "transfer"
     /// @throws cpo::uno::Exception
-    void transfer( const css::ucb::TransferInfo & rArgs,
-                   const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment );
+    void transfer( const cpo::ucb::TransferInfo & rArgs,
+                   const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment );
 
     // Command "delete"
     /// @throws cpo::uno::Exception
@@ -172,52 +172,52 @@ private:
 
     // Command "lock"
     /// @throws cpo::uno::Exception
-    void lock( const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment );
+    void lock( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment );
 
     // Command "unlock"
     /// @throws cpo::uno::Exception
-    void unlock( const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment );
+    void unlock( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment );
 
     cpo::uno::Any MapDAVException( const DAVException & e,
                                                 bool bWrite );
     /// @throws cpo::uno::Exception
     void cancelCommandExecution(
                     const DAVException & e,
-                    const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv,
+                    const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv,
                     bool bWrite = false );
 
     static bool shouldAccessNetworkAfterException( const DAVException & e );
 
     ResourceType resourceTypeForLocks(
-        const cpo::uno::Reference< css::ucb::XCommandEnvironment >& rEnvironment,
+        const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& rEnvironment,
         const std::unique_ptr< DAVResourceAccess > & rResAccess );
 
     ResourceType resourceTypeForLocks(
-        const cpo::uno::Reference< css::ucb::XCommandEnvironment >& rEnvironment );
+        const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& rEnvironment );
 
     // XPropertyContainer replacement
     /// @throws css::beans::PropertyExistException
     /// @throws css::beans::IllegalTypeException
     /// @throws css::lang::IllegalArgumentException
     /// @throws cpo::uno::RuntimeException
-    void addProperty( const css::ucb::PropertyCommandArgument &aCmdArg,
-                      const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment );
+    void addProperty( const cpo::ucb::PropertyCommandArgument &aCmdArg,
+                      const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment );
 
     /// @throws css::beans::PropertyExistException
     /// @throws css::beans::NotRemoveableException
     /// @throws cpo::uno::RuntimeException
     void removeProperty( const OUString& Name,
-                         const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment );
+                         const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment );
 public:
-    /// @throws css::ucb::ContentCreationException
+    /// @throws cpo::ucb::ContentCreationException
     Content( const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
              ContentProvider* pProvider,
-             const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier,
+             const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier,
              rtl::Reference< DAVSessionFactory > const & rSessionFactory );
-    /// @throws css::ucb::ContentCreationException
+    /// @throws cpo::ucb::ContentCreationException
     Content( const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
              ContentProvider* pProvider,
-             const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier,
+             const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier,
              rtl::Reference< DAVSessionFactory > const & rSessionFactory,
              bool isCollection );
     virtual ~Content() override;
@@ -246,9 +246,9 @@ public:
 
     // XCommandProcessor
     virtual cpo::uno::Any
-    execute( const css::ucb::Command& aCommand,
+    execute( const cpo::ucb::Command& aCommand,
              sal_Int32 CommandId,
-             const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment ) override;
+             const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment ) override;
     virtual void
     abort( sal_Int32 CommandId ) override;
 
@@ -266,10 +266,10 @@ public:
 
 
     // XContentCreator
-    virtual cpo::uno::Sequence< css::ucb::ContentInfo >
+    virtual cpo::uno::Sequence< cpo::ucb::ContentInfo >
    queryCreatableContentsInfo() override;
-    virtual cpo::uno::Reference< css::ucb::XContent >
-    createNewContent( const css::ucb::ContentInfo& Info ) override;
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
+    createNewContent( const cpo::ucb::ContentInfo& Info ) override;
 
 
     // Non-interface methods.
@@ -287,12 +287,12 @@ public:
 
     /// Use OPTIONS method to retrieve the type of the Web resource
     /// @throws cpo::uno::Exception
-    void getResourceOptions( const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv,
+    void getResourceOptions( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv,
                              DAVOptions& rDAVOptions,
                              const std::unique_ptr< DAVResourceAccess > & rResAccess,
                              bool * networkAccessAllowed = nullptr);
 
-    static bool isResourceAvailable( const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv,
+    static bool isResourceAvailable( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv,
                              const std::unique_ptr< DAVResourceAccess > & rResAccess,
                                      DAVOptions& rDAVOptions );
 

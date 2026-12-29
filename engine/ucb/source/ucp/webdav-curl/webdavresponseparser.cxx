@@ -29,10 +29,10 @@
 #include <cpo/xml/sax/Parser.hpp>
 #include <cpo/xml/sax/InputSource.hpp>
 #include <cpo/xml/sax/XDocumentHandler.hpp>
-#include <com/sun/star/ucb/LockEntry.hpp>
-#include <com/sun/star/ucb/LockScope.hpp>
-#include <com/sun/star/ucb/LockType.hpp>
-#include <com/sun/star/ucb/Lock.hpp>
+#include <cpo/ucb/LockEntry.hpp>
+#include <cpo/ucb/LockScope.hpp>
+#include <cpo/ucb/LockType.hpp>
+#include <cpo/ucb/Lock.hpp>
 #include <map>
 #include <unordered_map>
 #include <rtl/ref.hxx>

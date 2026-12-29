@@ -39,8 +39,8 @@
 #include <com/sun/star/sdbc/XDriverAccess.hpp>
 #include <com/sun/star/sdbc/XDriverManager.hpp>
 #include <com/sun/star/sdbc/DriverManager.hpp>
-#include <com/sun/star/ucb/AuthenticationRequest.hpp>
-#include <com/sun/star/ucb/XInteractionSupplyAuthentication.hpp>
+#include <cpo/ucb/AuthenticationRequest.hpp>
+#include <cpo/ucb/XInteractionSupplyAuthentication.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <comphelper/interaction.hxx>
@@ -74,7 +74,7 @@ using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::io;
 using namespace ::cpo::task;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::frame;
 using namespace ::cpo::reflection;
 using namespace ::cppu;

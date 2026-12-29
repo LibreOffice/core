@@ -34,9 +34,9 @@
 #include <cppuhelper/supportsservice.hxx>
 
 #include <cpo/xml/sax/SAXParseException.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 
 #include <ucbhelper/content.hxx>
 #include <ucbhelper/commandenvironment.hxx>
@@ -44,7 +44,7 @@
 #include "document.hxx"
 
 using namespace css::io;
-using namespace css::ucb;
+using namespace cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::xml::dom;
 using namespace cpo::xml::sax;

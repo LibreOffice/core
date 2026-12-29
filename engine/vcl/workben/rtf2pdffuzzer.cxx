@@ -10,8 +10,8 @@
 #include <tools/stream.hxx>
 #include <vcl/FilterConfigItem.hxx>
 #include <com/sun/star/awt/XToolkit.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
-#include <com/sun/star/ucb/XUniversalContentBroker.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
+#include <cpo/ucb/XUniversalContentBroker.hpp>
 #include <libxml/parser.h>
 #include "commonfuzzer.hxx"
 
@@ -25,14 +25,14 @@ extern "C" int LLVMFuzzerInitialize(int* argc, char*** argv)
     CommonInitialize(argc, argv);
 
     // initialise unconfigured UCB:
-    cpo::uno::Reference<css::ucb::XUniversalContentBroker> xUcb(
+    cpo::uno::Reference<cpo::ucb::XUniversalContentBroker> xUcb(
         comphelper::getProcessServiceFactory()->createInstance(
-            "com.sun.star.ucb.UniversalContentBroker"),
+            "cpo.ucb.UniversalContentBroker"),
         cpo::uno::UNO_QUERY_THROW);
     cpo::uno::Sequence<cpo::uno::Any> aArgs{ cpo::uno::Any(OUString("NoConfig")) };
-    cpo::uno::Reference<css::ucb::XContentProvider> xFileProvider(
+    cpo::uno::Reference<cpo::ucb::XContentProvider> xFileProvider(
         comphelper::getProcessServiceFactory()->createInstanceWithArguments(
-            "com.sun.star.ucb.FileContentProvider", aArgs),
+            "cpo.ucb.FileContentProvider", aArgs),
         cpo::uno::UNO_QUERY_THROW);
     xUcb->registerContentProvider(xFileProvider, "file", true);
 

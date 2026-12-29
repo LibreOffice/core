@@ -67,7 +67,7 @@ ResultSetColumnData::ResultSetColumnData()
  * This is an implementation of the interface XResultSetMetaData. It can be
  * used to implement the interface
  * css::sdbc::XResultSetMetaDataSupplier, which is required for
- * implementations of service com.sun.star.ucb.ContentResultSet.
+ * implementations of service cpo.ucb.ContentResultSet.
  */
 class ResultSetMetaData final :
                 public cppu::WeakImplHelper<css::sdbc::XResultSetMetaData>

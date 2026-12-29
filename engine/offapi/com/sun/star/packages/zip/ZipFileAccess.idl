@@ -28,8 +28,8 @@ service ZipFileAccess : XZipFileAccess
 {
     createWithURL([in] string URL)
         raises ( com::sun::star::io::IOException,
-                 com::sun::star::ucb::ContentCreationException,
-                 com::sun::star::ucb::InteractiveIOException,
+                 cpo::ucb::ContentCreationException,
+                 cpo::ucb::InteractiveIOException,
                  com::sun::star::packages::zip::ZipException );
 };
 

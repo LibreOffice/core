@@ -22,7 +22,7 @@
 #include "gio_datasupplier.hxx"
 #include "gio_resultset.hxx"
 
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 
 using namespace gio;

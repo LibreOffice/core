@@ -55,7 +55,7 @@
 #include <com/sun/star/script/DocumentScriptLibraryContainer.hpp>
 #include <com/sun/star/document/XEmbeddedScripts.hpp>
 #include <com/sun/star/document/XScriptInvocationContext.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 
 #include <unotools/ucbhelper.hxx>
@@ -695,7 +695,7 @@ BasicManager* SfxObjectShell::GetBasicManager() const
         if ( !pBasMgr )
             pBasMgr = SfxApplication::GetBasicManager();
     }
-    catch (const css::ucb::ContentCreationException&)
+    catch (const cpo::ucb::ContentCreationException&)
     {
         TOOLS_WARN_EXCEPTION("sfx.doc", "");
     }
@@ -761,7 +761,7 @@ Reference< XStorageBasedLibraryContainer > SfxObjectShell::GetDialogContainer()
         if ( pBasMgr )
             return pBasMgr->GetDialogLibraryContainer();
     }
-    catch (const css::ucb::ContentCreationException&)
+    catch (const cpo::ucb::ContentCreationException&)
     {
         TOOLS_WARN_EXCEPTION("sfx.doc", "");
     }
@@ -783,7 +783,7 @@ Reference< XStorageBasedLibraryContainer > SfxObjectShell::GetBasicContainer()
         if ( pBasMgr )
             return pBasMgr->GetScriptLibraryContainer();
     }
-    catch (const css::ucb::ContentCreationException&)
+    catch (const cpo::ucb::ContentCreationException&)
     {
         TOOLS_WARN_EXCEPTION("sfx.doc", "");
     }
@@ -845,7 +845,7 @@ void SfxObjectShell::InitBasicManager_Impl()
     {
         pImpl->aBasicManager.reset( BasicManagerRepository::getDocumentBasicManager( GetModel() ) );
     }
-    catch (const css::ucb::ContentCreationException&)
+    catch (const cpo::ucb::ContentCreationException&)
     {
         TOOLS_WARN_EXCEPTION("sfx.doc", "");
     }

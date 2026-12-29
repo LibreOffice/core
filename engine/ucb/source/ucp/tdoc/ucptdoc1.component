@@ -21,7 +21,7 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.ucb.TransientDocumentsContentProvider"
     constructor="ucb_tdoc_ContentProvider_get_implementation">
-    <service name="com.sun.star.ucb.TransientDocumentsContentProvider"/>
+    <service name="cpo.ucb.TransientDocumentsContentProvider"/>
   </implementation>
   <implementation name="com.sun.star.comp.ucb.TransientDocumentsDocumentContentFactory"
     constructor="ucb_tdoc_DocumentContentFactory_get_implementation" single-instance="true">

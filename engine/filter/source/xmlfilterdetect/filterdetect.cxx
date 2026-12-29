@@ -99,7 +99,7 @@ OUString FilterDetect::detect( cpo::uno::Sequence< css::beans::PropertyValue >& 
         if (!xInStream.is())
         {
             ::ucbhelper::Content aContent(
-                sUrl, Reference< css::ucb::XCommandEnvironment >(),
+                sUrl, Reference< cpo::ucb::XCommandEnvironment >(),
                 mxCtx);
             xInStream = aContent.openStream();
             if (!xInStream.is())
@@ -148,7 +148,7 @@ OUString FilterDetect::detect( cpo::uno::Sequence< css::beans::PropertyValue >& 
             try
             {
                 ::ucbhelper::Content aContent(
-                    sUrl, Reference< css::ucb::XCommandEnvironment >(),
+                    sUrl, Reference< cpo::ucb::XCommandEnvironment >(),
                     mxCtx);
                 aContent.getPropertyValue(u"MediaType"_ustr) >>= sMediaType;
                 if (sMediaType.isEmpty())

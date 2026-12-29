@@ -21,13 +21,13 @@
 
 #include <cpo/uno/Reference.hxx>
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/ucb/Lock.hpp>
+#include <cpo/ucb/Lock.hpp>
 #include "DAVResource.hxx"
 #include <vector>
 
 namespace http_dav_ucp
 {
-std::vector<css::ucb::Lock>
+std::vector<cpo::ucb::Lock>
 parseWebDAVLockResponse(const cpo::uno::Reference<css::io::XInputStream>& xInputStream);
 std::vector<DAVResource>
 parseWebDAVPropFindResponse(const cpo::uno::Reference<css::io::XInputStream>& xInputStream);

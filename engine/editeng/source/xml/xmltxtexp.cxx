@@ -152,7 +152,7 @@ Sequence< OUString > SvxSimpleUnoModel::getAvailableServiceNames(  )
 }
 
 // XAnyCompareFactory
-uno::Reference< css::ucb::XAnyCompare > SvxSimpleUnoModel::createAnyCompareByName( const OUString& )
+uno::Reference< cpo::ucb::XAnyCompare > SvxSimpleUnoModel::createAnyCompareByName( const OUString& )
 {
     return SvxCreateNumRuleCompare();
 }

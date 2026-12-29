@@ -21,8 +21,8 @@
 #include <test/bootstrapfixture.hxx>
 
 #include <com/sun/star/io/SequenceInputStream.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/XSimpleFileAccess.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/XSimpleFileAccess.hpp>
 #include <cpo/xml/dom/NodeType.hpp>
 #include <cpo/xml/dom/DOMException.hpp>
 #include <cpo/xml/dom/XDocumentBuilder.hpp>

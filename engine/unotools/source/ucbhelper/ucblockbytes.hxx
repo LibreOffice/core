@@ -34,15 +34,12 @@ namespace com::sun::star
         class XOutputStream;
         class XSeekable;
     }
-    namespace ucb
-    {
-        class XContent;
-    }
     namespace beans
     {
         struct PropertyValue;
     }
 }
+namespace cpo::ucb { class XContent; }
 namespace cpo::task { class XInteractionHandler; }
 
 namespace utl
@@ -72,7 +69,7 @@ protected:
 
 public:
                             // properties: Referer, PostMimeType
-    static UcbLockBytesRef  CreateLockBytes( const cpo::uno::Reference < css::ucb::XContent >& xContent,
+    static UcbLockBytesRef  CreateLockBytes( const cpo::uno::Reference < cpo::ucb::XContent >& xContent,
                                             const cpo::uno::Sequence < css::beans::PropertyValue >& rProps,
                                             StreamMode eMode,
                                             const cpo::uno::Reference < cpo::task::XInteractionHandler >& xInter );

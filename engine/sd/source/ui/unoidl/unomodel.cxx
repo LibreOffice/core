@@ -2336,8 +2336,8 @@ cpo::uno::Any SdXImpressDocument::queryInterface( const cpo::uno::Type & rType )
         aAny <<= uno::Reference<document::XLinkTargetSupplier>(this);
     else if (rType == cppu::UnoType<style::XStyleFamiliesSupplier>::get())
         aAny <<= uno::Reference<style::XStyleFamiliesSupplier>(this);
-    else if (rType == cppu::UnoType<css::ucb::XAnyCompareFactory>::get())
-        aAny <<= uno::Reference<css::ucb::XAnyCompareFactory>(this);
+    else if (rType == cppu::UnoType<cpo::ucb::XAnyCompareFactory>::get())
+        aAny <<= uno::Reference<cpo::ucb::XAnyCompareFactory>(this);
     else if (rType == cppu::UnoType<view::XRenderable>::get())
         aAny <<= uno::Reference<view::XRenderable>(this);
     else if (mbImpressDoc && rType == cppu::UnoType<presentation::XPresentationSupplier>::get())
@@ -2415,7 +2415,7 @@ cpo::uno::Sequence< cpo::uno::Type > SdXImpressDocument::getTypes(  )
                 cppu::UnoType<drawing::XDrawPagesSupplier>::get(),
                 cppu::UnoType<document::XLinkTargetSupplier>::get(),
                 cppu::UnoType<style::XStyleFamiliesSupplier>::get(),
-                cppu::UnoType<css::ucb::XAnyCompareFactory>::get(),
+                cppu::UnoType<cpo::ucb::XAnyCompareFactory>::get(),
                 cppu::UnoType<view::XRenderable>::get() });
         if( mbImpressDoc )
         {
@@ -6272,7 +6272,7 @@ uno::Reference< style::XStyleFamilies > SdXImpressDocument::getStyleFamilies(  )
 }
 
 // XAnyCompareFactory
-uno::Reference< css::ucb::XAnyCompare > SdXImpressDocument::createAnyCompareByName( const OUString& )
+uno::Reference< cpo::ucb::XAnyCompare > SdXImpressDocument::createAnyCompareByName( const OUString& )
 {
     return SvxCreateNumRuleCompare();
 }

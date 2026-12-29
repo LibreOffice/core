@@ -20,7 +20,7 @@
 #include <ucbhelper/contentidentifier.hxx>
 
 using namespace ::cpo::uno;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 
 
 namespace ucbhelper

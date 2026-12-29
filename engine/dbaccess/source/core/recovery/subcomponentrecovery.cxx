@@ -28,7 +28,7 @@
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <com/sun/star/document/XStorageBasedDocument.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
+#include <cpo/ucb/XCommandProcessor.hpp>
 #include <com/sun/star/container/XHierarchicalNameAccess.hpp>
 #include <com/sun/star/sdb/XFormDocumentsSupplier.hpp>
 #include <com/sun/star/sdb/XReportDocumentsSupplier.hpp>
@@ -66,7 +66,7 @@ namespace dbaccess
     using css::beans::XPropertySet;
     using css::beans::PropertyValue;
     using css::document::XStorageBasedDocument;
-    using css::ucb::XCommandProcessor;
+    using cpo::ucb::XCommandProcessor;
     using css::container::XHierarchicalNameAccess;
     using css::sdb::XFormDocumentsSupplier;
     using css::sdb::XReportDocumentsSupplier;

@@ -24,7 +24,7 @@
 #include <com/sun/star/text/ChapterFormat.hpp>
 #include <com/sun/star/text/XTextSection.hpp>
 #include <com/sun/star/beans/PropertyValues.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 #include <comphelper/string.hxx>
 #include <comphelper/servicehelper.hxx>
 #include <tools/UnitConversion.hxx>

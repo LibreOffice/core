@@ -26,7 +26,7 @@
 #include <com/sun/star/container/NoSuchElementException.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/ucb/AlreadyInitializedException.hpp>
+#include <cpo/ucb/AlreadyInitializedException.hpp>
 #include <cpo/ui/dialogs/XWizard.hpp>
 #include <cpo/ui/dialogs/XWizardController.hpp>
 #include <cpo/ui/dialogs/WizardButton.hpp>
@@ -56,7 +56,7 @@ namespace {
     using cpo::uno::XComponentContext;
     using css::beans::Property;
     using css::lang::IllegalArgumentException;
-    using css::ucb::AlreadyInitializedException;
+    using cpo::ucb::AlreadyInitializedException;
     using cpo::ui::dialogs::XWizardController;
     using cpo::ui::dialogs::XWizardPage;
     using css::container::NoSuchElementException;

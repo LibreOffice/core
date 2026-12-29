@@ -40,7 +40,7 @@ namespace svx
 {
     using namespace ::com::sun::star;
     using namespace ::cpo;
-    using namespace ::com::sun::star::ucb;
+    using namespace ::cpo::ucb;
     using namespace ::cpo::uno;
     using namespace ::svt;
 

@@ -25,23 +25,23 @@
 #include <osl/mutex.hxx>
 #include <cpo/uno/Sequence.hxx>
 #include <com/sun/star/beans/PropertyChangeEvent.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
 #include <com/sun/star/beans/Property.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/io/XStream.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
-#include <com/sun/star/ucb/NumberedSortingInfo.hpp>
+#include <cpo/ucb/NumberedSortingInfo.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
 #include <com/sun/star/beans/XPropertyContainer.hpp>
 #include <com/sun/star/beans/XPropertyAccess.hpp>
-#include <com/sun/star/ucb/ContentInfo.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/XPersistentPropertySet.hpp>
-#include <com/sun/star/ucb/XPropertySetRegistry.hpp>
+#include <cpo/ucb/ContentInfo.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XPersistentPropertySet.hpp>
+#include <cpo/ucb/XPropertySetRegistry.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
 #include <cpo/task/XInteractionRequest.hpp>
 #include "filerror.hxx"
@@ -79,13 +79,13 @@ namespace fileaccess
             TaskHandlerErr m_nErrorCode;
             sal_Int32 m_nMinorCode;
             cpo::uno::Reference< cpo::task::XInteractionHandler > m_xInteractionHandler;
-            cpo::uno::Reference< css::ucb::XCommandEnvironment >  m_xCommandEnvironment;
+            cpo::uno::Reference< cpo::ucb::XCommandEnvironment >  m_xCommandEnvironment;
 
 
         public:
 
             explicit TaskHandling(
-                cpo::uno::Reference< css::ucb::XCommandEnvironment > xCommandEnv )
+                cpo::uno::Reference< cpo::ucb::XCommandEnvironment > xCommandEnv )
                 : m_bHandled( false ),
                   m_nErrorCode( TaskHandlerErr::NO_ERROR ),
                   m_nMinorCode( 0 ),
@@ -135,7 +135,7 @@ namespace fileaccess
                 return m_xInteractionHandler;
             }
 
-            const cpo::uno::Reference< css::ucb::XCommandEnvironment >&
+            const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >&
             getCommandEnvironment() const
             {
                 return m_xCommandEnvironment;
@@ -207,7 +207,7 @@ namespace fileaccess
             std::vector< Notifier* > notifier;
 
             // Three views on the PersistentPropertySet
-            cpo::uno::Reference< css::ucb::XPersistentPropertySet >   xS;
+            cpo::uno::Reference< cpo::ucb::XPersistentPropertySet >   xS;
             cpo::uno::Reference< css::beans::XPropertyContainer >     xC;
             cpo::uno::Reference< css::beans::XPropertyAccess >        xA;
         };
@@ -218,10 +218,10 @@ namespace fileaccess
                FileProvider* pProvider, bool bWithConfig );
         ~TaskManager();
 
-        /// @throws css::ucb::DuplicateCommandIdentifierException
+        /// @throws cpo::ucb::DuplicateCommandIdentifierException
         void startTask(
             sal_Int32 CommandId,
-            const cpo::uno::Reference< css::ucb::XCommandEnvironment >&  xCommandEnv );
+            const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >&  xCommandEnv );
 
         sal_Int32 getCommandId();
 
@@ -336,12 +336,12 @@ namespace fileaccess
          *  to file URL aUnqPath
          */
 
-        cpo::uno::Reference< css::ucb::XDynamicResultSet >
+        cpo::uno::Reference< cpo::ucb::XDynamicResultSet >
         ls( sal_Int32 CommandId,
             const OUString& aUnqPath,
             const sal_Int32 OpenMode,
             const cpo::uno::Sequence< css::beans::Property >& sProperty,
-            const cpo::uno::Sequence< css::ucb::NumberedSortingInfo > & sSortingInfo );
+            const cpo::uno::Sequence< cpo::ucb::NumberedSortingInfo > & sSortingInfo );
 
 
         /**
@@ -349,7 +349,7 @@ namespace fileaccess
          */
 
         // Info for commands
-        cpo::uno::Reference< css::ucb::XCommandInfo >
+        cpo::uno::Reference< cpo::ucb::XCommandInfo >
         info_c();
 
         // Info for the properties
@@ -456,7 +456,7 @@ namespace fileaccess
 
         void insertDefaultProperties( const OUString& aUnqPath );
 
-        static cpo::uno::Sequence< css::ucb::ContentInfo >
+        static cpo::uno::Sequence< cpo::ucb::ContentInfo >
         queryCreatableContentsInfo();
 
 
@@ -474,7 +474,7 @@ namespace fileaccess
 
         FileProvider*                                             m_pProvider;
         cpo::uno::Reference< cpo::uno::XComponentContext >        m_xContext;
-        cpo::uno::Reference< css::ucb::XPropertySetRegistry >     m_xFileRegistry;
+        cpo::uno::Reference< cpo::ucb::XPropertySetRegistry >     m_xFileRegistry;
 
     private:
 
@@ -631,7 +631,7 @@ namespace fileaccess
     private:
 
         PropertySet                                   m_aDefaultProperties;
-        cpo::uno::Sequence< css::ucb::CommandInfo >   m_sCommandInfo;
+        cpo::uno::Sequence< cpo::ucb::CommandInfo >   m_sCommandInfo;
 
     public:
         // Miscellaneous:

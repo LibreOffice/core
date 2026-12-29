@@ -32,7 +32,7 @@ import com.sun.star.script.framework.io.XInputStreamWrapper;
 import com.sun.star.script.framework.log.LogUtils;
 import com.sun.star.script.framework.provider.PathUtils;
 
-import com.sun.star.ucb.XSimpleFileAccess;
+import cpo.ucb.XSimpleFileAccess;
 
 import cpo.uno.Type;
 import com.sun.star.uno.UnoRuntime;
@@ -131,7 +131,7 @@ public class ParcelContainer implements XNameAccess {
                 m_xSFA = UnoRuntime.queryInterface(
                              XSimpleFileAccess.class,
                              m_xCtx.getServiceManager().createInstanceWithContext(
-                                 "com.sun.star.ucb.SimpleFileAccess", m_xCtx));
+                                 "cpo.ucb.SimpleFileAccess", m_xCtx));
 
             } catch (Exception e) {
                 // TODO should throw
@@ -242,7 +242,7 @@ public class ParcelContainer implements XNameAccess {
                                " is not a folder ");
             }
 
-        } catch (com.sun.star.ucb.CommandAbortedException e) {
+        } catch (cpo.ucb.CommandAbortedException e) {
             LogUtils.DEBUG("ParcelContainer.loadParcels caught exception processing folders for "
                            + getParcelContainerDir());
             LogUtils.DEBUG("TRACE: " + LogUtils.getTrace(e));
@@ -354,7 +354,7 @@ public class ParcelContainer implements XNameAccess {
             } else {
                 throw new java.io.IOException(parcelDescUrl + " does NOT exist!");
             }
-        } catch (com.sun.star.ucb.CommandAbortedException e) {
+        } catch (cpo.ucb.CommandAbortedException e) {
             LogUtils.DEBUG("loadParcel() Exception while accessing filesystem url = "
                            + parcelDescUrl + e);
             throw new com.sun.star.lang.WrappedTargetException(e);
@@ -417,7 +417,7 @@ public class ParcelContainer implements XNameAccess {
 
             m_xSFA.move(oldParcelDirUrl, newParcelDirUrl);
 
-        } catch (com.sun.star.ucb.CommandAbortedException ce) {
+        } catch (cpo.ucb.CommandAbortedException ce) {
             LogUtils.DEBUG(" ** ParcelContainer Renaming failed with " + ce);
             throw new com.sun.star.lang.WrappedTargetException(ce);
         } catch (cpo.uno.Exception e) {

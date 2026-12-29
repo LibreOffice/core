@@ -103,7 +103,7 @@ excludelist:
     - com/sun/star/io/XInputStream.hpp
     - cpo/uno/XComponentContext.hpp
     # Needed for UnoType template instantiation
-    - com/sun/star/ucb/XContent.hpp
+    - cpo/ucb/XContent.hpp
     writerperfect/qa/unit/DrawingImportTest.cxx:
     # Needed for direct member access
     - DocumentHandlerForOdg.hxx

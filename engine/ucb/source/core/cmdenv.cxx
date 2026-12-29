@@ -83,7 +83,7 @@ UcbCommandEnvironment::supportsService( const OUString& ServiceName )
 cpo::uno::Sequence< OUString >
 UcbCommandEnvironment::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.CommandEnvironment"_ustr };
+    return { u"cpo.ucb.CommandEnvironment"_ustr };
 }
 
 

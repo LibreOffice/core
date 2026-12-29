@@ -23,7 +23,7 @@
 #include <cpo/uno/Reference.h>
 #include <regexpmap.hxx>
 
-namespace com::sun::star::ucb {
+namespace cpo::ucb {
     class XContentProvider;
 }
 
@@ -31,24 +31,24 @@ namespace com::sun::star::ucb {
 class ProviderListEntry_Impl
 {
     cpo::uno::Reference<
-        css::ucb::XContentProvider > m_xProvider;
+        cpo::ucb::XContentProvider > m_xProvider;
     mutable cpo::uno::Reference<
-        css::ucb::XContentProvider > m_xResolvedProvider;
+        cpo::ucb::XContentProvider > m_xResolvedProvider;
 
 private:
-    cpo::uno::Reference< css::ucb::XContentProvider > const & resolveProvider() const;
+    cpo::uno::Reference< cpo::ucb::XContentProvider > const & resolveProvider() const;
 
 public:
     explicit ProviderListEntry_Impl(
-        cpo::uno::Reference< css::ucb::XContentProvider > xProvider )
+        cpo::uno::Reference< cpo::ucb::XContentProvider > xProvider )
     : m_xProvider( std::move(xProvider) ) {}
 
-    const cpo::uno::Reference< css::ucb::XContentProvider >& getProvider() const
+    const cpo::uno::Reference< cpo::ucb::XContentProvider >& getProvider() const
     { return m_xProvider; }
-    inline cpo::uno::Reference< css::ucb::XContentProvider > const & getResolvedProvider() const;
+    inline cpo::uno::Reference< cpo::ucb::XContentProvider > const & getResolvedProvider() const;
 };
 
-inline cpo::uno::Reference< css::ucb::XContentProvider > const &
+inline cpo::uno::Reference< cpo::ucb::XContentProvider > const &
 ProviderListEntry_Impl::getResolvedProvider() const
 {
     return m_xResolvedProvider.is() ? m_xResolvedProvider : resolveProvider();

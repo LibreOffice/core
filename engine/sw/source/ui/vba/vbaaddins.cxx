@@ -21,7 +21,7 @@
 #include <unotools/pathoptions.hxx>
 #include <sal/log.hxx>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 
 using namespace ::ooo::vba;
 using namespace ::com::sun::star;

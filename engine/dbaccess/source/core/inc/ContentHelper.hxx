@@ -18,8 +18,8 @@
  */
 #pragma once
 
-#include <com/sun/star/ucb/XContent.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
+#include <cpo/ucb/XContent.hpp>
+#include <cpo/ucb/XCommandProcessor.hpp>
 #include <com/sun/star/beans/XPropertiesChangeNotifier.hpp>
 #include <com/sun/star/beans/XPropertyContainer.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -73,8 +73,8 @@ namespace dbaccess
 
     typedef comphelper::OMultiTypeInterfaceContainerHelperVar3<css::beans::XPropertiesChangeListener, OUString>
         PropertyChangeListenerContainer;
-    typedef ::cppu::WeakComponentImplHelper<   css::ucb::XContent
-                                           ,   css::ucb::XCommandProcessor
+    typedef ::cppu::WeakComponentImplHelper<   cpo::ucb::XContent
+                                           ,   cpo::ucb::XCommandProcessor
                                            ,   css::lang::XServiceInfo
                                            ,   css::beans::XPropertiesChangeNotifier
                                            ,   css::beans::XPropertyContainer
@@ -92,7 +92,7 @@ namespace dbaccess
         void impl_rename_throw(const OUString& _sNewName,bool _bNotify = true);
 
     protected:
-        ::comphelper::OInterfaceContainerHelper3<css::ucb::XContentEventListener> m_aContentListeners;
+        ::comphelper::OInterfaceContainerHelper3<cpo::ucb::XContentEventListener> m_aContentListeners;
         PropertyChangeListenerContainer         m_aPropertyChangeListeners;
         cpo::uno::Reference< cpo::uno::XInterface >
                                                 m_xParentContainer;
@@ -132,14 +132,14 @@ namespace dbaccess
         virtual OUString getImplementationName(  ) override;
 
         // XContent
-        virtual cpo::uno::Reference< css::ucb::XContentIdentifier > getIdentifier(  ) override ;
+        virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier > getIdentifier(  ) override ;
         virtual OUString getContentType(  ) override ;
-        virtual void addContentEventListener( const cpo::uno::Reference< css::ucb::XContentEventListener >& Listener ) override ;
-        virtual void removeContentEventListener( const cpo::uno::Reference< css::ucb::XContentEventListener >& Listener ) override ;
+        virtual void addContentEventListener( const cpo::uno::Reference< cpo::ucb::XContentEventListener >& Listener ) override ;
+        virtual void removeContentEventListener( const cpo::uno::Reference< cpo::ucb::XContentEventListener >& Listener ) override ;
 
         // XCommandProcessor
         virtual sal_Int32 createCommandIdentifier(  ) override ;
-        virtual cpo::uno::Any execute( const css::ucb::Command& aCommand, sal_Int32 CommandId, const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment ) override ;
+        virtual cpo::uno::Any execute( const cpo::ucb::Command& aCommand, sal_Int32 CommandId, const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment ) override ;
         virtual void abort( sal_Int32 CommandId ) override ;
 
         // XPropertiesChangeNotifier

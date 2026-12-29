@@ -2683,7 +2683,7 @@ public:
     }
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return { u"com.sun.star.ucb.WebDAVManager"_ustr };
+        return { u"cpo.ucb.WebDAVManager"_ustr };
     }
 
     // comphelper::COKit::ThreadJoinable

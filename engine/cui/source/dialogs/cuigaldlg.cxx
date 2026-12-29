@@ -45,8 +45,8 @@
 #include <comphelper/processfactory.hxx>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
 #include <cpo/ui/dialogs/XAsynchronousExecutableDialog.hpp>
 #include <dialmgr.hxx>
 #include <strings.hrc>
@@ -61,7 +61,7 @@ using namespace ::ucbhelper;
 using namespace ::cppu;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::sdbc;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::ui::dialogs;
 using namespace ::cpo::uno;
 using namespace ::cpo::uno;

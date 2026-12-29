@@ -41,7 +41,7 @@
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/ucb/SimpleFileAccess.hpp>
+#include <cpo/ucb/SimpleFileAccess.hpp>
 #include <cpo/ui/dialogs/XFilePicker.hpp>
 #include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <com/sun/star/beans/XPropertyAccess.hpp>

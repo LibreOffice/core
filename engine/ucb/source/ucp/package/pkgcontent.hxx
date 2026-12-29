@@ -25,7 +25,7 @@
 #include <vector>
 #include <rtl/ref.hxx>
 
-#include <com/sun/star/ucb/XContentCreator.hpp>
+#include <cpo/ucb/XContentCreator.hpp>
 #include <ucbhelper/contenthelper.hxx>
 #include "pkguri.hxx"
 
@@ -48,11 +48,11 @@ namespace com::sun::star {
     {
         class XRow;
     }
-    namespace ucb
-    {
-        struct OpenCommandArgument2;
-        struct TransferInfo;
-    }
+}
+namespace cpo::ucb
+{
+    struct OpenCommandArgument2;
+    struct TransferInfo;
 }
 
 namespace package_ucp
@@ -79,7 +79,7 @@ struct ContentProperties
 
     explicit ContentProperties( const OUString& rContentType );
 
-    cpo::uno::Sequence< css::ucb::ContentInfo >
+    cpo::uno::Sequence< cpo::ucb::ContentInfo >
     getCreatableContentsInfo( PackageUri const & rUri ) const;
 };
 
@@ -87,7 +87,7 @@ struct ContentProperties
 class ContentProvider;
 
 class Content : public ::ucbhelper::ContentImplHelper,
-                public css::ucb::XContentCreator
+                public cpo::ucb::XContentCreator
 {
     enum ContentState { TRANSIENT,  // created via CreateNewContent,
                                         // but did not process "insert" yet
@@ -106,21 +106,21 @@ class Content : public ::ucbhelper::ContentImplHelper,
 private:
     Content( const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
              ContentProvider* pProvider,
-             const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier,
+             const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier,
              cpo::uno::Reference< css::container::XHierarchicalNameAccess > Package,
              PackageUri aUri,
              ContentProperties  aProps );
     Content( const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
              ContentProvider* pProvider,
-             const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier,
+             const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier,
              cpo::uno::Reference< css::container::XHierarchicalNameAccess > Package,
              PackageUri aUri,
-             const css::ucb::ContentInfo& Info );
+             const cpo::ucb::ContentInfo& Info );
 
     virtual cpo::uno::Sequence< css::beans::Property >
-    getProperties( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv ) override;
-    virtual cpo::uno::Sequence< css::ucb::CommandInfo >
-    getCommands( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv ) override;
+    getProperties( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv ) override;
+    virtual cpo::uno::Sequence< cpo::ucb::CommandInfo >
+    getCommands( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv ) override;
     virtual OUString getParentURL() override;
 
     static cpo::uno::Reference< css::sdbc::XRow >
@@ -135,7 +135,7 @@ private:
     /// @throws cpo::uno::Exception
     cpo::uno::Sequence< cpo::uno::Any >
     setPropertyValues( const cpo::uno::Sequence< css::beans::PropertyValue >& rValues,
-                       const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+                       const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     cpo::uno::Reference< css::container::XHierarchicalNameAccess >
     getPackage( const PackageUri& rURI );
@@ -155,8 +155,8 @@ private:
     bool
     hasData( const PackageUri& rURI );
     void
-    renameData( const cpo::uno::Reference< css::ucb::XContentIdentifier >& xOldId,
-                const cpo::uno::Reference< css::ucb::XContentIdentifier >& xNewId );
+    renameData( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& xOldId,
+                const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& xNewId );
     bool
     storeData( const cpo::uno::Reference< css::io::XInputStream >& xStream );
     bool
@@ -171,26 +171,26 @@ private:
 
     bool
     exchangeIdentity( const cpo::uno::Reference<
-                        css::ucb::XContentIdentifier >& xNewId );
+                        cpo::ucb::XContentIdentifier >& xNewId );
 
     /// @throws cpo::uno::Exception
     cpo::uno::Any
-    open( const css::ucb::OpenCommandArgument2& rArg,
-          const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+    open( const cpo::ucb::OpenCommandArgument2& rArg,
+          const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws cpo::uno::Exception
     void insert( const cpo::uno::Reference< css::io::XInputStream >& xStream,
                  sal_Int32 nNameClashResolve,
                  const cpo::uno::Reference<
-                    css::ucb::XCommandEnvironment > & xEnv );
+                    cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws cpo::uno::Exception
     void destroy( bool bDeletePhysical,
-                  const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+                  const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws cpo::uno::Exception
-    void transfer( const css::ucb::TransferInfo& rInfo,
-                   const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
+    void transfer( const cpo::ucb::TransferInfo& rInfo,
+                   const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv );
 
     cpo::uno::Reference< css::io::XInputStream >
     getInputStream();
@@ -202,14 +202,14 @@ public:
     static rtl::Reference<Content> create(
             const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
             ContentProvider* pProvider,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier );
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier );
 
     // Create new content. Fail, if already exists.
     static rtl::Reference<Content> create(
             const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
             ContentProvider* pProvider,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& Identifier,
-            const css::ucb::ContentInfo& Info );
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& Identifier,
+            const cpo::ucb::ContentInfo& Info );
 
     virtual ~Content() override;
 
@@ -236,9 +236,9 @@ public:
 
     // XCommandProcessor
     virtual cpo::uno::Any
-    execute( const css::ucb::Command& aCommand,
+    execute( const cpo::ucb::Command& aCommand,
              sal_Int32 CommandId,
-             const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment ) override;
+             const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment ) override;
     virtual void
     abort( sal_Int32 CommandId ) override;
 
@@ -247,10 +247,10 @@ public:
 
 
     // XContentCreator
-    virtual cpo::uno::Sequence< css::ucb::ContentInfo >
+    virtual cpo::uno::Sequence< cpo::ucb::ContentInfo >
     queryCreatableContentsInfo() override;
-    virtual cpo::uno::Reference< css::ucb::XContent >
-    createNewContent( const css::ucb::ContentInfo& Info ) override;
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
+    createNewContent( const cpo::ucb::ContentInfo& Info ) override;
 
 
     // Non-interface methods.

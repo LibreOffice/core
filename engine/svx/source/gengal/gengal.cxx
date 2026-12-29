@@ -17,7 +17,7 @@
 #include <comphelper/processfactory.hxx>
 #include <cppuhelper/bootstrap.hxx>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
 #include <com/sun/star/frame/Desktop.hpp>
 
 #include <tools/urlobj.hxx>
@@ -174,7 +174,7 @@ void GalApp::Init()
 
         // For backwards compatibility, in case some code still uses plain
         // createInstance w/o args directly to obtain an instance:
-        css::ucb::UniversalContentBroker::create(xComponentContext);
+        cpo::ucb::UniversalContentBroker::create(xComponentContext);
     } catch (const cpo::uno::Exception &e) {
         fprintf( stderr, "Bootstrap exception '%s'\n",
                  OUStringToOString( e.Message, RTL_TEXTENCODING_UTF8 ).getStr() );

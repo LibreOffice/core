@@ -18,9 +18,9 @@
 #include <test/bootstrapfixture.hxx>
 
 #include <DirectoryStream.hxx>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XContent.hpp>
 
-namespace ucb = css::ucb;
+namespace ucb = cpo::ucb;
 namespace uno = cpo::uno;
 
 using std::unique_ptr;

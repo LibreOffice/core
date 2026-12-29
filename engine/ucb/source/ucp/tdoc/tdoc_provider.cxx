@@ -29,7 +29,7 @@
 #include <com/sun/star/embed/InvalidStorageException.hpp>
 #include <com/sun/star/embed/StorageWrappedTargetException.hpp>
 #include <com/sun/star/io/IOException.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
+#include <cpo/ucb/IllegalIdentifierException.hpp>
 #include <cppuhelper/queryinterface.hxx>
 #include <ucbhelper/contentidentifier.hxx>
 #include <ucbhelper/macros.hxx>
@@ -78,7 +78,7 @@ bool ContentProvider::supportsService( const OUString& ServiceName )
 
 cpo::uno::Sequence< OUString > ContentProvider::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.TransientDocumentsContentProvider"_ustr };
+    return { u"cpo.ucb.TransientDocumentsContentProvider"_ustr };
 }
 
 

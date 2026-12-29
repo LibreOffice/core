@@ -3,18 +3,18 @@ assumeFilename: ucb/source/core/ucb.cxx
 excludelist:
     ucb/source/core/ucb.cxx:
     # Needed for UnoType
-    - com/sun/star/ucb/XCommandInfo.hpp
+    - cpo/ucb/XCommandInfo.hpp
     ucb/source/ucp/gio/gio_content.cxx:
     # Needed for UnoType
     - com/sun/star/beans/PropertyValue.hpp
     - com/sun/star/beans/XPropertySetInfo.hpp
-    - com/sun/star/ucb/XCommandInfo.hpp
+    - cpo/ucb/XCommandInfo.hpp
     ucb/source/ucp/hierarchy/hierarchydata.cxx:
     # Actually in use
     - com/sun/star/util/XOfficeInstallationDirectories.hpp
     ucb/source/ucp/hierarchy/hierarchycontent.cxx:
     # Needed for UnoType
-    - com/sun/star/ucb/XCommandInfo.hpp
+    - cpo/ucb/XCommandInfo.hpp
     ucb/source/ucp/package/pkgprovider.cxx:
     # Actually in use
     - cpo/uno/XComponentContext.hpp
@@ -22,16 +22,16 @@ excludelist:
     # Actually in use
     - com/sun/star/container/XHierarchicalNameAccess.hpp
     # Needed for UnoType
-    - com/sun/star/ucb/XCommandInfo.hpp
+    - cpo/ucb/XCommandInfo.hpp
     ucb/source/ucp/tdoc/tdoc_content.cxx:
     # Needed for UnoType
-    - com/sun/star/ucb/XCommandInfo.hpp
+    - cpo/ucb/XCommandInfo.hpp
     ucb/source/ucp/webdav-curl/DateTimeHelper.cxx:
     # Actually in use
     - com/sun/star/util/DateTime.hpp
     ucb/source/ucp/webdav-curl/webdavcontent.cxx:
     # Needed for UnoType
-    - com/sun/star/ucb/XCommandInfo.hpp
+    - cpo/ucb/XCommandInfo.hpp
     # Actually used
     - cpo/uno/XComponentContext.hpp
-    - com/sun/star/ucb/XCommandInfo.hpp
+    - cpo/ucb/XCommandInfo.hpp

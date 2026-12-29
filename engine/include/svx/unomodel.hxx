@@ -23,7 +23,7 @@
 #include <config_options.h>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ucb/XAnyCompareFactory.hpp>
+#include <cpo/ucb/XAnyCompareFactory.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <sfx2/sfxbasemodel.hxx>
@@ -40,7 +40,7 @@ class UNLESS_MERGELIBS(SVXCORE_DLLPUBLIC) SvxUnoDrawingModel
     public SvxFmMSFactory,
     public css::drawing::XDrawPagesSupplier,
     public css::lang::XServiceInfo,
-    public css::ucb::XAnyCompareFactory
+    public cpo::ucb::XAnyCompareFactory
 {
     friend class SvxUnoDrawPagesAccess;
 
@@ -97,7 +97,7 @@ public:
     virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
 
     // XAnyCompareFactory
-    virtual cpo::uno::Reference< css::ucb::XAnyCompare > createAnyCompareByName( const OUString& PropertyName ) override;
+    virtual cpo::uno::Reference< cpo::ucb::XAnyCompare > createAnyCompareByName( const OUString& PropertyName ) override;
 };
 
 SVXCORE_DLLPUBLIC extern bool SvxDrawingLayerExport( SdrModel* pModel, const cpo::uno::Reference<css::io::XOutputStream>& xOut );

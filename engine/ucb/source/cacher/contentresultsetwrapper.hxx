@@ -27,7 +27,7 @@
 #include <com/sun/star/sdbc/XResultSetMetaDataSupplier.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
-#include <com/sun/star/ucb/XContentAccess.hpp>
+#include <cpo/ucb/XContentAccess.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <comphelper/interfacecontainer4.hxx>
 #include <comphelper/multiinterfacecontainer4.hxx>
@@ -41,7 +41,7 @@ class ContentResultSetWrapper
                 , public css::sdbc::XCloseable
                 , public css::sdbc::XResultSetMetaDataSupplier
                 , public css::beans::XPropertySet
-                , public css::ucb::XContentAccess
+                , public cpo::ucb::XContentAccess
                 , public css::sdbc::XResultSet
                 , public css::sdbc::XRow
 {
@@ -62,7 +62,7 @@ protected:
     cpo::uno::Reference< css::sdbc::XRow >
                             m_xRowOrigin; //XRow-interface from m_xOrigin
                             //!! call impl_init_xRowOrigin() bevor you access this member
-    cpo::uno::Reference< css::ucb::XContentAccess >
+    cpo::uno::Reference< cpo::ucb::XContentAccess >
                             m_xContentAccessOrigin; //XContentAccess-interface from m_xOrigin
                             //!! call impl_init_xContentAccessOrigin() bevor you access this member
     cpo::uno::Reference< css::beans::XPropertySet >
@@ -226,14 +226,14 @@ public:
     virtual OUString
     queryContentIdentifierStringImpl(std::unique_lock<std::mutex>& rGuard);
 
-    virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+    virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
     queryContentIdentifier() override final;
-    virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+    virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
     queryContentIdentifierImpl(std::unique_lock<std::mutex>& rGuard);
 
-    virtual cpo::uno::Reference< css::ucb::XContent >
+    virtual cpo::uno::Reference< cpo::ucb::XContent >
     queryContent() override final;
-    virtual cpo::uno::Reference<css::ucb::XContent>
+    virtual cpo::uno::Reference<cpo::ucb::XContent>
     queryContentImpl(std::unique_lock<std::mutex>& rGuard);
 
 

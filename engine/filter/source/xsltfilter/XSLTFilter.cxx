@@ -64,7 +64,7 @@
 #include <com/sun/star/util/XStringSubstitution.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
 #include <cpo/xml/xslt/XSLTTransformer.hpp>
 #include <utility>
 
@@ -371,11 +371,11 @@ namespace XSLT
                         while (osl::Condition::result_timeout == result) {
                                 if (xInterActionHandler.is()) {
                                         Sequence<Any> excArgs(0);
-                                        css::ucb::InteractiveAugmentedIOException exc(
+                                        cpo::ucb::InteractiveAugmentedIOException exc(
                                                 u"Timeout!"_ustr,
                                                 getXWeak(),
                                                 InteractionClassification_ERROR,
-                                                css::ucb::IOErrorCode_GENERAL,
+                                                cpo::ucb::IOErrorCode_GENERAL,
                                                  excArgs);
                                         Any r;
                                         r <<= exc;
@@ -497,11 +497,11 @@ namespace XSLT
                         while (osl::Condition::result_timeout == result) {
                                 if (xInterActionHandler.is()) {
                                         Sequence<Any> excArgs(0);
-                                        css::ucb::InteractiveAugmentedIOException exc(
+                                        cpo::ucb::InteractiveAugmentedIOException exc(
                                                 u"Timeout!"_ustr,
                                                 getXWeak(),
                                                 InteractionClassification_ERROR,
-                                                css::ucb::IOErrorCode_GENERAL,
+                                                cpo::ucb::IOErrorCode_GENERAL,
                                                  excArgs);
                                         Any r;
                                         r <<= exc;

@@ -12,7 +12,7 @@
 #include <cpo/uno/Sequence.hxx>
 #include <vcl/weld.hxx>
 
-namespace com::sun::star::ucb { class XCommandEnvironment; }
+namespace cpo::ucb { class XCommandEnvironment; }
 
 class FolderTree
 {

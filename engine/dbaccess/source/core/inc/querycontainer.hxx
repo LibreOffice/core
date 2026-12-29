@@ -74,7 +74,7 @@ namespace dbaccess
         };
 
         // ODefinitionContainer
-        virtual cpo::uno::Reference< css::ucb::XContent > createObject( const OUString& _rName) override;
+        virtual cpo::uno::Reference< cpo::ucb::XContent > createObject( const OUString& _rName) override;
         virtual bool checkExistence(const OUString& _rName) override;
 
         // helper
@@ -152,9 +152,9 @@ namespace dbaccess
             container will be asked for the given name.<BR>
             The returned object is acquired once.
         */
-        cpo::uno::Reference< css::ucb::XContent > implCreateWrapper(const OUString& _rName);
+        cpo::uno::Reference< cpo::ucb::XContent > implCreateWrapper(const OUString& _rName);
         /// create a query object wrapping a CommandDefinition. The returned object is acquired once.
-        cpo::uno::Reference< css::ucb::XContent > implCreateWrapper(const cpo::uno::Reference< css::ucb::XContent >& _rxCommandDesc);
+        cpo::uno::Reference< cpo::ucb::XContent > implCreateWrapper(const cpo::uno::Reference< cpo::ucb::XContent >& _rxCommandDesc);
 
     };
 }   // namespace dbaccess

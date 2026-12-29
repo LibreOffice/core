@@ -45,8 +45,8 @@
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/lang/XSingleServiceFactory.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/ucb/CommandFailedException.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/CommandFailedException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 
 #include <chart2/AbstractPivotTableDataProvider.hxx>
 
@@ -112,7 +112,7 @@ Reference< embed::XStorage > lcl_createStorage(
     try
     {
         Reference< io::XStream > xStream(
-            ::ucbhelper::Content( rURL, Reference< css::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext()).openStream(),
+            ::ucbhelper::Content( rURL, Reference< cpo::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext()).openStream(),
             uno::UNO_QUERY );
 
         Reference< lang::XSingleServiceFactory > xStorageFact( embed::StorageFactory::create( xContext ) );
@@ -122,11 +122,11 @@ Reference< embed::XStorage > lcl_createStorage(
         xStorage.set(
             xStorageFact->createInstanceWithArguments( aStorageArgs ), uno::UNO_QUERY_THROW );
     }
-    catch(const css::ucb::ContentCreationException&)
+    catch(const cpo::ucb::ContentCreationException&)
     {
         DBG_UNHANDLED_EXCEPTION("chart2");
     }
-    catch(const css::ucb::CommandFailedException&)
+    catch(const cpo::ucb::CommandFailedException&)
     {
         DBG_UNHANDLED_EXCEPTION("chart2");
     }

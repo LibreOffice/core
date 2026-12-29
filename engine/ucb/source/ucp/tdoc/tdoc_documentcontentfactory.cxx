@@ -86,7 +86,7 @@ DocumentContentFactory::createDocumentContent(
     uno::Reference< frame::XTransientDocumentsDocumentContentFactory > xDocFac;
     try
     {
-        xDocFac.set( m_xContext->getServiceManager()->createInstanceWithContext(u"com.sun.star.ucb.TransientDocumentsContentProvider"_ustr, m_xContext),
+        xDocFac.set( m_xContext->getServiceManager()->createInstanceWithContext(u"cpo.ucb.TransientDocumentsContentProvider"_ustr, m_xContext),
                      uno::UNO_QUERY );
     }
     catch ( cpo::uno::Exception const & )

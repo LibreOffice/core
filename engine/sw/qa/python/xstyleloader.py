@@ -32,7 +32,7 @@ class TestXStyleLoader(unittest.TestCase):
 
         xServiceManager = self.__class__._uno.xContext.ServiceManager
         simpleFileAccess = xServiceManager.createInstance(
-            "com.sun.star.ucb.SimpleFileAccess")
+            "cpo.ucb.SimpleFileAccess")
         xInputStream = simpleFileAccess.openFileRead(
             pathlib.Path(makeCopyFromTDOC("xstyleloader.odt")).as_uri())
 

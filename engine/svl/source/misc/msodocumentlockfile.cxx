@@ -16,7 +16,7 @@
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
 
 namespace svt
 {
@@ -183,7 +183,7 @@ void MSODocumentLockFile::WriteEntryToStream(
 cpo::uno::Reference<css::io::XInputStream>
 MSODocumentLockFile::OpenStream(std::unique_lock<std::mutex>& /*rGuard*/)
 {
-    cpo::uno::Reference<css::ucb::XCommandEnvironment> xEnv;
+    cpo::uno::Reference<cpo::ucb::XCommandEnvironment> xEnv;
     ::ucbhelper::Content aSourceContent(GetURL(), xEnv, comphelper::getProcessComponentContext());
 
     // the file can be opened readonly, no locking will be done

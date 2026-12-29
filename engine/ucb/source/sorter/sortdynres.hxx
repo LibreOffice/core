@@ -19,11 +19,11 @@
 
 #pragma once
 
-#include <com/sun/star/ucb/NumberedSortingInfo.hpp>
+#include <cpo/ucb/NumberedSortingInfo.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
-#include <com/sun/star/ucb/XDynamicResultSetListener.hpp>
-#include <com/sun/star/ucb/XSortedDynamicResultSetFactory.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/XDynamicResultSetListener.hpp>
+#include <cpo/ucb/XSortedDynamicResultSetFactory.hpp>
 #include <comphelper/interfacecontainer4.hxx>
 #include <cppuhelper/factory.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -36,15 +36,15 @@ class SortedDynamicResultSetListener;
 
 class SortedDynamicResultSet: public cppu::WeakImplHelper <
     css::lang::XServiceInfo,
-    css::ucb::XDynamicResultSet >
+    cpo::ucb::XDynamicResultSet >
 {
     comphelper::OInterfaceContainerHelper4<css::lang::XEventListener>  maDisposeEventListeners;
 
-    cpo::uno::Reference < css::ucb::XDynamicResultSetListener > mxListener;
+    cpo::uno::Reference < cpo::ucb::XDynamicResultSetListener > mxListener;
 
-    cpo::uno::Reference < css::ucb::XDynamicResultSet >      mxOriginal;
-    cpo::uno::Sequence  < css::ucb::NumberedSortingInfo >    maOptions;
-    cpo::uno::Reference < css::ucb::XAnyCompareFactory >     mxCompFac;
+    cpo::uno::Reference < cpo::ucb::XDynamicResultSet >      mxOriginal;
+    cpo::uno::Sequence  < cpo::ucb::NumberedSortingInfo >    maOptions;
+    cpo::uno::Reference < cpo::ucb::XAnyCompareFactory >     mxCompFac;
     cpo::uno::Reference < cpo::uno::XComponentContext >      m_xContext;
 
     rtl::Reference<SortedResultSet>                          mxOne;
@@ -61,9 +61,9 @@ private:
     void                SendNotify();
 
 public:
-    SortedDynamicResultSet( const cpo::uno::Reference < css::ucb::XDynamicResultSet >    &xOriginal,
-                            const cpo::uno::Sequence  < css::ucb::NumberedSortingInfo >  &aOptions,
-                            const cpo::uno::Reference < css::ucb::XAnyCompareFactory >   &xCompFac,
+    SortedDynamicResultSet( const cpo::uno::Reference < cpo::ucb::XDynamicResultSet >    &xOriginal,
+                            const cpo::uno::Sequence  < cpo::ucb::NumberedSortingInfo >  &aOptions,
+                            const cpo::uno::Reference < cpo::ucb::XAnyCompareFactory >   &xCompFac,
                             const cpo::uno::Reference < cpo::uno::XComponentContext >    &rxContext );
 
     virtual ~SortedDynamicResultSet() override;
@@ -91,10 +91,10 @@ public:
     virtual cpo::uno::Reference< css::sdbc::XResultSet > getStaticResultSet() override;
 
     virtual void
-    setListener( const cpo::uno::Reference< css::ucb::XDynamicResultSetListener >& Listener ) override;
+    setListener( const cpo::uno::Reference< cpo::ucb::XDynamicResultSetListener >& Listener ) override;
 
     virtual void
-    connectToCache( const cpo::uno::Reference< css::ucb::XDynamicResultSet > & xCache ) override;
+    connectToCache( const cpo::uno::Reference< cpo::ucb::XDynamicResultSet > & xCache ) override;
 
     virtual sal_Int16
     getCapabilities() override;
@@ -106,11 +106,11 @@ public:
     void impl_disposing();
 
     /// @throws cpo::uno::RuntimeException
-    void impl_notify( const css::ucb::ListEvent& Changes );
+    void impl_notify( const cpo::ucb::ListEvent& Changes );
 };
 
 class SortedDynamicResultSetListener: public cppu::WeakImplHelper <
-    css::ucb::XDynamicResultSetListener >
+    cpo::ucb::XDynamicResultSetListener >
 {
     SortedDynamicResultSet  *mpOwner;
     std::mutex               maMutex;
@@ -126,7 +126,7 @@ public:
 
     // XDynamicResultSetListener
 
-    virtual void notify( const css::ucb::ListEvent& Changes ) override;
+    virtual void notify( const cpo::ucb::ListEvent& Changes ) override;
 
     // own methods:
 
@@ -136,7 +136,7 @@ public:
 
 class SortedDynamicResultSetFactory: public cppu::WeakImplHelper <
     css::lang::XServiceInfo,
-    css::ucb::XSortedDynamicResultSetFactory >
+    cpo::ucb::XSortedDynamicResultSetFactory >
 {
 
     cpo::uno::Reference< cpo::uno::XComponentContext >   m_xContext;
@@ -154,11 +154,11 @@ public:
     virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
 
     // XSortedDynamicResultSetFactory
-    virtual cpo::uno::Reference< css::ucb::XDynamicResultSet >
+    virtual cpo::uno::Reference< cpo::ucb::XDynamicResultSet >
     createSortedDynamicResultSet(
-                const cpo::uno::Reference< css::ucb::XDynamicResultSet > & Source,
-                const cpo::uno::Sequence< css::ucb::NumberedSortingInfo > & Info,
-                const cpo::uno::Reference< css::ucb::XAnyCompareFactory > & CompareFactory ) override;
+                const cpo::uno::Reference< cpo::ucb::XDynamicResultSet > & Source,
+                const cpo::uno::Sequence< cpo::ucb::NumberedSortingInfo > & Info,
+                const cpo::uno::Reference< cpo::ucb::XAnyCompareFactory > & CompareFactory ) override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

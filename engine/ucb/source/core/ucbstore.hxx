@@ -23,9 +23,9 @@
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/container/XNamed.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
-#include <com/sun/star/ucb/XPropertySetRegistryFactory.hpp>
-#include <com/sun/star/ucb/XPropertySetRegistry.hpp>
-#include <com/sun/star/ucb/XPersistentPropertySet.hpp>
+#include <cpo/ucb/XPropertySetRegistryFactory.hpp>
+#include <cpo/ucb/XPropertySetRegistry.hpp>
+#include <cpo/ucb/XPersistentPropertySet.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/beans/XPropertyContainer.hpp>
 #include <com/sun/star/beans/XPropertySetInfoChangeNotifier.hpp>
@@ -42,7 +42,7 @@ class PropertySetRegistry;
 
 using UcbStore_Base = comphelper::WeakComponentImplHelper <
                         css::lang::XServiceInfo,
-                        css::ucb::XPropertySetRegistryFactory,
+                        cpo::ucb::XPropertySetRegistryFactory,
                         css::lang::XInitialization >;
 
 class UcbStore : public UcbStore_Base
@@ -61,7 +61,7 @@ public:
     virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
 
     // XPropertySetRegistryFactory
-    virtual cpo::uno::Reference< css::ucb::XPropertySetRegistry >
+    virtual cpo::uno::Reference< cpo::ucb::XPropertySetRegistry >
     createPropertySetRegistry( const OUString& URL ) override;
 
     // XInitialization
@@ -77,7 +77,7 @@ typedef std::unordered_map< OUString, PersistentPropertySet*> PropertySetMap_Imp
 
 class PropertySetRegistry : public cppu::WeakImplHelper <
     css::lang::XServiceInfo,
-    css::ucb::XPropertySetRegistry,
+    cpo::ucb::XPropertySetRegistry,
     css::container::XNameAccess >
 {
     friend class PersistentPropertySet;
@@ -115,7 +115,7 @@ public:
     virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
 
     // XPropertySetRegistry
-    virtual cpo::uno::Reference< css::ucb::XPersistentPropertySet >
+    virtual cpo::uno::Reference< cpo::ucb::XPersistentPropertySet >
     openPropertySet( const OUString& key, bool create ) override;
     virtual void
     removePropertySet( const OUString& key ) override;
@@ -153,7 +153,7 @@ typedef comphelper::OMultiTypeInterfaceContainerHelperVar4<OUString, css::beans:
 class PersistentPropertySet : public cppu::WeakImplHelper <
     css::lang::XServiceInfo,
     css::lang::XComponent,
-    css::ucb::XPersistentPropertySet,
+    cpo::ucb::XPersistentPropertySet,
     css::container::XNamed,
     css::beans::XPropertyContainer,
     css::beans::XPropertySetInfoChangeNotifier,
@@ -218,7 +218,7 @@ public:
                                   const cpo::uno::Reference< css::beans::XVetoableChangeListener >& aListener ) override;
 
     // XPersistentPropertySet
-    virtual cpo::uno::Reference< css::ucb::XPropertySetRegistry >
+    virtual cpo::uno::Reference< cpo::ucb::XPropertySetRegistry >
     getRegistry() override;
     virtual OUString
     getKey() override;

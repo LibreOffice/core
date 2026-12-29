@@ -20,12 +20,12 @@
 
 #include <rtl/ustring.hxx>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/ucb/XContentIdentifier.hpp>
+#include <cpo/ucb/XContentIdentifier.hpp>
 
 namespace fileaccess {
 
     class FileContentIdentifier :
-        public cppu::WeakImplHelper<css::ucb::XContentIdentifier>
+        public cppu::WeakImplHelper<cpo::ucb::XContentIdentifier>
     {
 
         // This implementation has to be reworked

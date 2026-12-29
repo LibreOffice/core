@@ -33,10 +33,10 @@
 #include <com/sun/star/text/XTextTable.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
 #include <com/sun/star/util/XLinkUpdate.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
-#include <com/sun/star/ucb/XContentProviderManager.hpp>
-#include <com/sun/star/ucb/XUniversalContentBroker.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
+#include <cpo/ucb/XContentProviderManager.hpp>
+#include <cpo/ucb/XUniversalContentBroker.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <com/sun/star/datatransfer/XTransferable.hpp>
 
@@ -239,7 +239,7 @@ public:
 
         uno::Reference<cpo::uno::XInterface> xInstance
             = xContext->getServiceManager()->createInstanceWithContext(
-                u"com.sun.star.ucb.WebDAVContentProvider"_ustr, xContext);
+                u"cpo.ucb.WebDAVContentProvider"_ustr, xContext);
         mxProvider.set(xInstance, uno::UNO_QUERY);
         CPPUNIT_ASSERT(mxProvider.is());
         mxProviderManager->registerContentProvider(mxProvider, u"http"_ustr, true);

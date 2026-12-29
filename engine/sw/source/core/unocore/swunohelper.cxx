@@ -19,11 +19,11 @@
 
 #include <cpo/uno/Sequence.h>
 #include <cpo/uno/Exception.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/XContentIdentifier.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/XContentIdentifier.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
+#include <cpo/ucb/NameClash.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
 #include <comphelper/processfactory.hxx>
@@ -62,7 +62,7 @@ bool UCB_DeleteFile( const OUString& rURL )
     try
     {
         ucbhelper::Content aTempContent( rURL,
-                                cpo::uno::Reference< css::ucb::XCommandEnvironment >(),
+                                cpo::uno::Reference< cpo::ucb::XCommandEnvironment >(),
                                 comphelper::getProcessComponentContext() );
         aTempContent.executeCommand(u"delete"_ustr, cpo::uno::Any( true ) );
         bRemoved = true;
@@ -86,11 +86,11 @@ bool UCB_MoveFile( const OUString& rURL, std::u16string_view rNewURL )
         const OUString sMainURL( aURL.GetMainURL(INetURLObject::DecodeMechanism::NONE) );
 
         ucbhelper::Content aTempContent( sMainURL,
-                                cpo::uno::Reference< css::ucb::XCommandEnvironment >(),
+                                cpo::uno::Reference< cpo::ucb::XCommandEnvironment >(),
                                 comphelper::getProcessComponentContext() );
 
-        css::ucb::TransferInfo aInfo;
-        aInfo.NameClash = css::ucb::NameClash::ERROR;
+        cpo::ucb::TransferInfo aInfo;
+        aInfo.NameClash = cpo::ucb::NameClash::ERROR;
         aInfo.NewTitle = sName;
         aInfo.SourceURL = rURL;
         aInfo.MoveData = true;
@@ -111,15 +111,15 @@ bool UCB_IsCaseSensitiveFileName( std::u16string_view rURL )
     {
         INetURLObject aTempObj( rURL );
         aTempObj.SetBase( aTempObj.GetBase().toAsciiLowerCase() );
-        cpo::uno::Reference< css::ucb::XContentIdentifier > xRef1 = new
+        cpo::uno::Reference< cpo::ucb::XContentIdentifier > xRef1 = new
                 ucbhelper::ContentIdentifier( aTempObj.GetMainURL( INetURLObject::DecodeMechanism::NONE ));
 
         aTempObj.SetBase(aTempObj.GetBase().toAsciiUpperCase());
-        cpo::uno::Reference< css::ucb::XContentIdentifier > xRef2 = new
+        cpo::uno::Reference< cpo::ucb::XContentIdentifier > xRef2 = new
                 ucbhelper::ContentIdentifier( aTempObj.GetMainURL( INetURLObject::DecodeMechanism::NONE ));
 
-        cpo::uno::Reference< css::ucb::XUniversalContentBroker > xUcb =
-              css::ucb::UniversalContentBroker::create(comphelper::getProcessComponentContext());
+        cpo::uno::Reference< cpo::ucb::XUniversalContentBroker > xUcb =
+              cpo::ucb::UniversalContentBroker::create(comphelper::getProcessComponentContext());
 
         sal_Int32 nCompare = xUcb->compareContentIds( xRef1, xRef2 );
         bCaseSensitive = 0 != nCompare;
@@ -137,7 +137,7 @@ bool UCB_IsReadOnlyFileName( const OUString& rURL )
     bool bIsReadOnly = false;
     try
     {
-        ucbhelper::Content aCnt( rURL, cpo::uno::Reference< css::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
+        ucbhelper::Content aCnt( rURL, cpo::uno::Reference< cpo::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
         cpo::uno::Any aAny = aCnt.getPropertyValue(u"IsReadOnly"_ustr);
         if(aAny.hasValue())
             bIsReadOnly = *o3tl::doAccess<bool>(aAny);
@@ -154,7 +154,7 @@ bool UCB_IsFile( const OUString& rURL )
     bool bExists = false;
     try
     {
-        ::ucbhelper::Content aContent( rURL, cpo::uno::Reference< css::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
+        ::ucbhelper::Content aContent( rURL, cpo::uno::Reference< cpo::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
         bExists = aContent.isDocument();
     }
     catch (cpo::uno::Exception &)
@@ -168,7 +168,7 @@ bool UCB_IsDirectory( const OUString& rURL )
     bool bExists = false;
     try
     {
-        ::ucbhelper::Content aContent( rURL, cpo::uno::Reference< css::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
+        ::ucbhelper::Content aContent( rURL, cpo::uno::Reference< cpo::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
         bExists = aContent.isFolder();
     }
     catch (cpo::uno::Exception &)
@@ -190,7 +190,7 @@ bool UCB_GetFileListOfFolder( const OUString& rURL,
     bool bOk = false;
     try
     {
-        ucbhelper::Content aCnt( rURL, cpo::uno::Reference< css::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
+        ucbhelper::Content aCnt( rURL, cpo::uno::Reference< cpo::ucb::XCommandEnvironment >(), comphelper::getProcessComponentContext() );
         cpo::uno::Reference< css::sdbc::XResultSet > xResultSet;
 
         const sal_Int32 nSeqSize = pDateTimeList ? 2 : 1;

@@ -253,7 +253,7 @@ cpo::uno::Any SvxUnoDrawingModel::queryInterface( const cpo::uno::Type & rType )
     QUERYINT(lang::XServiceInfo);
     else QUERYINT(lang::XMultiServiceFactory);
     else QUERYINT(drawing::XDrawPagesSupplier);
-    else QUERYINT(css::ucb::XAnyCompareFactory);
+    else QUERYINT(cpo::ucb::XAnyCompareFactory);
     else
         return SfxBaseModel::queryInterface( rType );
 
@@ -270,7 +270,7 @@ cpo::uno::Sequence< cpo::uno::Type > SvxUnoDrawingModel::getTypes(  )
                 cppu::UnoType<lang::XServiceInfo>::get(),
                 cppu::UnoType<lang::XMultiServiceFactory>::get(),
                 cppu::UnoType<drawing::XDrawPagesSupplier>::get(),
-                cppu::UnoType<css::ucb::XAnyCompareFactory>::get() });
+                cppu::UnoType<cpo::ucb::XAnyCompareFactory>::get() });
     }
     return maTypeSequence;
 }
@@ -523,7 +523,7 @@ cpo::uno::Sequence< OUString > SvxUnoDrawingModel::getSupportedServiceNames()
 }
 
 // XAnyCompareFactory
-uno::Reference< css::ucb::XAnyCompare > SvxUnoDrawingModel::createAnyCompareByName( const OUString& )
+uno::Reference< cpo::ucb::XAnyCompare > SvxUnoDrawingModel::createAnyCompareByName( const OUString& )
 {
     return SvxCreateNumRuleCompare();
 }

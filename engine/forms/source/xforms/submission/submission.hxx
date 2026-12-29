@@ -26,8 +26,8 @@
 #include <cpo/uno/Any.hxx>
 #include <cpo/xml/dom/XDocumentFragment.hpp>
 
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/XProgressHandler.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XProgressHandler.hpp>
 
 #include <cpo/task/XInteractionHandler.hpp>
 
@@ -41,7 +41,7 @@
 #include <mutex>
 #include <utility>
 
-class CCommandEnvironmentHelper final : public cppu::WeakImplHelper< css::ucb::XCommandEnvironment >
+class CCommandEnvironmentHelper final : public cppu::WeakImplHelper< cpo::ucb::XCommandEnvironment >
 {
     friend class CSubmissionPut;
     friend class CSubmissionPost;
@@ -49,20 +49,20 @@ class CCommandEnvironmentHelper final : public cppu::WeakImplHelper< css::ucb::X
     friend class CSubmission;
 
     cpo::uno::Reference< cpo::task::XInteractionHandler >   m_aInteractionHandler;
-    cpo::uno::Reference< css::ucb::XProgressHandler >       m_aProgressHandler;
+    cpo::uno::Reference< cpo::ucb::XProgressHandler >       m_aProgressHandler;
 
 public:
     virtual cpo::uno::Reference< cpo::task::XInteractionHandler > getInteractionHandler() override
     {
         return m_aInteractionHandler;
     }
-    virtual cpo::uno::Reference< css::ucb::XProgressHandler > getProgressHandler() override
+    virtual cpo::uno::Reference< cpo::ucb::XProgressHandler > getProgressHandler() override
     {
         return m_aProgressHandler;
     }
 };
 
-class CProgressHandlerHelper final : public cppu::WeakImplHelper< css::ucb::XProgressHandler >
+class CProgressHandlerHelper final : public cppu::WeakImplHelper< cpo::ucb::XProgressHandler >
 {
     friend class CSubmissionPut;
     friend class CSubmissionPost;
@@ -101,7 +101,7 @@ protected:
     cpo::uno::Reference< cpo::uno::XComponentContext >      m_xContext;
 
     ::std::unique_ptr< CSerialization > createSerialization(const cpo::uno::Reference< cpo::task::XInteractionHandler >& aHandler
-                                                  ,cpo::uno::Reference<css::ucb::XCommandEnvironment>& _rOutEnv);
+                                                  ,cpo::uno::Reference<cpo::ucb::XCommandEnvironment>& _rOutEnv);
 
 public:
     enum SubmissionResult {

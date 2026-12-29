@@ -43,7 +43,7 @@ class XResultSet;
 class XRow;
 }
 
-namespace com::sun::star::ucb
+namespace cpo::ucb
 {
 class XCommandEnvironment;
 class XCommandInfo;
@@ -98,7 +98,7 @@ class UCBHELPER_DLLPUBLIC Content final
 {
     rtl::Reference<Content_Impl> m_xImpl;
 
-    /// @throws css::ucb::CommandAbortedException
+    /// @throws cpo::ucb::CommandAbortedException
     /// @throws cpo::uno::RuntimeException,
     /// @throws cpo::uno::Exception
     cpo::uno::Any createCursorAny(const cpo::uno::Sequence<OUString>& rPropertyNames,
@@ -118,10 +118,10 @@ public:
       *        content. The command environment is used by the content
       *        implementation to interact with the client and to propagate
       *        errors.
-      * @throws css::ucb::ContentCreationException
+      * @throws cpo::ucb::ContentCreationException
       * @throws cpo::uno::RuntimeException
       */
-    Content(const OUString& rURL, const cpo::uno::Reference<css::ucb::XCommandEnvironment>& rEnv,
+    Content(const OUString& rURL, const cpo::uno::Reference<cpo::ucb::XCommandEnvironment>& rEnv,
             const cpo::uno::Reference<cpo::uno::XComponentContext>& rCtx);
     /**
       * Constructor.
@@ -131,11 +131,11 @@ public:
       *        content. The command environment is used by the content
       *        implementation to interact with the client and to propagate
       *        errors.
-      * @throws css::ucb::ContentCreationException
+      * @throws cpo::ucb::ContentCreationException
       * @throws cpo::uno::RuntimeException
       */
-    Content(const cpo::uno::Reference<css::ucb::XContent>& rContent,
-            const cpo::uno::Reference<css::ucb::XCommandEnvironment>& rEnv,
+    Content(const cpo::uno::Reference<cpo::ucb::XContent>& rContent,
+            const cpo::uno::Reference<cpo::ucb::XCommandEnvironment>& rEnv,
             const cpo::uno::Reference<cpo::uno::XComponentContext>& rCtx);
     /**
       * Copy Constructor.
@@ -180,7 +180,7 @@ public:
       * @return true, if the operation was successful - false, otherwise.
       */
     static bool create(const OUString& rURL,
-                       const cpo::uno::Reference<css::ucb::XCommandEnvironment>& rEnv,
+                       const cpo::uno::Reference<cpo::ucb::XCommandEnvironment>& rEnv,
                        const cpo::uno::Reference<cpo::uno::XComponentContext>& rCtx,
                        Content& rContent);
 
@@ -195,7 +195,7 @@ public:
       *
       * @return the XContent interface of the underlying UCB content.
       */
-    cpo::uno::Reference<css::ucb::XContent> get() const;
+    cpo::uno::Reference<cpo::ucb::XContent> get() const;
 
     // Object identity.
 
@@ -214,18 +214,18 @@ public:
       *
       * @return an XCommandInfo interface implementation, which can be used
       *         to obtain meta data of the commands supported by this content.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
-    cpo::uno::Reference<css::ucb::XCommandInfo> getCommands();
+    cpo::uno::Reference<cpo::ucb::XCommandInfo> getCommands();
     /**
       * This methods provides access to meta data of the properties supported
       * by this content.
       *
       * @return an XPropertSetInfo interface implementation, which can be used
       *         to obtain meta data of the properties supported by this content.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -239,7 +239,7 @@ public:
       * @param  rPropertyName is the name of the property for that the value
       *         shall be obtained.
       * @return the property value.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -264,10 +264,10 @@ public:
       *         - Any other exception derived from
       *           cpo::uno::Exception indicates, that the value was
       *           not set successfully. For example, this can be a
-      *           com::sun::star::ucb::InteractiveAugmentedIOException
+      *           cpo::ucb::InteractiveAugmentedIOException
       *           transporting the error code
-      *           css::ucb::IOErrorCode::ACCESS_DENIED.
-      * @throws css::ucb::CommandAbortedException
+      *           cpo::ucb::IOErrorCode::ACCESS_DENIED.
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -278,7 +278,7 @@ public:
       * @param  rPropertyNames is a sequence of names of properties for
       *         that the values shall be obtained.
       * @return the property values.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -290,7 +290,7 @@ public:
       * @param  rPropertyNames is a sequence of names of properties for
       *         that the values shall be obtained.
       * @return the property values.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -323,10 +323,10 @@ public:
       *         - Any other exception derived from
       *           cpo::uno::Exception indicates, that the value was
       *           not set successfully. For example, this can be a
-      *           com::sun::star::ucb::InteractiveAugmentedIOException
+      *           cpo::ucb::InteractiveAugmentedIOException
       *           transporting the error code
-      *           css::ucb::IOErrorCode::ACCESS_DENIED.
-      * @throws css::ucb::CommandAbortedException
+      *           cpo::ucb::IOErrorCode::ACCESS_DENIED.
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -345,7 +345,7 @@ public:
       *         values of this parameter must correspond to the command
       *         specification.
       * @return the result of the command according to its specification.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -368,7 +368,7 @@ public:
       * @return an implementation of the service
       *         com.cun.star.ucb.ContentResultSet, which can be used to
       *         get access to the children of a content.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -389,21 +389,21 @@ public:
       * @return an implementation of the service
       *         com.cun.star.ucb.DynamicResultSet, which can be used to
       *         get access to the children of a content.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
-    cpo::uno::Reference<css::ucb::XDynamicResultSet>
+    cpo::uno::Reference<cpo::ucb::XDynamicResultSet>
     createDynamicCursor(const cpo::uno::Sequence<OUString>& rPropertyNames,
                         ResultSetInclude eMode = INCLUDE_FOLDERS_AND_DOCUMENTS);
 
-    /// @throws css::ucb::CommandAbortedException
+    /// @throws cpo::ucb::CommandAbortedException
     /// @throws cpo::uno::RuntimeException
     /// @throws cpo::uno::Exception
     cpo::uno::Reference<css::sdbc::XResultSet>
     createSortedCursor(const cpo::uno::Sequence<OUString>& rPropertyNames,
-                       const cpo::uno::Sequence<css::ucb::NumberedSortingInfo>& rSortInfo,
-                       const cpo::uno::Reference<css::ucb::XAnyCompareFactory>& rAnyCompareFactory,
+                       const cpo::uno::Sequence<cpo::ucb::NumberedSortingInfo>& rSortInfo,
+                       const cpo::uno::Reference<cpo::ucb::XAnyCompareFactory>& rAnyCompareFactory,
                        ResultSetInclude eMode = INCLUDE_FOLDERS_AND_DOCUMENTS);
 
     /**
@@ -413,7 +413,7 @@ public:
       *
       * @return an implementation of the interface XInputStream, which can
       *         be used to read the content's data.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -426,7 +426,7 @@ public:
       *
       * @return an implementation of the interface XInputStream, which can
       *         be used to read the content's data.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -439,7 +439,7 @@ public:
       *
       * @return an implementation of the interface XStream, which can
       *         be used to read/write the content's data.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -452,7 +452,7 @@ public:
       *
       * @return an implementation of the interface XStream, which can
       *         be used to read/write the content's data.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -465,7 +465,7 @@ public:
       *
       * @param rSink is the implementation of an XActiveDataSink interface,
       *        which shall be used by the content to deliver the data.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -477,7 +477,7 @@ public:
       *
       * @param rStream is the implementation of an XOutputStream interface,
       *        which shall be used by the content to deliver the data.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -491,7 +491,7 @@ public:
       *        which contains the content data to write.
       * @param bReplaceExisting specifies, whether any existing content data
       *        shall be overwritten.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -504,11 +504,11 @@ public:
       *
       * @return the content types or an empty sequence if no contents can be
       *         created by this content.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
-    cpo::uno::Sequence<css::ucb::ContentInfo> queryCreatableContentsInfo();
+    cpo::uno::Sequence<cpo::ucb::ContentInfo> queryCreatableContentsInfo();
 
     /**
       * This method creates, initializes and inserts ( commits ) a new content
@@ -532,7 +532,7 @@ public:
       *        property names.
       * @param rNewContent will be filled by the implementation of this method
       *        with the new content.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -565,7 +565,7 @@ public:
       *        content (i.e. the content of a file to create)
       * @param rNewContent will be filled by the implementation of this method
       *        with the new content.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -596,9 +596,9 @@ public:
       *        NameClash::ERROR will abort the operation, NameClash::OVERWRITE
       *        will overwrite the clashing content and all its data,
       *        NameClash::RENAME will generate and supply a non-clashing title.
-      *        @see com/sun/star/ucb/NameClash.idl
+      *        @see cpo/ucb/NameClash.idl
       * @param rMimeType contains the MIME type of the document to write.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -609,7 +609,7 @@ public:
     /**
       *  This method lock the resource.
       *
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -618,7 +618,7 @@ public:
     /**
       * This method unlock the resource.
       *
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -631,7 +631,7 @@ public:
       *
       * @return true, if the content is a folder ( it can contain other
       *         UCB contents). false, otherwise.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */
@@ -641,7 +641,7 @@ public:
       *
       * @return true, if the content is a document ( it has a content stream ).
       *         false, otherwise.
-      * @throws css::ucb::CommandAbortedException
+      * @throws cpo::ucb::CommandAbortedException
       * @throws cpo::uno::RuntimeException
       * @throws cpo::uno::Exception
       */

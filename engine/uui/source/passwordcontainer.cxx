@@ -24,10 +24,10 @@
 #include <cpo/task/NoMasterException.hpp>
 #include <cpo/task/PasswordContainer.hpp>
 #include <cpo/task/XInteractionHandler2.hpp>
-#include <com/sun/star/ucb/AuthenticationRequest.hpp>
-#include <com/sun/star/ucb/URLAuthenticationRequest.hpp>
-#include <com/sun/star/ucb/XInteractionSupplyAuthentication.hpp>
-#include <com/sun/star/ucb/XInteractionSupplyAuthentication2.hpp>
+#include <cpo/ucb/AuthenticationRequest.hpp>
+#include <cpo/ucb/URLAuthenticationRequest.hpp>
+#include <cpo/ucb/XInteractionSupplyAuthentication.hpp>
+#include <cpo/ucb/XInteractionSupplyAuthentication2.hpp>
 #include <officecfg/Office/Common.hxx>
 
 #include "passwordcontainer.hxx"

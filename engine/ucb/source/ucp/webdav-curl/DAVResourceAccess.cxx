@@ -19,7 +19,7 @@
 
 
 #include <cpo/task/XInteractionAbort.hpp>
-#include <com/sun/star/ucb/XWebDAVCommandEnvironment.hpp>
+#include <cpo/ucb/XWebDAVCommandEnvironment.hpp>
 
 #include <ucbhelper/simpleauthenticationrequest.hxx>
 #include <comphelper/seekableinput.hxx>

@@ -22,7 +22,7 @@
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <vcl/graphicfilter.hxx>
 #include <sfx2/docfile.hxx>
@@ -81,7 +81,7 @@ OUString SdFilterDetect::detect( Sequence< beans::PropertyValue >& lDescriptor )
             if ( !aStorage->GetError() && aStorage->IsStream( u"PowerPoint Document"_ustr ) )
                 return aTypeName;
         }
-        catch (const css::ucb::ContentCreationException&)
+        catch (const cpo::ucb::ContentCreationException&)
         {
         }
     }

@@ -25,7 +25,7 @@
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <cpo/view/PaperFormat.hpp>
 #include <cpo/view/PaperOrientation.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
+#include <cpo/ucb/NameClash.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <cpo/view/DuplexMode.hpp>
 #include <comphelper/extract.hxx>
@@ -497,19 +497,19 @@ class ImplUCBPrintWatcher : public ::osl::Thread
                 {
                     ::ucbhelper::Content aSource(
                             (*ppTempFile)->GetURL(),
-                            cpo::uno::Reference< css::ucb::XCommandEnvironment >(),
+                            cpo::uno::Reference< cpo::ucb::XCommandEnvironment >(),
                             comphelper::getProcessComponentContext());
 
                     ::ucbhelper::Content aTarget(
                             aSplitter.GetMainURL(INetURLObject::DecodeMechanism::NONE),
-                            cpo::uno::Reference< css::ucb::XCommandEnvironment >(),
+                            cpo::uno::Reference< cpo::ucb::XCommandEnvironment >(),
                             comphelper::getProcessComponentContext());
 
                     aTarget.transferContent(
                             aSource,
                             ::ucbhelper::InsertOperation::Copy,
                             sFileName,
-                            css::ucb::NameClash::OVERWRITE);
+                            cpo::ucb::NameClash::OVERWRITE);
                 }
             }
             catch (const cpo::uno::Exception&)

@@ -35,11 +35,11 @@
 #include <com/sun/star/sdbc/SQLException.hpp>
 #include <com/sun/star/system/SystemShellExecuteException.hpp>
 #include <cpo/task/ErrorCodeIOException.hpp>
-#include <com/sun/star/ucb/CommandFailedException.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/MissingPropertiesException.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/CommandFailedException.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/MissingPropertiesException.hpp>
+#include <cpo/ucb/NameClashException.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
 #include <com/sun/star/util/MalformedNumberFormatException.hpp>
 #include <cpo/xml/dom/DOMException.hpp>
 #include <cpo/xml/sax/SAXException.hpp>
@@ -258,7 +258,7 @@ static void exceptionToStringImpl(OStringBuffer& sMessage, const cpo::uno::Any &
         }
     }
     {
-        css::ucb::CommandFailedException specialized;
+        cpo::ucb::CommandFailedException specialized;
         if ( caught >>= specialized )
         {
             sMessage.append("\n    Reason: ");
@@ -266,7 +266,7 @@ static void exceptionToStringImpl(OStringBuffer& sMessage, const cpo::uno::Any &
         }
     }
     {
-        css::ucb::ContentCreationException specialized;
+        cpo::ucb::ContentCreationException specialized;
         if ( caught >>= specialized )
         {
             sMessage.append(" eError: ");
@@ -274,7 +274,7 @@ static void exceptionToStringImpl(OStringBuffer& sMessage, const cpo::uno::Any &
         }
     }
     {
-        css::ucb::MissingPropertiesException specialized;
+        cpo::ucb::MissingPropertiesException specialized;
         if ( caught >>= specialized )
         {
             sMessage.append(" Properties: ");
@@ -282,7 +282,7 @@ static void exceptionToStringImpl(OStringBuffer& sMessage, const cpo::uno::Any &
         }
     }
     {
-        css::ucb::NameClashException specialized;
+        cpo::ucb::NameClashException specialized;
         if ( caught >>= specialized )
         {
             sMessage.append(" Name: ");
@@ -328,7 +328,7 @@ static void exceptionToStringImpl(OStringBuffer& sMessage, const cpo::uno::Any &
         }
     }
     {
-        css::ucb::InteractiveIOException specialized;
+        cpo::ucb::InteractiveIOException specialized;
         if ( caught >>= specialized )
         {
             sMessage.append(" Code: ");

@@ -21,12 +21,12 @@
 #include <com/sun/star/datatransfer/UnsupportedFlavorException.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
-#include <com/sun/star/ucb/Command.hpp>
-#include <com/sun/star/ucb/OpenCommandArgument2.hpp>
-#include <com/sun/star/ucb/OpenMode.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/Command.hpp>
+#include <cpo/ucb/OpenCommandArgument2.hpp>
+#include <cpo/ucb/OpenMode.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XCommandProcessor.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <comphelper/diagnose_ex.hxx>
 #include <comphelper/kit.hxx>
 #include <comphelper/processfactory.hxx>
@@ -280,7 +280,7 @@ class Download : public salhelper::SimpleReferenceObject
     std::mutex m_aMutex;
     std::string m_aBody;
     std::vector<Item> m_aItems;
-    Reference<css::ucb::XCommandProcessor> m_xProcessor;
+    Reference<cpo::ucb::XCommandProcessor> m_xProcessor;
     sal_Int32 m_nCommandId = 0;
     bool m_bAborted = false;
     bool m_bSucceeded = false;
@@ -312,7 +312,7 @@ public:
      * Worker side: remembers the running command so the main thread can abort it. False when the
      * download was cancelled before the command started, so the worker gives up.
      */
-    bool registerCommand(const Reference<css::ucb::XCommandProcessor>& xProcessor,
+    bool registerCommand(const Reference<cpo::ucb::XCommandProcessor>& xProcessor,
                          sal_Int32 nCommandId)
     {
         std::scoped_lock aGuard(m_aMutex);
@@ -382,7 +382,7 @@ public:
 private:
     void abort()
     {
-        Reference<css::ucb::XCommandProcessor> xProcessor;
+        Reference<cpo::ucb::XCommandProcessor> xProcessor;
         sal_Int32 nCommandId = 0;
         {
             std::scoped_lock aGuard(m_aMutex);
@@ -451,9 +451,9 @@ private:
             // An empty command environment turns a certificate or authentication problem into
             // a plain failure; the worker thread cannot show a dialog for it.
             ucbhelper::Content aContent(m_pDownload->getUrl(),
-                                        Reference<css::ucb::XCommandEnvironment>(),
+                                        Reference<cpo::ucb::XCommandEnvironment>(),
                                         comphelper::getProcessComponentContext());
-            Reference<css::ucb::XCommandProcessor> xProcessor(aContent.get(), UNO_QUERY_THROW);
+            Reference<cpo::ucb::XCommandProcessor> xProcessor(aContent.get(), UNO_QUERY_THROW);
             const sal_Int32 nCommandId = xProcessor->createCommandIdentifier();
             if (m_pDownload->registerCommand(xProcessor, nCommandId))
             {
@@ -462,17 +462,17 @@ private:
                 // by its id; ucbhelper::Content::openStream would first send a separate request
                 // to check that the URL is a document.
                 Reference<css::io::XOutputStream> xSink(new Sink(m_pDownload));
-                css::ucb::OpenCommandArgument2 aArgument;
-                aArgument.Mode = css::ucb::OpenMode::DOCUMENT;
+                cpo::ucb::OpenCommandArgument2 aArgument;
+                aArgument.Mode = cpo::ucb::OpenMode::DOCUMENT;
                 aArgument.Priority = 0;
                 aArgument.Sink = xSink;
 
-                css::ucb::Command aCommand;
+                cpo::ucb::Command aCommand;
                 aCommand.Name = u"open"_ustr;
                 aCommand.Handle = -1;
                 aCommand.Argument <<= aArgument;
                 xProcessor->execute(aCommand, nCommandId,
-                                    Reference<css::ucb::XCommandEnvironment>());
+                                    Reference<cpo::ucb::XCommandEnvironment>());
                 bSucceeded = m_pDownload->parseBody();
             }
         }

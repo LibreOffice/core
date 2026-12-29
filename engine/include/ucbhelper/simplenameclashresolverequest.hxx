@@ -36,7 +36,7 @@ class InteractionSupplyName;
   * continuations: "Abort" and "SupplyName". Another continuation
   * ("ReplaceExistingData") may be supplied optionally.
   *
-  * @see css::ucb::NameClashResolveRequest
+  * @see cpo::ucb::NameClashResolveRequest
   * @see InteractionAbort
   * @see InteractioneplaceExistingData
   */

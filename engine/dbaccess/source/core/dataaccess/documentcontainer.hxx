@@ -77,7 +77,7 @@ public:
     virtual cpo::uno::Sequence< OUString > getAvailableServiceNames(  ) override;
 
     // XCommandProcessor
-    virtual cpo::uno::Any execute( const css::ucb::Command& aCommand, sal_Int32 CommandId, const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment ) override ;
+    virtual cpo::uno::Any execute( const cpo::ucb::Command& aCommand, sal_Int32 CommandId, const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment ) override ;
 
     // XHierarchicalNameAccess
     virtual cpo::uno::Any getByHierarchicalName( const OUString& _sName ) override;
@@ -122,7 +122,7 @@ protected:
     virtual OUString determineContentType() const override;
 
     // ODefinitionContainer
-    virtual cpo::uno::Reference< css::ucb::XContent > createObject(
+    virtual cpo::uno::Reference< cpo::ucb::XContent > createObject(
         const OUString& _rName
     ) override;
 

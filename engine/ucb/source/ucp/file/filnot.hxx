@@ -22,8 +22,8 @@
 #include <com/sun/star/beans/PropertyChangeEvent.hpp>
 #include <com/sun/star/beans/XPropertySetInfoChangeListener.hpp>
 #include <com/sun/star/beans/XPropertiesChangeListener.hpp>
-#include <com/sun/star/ucb/XContentIdentifier.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XContentIdentifier.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <optional>
 #include <unordered_map>
 #include <vector>
@@ -36,24 +36,24 @@ namespace fileaccess {
     {
     private:
         TaskManager* m_pMyShell;
-        cpo::uno::Reference< css::ucb::XContent > m_xCreatorContent;
-        cpo::uno::Reference< css::ucb::XContentIdentifier > m_xCreatorId;
-        cpo::uno::Reference< css::ucb::XContentIdentifier > m_xOldId;
-        std::vector< cpo::uno::Reference< css::ucb::XContentEventListener > > m_sListeners;
+        cpo::uno::Reference< cpo::ucb::XContent > m_xCreatorContent;
+        cpo::uno::Reference< cpo::ucb::XContentIdentifier > m_xCreatorId;
+        cpo::uno::Reference< cpo::ucb::XContentIdentifier > m_xOldId;
+        std::vector< cpo::uno::Reference< cpo::ucb::XContentEventListener > > m_sListeners;
     public:
 
         ContentEventNotifier(
             TaskManager* pMyShell,
-            const cpo::uno::Reference< css::ucb::XContent >& xCreatorContent,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& xCreatorId,
-            std::vector< cpo::uno::Reference< css::ucb::XContentEventListener > >&& sListeners );
+            const cpo::uno::Reference< cpo::ucb::XContent >& xCreatorContent,
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& xCreatorId,
+            std::vector< cpo::uno::Reference< cpo::ucb::XContentEventListener > >&& sListeners );
 
         ContentEventNotifier(
             TaskManager* pMyShell,
-            const cpo::uno::Reference< css::ucb::XContent >& xCreatorContent,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& xCreatorId,
-            const cpo::uno::Reference< css::ucb::XContentIdentifier >& xOldId,
-            std::vector< cpo::uno::Reference< css::ucb::XContentEventListener > >&& sListeners );
+            const cpo::uno::Reference< cpo::ucb::XContent >& xCreatorContent,
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& xCreatorId,
+            const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& xOldId,
+            std::vector< cpo::uno::Reference< cpo::ucb::XContentEventListener > >&& sListeners );
 
         void notifyChildInserted( const OUString& aChildName ) const;
         void notifyDeleted() const;
@@ -65,11 +65,11 @@ namespace fileaccess {
     class PropertySetInfoChangeNotifier
     {
     private:
-        cpo::uno::Reference< css::ucb::XContent > m_xCreatorContent;
+        cpo::uno::Reference< cpo::ucb::XContent > m_xCreatorContent;
         std::vector< cpo::uno::Reference< css::beans::XPropertySetInfoChangeListener > > m_sListeners;
     public:
         PropertySetInfoChangeNotifier(
-            const cpo::uno::Reference< css::ucb::XContent >& xCreatorContent,
+            const cpo::uno::Reference< cpo::ucb::XContent >& xCreatorContent,
             std::vector< cpo::uno::Reference< css::beans::XPropertySetInfoChangeListener > >&& sListeners );
 
         void notifyPropertyAdded( const OUString & aPropertyName ) const;
@@ -83,11 +83,11 @@ namespace fileaccess {
     class PropertyChangeNotifier
     {
     private:
-        cpo::uno::Reference< css::ucb::XContent > m_xCreatorContent;
+        cpo::uno::Reference< cpo::ucb::XContent > m_xCreatorContent;
         ListenerMap m_aListeners;
     public:
         PropertyChangeNotifier(
-            const cpo::uno::Reference< css::ucb::XContent >& xCreatorContent,
+            const cpo::uno::Reference< cpo::ucb::XContent >& xCreatorContent,
             ListenerMap&& pListeners );
 
         void notifyPropertyChanged(

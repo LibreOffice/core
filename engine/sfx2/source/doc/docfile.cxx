@@ -29,7 +29,7 @@
 #include <cpo/task/InteractionHandler.hpp>
 #include <cpo/task/XStatusIndicator.hpp>
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <com/sun/star/beans/StringPair.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XChild.hpp>
@@ -49,25 +49,25 @@
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/frame/XTerminateListener.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
-#include <com/sun/star/ucb/ContentCreationException.hpp>
-#include <com/sun/star/ucb/InteractiveIOException.hpp>
-#include <com/sun/star/ucb/CommandFailedException.hpp>
-#include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/ucb/InteractiveLockingLockedException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkReadException.hpp>
-#include <com/sun/star/ucb/InteractiveNetworkWriteException.hpp>
-#include <com/sun/star/ucb/Lock.hpp>
-#include <com/sun/star/ucb/NameClashException.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/XProgressHandler.hpp>
+#include <cpo/ucb/ContentCreationException.hpp>
+#include <cpo/ucb/InteractiveIOException.hpp>
+#include <cpo/ucb/CommandFailedException.hpp>
+#include <cpo/ucb/CommandAbortedException.hpp>
+#include <cpo/ucb/InteractiveLockingLockedException.hpp>
+#include <cpo/ucb/InteractiveNetworkReadException.hpp>
+#include <cpo/ucb/InteractiveNetworkWriteException.hpp>
+#include <cpo/ucb/Lock.hpp>
+#include <cpo/ucb/NameClashException.hpp>
+#include <cpo/ucb/XCommandEnvironment.hpp>
+#include <cpo/ucb/XProgressHandler.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/io/XTruncate.hpp>
 #include <com/sun/star/io/XSeekable.hpp>
 #include <com/sun/star/io/TempFile.hpp>
 #include <com/sun/star/lang/XSingleServiceFactory.hpp>
-#include <com/sun/star/ucb/InsertCommandArgument.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
+#include <cpo/ucb/InsertCommandArgument.hpp>
+#include <cpo/ucb/NameClash.hpp>
 #include <com/sun/star/util/XModifiable.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
@@ -149,7 +149,7 @@ using namespace ::com::sun::star;
 using namespace ::com::sun::star::graphic;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::io;
 using namespace ::cpo::security;
@@ -621,7 +621,7 @@ util::DateTime const & SfxMedium::GetInitFileDate( bool bIgnoreOldValue )
     {
         try
         {
-            // add a default css::ucb::XCommandEnvironment
+            // add a default cpo::ucb::XCommandEnvironment
             // in order to have the WebDAV UCP provider manage http/https authentication correctly
             ::ucbhelper::Content aContent( GetURLObject().GetMainURL( INetURLObject::DecodeMechanism::NONE ),
                                            utl::UCBContentHelper::getDefaultCommandEnvironment(),
@@ -650,14 +650,14 @@ Reference < XContent > SfxMedium::GetContent() const
 
     if ( !pImpl->aContent.get().is() )
     {
-        Reference < css::ucb::XContent > xContent;
+        Reference < cpo::ucb::XContent > xContent;
 
-        // tdf#95144 add a default css::ucb::XCommandEnvironment
+        // tdf#95144 add a default cpo::ucb::XCommandEnvironment
         // in order to have the WebDAV UCP provider manage https protocol certificates correctly
         cpo::uno::Reference< task::XInteractionHandler > xIH(
                 cpo::task::InteractionHandler::createWithParent( comphelper::getProcessComponentContext(), nullptr ) );
 
-        cpo::uno::Reference< css::ucb::XProgressHandler > xProgress;
+        cpo::uno::Reference< cpo::ucb::XProgressHandler > xProgress;
         rtl::Reference<::ucbhelper::CommandEnvironment> pCommandEnv = new ::ucbhelper::CommandEnvironment( new comphelper::SimpleFileAccessInteraction( xIH ), xProgress );
 
         const SfxUnoAnyItem* pItem = SfxItemSet::GetItem(pImpl->m_pSet.get(), SID_CONTENT, false);
@@ -984,7 +984,7 @@ bool SfxMedium::IsPreview_Impl() const
 void SfxMedium::StorageBackup_Impl()
 {
     ::ucbhelper::Content aOriginalContent;
-    Reference< css::ucb::XCommandEnvironment > xDummyEnv;
+    Reference< cpo::ucb::XCommandEnvironment > xDummyEnv;
 
     bool bBasedOnOriginalFile =
         !pImpl->pTempFile
@@ -1409,8 +1409,8 @@ SfxMedium::LockFileResult SfxMedium::LockOrigFileOnDemand(bool bLoading, bool bN
                         {
                             xCHandler = new LockInteractionHandler(xCHandler);
                         }
-                        Reference< css::ucb::XCommandEnvironment > xComEnv = new ::ucbhelper::CommandEnvironment(
-                            xCHandler, Reference< css::ucb::XProgressHandler >() );
+                        Reference< cpo::ucb::XCommandEnvironment > xComEnv = new ::ucbhelper::CommandEnvironment(
+                            xCHandler, Reference< cpo::ucb::XProgressHandler >() );
 
                         ucbhelper::Content aContentToLock(
                             GetURLObject().GetMainURL( INetURLObject::DecodeMechanism::NONE ),
@@ -1441,12 +1441,12 @@ SfxMedium::LockFileResult SfxMedium::LockOrigFileOnDemand(bool bLoading, bool bN
                                 aLockData[LockFileComponent::SYSUSERNAME]
                                     = aOwnData[LockFileComponent::SYSUSERNAME];
 
-                                cpo::uno::Sequence<css::ucb::Lock> aLocks;
+                                cpo::uno::Sequence<cpo::ucb::Lock> aLocks;
                                 // getting the property, send a PROPFIND to the server over the net
                                 if ((aContentToLock.getPropertyValue(u"DAV:lockdiscovery"_ustr) >>= aLocks) && aLocks.hasElements())
                                 {
                                     // got at least a lock, show the owner of the first lock returned
-                                    const css::ucb::Lock& aLock = aLocks[0];
+                                    const cpo::ucb::Lock& aLock = aLocks[0];
                                     OUString aOwner;
                                     if (aLock.Owner >>= aOwner)
                                     {
@@ -1554,7 +1554,7 @@ SfxMedium::LockFileResult SfxMedium::LockOrigFileOnDemand(bool bLoading, bool bN
                 try
                 {
                     // MediaDescriptor does this check also, the duplication should be avoided in future
-                    Reference< css::ucb::XCommandEnvironment > xDummyEnv;
+                    Reference< cpo::ucb::XCommandEnvironment > xDummyEnv;
                     ::ucbhelper::Content aContent( GetURLObject().GetMainURL( INetURLObject::DecodeMechanism::NONE ), xDummyEnv, comphelper::getProcessComponentContext() );
                     aContent.getPropertyValue(u"IsReadOnly"_ustr) >>= bContentReadonly;
                 }
@@ -1892,7 +1892,7 @@ uno::Reference < embed::XStorage > SfxMedium::GetStorage( bool bCreateTempFile )
         CreateTempFile( false );
         GetMedium_Impl();
 
-        Reference< css::ucb::XProgressHandler > xProgressHandler;
+        Reference< cpo::ucb::XProgressHandler > xProgressHandler;
         Reference< cpo::task::XStatusIndicator > xStatusIndicator;
 
         const SfxUnoAnyItem* pxProgressItem = GetItemSet().GetItem(SID_PROGRESS_STATUSBAR_CONTROL, false);
@@ -2208,7 +2208,7 @@ void SfxMedium::SetOpenMode( StreamMode nStorOpen,
 
 
 bool SfxMedium::UseBackupToRestore_Impl( ::ucbhelper::Content& aOriginalContent,
-                                            const Reference< css::ucb::XCommandEnvironment >& xComEnv )
+                                            const Reference< cpo::ucb::XCommandEnvironment >& xComEnv )
 {
     try
     {
@@ -2234,7 +2234,7 @@ bool SfxMedium::UseBackupToRestore_Impl( ::ucbhelper::Content& aOriginalContent,
 bool SfxMedium::StorageCommit_Impl()
 {
     bool bResult = false;
-    Reference< css::ucb::XCommandEnvironment > xDummyEnv;
+    Reference< cpo::ucb::XCommandEnvironment > xDummyEnv;
     ::ucbhelper::Content aOriginalContent;
 
     if ( pImpl->xStorage.is() )
@@ -2292,29 +2292,29 @@ bool SfxMedium::StorageCommit_Impl()
 
 void SfxMedium::TransactedTransferForFS_Impl( const INetURLObject& aSource,
                                                  const INetURLObject& aDest,
-                                                 const Reference< css::ucb::XCommandEnvironment >& xComEnv )
+                                                 const Reference< cpo::ucb::XCommandEnvironment >& xComEnv )
 {
-    Reference< css::ucb::XCommandEnvironment > xDummyEnv;
+    Reference< cpo::ucb::XCommandEnvironment > xDummyEnv;
     ::ucbhelper::Content aOriginalContent;
 
     try
     {
         aOriginalContent = ::ucbhelper::Content( aDest.GetMainURL( INetURLObject::DecodeMechanism::NONE ), xComEnv, comphelper::getProcessComponentContext() );
     }
-    catch ( const css::ucb::CommandAbortedException& )
+    catch ( const cpo::ucb::CommandAbortedException& )
     {
         pImpl->m_eError = ERRCODE_ABORT;
     }
-    catch ( const css::ucb::CommandFailedException& )
+    catch ( const cpo::ucb::CommandFailedException& )
     {
         pImpl->m_eError = ERRCODE_ABORT;
     }
-    catch (const css::ucb::ContentCreationException& ex)
+    catch (const cpo::ucb::ContentCreationException& ex)
     {
         pImpl->m_eError = ERRCODE_IO_GENERAL;
         if (
-            (ex.eError == css::ucb::ContentCreationError_NO_CONTENT_PROVIDER    ) ||
-            (ex.eError == css::ucb::ContentCreationError_CONTENT_CREATION_FAILED)
+            (ex.eError == cpo::ucb::ContentCreationError_NO_CONTENT_PROVIDER    ) ||
+            (ex.eError == cpo::ucb::ContentCreationError_CONTENT_CREATION_FAILED)
            )
         {
             pImpl->m_eError = ERRCODE_IO_NOTEXISTSPATH;
@@ -2386,15 +2386,15 @@ void SfxMedium::TransactedTransferForFS_Impl( const INetURLObject& aSource,
                 }
             }
         }
-        catch ( const css::ucb::CommandAbortedException& )
+        catch ( const cpo::ucb::CommandAbortedException& )
         {
             pImpl->m_eError = ERRCODE_ABORT;
         }
-        catch ( const css::ucb::CommandFailedException& )
+        catch ( const cpo::ucb::CommandFailedException& )
         {
             pImpl->m_eError = ERRCODE_ABORT;
         }
-        catch ( const css::ucb::InteractiveIOException& r )
+        catch ( const cpo::ucb::InteractiveIOException& r )
         {
             if ( r.Code == IOErrorCode_ACCESS_DENIED )
                 pImpl->m_eError = ERRCODE_IO_ACCESSDENIED;
@@ -2406,7 +2406,7 @@ void SfxMedium::TransactedTransferForFS_Impl( const INetURLObject& aSource,
                 pImpl->m_eError = ERRCODE_IO_GENERAL;
         }
         // tdf#60237 - if the file is already present, raise the appropriate error
-        catch (const css::ucb::NameClashException& )
+        catch (const cpo::ucb::NameClashException& )
         {
             pImpl->m_eError = ERRCODE_IO_ALREADYEXISTS;
         }
@@ -2468,7 +2468,7 @@ bool SfxMedium::TryDirectTransfer( const OUString& aURL, SfxItemSet const & aTar
                         xSeek->seek( 0 );
                     }
 
-                    uno::Reference < css::ucb::XCommandEnvironment > xEnv;
+                    uno::Reference < cpo::ucb::XCommandEnvironment > xEnv;
                     ::ucbhelper::Content aTargetContent( aURL, xEnv, comphelper::getProcessComponentContext() );
 
                     InsertCommandArgument aInsertArg;
@@ -2518,7 +2518,7 @@ void SfxMedium::Transfer_Impl()
 
     SAL_INFO( "sfx.doc", "SfxMedium::Transfer_Impl, copying to target" );
 
-    Reference < css::ucb::XCommandEnvironment > xEnv;
+    Reference < cpo::ucb::XCommandEnvironment > xEnv;
     Reference< XOutputStream > rOutStream;
 
     // in case an output stream is provided from outside and the URL is correct
@@ -2596,12 +2596,12 @@ void SfxMedium::Transfer_Impl()
 
     // a special case, an interaction handler should be used for
     // authentication in case it is available
-    Reference< css::ucb::XCommandEnvironment > xComEnv;
+    Reference< cpo::ucb::XCommandEnvironment > xComEnv;
     bool bForceInteractionHandler = GetURLObject().isAnyKnownWebDAVScheme();
     Reference< cpo::task::XInteractionHandler > xInteractionHandler = GetInteractionHandler(bForceInteractionHandler);
     if (xInteractionHandler.is())
         xComEnv = new ::ucbhelper::CommandEnvironment( xInteractionHandler,
-                                                  Reference< css::ucb::XProgressHandler >() );
+                                                  Reference< cpo::ucb::XProgressHandler >() );
 
     OUString aDestURL( aDest.GetMainURL( INetURLObject::DecodeMechanism::NONE ) );
 
@@ -2636,7 +2636,7 @@ void SfxMedium::Transfer_Impl()
         OUString sParentUrl;
         if ( xChild.is( ) )
         {
-            Reference< css::ucb::XContent > xParent( xChild->getParent( ), uno::UNO_QUERY );
+            Reference< cpo::ucb::XContent > xParent( xChild->getParent( ), uno::UNO_QUERY );
             if ( xParent.is( ) )
             {
                 sParentUrl = xParent->getIdentifier( )->getContentIdentifier();
@@ -2668,12 +2668,12 @@ void SfxMedium::Transfer_Impl()
         {
             aTransferContent = ::ucbhelper::Content( aDestURL, xComEnv, comphelper::getProcessComponentContext() );
         }
-        catch (const css::ucb::ContentCreationException& ex)
+        catch (const cpo::ucb::ContentCreationException& ex)
         {
             pImpl->m_eError = ERRCODE_IO_GENERAL;
             if (
-                (ex.eError == css::ucb::ContentCreationError_NO_CONTENT_PROVIDER    ) ||
-                (ex.eError == css::ucb::ContentCreationError_CONTENT_CREATION_FAILED)
+                (ex.eError == cpo::ucb::ContentCreationError_NO_CONTENT_PROVIDER    ) ||
+                (ex.eError == cpo::ucb::ContentCreationError_CONTENT_CREATION_FAILED)
                )
             {
                 pImpl->m_eError = ERRCODE_IO_NOTEXISTSPATH;
@@ -2732,15 +2732,15 @@ void SfxMedium::Transfer_Impl()
                     TOOLS_WARN_EXCEPTION( "sfx.doc", "LOCK not working while re-issuing it" );
                 }
             }
-            catch ( const css::ucb::CommandAbortedException& )
+            catch ( const cpo::ucb::CommandAbortedException& )
             {
                 pImpl->m_eError = ERRCODE_ABORT;
             }
-            catch ( const css::ucb::CommandFailedException& )
+            catch ( const cpo::ucb::CommandFailedException& )
             {
                 pImpl->m_eError = ERRCODE_ABORT;
             }
-            catch ( const css::ucb::InteractiveIOException& r )
+            catch ( const cpo::ucb::InteractiveIOException& r )
             {
                 if ( r.Code == IOErrorCode_ACCESS_DENIED )
                     pImpl->m_eError = ERRCODE_IO_ACCESSDENIED;
@@ -2787,7 +2787,7 @@ void SfxMedium::DoInternalBackup_Impl( const ::ucbhelper::Content& aOriginalCont
     INetURLObject aBackObj( aTransactTemp.GetURL() );
     OUString aBackupName = aBackObj.getName( INetURLObject::LAST_SEGMENT, true, INetURLObject::DecodeMechanism::WithCharset );
 
-    Reference < css::ucb::XCommandEnvironment > xDummyEnv;
+    Reference < cpo::ucb::XCommandEnvironment > xDummyEnv;
     ::ucbhelper::Content aBackupCont;
     if( ::ucbhelper::Content::create( aDestDir, xDummyEnv, comphelper::getProcessComponentContext(), aBackupCont ) )
     {
@@ -2827,7 +2827,7 @@ void SfxMedium::DoInternalBackup_Impl( const ::ucbhelper::Content& aOriginalCont
 
     // create content for the parent folder ( = backup folder )
     ::ucbhelper::Content  aContent;
-    Reference < css::ucb::XCommandEnvironment > xEnv;
+    Reference < cpo::ucb::XCommandEnvironment > xEnv;
     if( ::utl::UCBContentHelper::ensureFolder(comphelper::getProcessComponentContext(), xEnv, aBakDir, aContent) )
         DoInternalBackup_Impl( aOriginalContent, aPrefix, aExtension, aBakDir );
 
@@ -2873,7 +2873,7 @@ void SfxMedium::DoBackup_Impl(bool bForceUsingBackupPath)
     {
         // create content for the parent folder ( = backup folder )
         ::ucbhelper::Content  aContent;
-        Reference < css::ucb::XCommandEnvironment > xEnv;
+        Reference < cpo::ucb::XCommandEnvironment > xEnv;
         if( ::utl::UCBContentHelper::ensureFolder(comphelper::getProcessComponentContext(), xEnv, aBakDir, aContent) )
         {
             // save as ".bak" file
@@ -3380,8 +3380,8 @@ void SfxMedium::UnlockFile( bool bReleaseLockStream )
             // an interaction handler should be used for authentication, if needed
             try {
                 uno::Reference< cpo::task::XInteractionHandler > xHandler = GetInteractionHandler( true );
-                uno::Reference< css::ucb::XCommandEnvironment > xComEnv = new ::ucbhelper::CommandEnvironment( xHandler,
-                                                               Reference< css::ucb::XProgressHandler >() );
+                uno::Reference< cpo::ucb::XCommandEnvironment > xComEnv = new ::ucbhelper::CommandEnvironment( xHandler,
+                                                               Reference< cpo::ucb::XProgressHandler >() );
                 ucbhelper::Content aContentToUnlock( GetURLObject().GetMainURL( INetURLObject::DecodeMechanism::NONE ), xComEnv, comphelper::getProcessComponentContext());
                 pImpl->m_bLocked = false;
                 //check if WebDAV unlock was explicitly disabled
@@ -4173,7 +4173,7 @@ void SfxMedium::CreateTempFile( bool bReplace )
             // if it is a file system use OS copy process
             try
             {
-                uno::Reference< css::ucb::XCommandEnvironment > xComEnv;
+                uno::Reference< cpo::ucb::XCommandEnvironment > xComEnv;
                 INetURLObject aTmpURLObj( aTmpURL );
                 OUString aFileName = aTmpURLObj.getName( INetURLObject::LAST_SEGMENT,
                                                                 true,
@@ -4709,7 +4709,7 @@ OUString SfxMedium::CreateTempCopyWithExt( std::u16string_view aURL )
             {
                 try
                 {
-                    uno::Reference< css::ucb::XCommandEnvironment > xComEnv;
+                    uno::Reference< cpo::ucb::XCommandEnvironment > xComEnv;
                     ::ucbhelper::Content aTargetContent( aDest.GetMainURL( INetURLObject::DecodeMechanism::NONE ), xComEnv, comphelper::getProcessComponentContext() );
                     ::ucbhelper::Content aSourceContent( aSource.GetMainURL( INetURLObject::DecodeMechanism::NONE ), xComEnv, comphelper::getProcessComponentContext() );
                     aTargetContent.transferContent( aSourceContent,

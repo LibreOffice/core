@@ -21,7 +21,7 @@
 module com { module sun { module star { module frame {
 
 /** specifies a factory for
-    com::sun::star::ucb::TransientDocumentsDocumentContents.
+    cpo::ucb::TransientDocumentsDocumentContents.
 */
 service TransientDocumentsDocumentContentFactory
 {

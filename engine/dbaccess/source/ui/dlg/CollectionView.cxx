@@ -31,9 +31,9 @@
 #include <vcl/weld.hxx>
 #include <UITools.hxx>
 #include <com/sun/star/container/XHierarchicalNameContainer.hpp>
-#include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
-#include <com/sun/star/ucb/IOErrorCode.hpp>
-#include <com/sun/star/ucb/XDynamicResultSet.hpp>
+#include <cpo/ucb/InteractiveAugmentedIOException.hpp>
+#include <cpo/ucb/IOErrorCode.hpp>
+#include <cpo/ucb/XDynamicResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
 #include <cpo/task/InteractionHandler.hpp>
 #include <cpo/task/InteractionClassification.hpp>
@@ -49,7 +49,7 @@ namespace dbaui
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::com::sun::star::container;
 using namespace ::cpo::task;
 using namespace ::com::sun::star::sdbc;

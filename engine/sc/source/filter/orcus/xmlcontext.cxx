@@ -32,7 +32,7 @@
 #include <string>
 #include <sstream>
 
-namespace com::sun::star::ucb
+namespace cpo::ucb
 {
 class XCommandEnvironment;
 }

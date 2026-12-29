@@ -18,9 +18,9 @@
  */
 
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
-#include <com/sun/star/ucb/UnsupportedCommandException.hpp>
-#include <com/sun/star/ucb/XPersistentPropertySet.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/UnsupportedCommandException.hpp>
+#include <cpo/ucb/XPersistentPropertySet.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
 
 #include <ucbhelper/contenthelper.hxx>
 #include <utility>
@@ -36,7 +36,7 @@ using namespace ::cpo;
 namespace ucbhelper {
 
 PropertySetInfo::PropertySetInfo(
-    uno::Reference< css::ucb::XCommandEnvironment > xEnv,
+    uno::Reference< cpo::ucb::XCommandEnvironment > xEnv,
     ContentImplHelper* pContent )
 : m_xEnv(std::move( xEnv )),
   m_pContent( pContent )
@@ -82,7 +82,7 @@ const cpo::uno::Sequence< beans::Property > & PropertySetInfo::getPropertiesImpl
 
     // Get info for additional properties.
 
-    uno::Reference< css::ucb::XPersistentPropertySet >
+    uno::Reference< cpo::ucb::XPersistentPropertySet >
         xSet ( m_pContent->getAdditionalPropertySet( false ) );
 
     if ( xSet.is() )
@@ -167,7 +167,7 @@ bool PropertySetInfo::queryProperty(
 
 
 CommandProcessorInfo::CommandProcessorInfo(
-    uno::Reference< css::ucb::XCommandEnvironment > xEnv,
+    uno::Reference< cpo::ucb::XCommandEnvironment > xEnv,
     ContentImplHelper* pContent )
 : m_xEnv(std::move( xEnv )),
   m_pContent( pContent )
@@ -185,13 +185,13 @@ CommandProcessorInfo::~CommandProcessorInfo()
 
 
 // virtual
-cpo::uno::Sequence< css::ucb::CommandInfo > CommandProcessorInfo::getCommands()
+cpo::uno::Sequence< cpo::ucb::CommandInfo > CommandProcessorInfo::getCommands()
 {
     std::unique_lock aGuard( m_aMutex );
     return getCommandsImpl();
 }
 
-const cpo::uno::Sequence< css::ucb::CommandInfo > & CommandProcessorInfo::getCommandsImpl()
+const cpo::uno::Sequence< cpo::ucb::CommandInfo > & CommandProcessorInfo::getCommandsImpl()
 {
     if ( m_xCommands )
         return *m_xCommands;
@@ -215,27 +215,27 @@ const cpo::uno::Sequence< css::ucb::CommandInfo > & CommandProcessorInfo::getCom
 
 
 // virtual
-css::ucb::CommandInfo
+cpo::ucb::CommandInfo
 CommandProcessorInfo::getCommandInfoByName(
         const OUString& Name )
 {
-    css::ucb::CommandInfo aInfo;
+    cpo::ucb::CommandInfo aInfo;
     if ( queryCommand( Name, aInfo ) )
         return aInfo;
 
-    throw css::ucb::UnsupportedCommandException();
+    throw cpo::ucb::UnsupportedCommandException();
 }
 
 
 // virtual
-css::ucb::CommandInfo
+cpo::ucb::CommandInfo
 CommandProcessorInfo::getCommandInfoByHandle( sal_Int32 Handle )
 {
-    css::ucb::CommandInfo aInfo;
+    cpo::ucb::CommandInfo aInfo;
     if ( queryCommand( Handle, aInfo ) )
         return aInfo;
 
-    throw css::ucb::UnsupportedCommandException();
+    throw cpo::ucb::UnsupportedCommandException();
 }
 
 
@@ -243,7 +243,7 @@ CommandProcessorInfo::getCommandInfoByHandle( sal_Int32 Handle )
 bool CommandProcessorInfo::hasCommandByName(
        const OUString& Name )
 {
-    css::ucb::CommandInfo aInfo;
+    cpo::ucb::CommandInfo aInfo;
     return queryCommand( Name, aInfo );
 }
 
@@ -251,7 +251,7 @@ bool CommandProcessorInfo::hasCommandByName(
 // virtual
 bool CommandProcessorInfo::hasCommandByHandle( sal_Int32 Handle )
 {
-    css::ucb::CommandInfo aInfo;
+    cpo::ucb::CommandInfo aInfo;
     return queryCommand( Handle, aInfo );
 }
 
@@ -268,18 +268,18 @@ void CommandProcessorInfo::reset()
 
 bool CommandProcessorInfo::queryCommand(
     std::u16string_view rName,
-    css::ucb::CommandInfo& rCommand )
+    cpo::ucb::CommandInfo& rCommand )
 {
     std::unique_lock aGuard( m_aMutex );
 
     getCommandsImpl();
 
-    const css::ucb::CommandInfo* pCommands
+    const cpo::ucb::CommandInfo* pCommands
         = m_xCommands->getConstArray();
     sal_Int32 nCount = m_xCommands->getLength();
     for ( sal_Int32 n = 0; n < nCount; ++n )
     {
-        const css::ucb::CommandInfo& rCurrCommand = pCommands[ n ];
+        const cpo::ucb::CommandInfo& rCurrCommand = pCommands[ n ];
         if ( rCurrCommand.Name == rName )
         {
             rCommand = rCurrCommand;
@@ -293,17 +293,17 @@ bool CommandProcessorInfo::queryCommand(
 
 bool CommandProcessorInfo::queryCommand(
     sal_Int32 nHandle,
-    css::ucb::CommandInfo& rCommand )
+    cpo::ucb::CommandInfo& rCommand )
 {
     std::unique_lock aGuard( m_aMutex );
 
     getCommandsImpl();
 
-    const css::ucb::CommandInfo* pCommands = m_xCommands->getConstArray();
+    const cpo::ucb::CommandInfo* pCommands = m_xCommands->getConstArray();
     sal_Int32 nCount = m_xCommands->getLength();
     for ( sal_Int32 n = 0; n < nCount; ++n )
     {
-        const css::ucb::CommandInfo& rCurrCommand = pCommands[ n ];
+        const cpo::ucb::CommandInfo& rCurrCommand = pCommands[ n ];
         if ( rCurrCommand.Handle == nHandle )
         {
             rCommand = rCurrCommand;

@@ -17,7 +17,7 @@
 
 using namespace ::com::sun::star::lang;
 using namespace ::cpo::task;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 
 using namespace ::svt;

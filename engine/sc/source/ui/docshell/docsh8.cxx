@@ -55,9 +55,9 @@
 #include <com/sun/star/sdbcx/XTablesSupplier.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/ucb/NameClash.hpp>
-#include <com/sun/star/ucb/TransferInfo.hpp>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/NameClash.hpp>
+#include <cpo/ucb/TransferInfo.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
 
 #include <scerrors.hxx>
 #include <docsh.hxx>
@@ -153,15 +153,15 @@ bool ScDocShell::MoveFile( const INetURLObject& rSourceObj, const INetURLObject&
     try
     {
         ::ucbhelper::Content aDestPath( aDestPathObj.GetMainURL(INetURLObject::DecodeMechanism::NONE),
-                            uno::Reference< css::ucb::XCommandEnvironment >(),
+                            uno::Reference< cpo::ucb::XCommandEnvironment >(),
                             comphelper::getProcessComponentContext() );
-        uno::Reference< css::ucb::XCommandInfo > xInfo = aDestPath.getCommands();
+        uno::Reference< cpo::ucb::XCommandInfo > xInfo = aDestPath.getCommands();
         OUString aTransferName = u"transfer"_ustr;
         if ( xInfo->hasCommandByName( aTransferName ) )
         {
             aDestPath.executeCommand( aTransferName, cpo::uno::Any(
-                css::ucb::TransferInfo( bMoveData, rSourceObj.GetMainURL(INetURLObject::DecodeMechanism::NONE), aName,
-                                                       css::ucb::NameClash::ERROR ) ) );
+                cpo::ucb::TransferInfo( bMoveData, rSourceObj.GetMainURL(INetURLObject::DecodeMechanism::NONE), aName,
+                                                       cpo::ucb::NameClash::ERROR ) ) );
         }
         else
         {
@@ -186,7 +186,7 @@ bool ScDocShell::KillFile( const INetURLObject& rURL )
     try
     {
         ::ucbhelper::Content aCnt( rURL.GetMainURL(INetURLObject::DecodeMechanism::NONE),
-                        uno::Reference< css::ucb::XCommandEnvironment >(),
+                        uno::Reference< cpo::ucb::XCommandEnvironment >(),
                         comphelper::getProcessComponentContext() );
         aCnt.executeCommand( u"delete"_ustr, cpo::uno::Any( true ) );
     }
@@ -205,7 +205,7 @@ bool ScDocShell::IsDocument( const INetURLObject& rURL )
     try
     {
         ::ucbhelper::Content aCnt( rURL.GetMainURL(INetURLObject::DecodeMechanism::NONE),
-                        uno::Reference< css::ucb::XCommandEnvironment >(),
+                        uno::Reference< cpo::ucb::XCommandEnvironment >(),
                         comphelper::getProcessComponentContext() );
         bRet = aCnt.isDocument();
     }

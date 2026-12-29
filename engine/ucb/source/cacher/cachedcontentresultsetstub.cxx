@@ -21,7 +21,7 @@
 #include "cachedcontentresultsetstub.hxx"
 #include <com/sun/star/sdbc/FetchDirection.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
-#include <com/sun/star/ucb/FetchError.hpp>
+#include <cpo/ucb/FetchError.hpp>
 #include <osl/diagnose.h>
 #include <cppuhelper/queryinterface.hxx>
 #include <ucbhelper/macros.hxx>
@@ -29,7 +29,7 @@
 using namespace com::sun::star::beans;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::sdbc;
-using namespace com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace cppu;
@@ -174,7 +174,7 @@ bool CachedContentResultSetStub::supportsService( const OUString& ServiceName )
 
 cpo::uno::Sequence< OUString > CachedContentResultSetStub::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.CachedContentResultSetStub"_ustr };
+    return { u"cpo.ucb.CachedContentResultSetStub"_ustr };
 }
 
 
@@ -511,7 +511,7 @@ bool CachedContentResultSetStubFactory::supportsService( const OUString& Service
 }
 cpo::uno::Sequence< OUString > CachedContentResultSetStubFactory::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ucb.CachedContentResultSetStubFactory"_ustr };
+    return { u"cpo.ucb.CachedContentResultSetStubFactory"_ustr };
 }
 
 // Service factory implementation.

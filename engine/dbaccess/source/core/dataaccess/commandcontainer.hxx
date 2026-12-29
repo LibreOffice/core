@@ -60,7 +60,7 @@ protected:
     virtual ~OCommandContainer() override;
 
     // ODefinitionContainer
-    virtual cpo::uno::Reference< css::ucb::XContent > createObject(const OUString& _rName) override;
+    virtual cpo::uno::Reference< cpo::ucb::XContent > createObject(const OUString& _rName) override;
 
 protected:
     // OContentHelper overridables

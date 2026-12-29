@@ -23,8 +23,8 @@
 
 #include <com/sun/star/datatransfer/DataFlavor.hpp>
 #include <com/sun/star/datatransfer/XTransferable.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
+#include <cpo/ucb/UniversalContentBroker.hpp>
+#include <cpo/ucb/XContentProvider.hpp>
 #include <comphelper/processfactory.hxx>
 #include <cppu/unotype.hxx>
 #include <sot/formats.hxx>
@@ -104,15 +104,15 @@ public:
         auto const context = comphelper::getProcessComponentContext();
         httpProvider_.set(
             context->getServiceManager()->createInstanceWithContext(
-                u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+                u"cpo.ucb.WebDAVContentProvider"_ustr, context),
             UNO_QUERY_THROW);
-        css::ucb::UniversalContentBroker::create(context)->registerContentProvider(
+        cpo::ucb::UniversalContentBroker::create(context)->registerContentProvider(
             httpProvider_, u"http"_ustr, true);
     }
 
     void tearDown() override
     {
-        css::ucb::UniversalContentBroker::create(comphelper::getProcessComponentContext())
+        cpo::ucb::UniversalContentBroker::create(comphelper::getProcessComponentContext())
             ->deregisterContentProvider(httpProvider_, u"http"_ustr);
         httpProvider_.clear();
         setFetcherForTesting({});
@@ -186,7 +186,7 @@ private:
         };
     }
 
-    Reference<css::ucb::XContentProvider> httpProvider_;
+    Reference<cpo::ucb::XContentProvider> httpProvider_;
 };
 
 void RemoteClipboardTest::testOriginOfBrowserCopy()

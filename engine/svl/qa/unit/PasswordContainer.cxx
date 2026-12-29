@@ -24,7 +24,7 @@
 #include <cpo/task/MasterPasswordRequest.hpp>
 #include <cpo/task/XPasswordContainer.hpp>
 #include <cpo/task/XMasterPasswordHandling.hpp>
-#include <com/sun/star/ucb/XInteractionSupplyAuthentication.hpp>
+#include <cpo/ucb/XInteractionSupplyAuthentication.hpp>
 #include <comphelper/processfactory.hxx>
 #include <cpo/uno/Reference.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -37,7 +37,7 @@ using namespace css::container;
 using namespace css::lang;
 using namespace css::script;
 using namespace cpo::task;
-using namespace css::ucb;
+using namespace cpo::ucb;
 using namespace cpo::uno;
 
 namespace

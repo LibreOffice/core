@@ -20,7 +20,7 @@
 
 #include <rtl/ustring.hxx>
 #include <cppuhelper/weak.hxx>
-#include <com/sun/star/ucb/XCommandInfo.hpp>
+#include <cpo/ucb/XCommandInfo.hpp>
 
 
 namespace fileaccess {
@@ -32,7 +32,7 @@ namespace fileaccess {
 
     class XCommandInfo_impl
         : public cppu::OWeakObject,
-          public css::ucb::XCommandInfo
+          public cpo::ucb::XCommandInfo
     {
     public:
 
@@ -54,13 +54,13 @@ namespace fileaccess {
 
         // XCommandInfo
 
-        virtual cpo::uno::Sequence< css::ucb::CommandInfo >
+        virtual cpo::uno::Sequence< cpo::ucb::CommandInfo >
         getCommands() override;
 
-        virtual css::ucb::CommandInfo
+        virtual cpo::ucb::CommandInfo
         getCommandInfoByName( const OUString& Name ) override;
 
-        virtual css::ucb::CommandInfo
+        virtual cpo::ucb::CommandInfo
         getCommandInfoByHandle( sal_Int32 Handle ) override;
 
         virtual bool

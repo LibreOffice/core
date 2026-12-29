@@ -25,7 +25,7 @@
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::ucb;
+using namespace ::cpo::ucb;
 using namespace ::comphelper;
 using namespace ::cppu;
 

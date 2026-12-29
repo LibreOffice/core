@@ -22,10 +22,10 @@
 
 #include <com/sun/star/beans/XPropertyContainer.hpp>
 #include <com/sun/star/beans/XPropertiesChangeNotifier.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
+#include <cpo/ucb/XCommandProcessor.hpp>
+#include <cpo/ucb/XContent.hpp>
 #include <com/sun/star/beans/XPropertySetInfoChangeNotifier.hpp>
-#include <com/sun/star/ucb/XCommandInfoChangeNotifier.hpp>
+#include <cpo/ucb/XCommandInfoChangeNotifier.hpp>
 #include <com/sun/star/container/XChild.hpp>
 #include <com/sun/star/lang/XTypeProvider.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -36,7 +36,7 @@
 #include <ucbhelper/ucbhelperdllapi.h>
 #include <memory>
 
-namespace com::sun::star::ucb {
+namespace cpo::ucb {
     struct CommandInfo;
     class XCommandEnvironment;
     class XCommandInfo;
@@ -60,18 +60,18 @@ class ContentProviderImplHelper;
 
 /**
   * This is an abstract base class for implementations of the service
-  * com.sun.star.ucb.Content. Implementations derived from this class are
+  * cpo.ucb.Content. Implementations derived from this class are
   * objects provided by implementations derived from
   * class ucb::ContentProviderImplHelper.
   *
   * Features of the base class implementation:
   * - standard interfaces ( XInterface, XTypeProvider, XServiceInfo )
-  * - all required interfaces for service css::ucb::Content
+  * - all required interfaces for service cpo::ucb::Content
   * - all required listener containers
   *   ( XComponent, XPropertiesChangeNotifier, XPropertySetInfoChangeNotifier,
   *     XCommandInfoChangeNotifier )
   * - XPropertyContainer implementation ( persistence is implemented using
-  *   service com.sun.star.ucb.Store )
+  *   service cpo.ucb.Store )
   * - complete XPropertySetInfo implementation ( including Additional Core
   *   Properties supplied via XPropertyContainer interface )
   *   -> protected method: getPropertySetInfo
@@ -83,12 +83,12 @@ class UCBHELPER_DLLPUBLIC ContentImplHelper :
                 public css::lang::XTypeProvider,
                 public css::lang::XServiceInfo,
                 public css::lang::XComponent,
-                public css::ucb::XContent,
-                public css::ucb::XCommandProcessor,
+                public cpo::ucb::XContent,
+                public cpo::ucb::XCommandProcessor,
                 public css::beans::XPropertiesChangeNotifier,
                 public css::beans::XPropertyContainer,
                 public css::beans::XPropertySetInfoChangeNotifier,
-                public css::ucb::XCommandInfoChangeNotifier,
+                public cpo::ucb::XCommandInfoChangeNotifier,
                 public css::container::XChild
 {
     friend class PropertySetInfo;
@@ -100,7 +100,7 @@ protected:
     osl::Mutex                       m_aMutex;
     cpo::uno::Reference< cpo::uno::XComponentContext >
                                      m_xContext;
-    cpo::uno::Reference< css::ucb::XContentIdentifier >
+    cpo::uno::Reference< cpo::ucb::XContentIdentifier >
                                      m_xIdentifier;
     rtl::Reference< ContentProviderImplHelper >
                                      m_xProvider;
@@ -121,7 +121,7 @@ private:
       */
     UCBHELPER_DLLPRIVATE
     virtual cpo::uno::Sequence< css::beans::Property >
-    getProperties( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv ) = 0;
+    getProperties( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv ) = 0;
 
     /**
       * Your implementation of this method must return a sequence containing
@@ -131,8 +131,8 @@ private:
       * @return a sequence containing the command meta data.
       */
     UCBHELPER_DLLPRIVATE
-    virtual cpo::uno::Sequence< css::ucb::CommandInfo >
-    getCommands( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv ) = 0;
+    virtual cpo::uno::Sequence< cpo::ucb::CommandInfo >
+    getCommands( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv ) = 0;
 
     /**
       * The implementation of this method shall return the URL of the parent
@@ -160,7 +160,7 @@ protected:
       *         for the properties supported by this content.
       */
     cpo::uno::Reference< css::beans::XPropertySetInfo >
-    getPropertySetInfo( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv,
+    getPropertySetInfo( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv,
                         bool bCache = true );
 
     /**
@@ -174,8 +174,8 @@ protected:
       * @return an XCommandInfo implementation object containing meta data
       *         for the commands supported by this content.
       */
-    cpo::uno::Reference< css::ucb::XCommandInfo >
-    getCommandInfo( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv,
+    cpo::uno::Reference< cpo::ucb::XCommandInfo >
+    getCommandInfo( const cpo::uno::Reference< cpo::ucb::XCommandEnvironment > & xEnv,
                     bool bCache = true );
 
     /**
@@ -205,7 +205,7 @@ protected:
       * @param evt is a sequence of content events.
       */
     void notifyContentEvent(
-            const css::ucb::ContentEvent& evt ) const;
+            const cpo::ucb::ContentEvent& evt ) const;
 
     /**
       * Use this method to announce the insertion of this content at
@@ -231,7 +231,7 @@ protected:
       * @param  rNewId is the new content identifier for the content.
       * @return a success indicator.
       */
-    bool exchange( const cpo::uno::Reference< css::ucb::XContentIdentifier >& rNewId );
+    bool exchange( const cpo::uno::Reference< cpo::ucb::XContentIdentifier >& rNewId );
 
     /**
       * Use this method to get access to the Additional Core Properties of
@@ -242,9 +242,9 @@ protected:
       * @param  bCreate indicates whether a new propertyset shall be created
       *         if it does not exist.
       * @return the implementation of the service
-      *         com.sun.star.ucb.PersistentPropertySet.
+      *         cpo.ucb.PersistentPropertySet.
       */
-    cpo::uno::Reference< css::ucb::XPersistentPropertySet >
+    cpo::uno::Reference< cpo::ucb::XPersistentPropertySet >
     getAdditionalPropertySet( bool bCreate );
 
     /**
@@ -295,7 +295,7 @@ public:
     ContentImplHelper(
             cpo::uno::Reference< cpo::uno::XComponentContext > xContext,
             rtl::Reference< ContentProviderImplHelper > xProvider,
-            cpo::uno::Reference< css::ucb::XContentIdentifier > Identifier );
+            cpo::uno::Reference< cpo::ucb::XContentIdentifier > Identifier );
 
     /**
       * Destructor.
@@ -335,24 +335,24 @@ public:
     removeEventListener( const cpo::uno::Reference< css::lang::XEventListener >& Listener ) override;
 
     // XContent
-    virtual cpo::uno::Reference< css::ucb::XContentIdentifier >
+    virtual cpo::uno::Reference< cpo::ucb::XContentIdentifier >
     getIdentifier() override;
     virtual OUString
     getContentType() override = 0;
     virtual void
     addContentEventListener(
-        const cpo::uno::Reference< css::ucb::XContentEventListener >& Listener ) override;
+        const cpo::uno::Reference< cpo::ucb::XContentEventListener >& Listener ) override;
     virtual void
     removeContentEventListener(
-        const cpo::uno::Reference< css::ucb::XContentEventListener >& Listener ) override;
+        const cpo::uno::Reference< cpo::ucb::XContentEventListener >& Listener ) override;
 
     // XCommandProcessor
     virtual sal_Int32
     createCommandIdentifier() override;
     virtual cpo::uno::Any
-    execute( const css::ucb::Command& aCommand,
+    execute( const cpo::ucb::Command& aCommand,
              sal_Int32 CommandId,
-             const cpo::uno::Reference< css::ucb::XCommandEnvironment >& Environment ) override = 0;
+             const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& Environment ) override = 0;
     virtual void
     abort( sal_Int32 CommandId ) override = 0;
 
@@ -369,17 +369,17 @@ public:
     // XCommandInfoChangeNotifier
     virtual void
     addCommandInfoChangeListener(
-        const cpo::uno::Reference< css::ucb::XCommandInfoChangeListener >& Listener ) override;
+        const cpo::uno::Reference< cpo::ucb::XCommandInfoChangeListener >& Listener ) override;
     virtual void
     removeCommandInfoChangeListener(
-        const cpo::uno::Reference< css::ucb::XCommandInfoChangeListener >& Listener ) override;
+        const cpo::uno::Reference< cpo::ucb::XCommandInfoChangeListener >& Listener ) override;
 
     // XPropertyContainer
 
     /**
       * This method adds a property to the content according to the interface
       * specification. The properties will be stored using the service
-      * com.sun.star.ucb.Store.
+      * cpo.ucb.Store.
       *
       * Note: You may provide your own implementation of this method, for
       * instance, if your data source supports adding/removing of properties.
@@ -394,7 +394,7 @@ public:
     /**
       * This method removes a property from the content according to the
       * interface specification. The properties will be stored using the
-      * service com.sun.star.ucb.Store.
+      * service cpo.ucb.Store.
       *
       * Note: You may provide your own implementation of this method, for
       * instance, if your data source supports adding/removing of properties.

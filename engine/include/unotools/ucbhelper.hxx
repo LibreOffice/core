@@ -26,11 +26,7 @@
 #include <rtl/ustring.hxx>
 #include <cpo/uno/Reference.hxx>
 
-namespace com::sun::star {
-    namespace ucb{
-        class XCommandEnvironment;
-    }
-}
+namespace cpo::ucb { class XCommandEnvironment; }
 namespace cpo::uno { class Any; }
 namespace cpo::uno { class XComponentContext; }
 namespace ucbhelper { class Content; }
@@ -60,7 +56,7 @@ UNOTOOLS_DLLPUBLIC bool MakeFolder(
 /// like mkdir -p
 UNOTOOLS_DLLPUBLIC bool ensureFolder(
     const cpo::uno::Reference< cpo::uno::XComponentContext >& xCtx,
-    const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv,
+    const cpo::uno::Reference< cpo::ucb::XCommandEnvironment >& xEnv,
     std::u16string_view rFolder, ucbhelper::Content & result) noexcept;
 
 UNOTOOLS_DLLPUBLIC bool IsYounger(
@@ -88,10 +84,10 @@ UNOTOOLS_DLLPUBLIC bool EqualURLs(
 *
 * This helper provides the XCommandEnvironment with an interaction
 * handler that intercepts:
-* 1) css::ucb::AuthenticationRequest()
-* 2) css::ucb::CertificateValidationRequest()
-* 3) css::ucb::InteractiveIOException()
-* 4) css::ucb::UnsupportedDataSinkException()
+* 1) cpo::ucb::AuthenticationRequest()
+* 2) cpo::ucb::CertificateValidationRequest()
+* 3) cpo::ucb::InteractiveIOException()
+* 4) cpo::ucb::UnsupportedDataSinkException()
 *
 * Exception 1) and 2) will be passed to the UI handler, e.g. shown to
 * the user for interaction.
@@ -102,7 +98,7 @@ UNOTOOLS_DLLPUBLIC bool EqualURLs(
 * commit bbe51f039dffca2506ea542feb78571b6358b981.
 */
 UNOTOOLS_DLLPUBLIC
-    cpo::uno::Reference< css::ucb::XCommandEnvironment > getDefaultCommandEnvironment();
+    cpo::uno::Reference< cpo::ucb::XCommandEnvironment > getDefaultCommandEnvironment();
 
 }
 
