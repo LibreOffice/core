@@ -9226,7 +9226,7 @@ void ScInterpreter::ScTakeOrDrop(bool bTake)
     SCSIZE nMaxCol = nsC;
     if (nArgCols.has_value())
     {
-        if (o3tl::make_unsigned(std::abs(nArgCols.value())) < nsC)
+        if (o3tl::make_unsigned(std::abs(nArgCols.value())) <= nsC)
         {
             if (bTake)
             {
@@ -9254,7 +9254,7 @@ void ScInterpreter::ScTakeOrDrop(bool bTake)
     SCSIZE nMaxRow = nsR;
     if (nArgRows.has_value())
     {
-        if (o3tl::make_unsigned(std::abs(nArgRows.value())) < nsR)
+        if (o3tl::make_unsigned(std::abs(nArgRows.value())) <= nsR)
         {
             if (bTake)
             {
