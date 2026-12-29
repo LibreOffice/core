@@ -8,12 +8,12 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:36+0100\n"
-"PO-Revision-Date: 2026-12-26 03:22+0000\n"
+"PO-Revision-Date: 2026-12-29 12:29+0000\n"
 "Last-Translator: Valdemar Ischeryakov "
 "<valdemar1st@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/ru/>\n"
-"Language: \n"
+"Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -880,7 +880,7 @@ msgstr "Изображения"
 #: admin/src/integrator/AdminIntegratorSettings.ts:894
 #: src/control/Notebookbar.ImpressFormTab.ts:155
 msgid "Controls"
-msgstr "Клавиши управления"
+msgstr "Элементы управления"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:895
 msgid "Background"
@@ -900,11 +900,11 @@ msgstr "Заполнители"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:899
 msgid "Left pages"
-msgstr "Левая страницы"
+msgstr "Левые страницы"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:900
 msgid "Right pages"
-msgstr "Правая страницы"
+msgstr "Правые страницы"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:901
 msgid "Brochure"
@@ -912,7 +912,7 @@ msgstr "Брошюра"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:902
 msgid "Brochure Right to Left"
-msgstr "Брошюра слева направо"
+msgstr "Брошюра справа налево"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:912
 msgid "English"
@@ -1572,7 +1572,7 @@ msgstr "Разговорные и грубые (нецензурные) слов
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5225
 msgid "Filler words"
-msgstr "Фильтр слов"
+msgstr "Слова-паразиты"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5226
 msgid "Offensive wording"
@@ -2606,7 +2606,7 @@ msgstr "Сообщения чата"
 
 #: src/control/Control.AIChatSidebar.ts:954
 msgid "AI generated image"
-msgstr "Изображение, сгенерированое ИИ"
+msgstr "Изображение, сгенерированное ИИ"
 
 #: src/control/Control.AIChatSidebar.ts:993
 #: src/control/Control.SlideImportPane.tsx:1572
@@ -2957,7 +2957,7 @@ msgstr "Текст вставлен на курсоре"
 
 #: src/control/Control.AIChatSidebar.ts:2813
 msgid "Approaching message length limit"
-msgstr "Достигается лимит длинны сообщения"
+msgstr "Приближение к лимиту длины сообщения"
 
 #: src/control/Control.AIChatSidebar.ts:2862
 msgid ""
@@ -3177,7 +3177,7 @@ msgstr "Ошибка: "
 
 #: src/control/Control.AIChatSidebar.ts:3303
 msgid "Generated image"
-msgstr "Сгенерированов изображение"
+msgstr "Сгенерированное изображение"
 
 #: src/control/Control.AIChatSidebar.ts:3315
 msgid "AI request failed"
@@ -3625,7 +3625,7 @@ msgid ""
 "(cell://B2)."
 msgstr ""
 "При упоминании конкретных ячеек оформляй каждую из них как кликабельную "
-"ссылку: [B2](cell://A2)."
+"ссылку: [B2](cell://B2)."
 
 #: src/control/Control.AIChatSidebar.ts:4999
 msgid "Sanity check the following spreadsheet data."
@@ -4236,7 +4236,7 @@ msgstr "Пустая презентация"
 
 #: src/control/Control.BackstageView.ts:1635
 msgid "Blank Drawing"
-msgstr "Пустая схема"
+msgstr "Пустой рисунок"
 
 #: src/control/Control.BackstageView.ts:1640
 msgid "Blank Document"
@@ -4790,7 +4790,7 @@ msgstr "Можно приступать к работе"
 
 #: src/control/onboarding/OnboardingSteps.ts:123
 msgid "You can walk through this tour again from the Help menu."
-msgstr "Вы можете повторить этот обзор в меню \"Справка\"."
+msgstr "Вы можете повторить этот обзор в меню «Справка»."
 
 #: src/control/onboarding/Control.OnboardingTour.ts:306
 #: src/slideshow/engine/SlideShowHandler.ts:118
@@ -4903,7 +4903,7 @@ msgstr ""
 
 #: src/control/Control.LatestUpdates.tsx:470
 msgid "Presentations That Move"
-msgstr "Презeнтaции,⁠ котoрые двигaют"
+msgstr "Динамичные презентации"
 
 #: src/control/Control.LatestUpdates.tsx:471
 msgid "3D transitions and animations"
@@ -4984,6 +4984,8 @@ msgid ""
 "This document cannot be saved in another file format, so the extension of "
 "its name cannot change."
 msgstr ""
+"Этот документ нельзя сохранить в другом формате, поэтому расширение имени "
+"файла изменить нельзя."
 
 #: src/control/Control.DocumentNameInput.js:96
 msgid "Invalid document name"
@@ -4991,7 +4993,7 @@ msgstr "Некорректное имя документа"
 
 #: src/control/Control.DocumentNameInput.js:107
 msgid "Cannot change the file format"
-msgstr ""
+msgstr "Невозможно изменить формат файла"
 
 #: src/control/Control.DocumentRepair.js:27
 #: src/control/Control.DocumentRepair.js:28
@@ -5176,7 +5178,7 @@ msgstr "Канада"
 
 #: src/control/Control.ESignature.ts:142
 msgid "Switzerland"
-msgstr "Швейцвария"
+msgstr "Швейцария"
 
 #: src/control/Control.ESignature.ts:143
 msgid "Chile"
@@ -5384,7 +5386,7 @@ msgstr "Словакия"
 
 #: src/control/Control.ESignature.ts:194
 msgid "San Marino"
-msgstr "Сан Марино"
+msgstr "Сан-Марино"
 
 #: src/control/Control.ESignature.ts:195
 msgid "Turkey"
