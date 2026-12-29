@@ -50,7 +50,7 @@ Move into the `engine/` subdirectory of the monorepo and build the `main` branch
 If you want a localized (translated) user interface, also clone the translations repository into `engine/translations` from the top of the clone before building, and replace `--without-lang` with `--with-lang` (see the `autogen.input` below); the engine picks up the `.po` files from there:
 
 ```bash
-git clone https://gerrit.collaboraoffice.com/translations engine/translations
+git clone -b main https://gerrit.collaboraoffice.com/translations engine/translations
 ```
 
 `autogen.input`:

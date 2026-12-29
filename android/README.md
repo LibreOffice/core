@@ -46,7 +46,7 @@ git checkout main
 For a localized (translated) user interface, also clone the translations repository into `engine/translations` (you are now inside `engine/`); the engine's `--with-lang` picks up the `.po` files from there:
 
 ```bash
-git clone https://gerrit.collaboraoffice.com/translations translations
+git clone -b main https://gerrit.collaboraoffice.com/translations translations
 ```
 
 If you already have the monorepo cloned for another job, you may [use git worktrees to speed up this step](https://git-scm.com/docs/git-worktree).
