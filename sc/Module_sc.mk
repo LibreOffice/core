@@ -139,10 +139,12 @@ endif
 ifneq ($(PLATFORMID),linux_x86)
 $(eval $(call gb_Module_add_slowcheck_targets,sc, \
 	CppunitTest_sc_functions_test_old \
-	CppunitTest_sc_database_functions_test \
 	CppunitTest_sc_array_functions_test \
 	CppunitTest_sc_addin_functions_test \
+	CppunitTest_sc_aggregation_functions_test \
+	CppunitTest_sc_database_functions_test \
 	CppunitTest_sc_datetime_functions_test \
+	CppunitTest_sc_dynamic_array_functions_test \
 	CppunitTest_sc_financial_functions_test \
 	CppunitTest_sc_information_functions_test \
 	CppunitTest_sc_lambda_functions_test \
@@ -151,7 +153,6 @@ $(eval $(call gb_Module_add_slowcheck_targets,sc, \
 	CppunitTest_sc_spreadsheet_functions_test \
 	CppunitTest_sc_statistical_functions_test \
 	CppunitTest_sc_text_functions_test \
-	CppunitTest_sc_dynamic_array_functions_test \
 	CppunitTest_sc_annotationobj \
 	CppunitTest_sc_annotationshapeobj \
 	CppunitTest_sc_annotationsobj \
