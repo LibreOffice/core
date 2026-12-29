@@ -6123,7 +6123,11 @@ bool DocumentBroker::sendUnoSave(const std::shared_ptr<ClientSession>& session,
 std::string DocumentBroker::findFileInJail(std::string kitPath) const
 {
     if (Util::isMobileApp())
-        return FileUtil::Stat(kitPath).exists() ? kitPath : std::string();
+    {
+        if (!FileUtil::Stat(kitPath).exists())
+            return std::string();
+        return kitPath;
+    }
 
     if (kitPath.starts_with('/'))
         kitPath.erase(0, 1);
