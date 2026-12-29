@@ -742,199 +742,44 @@ double Erfc( double x )
     return std::erfc(x);
 }
 
-static bool IsNum( sal_Unicode c )
-{
-    return c >= '0' && c <= '9';
-}
-
-
-static bool IsComma( sal_Unicode c )
-{
-    return c == '.' || c == ',';
-}
-
-
-static bool IsExpStart( sal_Unicode c )
-{
-    return c == 'e' || c == 'E';
-}
-
-
 static bool IsImagUnit( sal_Unicode c )
 {
     return c == 'i' || c == 'j';
 }
 
 
-static sal_uInt16 GetVal( sal_Unicode c )
-{
-    return sal_uInt16( c - '0' );
-}
-
-
 bool ParseDouble( const sal_Unicode*& rp, double& rRet )
 {
-    double              fInt = 0.0;
-    double              fFrac = 0.0;
-    double              fMult = 0.1;    // multiplier to multiply digits with, when adding fractional ones
-    sal_Int32           nExp = 0;
-    sal_Int32           nMaxExp = 307;
-    sal_uInt16          nDigCnt = 18;   // max. number of digits to read in, rest doesn't matter
-
-    enum State  { S_End, S_Sign, S_IntStart, S_Int, S_IgnoreIntDigs, S_Frac, S_IgnoreFracDigs, S_ExpSign, S_Exp };
-
-    State           eS = S_Sign;
-
-    bool            bNegNum = false;
-    bool            bNegExp = false;
-
-    const sal_Unicode*  p = rp;
-    sal_Unicode         c;
-
-    while( eS != S_End )
+    if ((*rp == '+' || *rp == '-') && IsImagUnit(rp[1]))
     {
-        c = *p;
-        switch( eS )
-        {
-            case S_Sign:
-                if( IsNum( c ) )
-                {
-                    fInt = GetVal( c );
-                    nDigCnt--;
-                    eS = S_Int;
-                }
-                else if( c == '-' )
-                {
-                    bNegNum = true;
-                    eS = S_IntStart;
-                }
-                else if( c == '+' )
-                    eS = S_IntStart;
-                else if( IsComma( c ) )
-                    eS = S_Frac;
-                else
-                    return false;
-                break;
-            case S_IntStart:
-                if( IsNum( c ) )
-                {
-                    fInt = GetVal( c );
-                    nDigCnt--;
-                    eS = S_Int;
-                }
-                else if( IsComma( c ) )
-                    eS = S_Frac;
-                else if( IsImagUnit( c ) )
-                {
-                    rRet = 0.0;
-                    return true;
-                }
-                else
-                    return false;
-                break;
-            case S_Int:
-                if( IsNum( c ) )
-                {
-                    fInt *= 10.0;
-                    fInt += double( GetVal( c ) );
-                    nDigCnt--;
-                    if( !nDigCnt )
-                        eS = S_IgnoreIntDigs;
-                }
-                else if( IsComma( c ) )
-                    eS = S_Frac;
-                else if( IsExpStart( c ) )
-                    eS = S_ExpSign;
-                else
-                    eS = S_End;
-                break;
-            case S_IgnoreIntDigs:
-                if( IsNum( c ) )
-                    nExp++;         // just multiply num with 10... ;-)
-                else if( IsComma( c ) )
-                    eS = S_Frac;
-                else if( IsExpStart( c ) )
-                    eS = S_ExpSign;
-                else
-                    eS = S_End;
-                break;
-            case S_Frac:
-                if( IsNum( c ) )
-                {
-                    fFrac += double( GetVal( c ) ) * fMult;
-                    nDigCnt--;
-                    if( nDigCnt )
-                        fMult *= 0.1;
-                    else
-                        eS = S_IgnoreFracDigs;
-                }
-                else if( IsExpStart( c ) )
-                    eS = S_ExpSign;
-                else
-                    eS = S_End;
-                break;
-            case S_IgnoreFracDigs:
-                if( IsExpStart( c ) )
-                    eS = S_ExpSign;
-                else if( !IsNum( c ) )
-                    eS = S_End;
-                break;
-            case S_ExpSign:
-                if( IsNum( c ) )
-                {
-                    nExp = GetVal( c );
-                    eS = S_Exp;
-                }
-                else if( c == '-' )
-                {
-                    bNegExp = true;
-                    eS = S_Exp;
-                }
-                else if( c != '+' )
-                    eS = S_End;
-                break;
-            case S_Exp:
-                if( IsNum( c ) )
-                {
-                    nExp *= 10;
-                    nExp += GetVal( c );
-                    if( nExp > nMaxExp )
-                        return false;
-                }
-                else
-                    eS = S_End;
-                break;
-            // coverity[dead_error_begin] - following conditions exist to avoid compiler warning
-            case S_End:
-                break;
-        }
-
-        p++;
+        rRet = 0.0;
+        return true;
     }
 
-    p--;        // set pointer back to last
-    rp = p;
+    if (!(*rp >= '0' && *rp <= '9')
+        && *rp != '.' && *rp != ','
+        && *rp != '+' && *rp != '-')
+        return false;
 
-    fInt += fFrac;
+    OUString aString(rp);
 
-    if (fInt != 0.0) // exact check; log10(0.0) may entail a pole error
-    {
-        sal_Int32   nLog10 = sal_Int32( log10( fInt ) );
+    // Accept both decimal separators for compatibility with the previous parser
+    sal_Unicode cDecSeparator = '.';
+    const sal_Int32 nComma = aString.indexOf(',');
+    const sal_Int32 nDot = aString.indexOf('.');
+    if (nComma >= 0 && (nDot < 0 || nComma < nDot))
+        cDecSeparator = ',';
 
-        if( bNegExp )
-            nExp = -nExp;
+    rtl_math_ConversionStatus eStatus;
+    sal_Int32 nParsedEnd = 0;
+    const double fValue = rtl::math::stringToDouble(
+        aString, cDecSeparator, 0, &eStatus, &nParsedEnd);
 
-        if( nLog10 + nExp > nMaxExp )
-            return false;
+    if (nParsedEnd == 0 || eStatus != rtl_math_ConversionStatus_Ok || !std::isfinite(fValue))
+        return false;
 
-        fInt = ::rtl::math::pow10Exp( fInt, nExp );
-    }
-
-    if( bNegNum )
-        fInt = -fInt;
-
-    rRet = fInt;
-
+    rRet = fValue;
+    rp += nParsedEnd;
     return true;
 }
 
