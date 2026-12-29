@@ -251,6 +251,7 @@ public:
     bool                isInWordprocessingCanvas() const {return mbWordprocessingCanvas;}
     SAL_DLLPRIVATE void setWPGChild(bool bWPG);
     bool                isWPGChild() const { return mbWPGChild;}
+    bool isInGroup() const { return mbInGroup;}
     SAL_DLLPRIVATE void setWps(bool bWps);
     bool                getWps() const { return mbWps;}
     SAL_DLLPRIVATE void setTextBox(bool bTextBox);
@@ -452,6 +453,7 @@ private:
                                                          // to propagate it when applying reference shape
     bool                            mbLocked;
     bool mbWPGChild; // Is this shape a child of a WPG shape?
+    bool mbInGroup; ///< Is this shape part of a group?
     bool mbLockedCanvas; ///< Is this shape part of a locked canvas?
     bool mbWordprocessingCanvas; ///< Is this shape part of a wordprocessing canvas?
     bool mbWps; ///< Is this a wps shape?

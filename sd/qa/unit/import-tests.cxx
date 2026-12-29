@@ -61,6 +61,10 @@
 #include <comphelper/sequenceashashmap.hxx>
 #include <osl/file.hxx>
 
+#include <basegfx/point/b2dpoint.hxx>
+#include <svx/svdoedge.hxx>
+#include <svx/svdobj.hxx>
+
 using namespace ::com::sun::star;
 
 /// Impress import filters tests.
@@ -1413,6 +1417,40 @@ CPPUNIT_TEST_FIXTURE(SdImportTest, testAnimateColorByRgbImport)
         bFound = true;
     }
     CPPUNIT_ASSERT(bFound);
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTest, testTdf175085)
+{
+    createSdImpressDoc("pptx/tdf175085.pptx");
+
+    uno::Reference<container::XIndexAccess> xGroup(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xGroup->getCount());
+
+    uno::Reference<drawing::XShape> xConnector(xGroup->getByIndex(0), uno::UNO_QUERY_THROW);
+
+    SdrEdgeObj* pEdgeObj = dynamic_cast<SdrEdgeObj*>(SdrObject::getSdrObjectFromXShape(xConnector));
+    CPPUNIT_ASSERT(pEdgeObj);
+
+    const basegfx::B2DPolyPolygon aPath = pEdgeObj->GetEdgeTrackPath();
+    CPPUNIT_ASSERT_EQUAL(sal_uInt32(1), aPath.count());
+
+    const basegfx::B2DPolygon& rPolygon = aPath.getB2DPolygon(0);
+
+    CPPUNIT_ASSERT_EQUAL(sal_uInt32(4), rPolygon.count());
+
+    const basegfx::B2DPoint aExpected[] = {
+        { 3810, 3810 },
+        { 7620, 3810 },
+        { 7620, 8890 },
+        { 11430, 8890 },
+    };
+
+    for (sal_uInt32 i = 0; i < SAL_N_ELEMENTS(aExpected); ++i)
+    {
+        const basegfx::B2DPoint& rActual = rPolygon.getB2DPoint(i);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(aExpected[i].getX(), rActual.getX(), 1.0);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(aExpected[i].getY(), rActual.getY(), 1.0);
+    }
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
