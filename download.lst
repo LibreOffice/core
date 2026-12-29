@@ -90,8 +90,8 @@ COINOR_CLP_TARBALL := Clp-releases-1.17.11.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-COINOR_COINUTILS_SHA256SUM := ddfea48e10209215748bc9f90a8c04abbb912b662c1aefaf280018d0a181ef79
-COINOR_COINUTILS_TARBALL := CoinUtils-releases-2.11.13.tar.gz
+COINOR_COINUTILS_SHA256SUM := 251daad730afaeadba20d6a4abca7cd162ae88b06f70d6b877ebb67a1bca95c6
+COINOR_COINUTILS_TARBALL := CoinUtils-releases-2.11.14.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
