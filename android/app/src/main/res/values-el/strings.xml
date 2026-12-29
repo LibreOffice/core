@@ -34,7 +34,7 @@
     <string name="owncloud_settings">Ρυθμίσεις διακομιστή σύννεφου</string>
     <string name="storage_provider_settings">Ρυθμίσεις παρόχου αποθήκευσης</string>
     <string name="otg_missing_error">Άκυρο ριζικό αρχείο. Ελέγξτε τη συσκευή σας OTG και/ή τη διαμόρφωσή σας.</string>
-    <string name="ext_document_provider_error">Άκυρο ριζικό αρχείο. Ελέγξτε τη διαμόρφωση της κάρτα σας sd.</string>
+    <string name="ext_document_provider_error">Μη έγκυρο αρχείο root. Ελέγξτε τη διαμόρφωση της κάρτας SD.</string>
     <string name="owncloud_unspecified_error">Ακαθόριστο σφάλμα σύνδεσης με τον διακομιστή σύννεφου. Ελέγξτε τη διαμόρφωσή σας και/ή προσπαθήστε αργότερα.</string>
     <string name="owncloud_unauthorized">Αδυναμία σύνδεσης στον διακομιστή σύννεφου. Ελέγξτε τη διαμόρφωσή σας.</string>
     <string name="owncloud_wrong_connection">Αδυναμία σύνδεσης με τον διακομιστή σύννεφου. Ελέγξτε τη διαμόρφωσή σας.</string>

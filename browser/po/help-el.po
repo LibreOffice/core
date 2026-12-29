@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:37+0200\n"
-"PO-Revision-Date: 2026-10-13 11:59+0000\n"
+"PO-Revision-Date: 2026-12-29 07:37+0000\n"
 "Last-Translator: geonetor <geonetor@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/collabora-online/"
 "help/el/>\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
@@ -25,6 +25,10 @@ msgid ""
 "class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fn</kbd><span "
 "class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>F10</kbd>."
 msgstr ""
+"Σε ορισμένα πληκτρολόγια, τα πλήκτρα <kbd>F1</kbd> έως <kbd>F12</kbd> "
+"απαιτούν επίσης πατημένο το πλήκτρο <kbd>Fn</kbd>, για παράδειγμα <kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fn</"
+"kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>F10</kbd>."
 
 #: html/cool-help.html%2Bdiv.div.h2:13-9
 msgid "General Keyboard Shortcuts"
@@ -81,6 +85,9 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>V</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Shift</"
+"kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:21-48
 msgid "Open"
@@ -115,11 +122,11 @@ msgstr "Εμφάνιση της βοήθειας για τις συντομεύ�
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:27-64
 msgid "Show or hide the Navigation panel"
-msgstr ""
+msgstr "Εμφάνιση ή απόκρυψη του πίνακα πλοήγησης"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:28-62
 msgid "Show or hide the sidebar"
-msgstr ""
+msgstr "Εμφάνιση ή απόκρυψη της πλαϊνής γραμμής"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:29-38
 msgid "Focus to notebookbar menu"
@@ -802,6 +809,10 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Keys</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Shift</"
+"kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Πλήκτρα "
+"βέλους</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:117-38
 #, fuzzy
@@ -928,11 +939,11 @@ msgstr "Αλλαγή στήλης (σε πολύστηλο κείμενο)"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:139-67
 msgid "Show or hide formatting marks"
-msgstr ""
+msgstr "Εμφάνιση ή απόκρυψη σημαδιών μορφοποίησης"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:140-38
 msgid "Show or hide field names"
-msgstr ""
+msgstr "Εμφάνιση ή απόκρυψη ονομάτων πεδίων"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:140-89
 #, fuzzy
@@ -1244,6 +1255,8 @@ msgstr ""
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:172-38
 msgid "Renames the focused sheet tab, the same as double-clicking it."
 msgstr ""
+"Μετονομάζει την καρτέλα του εστιασμένου φύλλου, όπως ακριβώς κάνετε διπλό "
+"κλικ σε αυτήν."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:172-127
 msgid "F2"
@@ -1571,6 +1584,13 @@ msgid ""
 "class=\"webBasedCOOLOnly\">You can work alone on a document, or "
 "collaboratively as part of a team.</span>"
 msgstr ""
+"Το <span class=\"productname\">{productname}</span> σάς επιτρέπει να "
+"δημιουργείτε και να επεξεργάζεστε τυπικά έγγραφα γραφείου, δηλαδή έγγραφα "
+"κειμένου, υπολογιστικά φύλλα και παρουσιάσεις, <span "
+"class=\"webBasedCOOLonly\">απευθείας στο πρόγραμμα περιήγησής σας,</span> με "
+"απλό και άμεσο τρόπο. <span class=\"webBasedCOOLonly\">Μπορείτε να "
+"εργαστείτε μόνοι σας σε ένα έγγραφο ή σε συνεργασία ως μέλος μιας ομάδας.</"
+"span>"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:392-7
 msgid ""
@@ -1630,6 +1650,13 @@ msgid ""
 "the selected tab again to collapse the tab bar and gain space for the "
 "document. Click any tab to expand it again."
 msgstr ""
+"<span class=\"def\">Οι καρτέλες:</span> Οι εντολές ομαδοποιούνται σε "
+"καρτέλες στο επάνω μέρος: <span class=\"ui\">Αρχείο</span>, <span "
+"class=\"ui\">Αρχική</span>, <span class=\"ui\">Εισαγωγή</span>, <span "
+"class=\"ui\">Αναθεώρηση</span>, <span class=\"ui\">Προβολή</span> και άλλες, "
+"ανάλογα με τον τύπο του εγγράφου. Κάντε ξανά κλικ στην επιλεγμένη καρτέλα "
+"για να συμπτύξετε τη γραμμή καρτελών και να κερδίσετε χώρο για το έγγραφο. "
+"Κάντε κλικ σε οποιαδήποτε καρτέλα για να την αναπτύξετε ξανά."
 
 #: html/cool-help.html%2Bdiv.div.div.p:414-5
 msgid ""
@@ -1654,6 +1681,8 @@ msgid ""
 "Status bar showing the page number, the word count, the language, the view "
 "buttons and the zoom"
 msgstr ""
+"Γραμμή κατάστασης που εμφανίζει τον αριθμό σελίδας, τον αριθμό λέξεων, τη "
+"γλώσσα, τα κουμπιά προβολής και το ζουμ"
 
 #: html/cool-help.html%2Bdiv.div.div.p:421-5
 msgid ""
@@ -1666,10 +1695,21 @@ msgid ""
 "go to it. In spreadsheets, presentations and drawings the <span "
 "class=\"ui\">Find and Replace</span> dialog opens."
 msgstr ""
+"<span class=\"def\">Αναζήτηση:</span> Επιλέξτε <span class=\"ui\">Αναζήτηση</"
+"span> στην καρτέλα <span class=\"ui\">Αρχική</span> ή πατήστε <kbd>Ctrl</kbd>"
+"<span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>F</kbd>. Σε "
+"έγγραφα κειμένου, το πλαίσιο αναζήτησης του παραθύρου <span class=\"ui\">"
+"Πλοήγηση</span> εστιάζει: πληκτρολογήστε το κείμενο και πατήστε <kbd>Enter</"
+"kbd> για να εμφανιστούν οι αντιστοιχίσεις στην καρτέλα <span class=\"ui\">"
+"Αποτελέσματα</span> και, στη συνέχεια, κάντε κλικ σε μια αντιστοιχία για να "
+"μεταβείτε σε αυτήν. Σε υπολογιστικά φύλλα, παρουσιάσεις και σχέδια ανοίγει "
+"το παράθυρο διαλόγου <span class=\"ui\">Εύρεση και αντικατάσταση</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.p:422-5
 msgid "On a phone, the search bar has buttons next to the search box:"
 msgstr ""
+"Σε ένα τηλέφωνο, η γραμμή αναζήτησης έχει κουμπιά δίπλα στο πλαίσιο "
+"αναζήτησης:"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:424-7
 #, fuzzy
@@ -1778,6 +1818,10 @@ msgid ""
 "manager or use <span class=\"ui\">Open</span> on the <span "
 "class=\"ui\">File</span> tab."
 msgstr ""
+"Για να ανοίξετε ένα έγγραφο, ανοίξτε το είτε στο <span class=\"productname\">"
+"{productname}</span> από τον διαχειριστή αρχείων της πλατφόρμας σας είτε "
+"χρησιμοποιήστε την επιλογή <span class=\"ui\">Άνοιγμα</span> στην καρτέλα "
+"<span class=\"ui\">Αρχείο</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.p:454-7
 msgid ""
@@ -1788,17 +1832,29 @@ msgid ""
 "(the pencil) in the bottom right corner instead. New documents and "
 "documents created from a template open ready to edit."
 msgstr ""
+"Ένα υπάρχον έγγραφο ανοίγει σε λειτουργία προβολής, ώστε να μπορείτε να το "
+"διαβάσετε χωρίς να το αλλάξετε κατά λάθος. Για να ξεκινήσετε την "
+"επεξεργασία, κάντε κλικ στην επιλογή <span class=\"ui\">Προβολή</span> στην "
+"επάνω δεξιά γωνία και επιλέξτε <span class=\"ui\">Λειτουργία επεξεργασίας</"
+"span>. Σε τηλέφωνο ή tablet, πατήστε το κουμπί επεξεργασίας (το μολύβι) στην "
+"κάτω δεξιά γωνία. Τα νέα έγγραφα και τα έγγραφα που δημιουργούνται από ένα "
+"πρότυπο ανοίγουν και είναι έτοιμα για επεξεργασία."
 
 #: html/cool-help.html%2Bdiv.div.div.p:460-7
 msgid ""
 "If the document is locked by another application, it stays in view mode."
 msgstr ""
+"Εάν το έγγραφο είναι κλειδωμένο από άλλη εφαρμογή, παραμένει σε λειτουργία "
+"προβολής."
 
 #: html/cool-help.html%2Bdiv.div.div.p:464-7
 msgid ""
 "To save the document in a different format use <span class=\"ui\">Save As</"
 "span> on the <span class=\"ui\">File</span> tab."
 msgstr ""
+"Για να αποθηκεύσετε το έγγραφο σε διαφορετική μορφή, χρησιμοποιήστε την "
+"επιλογή <span class=\"ui\">Αποθήκευση ως</span> στην καρτέλα <span "
+"class=\"ui\">Αρχείο</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.p:469-7
 msgid ""
@@ -1806,12 +1862,17 @@ msgid ""
 "to be saved right away you can use <span class=\"ui\">Save</span> on the "
 "<span class=\"ui\">File</span> tab."
 msgstr ""
+"Τα έγγραφα αποθηκεύονται αυτόματα περιοδικά, αλλά αν θέλετε ένα έγγραφο να "
+"αποθηκευτεί αμέσως, μπορείτε να χρησιμοποιήσετε την επιλογή <span "
+"class=\"ui\">Αποθήκευση</span> στην καρτέλα <span class=\"ui\">Αρχείο</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.p:475-7
 msgid ""
 "To print the document, use <span class=\"ui\">Print</span> on the <span "
 "class=\"ui\">File</span> tab."
 msgstr ""
+"Για να εκτυπώσετε το έγγραφο, χρησιμοποιήστε την επιλογή <span class=\"ui\">"
+"Εκτύπωση</span> στην καρτέλα <span class=\"ui\">Αρχείο</span>."
 
 #: html/cool-help.html%2Bdiv.div.p:487-5
 msgid ""
@@ -1836,6 +1897,15 @@ msgid ""
 "On Android or iOS selecting text by double tapping, and using a long-tap to "
 "access copy/cut/paste via the context menu is required."
 msgstr ""
+"Υποστηρίζεται η αντιγραφή/αποκοπή και επικόλληση εμπλουτισμένου "
+"περιεχομένου, συμπεριλαμβανομένων εικόνων και μικτού περιεχομένου, "
+"χρησιμοποιώντας τις συντομεύσεις πληκτρολογίου (<kbd>Ctrl</kbd><span "
+"class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>X</kbd>, <kbd>Ctrl</"
+"kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>C</kbd>, "
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"V</kbd>). Σε Android ή iOS απαιτείται η επιλογή κειμένου με διπλό πάτημα και "
+"η χρήση παρατεταμένου πατήματος για πρόσβαση στην αντιγραφή/αποκοπή/"
+"επικόλληση μέσω του μενού περιβάλλοντος."
 
 #: html/cool-help.html%2Bdiv.div.div.p:491-5
 msgid ""
@@ -1844,6 +1914,10 @@ msgid ""
 "content that comes from outside the document, but context menus can be used "
 "for cut and copy."
 msgstr ""
+"Για λόγους ασφαλείας, είναι απαραίτητο να χρησιμοποιήσετε τα πλήκτρα <kbd>"
+"Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</"
+"kbd> για να επικολλήσετε περιεχόμενο που προέρχεται εκτός του εγγράφου, αλλά "
+"τα μενού περιβάλλοντος μπορούν να χρησιμοποιηθούν για αποκοπή και αντιγραφή."
 
 #: html/cool-help.html%2Bdiv.div.div.p:492-5
 msgid ""
@@ -1854,6 +1928,12 @@ msgid ""
 "class=\"productname\">{productname}</span>. This step also converts complex "
 "object types into static images."
 msgstr ""
+"Όταν αντιγράφετε μια επιλογή που περιέχει εικόνες ή άλλα αντικείμενα, "
+"εμφανίζεται ένα γραφικό στοιχείο <span class=\"ui\">Λήψη Επιλογής</span> "
+"στην κάτω δεξιά γωνία. Πατήστε <span class=\"ui\">Λήψη</span> και, στη "
+"συνέχεια, αντιγράψτε ξανά, για να διαθέσετε το περιεχόμενο σε εφαρμογές "
+"εκτός του <span class=\"productname\">{productname}</span>. Αυτό το βήμα "
+"μετατρέπει επίσης σύνθετους τύπους αντικειμένων σε στατικές εικόνες."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:495-5
 msgid "Document repair"
@@ -1877,6 +1957,9 @@ msgid ""
 "lists the recent changes to the document and lets you take the document "
 "back to an earlier state."
 msgstr ""
+"Η επιλογή <span class=\"ui\">Επιδιόρθωση</span> στην καρτέλα <span "
+"class=\"ui\">Αρχείο</span> παραθέτει τις πρόσφατες αλλαγές στο έγγραφο και "
+"σας επιτρέπει να το επαναφέρετε σε προηγούμενη κατάσταση."
 
 #: html/cool-help.html%2Bdiv.div.div.p:498-5
 #, fuzzy
@@ -1910,7 +1993,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.h4:503-5
 msgid "Idle document"
-msgstr ""
+msgstr "Αδρανές έγγραφο"
 
 #: html/cool-help.html%2Bdiv.div.div.p:504-5
 #, fuzzy
@@ -2110,6 +2193,10 @@ msgid ""
 "class=\"ui\">Insert</span> → <span class=\"ui\">Image</span> to pick an "
 "image from your computer and insert it into the document."
 msgstr ""
+"<span class=\"def\">Εισαγωγή τοπικής εικόνας:</span> Επιλέξτε <span "
+"class=\"ui\">Εισαγωγή</span> → <span class=\"ui\">Εικόνα</span> για να "
+"επιλέξετε μια εικόνα από τον υπολογιστή σας και να την εισαγάγετε στο "
+"έγγραφο."
 
 #: html/cool-help.html%2Bdiv.div.div.p:540-5
 msgid ""
@@ -2217,6 +2304,15 @@ msgid ""
 "kbd> will move the cursor to the next cell to the right, and with an "
 "<kbd>Enter</kbd> to the cell below for easy further data entry."
 msgstr ""
+"Η εισαγωγή δεδομένων και η επιλογή εύρους, στηλών, γραμμών ή φύλλων "
+"λειτουργεί όπως και σε άλλες εφαρμογές υπολογιστικών φύλλων. Χρησιμοποιήστε "
+"το πληκτρολόγιο, τις καρτέλες ή τα μενού περιβάλλοντος για να εκτελέσετε "
+"ενέργειες στο υπολογιστικό φύλλο. Υποστηρίζεται επίσης η μεταφορά του "
+"περιεχομένου των κελιών για να γεμίσετε τα κελιά με δεδομένα. Οι εντολές "
+"αντιγραφής, αποκοπής και επικόλλησης είναι διαθέσιμες από το μενού "
+"περιβάλλοντος. Η μετάβαση των εισαγόμενων δεδομένων με <kbd>Tab</kbd> θα "
+"μετακινήσει τον κέρσορα στο επόμενο κελί στα δεξιά και με <kbd>Enter</kbd> "
+"στο κελί από κάτω για εύκολη περαιτέρω εισαγωγή δεδομένων."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:567-5
 msgid ""
@@ -2507,6 +2603,14 @@ msgid ""
 "work as in other word processors. Use the keyboard, the tabs and the "
 "context menus to interact with your document."
 msgstr ""
+"Το <span class=\"productname\">{productname}</span> παρέχει μια διάταξη "
+"WYSIWYG (What You See Is What You Get) που εμφανίζει το έγγραφο όπως θα "
+"εκτυπωθεί. Η πληκτρολόγηση κειμένου, η αποκοπή, η αντιγραφή και η "
+"επικόλληση, η επιλογή κειμένου, η εισαγωγή, η αλλαγή μεγέθους και η αγκύρωση "
+"εικόνων, καθώς και η προσθήκη και ο χειρισμός πινάκων και γραφημάτων "
+"λειτουργούν όπως και σε άλλα προγράμματα επεξεργασίας κειμένου. "
+"Χρησιμοποιήστε το πληκτρολόγιο, τις καρτέλες και τα μενού περιβάλλοντος για "
+"να αλληλεπιδράσετε με το έγγραφό σας."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:633-30
 msgid ""
@@ -2647,6 +2751,8 @@ msgid ""
 "Tooltip over an inserted text showing the kind of change, the author and "
 "the date"
 msgstr ""
+"Επεξήγηση εργαλείου πάνω από ένα εισαγόμενο κείμενο που εμφανίζει το είδος "
+"της αλλαγής, τον συντάκτη και την ημερομηνία"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:661-5
 msgid ""
@@ -2655,6 +2761,11 @@ msgid ""
 "click it and choose <span class=\"ui\">Accept Change</span> or <span "
 "class=\"ui\">Reject Change</span>."
 msgstr ""
+"Οι αλλαγές που έγιναν από διαφορετικά άτομα εμφανίζονται με διαφορετικά "
+"χρώματα. Τοποθετήστε το δείκτη του ποντικιού σε μια αλλαγή για να δείτε "
+"ποιος την έκανε και πότε. Για να αποδεχτείτε ή να απορρίψετε μια αλλαγή, "
+"κάντε δεξί κλικ πάνω της και επιλέξτε <span class=\"ui\">Αποδοχή αλλαγής</"
+"span> ή <span class=\"ui\">Απόρριψη αλλαγής</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:662-5
 msgid ""
@@ -2662,6 +2773,9 @@ msgid ""
 "the right of the document, like comments, with icons to accept or reject "
 "them. You can also add a comment there."
 msgstr ""
+"Εάν ο διαχειριστής το ενεργοποίησε, οι αλλαγές εμφανίζονται επίσης σε "
+"πλαίσια στα δεξιά του εγγράφου, όπως τα σχόλια, με εικονίδια για την αποδοχή "
+"ή την απόρριψή τους. Μπορείτε επίσης να προσθέσετε ένα σχόλιο εκεί."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:663-78
 msgid ""
@@ -2751,6 +2865,11 @@ msgid ""
 "presentation applications. Use the keyboard, the tabs and the context menus "
 "to perform actions in your presentation."
 msgstr ""
+"Η πληκτρολόγηση κειμένου, η αποκοπή, η αντιγραφή και η επικόλληση, η επιλογή "
+"κειμένου, η εισαγωγή, η αλλαγή μεγέθους και η αγκύρωση εικόνων, καθώς και η "
+"προσθήκη και ο χειρισμός πινάκων λειτουργούν όπως και σε άλλες εφαρμογές "
+"παρουσίασης. Χρησιμοποιήστε το πληκτρολόγιο, τις καρτέλες και τα μενού "
+"περιβάλλοντος για να εκτελέσετε ενέργειες στην παρουσίασή σας."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:688-5
 msgid ""
@@ -2872,12 +2991,16 @@ msgid ""
 "Text documents: Microsoft formats DOC, DOCX, RTF. OpenDocument Format ODT. "
 "Plain text TXT and Markdown MD"
 msgstr ""
+"Έγγραφα κειμένου: Μορφές Microsoft DOC, DOCX, RTF. Μορφή OpenDocument ODT. "
+"Απλό κείμενο TXT και Markdown MD."
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:718-7
 msgid ""
 "Spreadsheets: Microsoft formats XLS, XLSX, OpenDocument Format ODS. Comma "
 "separated values CSV"
 msgstr ""
+"Υπολογιστικά φύλλα: Μορφές Microsoft XLS, XLSX, Μορφή OpenDocument ODS. "
+"Τιμές CSV διαχωρισμένες με κόμμα"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:719-7
 msgid "Presentations: Microsoft formats PPT, PPTX, OpenDocument Format ODP"
@@ -2930,6 +3053,9 @@ msgid ""
 "background regularly, you can't just close without saving it. To abandon "
 "your changes, undo them."
 msgstr ""
+"Το <span class=\"productname\">{productname}</span> αποθηκεύει το έγγραφο "
+"στο παρασκήνιο τακτικά, δεν μπορείτε απλώς να το κλείσετε χωρίς να το "
+"αποθηκεύσετε. Για να εγκαταλείψετε τις αλλαγές σας, αναιρέστε τις."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:736-5
 msgid ""
@@ -2975,6 +3101,9 @@ msgid ""
 "class=\"ui\">Spelling</span> and uncheck <span class=\"ui\">Auto Spell "
 "Check</span>."
 msgstr ""
+"Στην καρτέλα <span class=\"ui\">Αναθεώρηση</span>, ανοίξτε την επιλογή <span "
+"class=\"ui\">Ορθογραφία</span> και καταργήστε την επιλογή του <span "
+"class=\"ui\">Αυτόματου Ορθογραφικού Ελέγχου</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:748-5
 msgid "What is the blue wavy underline in some words in the text?"
@@ -3096,6 +3225,8 @@ msgid ""
 "Choose <span class=\"ui\">Insert</span> → <span class=\"ui\">Special "
 "Character</span>. A dialog opens."
 msgstr ""
+"Επιλέξτε <span class=\"ui\">Εισαγωγή</span> → <span class=\"ui\">Ειδικός "
+"χαρακτήρας</span>. Ανοίγει ένα παράθυρο διαλόγου."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:778-59
 msgid ""
@@ -3173,6 +3304,8 @@ msgid ""
 "If the administrator turned it on, changes are also shown as boxes on the "
 "right of the document area."
 msgstr ""
+"Εάν ο διαχειριστής το ενεργοποίησε, οι αλλαγές εμφανίζονται επίσης ως "
+"πλαίσια στα δεξιά της περιοχής του εγγράφου."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:794-5
 msgid ""
@@ -3209,6 +3342,16 @@ msgid ""
 "A dialog shows a list of all tracked changes. Use the dialog buttons "
 "accordingly."
 msgstr ""
+"Οι αλλαγές μπορούν να γίνουν αποδεκτές ή να απορριφθούν. Για να αποδεχτείτε "
+"ή να απορρίψετε μια αλλαγή, κάντε δεξί κλικ πάνω της και επιλέξτε <span "
+"class=\"ui\">Αποδοχή Αλλαγής</span> ή <span class=\"ui\">Απόρριψη Αλλαγής</"
+"span>. Εναλλακτικά, τοποθετήστε τον κέρσορα στην αλλαγή και επιλέξτε <span "
+"class=\"ui\">Αναθεώρηση</span> → <span class=\"ui\">Αποδοχή</span> ή <span "
+"class=\"ui\">Απόρριψη</span>. Επιπλέον, εάν χρειάζεται να φιλτράρετε τις "
+"αλλαγές πριν από την αποδοχή ή την απόρριψη, επιλέξτε <span class=\"ui\">"
+"Αναθεώρηση</span> → <span class=\"ui\">Διαχείριση</span>. Ένα παράθυρο "
+"διαλόγου εμφανίζει μια λίστα με όλες τις εντοπισμένες αλλαγές. "
+"Χρησιμοποιήστε τα κουμπιά διαλόγου ανάλογα."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:797-54
 msgid ""
@@ -3254,6 +3397,8 @@ msgid ""
 "Page Style dialog on the Page tab with the paper format, orientation, "
 "margins and layout settings"
 msgstr ""
+"Παράθυρο διαλόγου \"Στυλ σελίδας\" στην καρτέλα \"Σελίδα\" με τις ρυθμίσεις "
+"μορφής χαρτιού, προσανατολισμού, περιθωρίων και διάταξης"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:810-5
 msgid "How do I change the page orientation to landscape inside my document?"
@@ -3320,6 +3465,10 @@ msgid ""
 "lc_formatpaintbrush.svg\" /> on the <span class=\"ui\">Home</span> tab. The "
 "mouse pointer turns to a paint bucket."
 msgstr ""
+"Κάντε κλικ στο εικονίδιο <span class=\"ui\">Μορφοποίηση κλωνοποίησης</span> "
+"<img alt=\"format paintbrush\" class=\"icon-size\" src=\"images/"
+"lc_formatpaintbrush.svg\" /> στην καρτέλα <span class=\"ui\">Αρχική</span>. "
+"Ο δείκτης του ποντικιού μετατρέπεται σε κάδο χρωμάτων."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:826-7
 msgid "Select the text you want to apply the new format."
@@ -3356,6 +3505,12 @@ msgid ""
 "class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Z</kbd> right after "
 "it was applied."
 msgstr ""
+"Έχετε ενεργοποιήσει την Αυτόματη Διόρθωση. Η Αυτόματη Διόρθωση συγκρίνει το "
+"κείμενο που μόλις πληκτρολογήσατε με έναν εσωτερικό πίνακα κειμένου. Στις "
+"περισσότερες περιπτώσεις, η Αυτόματη Διόρθωση διορθώνει τυπογραφικά λάθη ενώ "
+"πληκτρολογείτε. Για να επαναφέρετε μια διόρθωση, πατήστε <kbd>Ctrl</kbd>"
+"<span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Z</kbd> αμέσως "
+"μετά την εφαρμογή της."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:846-5
 msgid "How can I select data to print?"
@@ -3366,6 +3521,9 @@ msgid ""
 "Insert column and row breaks in the spreadsheet to narrow the print range. "
 "When printing, select the pages of interest."
 msgstr ""
+"Εισαγάγετε αλλαγές στηλών και γραμμών στο υπολογιστικό φύλλο για να "
+"περιορίσετε το εύρος εκτύπωσης. Κατά την εκτύπωση, επιλέξτε τις σελίδες που "
+"σας ενδιαφέρουν."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:850-5
 msgid "How can I import CSV data?"
@@ -3393,6 +3551,10 @@ msgid ""
 "span><kbd>V</kbd>. The <span class=\"ui\">Text Import</span> dialog opens "
 "to let you describe the precise format of the CSV data."
 msgstr ""
+"Πατήστε <kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
+"span><kbd>V</kbd>. Ανοίγει το παράθυρο διαλόγου <span class=\"ui\">Εισαγωγή "
+"κειμένου</span> για να σας επιτρέψει να περιγράψετε την ακριβή μορφή των "
+"δεδομένων CSV."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:857-53
 msgid ""
@@ -3426,6 +3588,9 @@ msgid ""
 "This is easy to do using <span class=\"ui\">Clone Formatting</span> on the "
 "<span class=\"ui\">Home</span> tab."
 msgstr ""
+"Αυτό είναι εύκολο να γίνει χρησιμοποιώντας την <span class=\"ui\">"
+"Μορφοποίηση κλωνοποίησης</span> στην καρτέλα <span class=\"ui\">Αρχική</span>"
+"."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:866-7
 msgid "Format the source cell with the font, color background and more."
@@ -3491,6 +3656,9 @@ msgid ""
 "class=\"ui\">From Beginning</span> or click on the left-most icon in the "
 "bottom of the slide panel:"
 msgstr ""
+"Είτε επιλέξτε <span class=\"ui\">Προβολή διαφανειών</span> → <span "
+"class=\"ui\">Από την αρχή</span> είτε κάντε κλικ στο εικονίδιο που βρίσκεται "
+"αριστερά στο κάτω μέρος του πίνακα διαφανειών:"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li.img[alt]:888-187
 #, fuzzy

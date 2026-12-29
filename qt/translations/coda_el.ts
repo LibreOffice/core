@@ -93,19 +93,19 @@
     </message>
     <message>
         <source>Save As</source>
-        <translation type="unfinished"></translation>
+        <translation>Αποθήκευση ως</translation>
     </message>
     <message>
         <source>The document is open under this name. To save it as %1, choose another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το έγγραφο είναι ανοιχτό με αυτό το όνομα. Για να το αποθηκεύσετε ως %1, επιλέξτε ένα άλλο όνομα.</translation>
     </message>
     <message>
         <source>The document is open under this name. Choose another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το έγγραφο είναι ανοιχτό με αυτό το όνομα. Επιλέξτε ένα άλλο όνομα.</translation>
     </message>
     <message>
         <source>The name ends in .%1, but the document is saved as %2. Choose a name ending in .%3.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το όνομα τελειώνει σε .%1, αλλά το έγγραφο αποθηκεύεται ως %2. Επιλέξτε ένα όνομα που τελειώνει σε .%3.</translation>
     </message>
     <message>
         <source>Add Template</source>
@@ -157,16 +157,17 @@
     </message>
     <message>
         <source>The file %1 does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το αρχείο %1 δεν υπάρχει.</translation>
     </message>
     <message>
         <source>These files do not exist:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Τα αρχεία αυτά δεν υπάρχουν:
+%1</translation>
     </message>
     <message>
         <source>File Not Found</source>
-        <translation type="unfinished"></translation>
+        <translation>Το αρχείο δεν βρέθηκε</translation>
     </message>
     <message>
         <source>New Document Error</source>
@@ -182,47 +183,47 @@
     </message>
     <message>
         <source>Signing in to %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Σύνδεση στο %1...</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το %1 ζητά όνομα χρήστη και κωδικό πρόσβασης.</translation>
     </message>
     <message>
         <source>Not secure: the connection is not encrypted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Μη ασφαλής: η σύνδεση δεν είναι κρυπτογραφημένη.</translation>
     </message>
     <message>
         <source>Sign in - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Σύνδεση - %1</translation>
     </message>
     <message>
         <source>User name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Όνομα χρήστη:</translation>
     </message>
     <message>
         <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>Κωδικός πρόσβασης:</translation>
     </message>
     <message>
         <source>Changes not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>Οι αλλαγές δεν αποθηκεύτηκαν</translation>
     </message>
     <message>
         <source>The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το έγγραφο έκλεισε πριν οι τελευταίες αλλαγές σας φτάσουν στον διακομιστή. Βρίσκονται ακόμα εδώ. Αποθηκεύστε τις σε αυτόν τον υπολογιστή και, στη συνέχεια, ανεβάστε το αρχείο στον διακομιστή.</translation>
     </message>
     <message>
         <source>Save Locally...</source>
-        <translation type="unfinished"></translation>
+        <translation>Αποθήκευση τοπικά...</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Κλείσιμο</translation>
+        <translation>Κλείσιμο</translation>
     </message>
     <message>
         <source>Don&apos;t show again</source>
-        <translation type="unfinished"></translation>
+        <translation>Να μην εμφανιστεί ξανά</translation>
     </message>
     <message>
         <source>Account not opened</source>
@@ -230,135 +231,135 @@
     </message>
     <message>
         <source>%1 redirected to %2, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το %1 ανακατευθύνθηκε στο %2, επομένως ο λογαριασμός δεν άνοιξε.</translation>
     </message>
     <message>
         <source>The sign-in to %1 was cancelled, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Η σύνδεση στο %1 ακυρώθηκε, επομένως ο λογαριασμός δεν άνοιξε.</translation>
     </message>
     <message>
         <source>Window not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Το παράθυρο δεν άνοιξε</translation>
     </message>
     <message>
         <source>A page asked to open a window, but the request could not be confirmed as coming from %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Μια σελίδα ζήτησε να ανοίξει ένα παράθυρο, αλλά το αίτημα δεν μπορούσε να επιβεβαιωθεί ως προερχόμενο από %1.</translation>
     </message>
     <message>
         <source>Content from another site, shown on %1, asked to open a window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Περιεχόμενο από άλλον ιστότοπο, που εμφανίζεται στο %1, ζητήθηκε να ανοίξει ένα παράθυρο.</translation>
     </message>
     <message>
         <source>The editor asked to open a window, which a document from %1 cannot open yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ο επεξεργαστής ζήτησε να ανοίξει ένα παράθυρο, το οποίο ένα έγγραφο από το %1 δεν μπορεί να ανοίξει ακόμα.</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Λήψη %1...</translation>
     </message>
     <message>
         <source>Download failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Η λήψη απέτυχε</translation>
     </message>
     <message>
         <source>%1 could not be downloaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>Δεν ήταν δυνατή η λήψη του %1.</translation>
     </message>
     <message>
         <source>Document not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Το έγγραφο δεν άνοιξε</translation>
     </message>
     <message>
         <source>The page shows a second frame from the document&apos;s server, so the document was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Η σελίδα εμφανίζει ένα δεύτερο καρέ από τον διακομιστή του εγγράφου, επομένως το έγγραφο δεν ανοίχτηκε.</translation>
     </message>
     <message>
         <source>The editor frame went to another site before the server&apos;s editor could start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το πλαίσιο του προγράμματος επεξεργασίας μεταφέρθηκε σε άλλη τοποθεσία πριν ξεκινήσει το πρόγραμμα επεξεργασίας του διακομιστή.</translation>
     </message>
     <message>
         <source>The document from %1 was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το έγγραφο από το %1 δεν ανοίχτηκε.</translation>
     </message>
     <message>
         <source>%1 does not allow editing in %2, so the document is open in the server&apos;s own editor. To edit documents from %1 in %2, ask the server&apos;s administrator to allow that (client_document_loading.enable in coolwsd.xml).</source>
-        <translation type="unfinished"></translation>
+        <translation>Το %1 δεν επιτρέπει την επεξεργασία στο %2, επομένως το έγγραφο είναι ανοιχτό στον επεξεργαστή του διακομιστή. Για να επεξεργαστείτε έγγραφα από το %1 στο %2, ζητήστε από τον διαχειριστή του διακομιστή να το επιτρέψει αυτό (client_document_loading.enable στο coolwsd.xml).</translation>
     </message>
     <message>
         <source>This version of %2 is too old to edit documents from %1, so the document is open in the server&apos;s own editor. To edit documents from %1 in %2, update your copy of %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Αυτή η έκδοση του %2 είναι πολύ παλιά για την επεξεργασία εγγράφων από το %1, επομένως το έγγραφο είναι ανοιχτό στον επεξεργαστή του διακομιστή. Για να επεξεργαστείτε έγγραφα από το %1 στο %2, ενημερώστε το αντίγραφο του %2.</translation>
     </message>
     <message>
         <source>%1 runs a version of Collabora Office for Web that does not support editing in %2, so the document is open in the server&apos;s own editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το %1 εκτελεί μια έκδοση του Collabora Office for Web που δεν υποστηρίζει επεξεργασία στο %2, επομένως το έγγραφο είναι ανοιχτό στον επεξεργαστή του διακομιστή.</translation>
     </message>
     <message>
         <source>Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Επιλογές</translation>
     </message>
     <message>
         <source>%1 Document Recovery</source>
-        <translation type="unfinished"></translation>
+        <translation>Ανάκτηση εγγράφου %1</translation>
     </message>
     <message>
         <source>%1 could not finish recovering the documents you were working on. Click &apos;Recover Selected&apos; to recover the selected documents and discard the others, or click &apos;Discard All&apos; to discard all of them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το %1 δεν μπόρεσε να ολοκληρώσει την ανάκτηση των εγγράφων στα οποία εργαζόσασταν. Κάντε κλικ στην επιλογή «Ανάκτηση επιλεγμένων» για να ανακτήσετε τα επιλεγμένα έγγραφα και να απορρίψετε τα υπόλοιπα ή κάντε κλικ στην επιλογή «Απόρριψη όλων» για να τα απορρίψετε όλα.</translation>
     </message>
     <message>
         <source>Recover Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Ανάκτηση επιλεγμένων</translation>
     </message>
     <message>
         <source>Discard All</source>
-        <translation type="unfinished"></translation>
+        <translation>Απόρριψη όλων</translation>
     </message>
     <message>
         <source>Are you sure you want to discard all the documents?</source>
-        <translation type="unfinished"></translation>
+        <translation>Είστε βέβαιοι ότι θέλετε να απορρίψετε όλα τα έγγραφα;</translation>
     </message>
     <message>
         <source>Are you sure you want to discard the documents that are not selected?</source>
-        <translation type="unfinished"></translation>
+        <translation>Είστε βέβαιοι ότι θέλετε να απορρίψετε τα έγγραφα που δεν έχουν επιλεγεί;</translation>
     </message>
     <message>
         <source>Document Recovery</source>
-        <translation type="unfinished"></translation>
+        <translation>Ανάκτηση εγγράφων</translation>
     </message>
     <message>
         <source>Saving documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Αποθήκευση εγγράφων</translation>
     </message>
     <message>
         <source>The editor frame loaded a page from another site.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το πλαίσιο επεξεργασίας φόρτωσε μια σελίδα από έναν άλλο ιστότοπο.</translation>
     </message>
     <message>
         <source>Address not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Η διεύθυνση δεν έχει ανοιχτεί</translation>
     </message>
     <message>
         <source>Only web addresses open in the browser. This one starts with &quot;%1:&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Μόνο οι διευθύνσεις ιστού ανοίγουν στο πρόγραμμα περιήγησης. Αυτή ξεκινά με &quot;%1:&quot;.</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password, and it is not the account&apos;s site. Sign in anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>Το %1 ζητά όνομα χρήστη και κωδικό πρόσβασης και δεν είναι ο ιστότοπος του λογαριασμού. Συνδεθείτε ούτως ή άλλως;</translation>
     </message>
     <message>
         <source>The sign-in was cancelled, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Η σύνδεση ακυρώθηκε, επομένως ο λογαριασμός δεν άνοιξε.</translation>
     </message>
     <message>
         <source>The sign-in failed, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Η σύνδεση απέτυχε, επομένως ο λογαριασμός δεν άνοιξε.</translation>
     </message>
     <message>
         <source>The web view for %1 could not be started, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Η προβολή ιστού για το %1 δεν ήταν δυνατό να ξεκινήσει, επομένως ο λογαριασμός δεν άνοιξε.</translation>
     </message>
     <message>
         <source>The WebView2 runtime is too old to open %1, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το περιβάλλον εκτέλεσης WebView2 είναι πολύ παλιό για να ανοίξει το %1, επομένως ο λογαριασμός δεν άνοιξε.</translation>
     </message>
 </context>
 <context>
@@ -376,7 +377,7 @@
     <message>
         <source>The Start page is already open</source>
         <extracomment>Tooltip of the + button at the end of the tab strip while the Start page is the active tab</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Η Αρχική σελίδα είναι ήδη ανοιχτή</translation>
     </message>
     <message>
         <source>(untitled)</source>
@@ -391,17 +392,17 @@
     <message>
         <source>Minimize</source>
         <extracomment>Tooltip of the button that minimizes the window</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ελαχιστοποίηση</translation>
     </message>
     <message>
         <source>Maximize</source>
         <extracomment>Tooltip of the button that maximizes the window</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Μεγιστοποίηση</translation>
     </message>
     <message>
         <source>Restore</source>
         <extracomment>Tooltip of the button that brings a maximized window back to its size</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Επαναφορά</translation>
     </message>
     <message>
         <source>Close</source>

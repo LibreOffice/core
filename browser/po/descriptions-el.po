@@ -1,13 +1,14 @@
 # Stratos Kostidis <petros8280@hotmail.com>, 2021.
 # george kitsoukakis <norhorn@gmail.com>, 2021.
 # GiannosOB <giannos2105@gmail.com>, 2025.
+# geonetor <geonetor@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:37+0200\n"
-"PO-Revision-Date: 2025-04-24 15:52+0000\n"
-"Last-Translator: GiannosOB <giannos2105@gmail.com>\n"
+"PO-Revision-Date: 2026-12-29 07:59+0000\n"
+"Last-Translator: geonetor <geonetor@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/collabora-online/"
 "app-store-descriptions/el/>\n"
 "Language: el\n"
@@ -15,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
@@ -101,6 +102,9 @@ msgid ""
 "interface as Collabora Office for Web and Collabora Office for Desktop, so "
 "it reads and saves documents the same way."
 msgstr ""
+"Το Collabora Office για Android βασίζεται στην ίδια μηχανή αναζήτησης και "
+"διεπαφή χρήστη με το Collabora Office για Web και το Collabora Office για "
+"Desktop, επομένως διαβάζει και αποθηκεύει έγγραφα με τον ίδιο τρόπο."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1
