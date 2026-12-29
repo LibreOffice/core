@@ -1016,10 +1016,8 @@ check-redline: REDLINE_ENABLE := true
 check-redline: @JAILS_PATH@ @CACHE_PATH@ $(NODE_BINS)
 	$(call cleanup_before_run)
 	$(call run_JS_error_check)
-	$(if $(HEADLESS_BUILD),$(call start_Xvfb),)
 	$(call start_coolwsd)
 	$(call run_redline_tests,$(spec))
-	$(if $(HEADLESS_BUILD),$(V)pkill Xvfb,)
 	$(V)$(KILL_COMMAND) || true
 
 run-redline: REDLINE_ENABLE := true
