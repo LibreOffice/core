@@ -12,6 +12,8 @@
 #include <LibreOfficeKit/LibreOfficeKitEnums.h>
 #include <comphelper/lok.hxx>
 #include <comphelper/propertyvalue.hxx>
+#include <com/sun/star/awt/FontWeight.hpp>
+#include <com/sun/star/style/CaseMap.hpp>
 #include <com/sun/star/text/XTextTable.hpp>
 #include <sfx2/viewsh.hxx>
 #include <vcl/gdimtf.hxx>
@@ -745,6 +747,27 @@ CPPUNIT_TEST_FIXTURE(SwCoreTxtnodeTest, testPageCrossrefUpdate)
     // - Actual  : 3
     // i.e. the reference to that bookmark was not updated for the new page number.
     CPPUNIT_ASSERT_EQUAL(u"2"_ustr, aExpand);
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreTxtnodeTest, testUppercaseLongerThanText)
+{
+    // The bold text starts with the ligature U+FB01, which becomes "FI" in capitals.
+    createSwDoc();
+    uno::Reference<text::XTextDocument> xDocument(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XText> xText = xDocument->getText();
+    uno::Reference<text::XTextCursor> xCursor = xText->createTextCursor();
+    uno::Reference<beans::XPropertySet> xCursorProps(xCursor, uno::UNO_QUERY_THROW);
+    xCursorProps->setPropertyValue(u"CharCaseMap"_ustr, uno::Any(style::CaseMap::UPPERCASE));
+    xText->insertString(xCursor, u"of"_ustr, false);
+    xCursorProps->setPropertyValue(u"CharWeight"_ustr, uno::Any(awt::FontWeight::BOLD));
+    xText->insertString(xCursor, u"\uFB01ce"_ustr, false);
+
+    std::shared_ptr<GDIMetaFile> xMetaFile = getSwDocShell()->GetPreviewMetaFile();
+
+    MetafileXmlDump aDumper;
+    xmlDocUniquePtr pXmlDoc = dumpAndParse(aDumper, *xMetaFile);
+    assertXPathContent(pXmlDoc, "(//textarray/text)[1]", u"OF");
+    assertXPathContent(pXmlDoc, "(//textarray/text)[2]", u"FICE");
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

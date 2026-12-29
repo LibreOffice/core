@@ -1080,9 +1080,7 @@ Size SwSubFont::GetTextSize_( SwDrawTextInfo& rInf )
                 const OUString aSnippet(oldStr.copy(sal_Int32(nOldIdx), sal_Int32(nOldLen)));
                 const OUString aNewText(CalcCaseMap(aSnippet));
 
-                rInf.SetText( aNewText );
-                rInf.SetIdx( TextFrameIndex(0) );
-                rInf.SetLen( TextFrameIndex(aNewText.getLength()) );
+                rInf.SetTextIdxLen(aNewText, TextFrameIndex(0), TextFrameIndex(aNewText.getLength()));
                 if (nOldMeasureLen != TextFrameIndex(COMPLETE_STRING))
                 {
                     const OUString aMeasureSnippet(oldStr.copy(sal_Int32(nOldIdx), sal_Int32(nOldMeasureLen)));
@@ -1092,17 +1090,15 @@ Size SwSubFont::GetTextSize_( SwDrawTextInfo& rInf )
 
                 aTextSize = pLastFont->GetTextSize( rInf );
 
-                rInf.SetIdx( nOldIdx );
-                rInf.SetLen( nOldLen );
+                rInf.SetTextIdxLen(oldStr, nOldIdx, nOldLen);
                 rInf.SetMeasureLen(nOldMeasureLen);
             }
             else
             {
                 rInf.SetText( aTmp );
                 aTextSize = pLastFont->GetTextSize( rInf );
+                rInf.SetText(oldStr);
             }
-
-            rInf.SetText(oldStr);
         }
         rInf.SetKern( nOldKern );
         rInf.SetText(oldText);
@@ -1213,22 +1209,18 @@ void SwSubFont::DrawText_( SwDrawTextInfo &rInf, const bool bGrey )
                 const OUString aSnippet(oldStr.copy(sal_Int32(nOldIdx), sal_Int32(nOldLen)));
                 const OUString aNewText = CalcCaseMap(aSnippet);
 
-                rInf.SetText( aNewText );
-                rInf.SetIdx( TextFrameIndex(0) );
-                rInf.SetLen( TextFrameIndex(aNewText.getLength()) );
+                rInf.SetTextIdxLen(aNewText, TextFrameIndex(0), TextFrameIndex(aNewText.getLength()));
 
                 pLastFont->DrawText( rInf );
 
-                rInf.SetIdx( nOldIdx );
-                rInf.SetLen( nOldLen );
+                rInf.SetTextIdxLen(oldStr, nOldIdx, nOldLen);
             }
             else
             {
                 rInf.SetText( aString );
                 pLastFont->DrawText( rInf );
+                rInf.SetText(oldStr);
             }
-
-            rInf.SetText(oldStr);
         }
     }
 
