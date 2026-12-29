@@ -53,11 +53,11 @@ ChartPanelFactory::~ChartPanelFactory()
 {
 }
 
-Reference<css::ui::XUIElement> ChartPanelFactory::createUIElement (
+Reference<cpo::ui::XUIElement> ChartPanelFactory::createUIElement (
     const OUString& rsResourceURL,
     const ::cpo::uno::Sequence<css::beans::PropertyValue>& rArguments)
 {
-    Reference<css::ui::XUIElement> xElement;
+    Reference<cpo::ui::XUIElement> xElement;
 
     try
     {
@@ -125,7 +125,7 @@ Reference<css::ui::XUIElement> ChartPanelFactory::createUIElement (
                 rsResourceURL,
                 xFrame,
                 std::move(xPanel),
-                css::ui::LayoutSize(-1,-1,-1));
+                cpo::ui::LayoutSize(-1,-1,-1));
     }
     catch (const cpo::uno::RuntimeException &)
     {
@@ -154,7 +154,7 @@ bool ChartPanelFactory::supportsService(OUString const & ServiceName)
 
 cpo::uno::Sequence<OUString> ChartPanelFactory::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.UIElementFactory"_ustr };
+    return { u"cpo.ui.UIElementFactory"_ustr };
 }
 
 } // end of namespace chart::sidebar

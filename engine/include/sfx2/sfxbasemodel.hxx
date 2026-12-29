@@ -49,7 +49,7 @@
 //#include <com/sun/star/lang/EventObject.hpp>
 #include <com/sun/star/datatransfer/XTransferable.hpp>
 #include <com/sun/star/script/provider/XScriptProviderSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
 #include <com/sun/star/embed/XVisualObject.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <cpo/uno/Reference.hxx>
@@ -77,7 +77,7 @@ namespace sfx::intern {
 namespace com::sun::star::beans { struct PropertyValue; }
 namespace com::sun::star::document { struct EventObject; }
 namespace com::sun::star::frame { class XController2; }
-namespace com::sun::star::ui { class XUIConfigurationManager2; }
+namespace cpo::ui { class XUIConfigurationManager2; }
 
 
 
@@ -126,7 +126,7 @@ typedef ::cppu::WeakImplHelper  <   css::container::XChild
                                         ,   css::document::XDocumentSubStorageSupplier
                                         ,   css::document::XStorageBasedDocument
                                         ,   css::script::provider::XScriptProviderSupplier
-                                        ,   css::ui::XUIConfigurationManagerSupplier
+                                        ,   cpo::ui::XUIConfigurationManagerSupplier
                                         ,   css::embed::XVisualObject
                                         ,   css::lang::XUnoTunnel
                                         ,   css::frame::XModule
@@ -440,7 +440,7 @@ public:
 
 
     //  XUIConfigurationManagerSupplier
-    virtual cpo::uno::Reference< css::ui::XUIConfigurationManager > getUIConfigurationManager() override;
+    virtual cpo::uno::Reference< cpo::ui::XUIConfigurationManager > getUIConfigurationManager() override;
 
 
     //  XTransferable
@@ -677,7 +677,7 @@ protected:
 
 private:
     /// @throws cpo::uno::RuntimeException
-    cpo::uno::Reference< css::ui::XUIConfigurationManager2 > getUIConfigurationManager2();
+    cpo::uno::Reference< cpo::ui::XUIConfigurationManager2 > getUIConfigurationManager2();
     void impl_getPrintHelper();
     SAL_DLLPRIVATE void ListenForStorage_Impl( const cpo::uno::Reference< css::embed::XStorage >& xStorage );
     SAL_DLLPRIVATE OUString GetMediumFilterName_Impl() const;

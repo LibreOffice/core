@@ -29,10 +29,10 @@
 #include <swabstdlg.hxx>
 #include <mmconfigitem.hxx>
 #include <swuiexp.hxx>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
 
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 using namespace ::com::sun::star;
 using namespace ::cpo::uno;
 

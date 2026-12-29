@@ -71,7 +71,7 @@
   </implementation>
   <implementation name="com.sun.star.comp.Writer.FilterOptionsDialog"
       constructor="com_sun_star_comp_Writer_FilterOptionsDialog_get_implementation">
-    <service name="com.sun.star.ui.dialogs.FilterOptionsDialog"/>
+    <service name="cpo.ui.dialogs.FilterOptionsDialog"/>
   </implementation>
   <implementation name="com.sun.star.comp.Writer.GlobalDocument"
       constructor="com_sun_star_comp_Writer_GlobalDocument_get_implementation">
@@ -163,7 +163,7 @@
   </implementation>
   <implementation name="org.apache.openoffice.comp.sw.sidebar.SwPanelFactory"
       constructor="org_apache_openoffice_comp_sw_sidebar_SwPanelFactory_get_implementation">
-    <service name="com.sun.star.ui.UIElementFactory"/>
+    <service name="cpo.ui.UIElementFactory"/>
   </implementation>
   <implementation name="com.sun.star.comp.Writer.RtfExport"
     constructor="com_sun_star_comp_Writer_RtfExport_get_implementation">

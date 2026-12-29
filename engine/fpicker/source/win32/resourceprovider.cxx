@@ -29,12 +29,12 @@
 #include <vcl/svapp.hxx>
 
 #include <unotools/resmgr.hxx>
-#include <com/sun/star/ui/dialogs/CommonFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
 #include <fpicker/fpsofficeResMgr.hxx>
 
-using namespace ::com::sun::star::ui::dialogs::ExtendedFilePickerElementIds;
-using namespace ::com::sun::star::ui::dialogs::CommonFilePickerElementIds;
+using namespace ::cpo::ui::dialogs::ExtendedFilePickerElementIds;
+using namespace ::cpo::ui::dialogs::CommonFilePickerElementIds;
 
 #define FOLDERPICKER_TITLE            500
 #define FOLDER_PICKER_DEF_DESCRIPTION 501

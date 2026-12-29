@@ -64,7 +64,7 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.ui.WindowContentFactoryManager"_ustr};
+        return {u"cpo.ui.WindowContentFactoryManager"_ustr};
     }
 
     // XSingleComponentFactory

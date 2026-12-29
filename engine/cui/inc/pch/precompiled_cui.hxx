@@ -244,8 +244,8 @@
 #include <com/sun/star/style/NumberingType.hpp>
 #include <com/sun/star/style/XStyle.hpp>
 #include <com/sun/star/text/textfield/Type.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <cpo/uno/Any.h>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Reference.h>

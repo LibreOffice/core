@@ -20,7 +20,7 @@
 #include <config_features.h>
 
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
 #include <com/sun/star/embed/EmbedStates.hpp>
 #include <com/sun/star/embed/XEmbeddedObject.hpp>

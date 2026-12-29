@@ -16,9 +16,9 @@
 #include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/embed/XTransactedObject.hpp>
 #include <com/sun/star/lang/XSingleServiceFactory.hpp>
-#include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
-#include <com/sun/star/ui/XUIConfigurationPersistence.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/XAcceleratorConfiguration.hpp>
+#include <cpo/ui/XUIConfigurationPersistence.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
 #include <com/sun/star/util/XChangesBatch.hpp>
 
 #include <test/unoapi_test.hxx>
@@ -35,7 +35,7 @@ using namespace css::beans;
 using namespace css::container;
 using namespace css::embed;
 using namespace css::lang;
-using namespace css::ui;
+using namespace cpo::ui;
 using namespace css::util;
 using namespace ::cpo;
 using namespace ::cpo::uno;
@@ -207,7 +207,7 @@ void AcceleratorsTest2::setUp()
 
     Reference<XMultiServiceFactory> xFactory = getMultiServiceFactory();
     m_xGlobalAccelCfg.set(
-        xFactory->createInstance(u"com.sun.star.ui.GlobalAcceleratorConfiguration"_ustr),
+        xFactory->createInstance(u"cpo.ui.GlobalAcceleratorConfiguration"_ustr),
         UNO_QUERY);
     bool bReadOnly = false;
     Reference<XNameAccess> xConfig2
@@ -290,7 +290,7 @@ void AcceleratorsTest2::checkModuleAccelCfg()
     {
         Reference<XAcceleratorConfiguration> xModuleAccelCfg(
             xFactory->createInstanceWithArguments(
-                u"com.sun.star.ui.ModuleAcceleratorConfiguration"_ustr, { Any(i) }),
+                u"cpo.ui.ModuleAcceleratorConfiguration"_ustr, { Any(i) }),
             UNO_QUERY);
 
         Reference<XNameAccess> xPrimaryModules(m_xPrimaryKeys->getByName(u"Modules"_ustr),
@@ -647,7 +647,7 @@ void AcceleratorsTest2::LoadDocumentAcceleratorConfiguration(const OUString& sDo
 
     Reference<XAcceleratorConfiguration> xDocumentAccelCfg(
         getMultiServiceFactory()->createInstanceWithArguments(
-            u"com.sun.star.ui.DocumentAcceleratorConfiguration"_ustr, { Any(xUIConfig) }),
+            u"cpo.ui.DocumentAcceleratorConfiguration"_ustr, { Any(xUIConfig) }),
         UNO_QUERY);
 
     // TODO: throws css::container::NoSuchElementException
@@ -673,7 +673,7 @@ void AcceleratorsTest2::SaveDocumentAcceleratorConfiguration(const OUString& sDo
         = xRootStorage->openStorageElement(u"Configurations2"_ustr, ElementModes::WRITE);
 
     Reference<XUIConfigurationManager> xCfgMgr(
-        getMultiServiceFactory()->createInstance(u"com.sun.star.ui.UIConfigurationManager"_ustr),
+        getMultiServiceFactory()->createInstance(u"cpo.ui.UIConfigurationManager"_ustr),
         UNO_QUERY);
 
     Reference<XUIConfigurationStorage> xUICfgStore(xCfgMgr, UNO_QUERY);

@@ -25,7 +25,7 @@
 
 namespace com::sun::star::container { class XIndexContainer; }
 namespace com::sun::star::embed { class XStorage; }
-namespace com::sun::star::ui { class XUIConfigurationManager2; }
+namespace cpo::ui { class XUIConfigurationManager2; }
 namespace cpo::uno { class XComponentContext; }
 namespace cpo::uno { template <typename > class Reference; }
 
@@ -35,7 +35,7 @@ namespace framework
     {
         public:
             static bool ImportCustomToolbars(
-                        const cpo::uno::Reference< css::ui::XUIConfigurationManager2 >& rContainerFactory,
+                        const cpo::uno::Reference< cpo::ui::XUIConfigurationManager2 >& rContainerFactory,
                         std::vector< cpo::uno::Reference< css::container::XIndexContainer > >& rSeqContainer,
                         const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
                         const cpo::uno::Reference< css::embed::XStorage >& rToolbarStorage );

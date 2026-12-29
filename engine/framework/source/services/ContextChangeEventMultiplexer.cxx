@@ -22,8 +22,8 @@
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/lang/XEventListener.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/XContextChangeEventMultiplexer.hpp>
-#include <com/sun/star/ui/ContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/XContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/ContextChangeEventMultiplexer.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 #include <comphelper/compbase.hxx>
@@ -42,7 +42,7 @@ using namespace ::cpo::uno;
 namespace {
 
 typedef comphelper::WeakComponentImplHelper <
-    css::ui::XContextChangeEventMultiplexer,
+    cpo::ui::XContextChangeEventMultiplexer,
     css::lang::XServiceInfo,
     css::lang::XEventListener
     > ContextChangeEventMultiplexerInterfaceBase;
@@ -59,15 +59,15 @@ public:
 
     // XContextChangeEventMultiplexer
     virtual void addContextChangeEventListener (
-        const cpo::uno::Reference<css::ui::XContextChangeEventListener>& rxListener,
+        const cpo::uno::Reference<cpo::ui::XContextChangeEventListener>& rxListener,
         const cpo::uno::Reference<cpo::uno::XInterface>& rxEventFocus) override;
     virtual void removeContextChangeEventListener (
-        const cpo::uno::Reference<css::ui::XContextChangeEventListener>& rxListener,
+        const cpo::uno::Reference<cpo::ui::XContextChangeEventListener>& rxListener,
         const cpo::uno::Reference<cpo::uno::XInterface>& rxEventFocus) override;
     virtual void removeAllContextChangeEventListeners (
-        const cpo::uno::Reference<css::ui::XContextChangeEventListener>& rxListener) override;
+        const cpo::uno::Reference<cpo::ui::XContextChangeEventListener>& rxListener) override;
     virtual void broadcastContextChangeEvent (
-        const css::ui::ContextChangeEventObject& rContextChangeEventObject,
+        const cpo::ui::ContextChangeEventObject& rContextChangeEventObject,
         const cpo::uno::Reference<cpo::uno::XInterface>& rxEventFocus) override;
 
     // XServiceInfo
@@ -80,7 +80,7 @@ public:
     virtual void disposing (
         const css::lang::EventObject& rEvent) override;
 
-    typedef ::std::vector<cpo::uno::Reference<css::ui::XContextChangeEventListener> > ListenerContainer;
+    typedef ::std::vector<cpo::uno::Reference<cpo::ui::XContextChangeEventListener> > ListenerContainer;
     class FocusDescriptor
     {
     public:
@@ -98,7 +98,7 @@ public:
         given event focus and once for NULL.
     */
     void BroadcastEventToSingleContainer (
-        const css::ui::ContextChangeEventObject& rEventObject,
+        const cpo::ui::ContextChangeEventObject& rEventObject,
         const cpo::uno::Reference<cpo::uno::XInterface>& rxEventFocus);
     FocusDescriptor* GetFocusDescriptor (
         const cpo::uno::Reference<cpo::uno::XInterface>& rxEventFocus,
@@ -138,7 +138,7 @@ void ContextChangeEventMultiplexer::disposing(std::unique_lock<std::mutex>& rGua
 
 // XContextChangeEventMultiplexer
 void ContextChangeEventMultiplexer::addContextChangeEventListener (
-    const cpo::uno::Reference<css::ui::XContextChangeEventListener>& rxListener,
+    const cpo::uno::Reference<cpo::ui::XContextChangeEventListener>& rxListener,
     const cpo::uno::Reference<cpo::uno::XInterface>& rxEventFocus)
 {
     if ( ! rxListener.is())
@@ -165,7 +165,7 @@ void ContextChangeEventMultiplexer::addContextChangeEventListener (
     if (!(rxEventFocus.is() && pFocusDescriptor!=nullptr))
         return;
 
-    css::ui::ContextChangeEventObject aEvent (
+    cpo::ui::ContextChangeEventObject aEvent (
                 nullptr,
                 pFocusDescriptor->msCurrentApplicationName,
                 pFocusDescriptor->msCurrentContextName);
@@ -173,7 +173,7 @@ void ContextChangeEventMultiplexer::addContextChangeEventListener (
 }
 
 void ContextChangeEventMultiplexer::removeContextChangeEventListener (
-    const cpo::uno::Reference<css::ui::XContextChangeEventListener>& rxListener,
+    const cpo::uno::Reference<cpo::ui::XContextChangeEventListener>& rxListener,
     const cpo::uno::Reference<cpo::uno::XInterface>& rxEventFocus)
 {
     if ( ! rxListener.is())
@@ -199,7 +199,7 @@ void ContextChangeEventMultiplexer::removeContextChangeEventListener (
 }
 
 void ContextChangeEventMultiplexer::removeAllContextChangeEventListeners (
-    const cpo::uno::Reference<css::ui::XContextChangeEventListener>& rxListener)
+    const cpo::uno::Reference<cpo::ui::XContextChangeEventListener>& rxListener)
 {
     if ( ! rxListener.is())
         throw css::lang::IllegalArgumentException(
@@ -221,7 +221,7 @@ void ContextChangeEventMultiplexer::removeAllContextChangeEventListeners (
 }
 
 void ContextChangeEventMultiplexer::broadcastContextChangeEvent (
-    const css::ui::ContextChangeEventObject& rEventObject,
+    const cpo::ui::ContextChangeEventObject& rEventObject,
     const cpo::uno::Reference<cpo::uno::XInterface>& rxEventFocus)
 {
     // Remember the current context.
@@ -241,7 +241,7 @@ void ContextChangeEventMultiplexer::broadcastContextChangeEvent (
 }
 
 void ContextChangeEventMultiplexer::BroadcastEventToSingleContainer (
-    const css::ui::ContextChangeEventObject& rEventObject,
+    const cpo::ui::ContextChangeEventObject& rEventObject,
     const cpo::uno::Reference<cpo::uno::XInterface>& rxEventFocus)
 {
     FocusDescriptor* pFocusDescriptor = GetFocusDescriptor(rxEventFocus, false);

@@ -29,8 +29,8 @@
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/beans/StringPair.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerListener.hpp>
-#include <com/sun/star/ui/dialogs/XDialogClosedListener.hpp>
+#include <cpo/ui/dialogs/XFilePickerListener.hpp>
+#include <cpo/ui/dialogs/XDialogClosedListener.hpp>
 #include <unotools/saveopt.hxx>
 #include <sfx2/fcontnr.hxx>
 #include <sfx2/filedlghelper.hxx>
@@ -42,12 +42,12 @@ namespace sfx2
 {
     class FileDialogHelper_Impl :
         public ::cppu::WeakImplHelper<
-            css::ui::dialogs::XFilePickerListener,
-            css::ui::dialogs::XDialogClosedListener >
+            cpo::ui::dialogs::XFilePickerListener,
+            cpo::ui::dialogs::XDialogClosedListener >
     {
         friend class FileDialogHelper;
 
-        cpo::uno::Reference < css::ui::dialogs::XFilePicker > mxFileDlg;
+        cpo::uno::Reference < cpo::ui::dialogs::XFilePicker > mxFileDlg;
         cpo::uno::Reference < css::container::XNameAccess >   mxFilterCFG;
 
         std::vector< css::beans::StringPair >   maFilters;
@@ -144,14 +144,14 @@ namespace sfx2
 
     public:
         // XFilePickerListener methods
-        virtual void               fileSelectionChanged( const css::ui::dialogs::FilePickerEvent& aEvent ) override;
-        virtual void               directoryChanged( const css::ui::dialogs::FilePickerEvent& aEvent ) override;
-        virtual OUString           helpRequested( const css::ui::dialogs::FilePickerEvent& aEvent ) override;
-        virtual void               controlStateChanged( const css::ui::dialogs::FilePickerEvent& aEvent ) override;
+        virtual void               fileSelectionChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent ) override;
+        virtual void               directoryChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent ) override;
+        virtual OUString           helpRequested( const cpo::ui::dialogs::FilePickerEvent& aEvent ) override;
+        virtual void               controlStateChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent ) override;
         virtual void               dialogSizeChanged() override;
 
         // XDialogClosedListener methods
-        virtual void               dialogClosed( const css::ui::dialogs::DialogClosedEvent& _rEvent ) override;
+        virtual void               dialogClosed( const cpo::ui::dialogs::DialogClosedEvent& _rEvent ) override;
 
         // XEventListener methods
         virtual void       disposing( const css::lang::EventObject& Source ) override;
@@ -159,8 +159,8 @@ namespace sfx2
         // handle XFilePickerListener events
         void                    handleFileSelectionChanged();
         void                    handleDirectoryChanged();
-        static OUString         handleHelpRequested( const css::ui::dialogs::FilePickerEvent& aEvent );
-        void                    handleControlStateChanged( const css::ui::dialogs::FilePickerEvent& aEvent );
+        static OUString         handleHelpRequested( const cpo::ui::dialogs::FilePickerEvent& aEvent );
+        void                    handleControlStateChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent );
         void                    handleDialogSizeChanged();
 
         // Own methods

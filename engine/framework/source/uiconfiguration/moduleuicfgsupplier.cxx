@@ -24,11 +24,11 @@
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
-#include <com/sun/star/ui/ModuleUIConfigurationManager.hpp>
+#include <cpo/ui/ModuleUIConfigurationManager.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/XModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
-#include <com/sun/star/ui/XModuleUIConfigurationManager2.hpp>
+#include <cpo/ui/XModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/XModuleUIConfigurationManager2.hpp>
 #include <com/sun/star/frame/XModuleManager2.hpp>
 
 #include <comphelper/compbase.hxx>
@@ -41,14 +41,14 @@ using namespace cpo::uno;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::container;
 using namespace com::sun::star::beans;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace ::com::sun::star::frame;
 
 namespace {
 
 typedef comphelper::WeakComponentImplHelper<
     css::lang::XServiceInfo,
-    css::ui::XModuleUIConfigurationManagerSupplier >
+    cpo::ui::XModuleUIConfigurationManagerSupplier >
         ModuleUIConfigurationManagerSupplier_BASE;
 
 class ModuleUIConfigurationManagerSupplier : public ModuleUIConfigurationManagerSupplier_BASE
@@ -69,16 +69,16 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.ui.ModuleUIConfigurationManagerSupplier"_ustr};
+        return {u"cpo.ui.ModuleUIConfigurationManagerSupplier"_ustr};
     }
 
     // XModuleUIConfigurationManagerSupplier
-    virtual cpo::uno::Reference< css::ui::XUIConfigurationManager > getUIConfigurationManager( const OUString& ModuleIdentifier ) override;
+    virtual cpo::uno::Reference< cpo::ui::XUIConfigurationManager > getUIConfigurationManager( const OUString& ModuleIdentifier ) override;
 
 private:
     virtual void disposing(std::unique_lock<std::mutex>&) final override;
 
-    typedef std::unordered_map< OUString, cpo::uno::Reference< css::ui::XModuleUIConfigurationManager2 > > ModuleToModuleCfgMgr;
+    typedef std::unordered_map< OUString, cpo::uno::Reference< cpo::ui::XModuleUIConfigurationManager2 > > ModuleToModuleCfgMgr;
 
 //TODO_AS            void impl_initStorages();
 
@@ -159,7 +159,7 @@ Reference< XUIConfigurationManager > ModuleUIConfigurationManagerSupplier::getUI
         if (sShort.isEmpty())
             throw NoSuchElementException();
 
-        pIter->second = css::ui::ModuleUIConfigurationManager::createDefault(m_xContext, sShort, sModuleIdentifier);
+        pIter->second = cpo::ui::ModuleUIConfigurationManager::createDefault(m_xContext, sShort, sModuleIdentifier);
     }
 
     return pIter->second;

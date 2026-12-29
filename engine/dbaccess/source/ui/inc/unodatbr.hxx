@@ -27,7 +27,7 @@
 #include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/awt/XWindow.hpp>
 #include <com/sun/star/document/XScriptInvocationContext.hpp>
-#include <com/sun/star/ui/XContextMenuInterception.hpp>
+#include <cpo/ui/XContextMenuInterception.hpp>
 #include <com/sun/star/sdb/application/DatabaseObject.hpp>
 #include <com/sun/star/sdb/application/DatabaseObjectContainer.hpp>
 #include <com/sun/star/sdb/XDatabaseRegistrationsListener.hpp>
@@ -52,7 +52,7 @@ namespace dbaui
     typedef ::cppu::ImplHelper5 <   css::frame::XStatusListener
                                 ,   cpo::view::XSelectionSupplier
                                 ,   css::document::XScriptInvocationContext
-                                ,   css::ui::XContextMenuInterception
+                                ,   cpo::ui::XContextMenuInterception
                                 ,   css::sdb::XDatabaseRegistrationsListener
                                 >   SbaTableQueryBrowser_Base;
     class SbaTableQueryBrowser final
@@ -174,8 +174,8 @@ namespace dbaui
         virtual cpo::uno::Reference< css::document::XEmbeddedScripts > getScriptContainer() override;
 
         // XContextMenuInterception
-        virtual void registerContextMenuInterceptor( const cpo::uno::Reference< css::ui::XContextMenuInterceptor >& Interceptor ) override;
-        virtual void releaseContextMenuInterceptor( const cpo::uno::Reference< css::ui::XContextMenuInterceptor >& Interceptor ) override;
+        virtual void registerContextMenuInterceptor( const cpo::uno::Reference< cpo::ui::XContextMenuInterceptor >& Interceptor ) override;
+        virtual void releaseContextMenuInterceptor( const cpo::uno::Reference< cpo::ui::XContextMenuInterceptor >& Interceptor ) override;
 
         // XDatabaseRegistrationsListener
         virtual void registeredDatabaseLocation( const css::sdb::DatabaseRegistrationEvent& Event ) override;

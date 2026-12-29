@@ -36,7 +36,7 @@
 #include <com/sun/star/util/URLTransformer.hpp>
 #include <com/sun/star/util/XCloseable.hpp>
 
-#include <com/sun/star/ui/XSidebarProvider.hpp>
+#include <cpo/ui/XSidebarProvider.hpp>
 
 #include <datasourceconnector.hxx>
 #include <com/sun/star/frame/FrameSearchFlag.hpp>
@@ -61,7 +61,7 @@ using namespace ::com::sun::star::sdbc;
 using namespace ::com::sun::star::sdb;
 using namespace ::cpo::task;
 using namespace ::com::sun::star::awt;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace ::dbtools;
 using namespace ::comphelper;
 

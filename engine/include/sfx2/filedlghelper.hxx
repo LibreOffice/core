@@ -34,7 +34,7 @@
 #include <memory>
 #include <optional>
 
-namespace com::sun::star::ui::dialogs
+namespace cpo::ui::dialogs
 {
     class XFilePicker;
     class XFolderPicker;
@@ -238,17 +238,17 @@ public:
     OUString                 GetDisplayDirectory() const;
     ErrCode                  GetGraphic( Graphic& rGraphic ) const;
 
-    const cpo::uno::Reference < css::ui::dialogs::XFilePicker >& GetFilePicker() const;
+    const cpo::uno::Reference < cpo::ui::dialogs::XFilePicker >& GetFilePicker() const;
 
     // XFilePickerListener methods
     void   FileSelectionChanged();
     void   DirectoryChanged();
-    virtual void   ControlStateChanged( const css::ui::dialogs::FilePickerEvent& aEvent );
+    virtual void   ControlStateChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent );
     void   DialogSizeChanged();
-    static OUString    HelpRequested( const css::ui::dialogs::FilePickerEvent& aEvent );
+    static OUString    HelpRequested( const cpo::ui::dialogs::FilePickerEvent& aEvent );
 
     // XDialogClosedListener methods
-    void   DialogClosed( const css::ui::dialogs::DialogClosedEvent& _rEvent );
+    void   DialogClosed( const cpo::ui::dialogs::DialogClosedEvent& _rEvent );
 
     /** sets help ids for the controls in the dialog
         @param _pControlId
@@ -296,7 +296,7 @@ ErrCode FileOpenDialog_Impl( weld::Window* pParent,
                              const cpo::uno::Sequence< OUString >& rDenyList,
                              std::optional<bool>& rShowFilterDialog );
 
-cpo::uno::Reference<css::ui::dialogs::XFolderPicker> SFX2_DLLPUBLIC createFolderPicker(const cpo::uno::Reference<cpo::uno::XComponentContext>& rContext, weld::Window* pPreferredParent);
+cpo::uno::Reference<cpo::ui::dialogs::XFolderPicker> SFX2_DLLPUBLIC createFolderPicker(const cpo::uno::Reference<cpo::uno::XComponentContext>& rContext, weld::Window* pPreferredParent);
 
 ErrCode RequestPassword(const std::shared_ptr<const SfxFilter>& pCurrentFilter, OUString const & aURL, SfxItemSet* pSet, const cpo::uno::Reference<css::awt::XWindow>& rParent);
 ErrCode SetPassword(const std::shared_ptr<const SfxFilter>& pCurrentFilter, SfxItemSet* pSet,

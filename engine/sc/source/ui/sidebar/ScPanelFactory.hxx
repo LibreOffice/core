@@ -20,12 +20,12 @@
 
 #include <comphelper/compbase.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/XUIElementFactory.hpp>
+#include <cpo/ui/XUIElementFactory.hpp>
 
 namespace sc::sidebar {
 
 typedef comphelper::WeakComponentImplHelper <
-    css::ui::XUIElementFactory, css::lang::XServiceInfo
+    cpo::ui::XUIElementFactory, css::lang::XServiceInfo
     > PanelFactoryInterfaceBase;
 
 class ScPanelFactory final : public PanelFactoryInterfaceBase
@@ -39,7 +39,7 @@ public:
     virtual ~ScPanelFactory() override;
 
     // XUIElementFactory
-    cpo::uno::Reference<css::ui::XUIElement> createUIElement(
+    cpo::uno::Reference<cpo::ui::XUIElement> createUIElement(
         const OUString& rsResourceURL,
         const ::cpo::uno::Sequence<css::beans::PropertyValue>& rArguments) override;
 

@@ -12,7 +12,7 @@
 #pragma once
 
 #include <framework/fwkdllapi.h>
-#include <com/sun/star/ui/XUIConfigurationManager2.hpp>
+#include <cpo/ui/XUIConfigurationManager2.hpp>
 
 #include <string_view>
 
@@ -30,14 +30,14 @@ FWK_DLLPUBLIC bool isMacroCallCommand(std::u16string_view rCommand);
     this is set to true.
  */
 FWK_DLLPUBLIC void
-setDocumentMacroCallsAllowed(const cpo::uno::Reference<css::ui::XUIConfigurationManager2>& rxManager,
+setDocumentMacroCallsAllowed(const cpo::uno::Reference<cpo::ui::XUIConfigurationManager2>& rxManager,
                              bool bAllowed);
 
 /** Whether the document's own UI configuration held by rxManager has a macro call command in any
     of its elements or key bindings.
  */
 FWK_DLLPUBLIC bool documentConfigurationHasMacroCalls(
-    const cpo::uno::Reference<css::ui::XUIConfigurationManager2>& rxManager);
+    const cpo::uno::Reference<cpo::ui::XUIConfigurationManager2>& rxManager);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

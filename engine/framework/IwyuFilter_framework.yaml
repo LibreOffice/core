@@ -29,11 +29,11 @@ excludelist:
     - com/sun/star/awt/XWindow.hpp
     framework/source/layoutmanager/uielement.cxx:
     # Actually used
-    - com/sun/star/ui/DockingArea.hpp
+    - cpo/ui/DockingArea.hpp
     framework/source/layoutmanager/helpers.cxx:
     # Actually used
-    - com/sun/star/ui/DockingArea.hpp
-    - com/sun/star/ui/XUIElement.hpp
+    - cpo/ui/DockingArea.hpp
+    - cpo/ui/XUIElement.hpp
     framework/source/services/substitutepathvars.cxx:
     # Needed for template
     - com/sun/star/container/XNameAccess.hpp
@@ -45,7 +45,7 @@ excludelist:
     - com/sun/star/io/XInputStream.hpp
     framework/source/uielement/genericstatusbarcontroller.cxx:
     # Actually used
-    - com/sun/star/ui/XStatusbarItem.hpp
+    - cpo/ui/XStatusbarItem.hpp
     framework/source/uielement/complextoolbarcontroller.cxx:
     # Actually used
     - com/sun/star/util/XURLTransformer.hpp

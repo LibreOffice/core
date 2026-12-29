@@ -24,10 +24,10 @@
 
 #include <ooo/vba/office/MsoFileDialogType.hpp>
 
-#include <com/sun/star/ui/dialogs/FilePicker.hpp>
-#include <com/sun/star/ui/dialogs/FolderPicker.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/FilePicker.hpp>
+#include <cpo/ui/dialogs/FolderPicker.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 
 using namespace ::com::sun::star;
 using namespace ::cpo;

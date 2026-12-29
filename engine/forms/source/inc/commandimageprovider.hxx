@@ -21,7 +21,7 @@
 
 #include <com/sun/star/frame/XModel.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/ui/XImageManager.hpp>
+#include <cpo/ui/XImageManager.hpp>
 
 #include <vcl/image.hxx>
 
@@ -39,8 +39,8 @@ namespace frm
         std::vector<Image> getCommandImages( const cpo::uno::Sequence< OUString >& _rCommandURLs, bool _bLarge ) const;
 
     private:
-        cpo::uno::Reference< css::ui::XImageManager >    m_xDocumentImageManager;
-        cpo::uno::Reference< css::ui::XImageManager >    m_xModuleImageManager;
+        cpo::uno::Reference< cpo::ui::XImageManager >    m_xDocumentImageManager;
+        cpo::uno::Reference< cpo::ui::XImageManager >    m_xModuleImageManager;
     };
 
 

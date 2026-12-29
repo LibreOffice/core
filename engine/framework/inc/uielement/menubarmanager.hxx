@@ -34,9 +34,9 @@
 #include <com/sun/star/awt/XSystemDependentMenuPeer.hpp>
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/frame/XUIControllerFactory.hpp>
-#include <com/sun/star/ui/XUIConfigurationListener.hpp>
-#include <com/sun/star/ui/XImageManager.hpp>
-#include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
+#include <cpo/ui/XUIConfigurationListener.hpp>
+#include <cpo/ui/XImageManager.hpp>
+#include <cpo/ui/XAcceleratorConfiguration.hpp>
 #include <com/sun/star/util/XURLTransformer.hpp>
 
 #include <rtl/ustring.hxx>
@@ -61,7 +61,7 @@ class MenuBarManager final :
     public comphelper::WeakComponentImplHelper<
         css::frame::XStatusListener,
         css::frame::XFrameActionListener,
-        css::ui::XUIConfigurationListener,
+        cpo::ui::XUIConfigurationListener,
         css::awt::XSystemDependentMenuPeer>
 {
     public:
@@ -87,9 +87,9 @@ class MenuBarManager final :
         virtual void disposing( const css::lang::EventObject& Source ) override;
 
         // XUIConfigurationListener
-        virtual void elementInserted( const css::ui::ConfigurationEvent& Event ) override;
-        virtual void elementRemoved( const css::ui::ConfigurationEvent& Event ) override;
-        virtual void elementReplaced( const css::ui::ConfigurationEvent& Event ) override;
+        virtual void elementInserted( const cpo::ui::ConfigurationEvent& Event ) override;
+        virtual void elementRemoved( const cpo::ui::ConfigurationEvent& Event ) override;
+        virtual void elementReplaced( const cpo::ui::ConfigurationEvent& Event ) override;
 
         // XSystemDependentMenuPeer
         virtual cpo::uno::Any getMenuHandle( const cpo::uno::Sequence< sal_Int8 >& ProcessId, sal_Int16 SystemType ) override;
@@ -154,7 +154,7 @@ class MenuBarManager final :
         void             RetrieveShortcuts( std::vector< std::unique_ptr<MenuItemHandler> >& aMenuShortCuts );
         void SetAcceleratorKeys(Menu* pMenu);
         static void      FillMenuImages( cpo::uno::Reference< css::frame::XFrame > const & xFrame, Menu* _pMenu, bool bShowMenuImages );
-        static void      impl_RetrieveShortcutsFromConfiguration( const cpo::uno::Reference< css::ui::XAcceleratorConfiguration >& rAccelCfg,
+        static void      impl_RetrieveShortcutsFromConfiguration( const cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration >& rAccelCfg,
                                                                   const cpo::uno::Sequence< OUString >& rCommands,
                                                                   std::vector< std::unique_ptr<MenuItemHandler> >& aMenuShortCuts );
         static void      MergeAddonMenus( Menu* pMenuBar, const MergeMenuInstructionContainer&, const OUString& aModuleIdentifier );
@@ -178,11 +178,11 @@ class MenuBarManager final :
         cpo::uno::Reference< css::frame::XUIControllerFactory >      m_xPopupMenuControllerFactory;
         ::std::vector< std::unique_ptr<MenuItemHandler> >            m_aMenuItemHandlerVector;
         cpo::uno::Reference< css::frame::XDispatchProvider >         m_xDispatchProvider;
-        cpo::uno::Reference< css::ui::XImageManager >                m_xDocImageManager;
-        cpo::uno::Reference< css::ui::XImageManager >                m_xModuleImageManager;
-        cpo::uno::Reference< css::ui::XAcceleratorConfiguration >    m_xDocAcceleratorManager;
-        cpo::uno::Reference< css::ui::XAcceleratorConfiguration >    m_xModuleAcceleratorManager;
-        cpo::uno::Reference< css::ui::XAcceleratorConfiguration >    m_xGlobalAcceleratorManager;
+        cpo::uno::Reference< cpo::ui::XImageManager >                m_xDocImageManager;
+        cpo::uno::Reference< cpo::ui::XImageManager >                m_xModuleImageManager;
+        cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration >    m_xDocAcceleratorManager;
+        cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration >    m_xModuleAcceleratorManager;
+        cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration >    m_xGlobalAcceleratorManager;
         cpo::uno::Reference< cpo::uno::XComponentContext >           m_xContext;
         cpo::uno::Reference< css::util::XURLTransformer >            m_xURLTransformer;
         cpo::uno::Reference< css::container::XIndexAccess >          m_xDeferredItemContainer;

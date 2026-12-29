@@ -27,7 +27,7 @@
 #include <com/sun/star/frame/XModuleManager2.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/XUIElementFactory.hpp>
+#include <cpo/ui/XUIElementFactory.hpp>
 
 #include <comphelper/propertyvalue.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -39,13 +39,13 @@ using namespace cpo::uno;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::frame;
 using namespace com::sun::star::beans;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace framework;
 
 namespace {
 
 class AddonsToolBarFactory :  public ::cppu::WeakImplHelper< css::lang::XServiceInfo ,
-                                                              css::ui::XUIElementFactory >
+                                                              cpo::ui::XUIElementFactory >
 {
 public:
     explicit AddonsToolBarFactory( const cpo::uno::Reference< cpo::uno::XComponentContext >& xContext );
@@ -62,11 +62,11 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.ui.ToolBarFactory"_ustr};
+        return {u"cpo.ui.ToolBarFactory"_ustr};
     }
 
     // XUIElementFactory
-    virtual cpo::uno::Reference< css::ui::XUIElement > createUIElement( const OUString& ResourceURL, const cpo::uno::Sequence< css::beans::PropertyValue >& Args ) override;
+    virtual cpo::uno::Reference< cpo::ui::XUIElement > createUIElement( const OUString& ResourceURL, const cpo::uno::Sequence< css::beans::PropertyValue >& Args ) override;
 
     bool hasButtonsInContext( const cpo::uno::Sequence< cpo::uno::Sequence< css::beans::PropertyValue > >& rPropSeq,
                                   const cpo::uno::Reference< css::frame::XFrame >& rFrame );

@@ -38,10 +38,10 @@
 #include <com/sun/star/script/XLibraryContainer.hpp>
 #include <com/sun/star/resource/StringResourceWithLocation.hpp>
 #include <com/sun/star/ucb/SimpleFileAccess.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerControlAccess.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFilePickerControlAccess.hpp>
 #include <basctl/basctldllpublic.hxx>
 #include <comphelper/processfactory.hxx>
 #include <sfx2/dispatch.hxx>
@@ -70,7 +70,7 @@ using namespace ::cpo::uno;
 using namespace ::com::sun::star::ucb;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::resource;
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 
 #ifdef _WIN32
 constexpr OUString FilterMask_All = u"*.*"_ustr;

@@ -19,11 +19,11 @@
 #pragma once
 
 #include <cppuhelper/implbase5.hxx>
-#include <com/sun/star/ui/dialogs/XFilePickerControlAccess.hpp>
-#include <com/sun/star/ui/dialogs/XFilePreview.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerListener.hpp>
-#include <com/sun/star/ui/dialogs/XAsynchronousExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XFilePickerControlAccess.hpp>
+#include <cpo/ui/dialogs/XFilePreview.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFilePickerListener.hpp>
+#include <cpo/ui/dialogs/XAsynchronousExecutableDialog.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XEventListener.hpp>
 
@@ -46,10 +46,10 @@ typedef cpo::uno::Sequence< UnoFilterEntry >   UnoFilterList;  // can be transpo
 // class SvtFilePicker ---------------------------------------------------
 
 typedef cppu::ImplInheritanceHelper <svt::OCommonPicker
-                            ,   css::ui::dialogs::XFilePicker
-                            ,   css::ui::dialogs::XFilePreview
+                            ,   cpo::ui::dialogs::XFilePicker
+                            ,   cpo::ui::dialogs::XFilePreview
                             ,   css::lang::XServiceInfo
-                            ,   css::ui::dialogs::XAsynchronousExecutableDialog
+                            ,   cpo::ui::dialogs::XAsynchronousExecutableDialog
                             >   SvtFilePicker_Base;
 
 class SvtFilePicker :public SvtFilePicker_Base
@@ -72,9 +72,9 @@ protected:
     cpo::uno::Sequence< OUString >
                         m_aDenyList;
 
-    cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >
+    cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >
                         m_xListener;
-    cpo::uno::Reference< css::ui::dialogs::XDialogClosedListener >
+    cpo::uno::Reference< cpo::ui::dialogs::XDialogClosedListener >
                         m_xDlgClosedListener;
 
 public:
@@ -91,7 +91,7 @@ public:
     // XAsynchronousExecutableDialog functions
 
     virtual void setDialogTitle( const OUString& _rTitle ) override;
-    virtual void startExecuteModal( const cpo::uno::Reference< css::ui::dialogs::XDialogClosedListener >& xListener ) override;
+    virtual void startExecuteModal( const cpo::uno::Reference< cpo::ui::dialogs::XDialogClosedListener >& xListener ) override;
 
 
     // XFilePicker functions
@@ -117,8 +117,8 @@ public:
     // XFilePickerNotifier functions
 
 
-    virtual void           addFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener ) override;
-    virtual void           removeFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener ) override;
+    virtual void           addFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener ) override;
+    virtual void           removeFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener ) override;
 
 
     // XFilePreview functions

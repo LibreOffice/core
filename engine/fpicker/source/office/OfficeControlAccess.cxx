@@ -20,9 +20,9 @@
 
 #include <sal/macros.h>
 #include "OfficeControlAccess.hxx"
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/CommonFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ControlActions.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ControlActions.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <sal/log.hxx>
 #include <osl/diagnose.h>
@@ -43,7 +43,7 @@ namespace svt
     using namespace ::cpo::uno;
 using namespace cpo::uno;
     using namespace ::com::sun::star::lang;
-    using namespace ::com::sun::star::ui::dialogs;
+    using namespace ::cpo::ui::dialogs;
 
     using namespace ExtendedFilePickerElementIds;
     using namespace CommonFilePickerElementIds;

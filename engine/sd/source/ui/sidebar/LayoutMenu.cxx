@@ -62,6 +62,7 @@
 
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::text;
+using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::drawing::framework;
 using namespace ::sd::slidesorter;
@@ -128,7 +129,7 @@ constexpr snew_slide_value_info standard[] =
 LayoutMenu::LayoutMenu (
     weld::Widget* pParent,
     ViewShellBase& rViewShellBase,
-    cpo::uno::Reference<css::ui::XSidebar> xSidebar)
+    cpo::uno::Reference<cpo::ui::XSidebar> xSidebar)
     : PanelLayout( pParent, u"LayoutPanel"_ustr, u"modules/simpress/ui/layoutpanel.ui"_ustr ),
       mrBase(rViewShellBase),
       mxLayoutIconView(m_xBuilder->weld_icon_view(u"layoutpanel_icons"_ustr)),
@@ -212,7 +213,7 @@ ui::LayoutSize LayoutMenu::GetHeightForWidth (const sal_Int32 nWidth)
         nRowCount = 1;
 
     sal_Int32 nPreferredHeight = nRowCount * (aPreviewSize.Height() + (2 * nMargin));
-    return css::ui::LayoutSize(nPreferredHeight, nPreferredHeight, nPreferredHeight);
+    return cpo::ui::LayoutSize(nPreferredHeight, nPreferredHeight, nPreferredHeight);
 }
 
 IMPL_LINK(LayoutMenu, MousePressHdl, const MouseEvent&, rMEvet, bool)

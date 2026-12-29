@@ -27,7 +27,7 @@
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <com/sun/star/awt/UnoControlDialog.hpp>
 #include <com/sun/star/awt/XControl.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <comphelper/processfactory.hxx>
 #include <osl/diagnose.h>
@@ -1045,9 +1045,9 @@ void T602ImportFilterDialog::setTitle( const OUString& )
 sal_Int16 T602ImportFilterDialog::execute()
 {
     if (OptionsDlg())
-        return css::ui::dialogs::ExecutableDialogResults::OK;
+        return cpo::ui::dialogs::ExecutableDialogResults::OK;
     else
-        return css::ui::dialogs::ExecutableDialogResults::CANCEL;
+        return cpo::ui::dialogs::ExecutableDialogResults::CANCEL;
 }
 
 cpo::uno::Sequence<beans::PropertyValue> T602ImportFilterDialog::getPropertyValues()
@@ -1073,7 +1073,7 @@ bool T602ImportFilterDialog::supportsService( const OUString& rServiceName )
 
 Sequence< OUString > T602ImportFilterDialog::getSupportedServiceNames(  )
 {
-    return { u"com.sun.star.ui.dialogs.FilterOptionsDialog"_ustr };
+    return { u"cpo.ui.dialogs.FilterOptionsDialog"_ustr };
 }
 
 }

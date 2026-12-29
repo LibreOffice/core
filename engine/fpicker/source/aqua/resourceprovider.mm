@@ -25,15 +25,15 @@
 #include <fpicker/strings.hrc>
 #include <vcl/svapp.hxx>
 #include <unotools/resmgr.hxx>
-#include <com/sun/star/ui/dialogs/CommonFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
 
 #include "NSString_OOoAdditions.hxx"
 #include <fpicker/fpsofficeResMgr.hxx>
 #include "resourceprovider.hxx"
 
-using namespace ::com::sun::star::ui::dialogs::ExtendedFilePickerElementIds;
-using namespace ::com::sun::star::ui::dialogs::CommonFilePickerElementIds;
+using namespace ::cpo::ui::dialogs::ExtendedFilePickerElementIds;
+using namespace ::cpo::ui::dialogs::CommonFilePickerElementIds;
 
 // we have to translate control ids to resource ids
 

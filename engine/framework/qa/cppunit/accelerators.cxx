@@ -9,8 +9,8 @@
 
 #include <com/sun/star/awt/Key.hpp>
 #include <com/sun/star/container/NoSuchElementException.hpp>
-#include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
-#include <com/sun/star/ui/XUIConfigurationPersistence.hpp>
+#include <cpo/ui/XAcceleratorConfiguration.hpp>
+#include <cpo/ui/XUIConfigurationPersistence.hpp>
 
 #include <test/unoapi_test.hxx>
 
@@ -39,7 +39,7 @@ void AcceleratorsTest::configNotification()
     uno::Reference<lang::XMultiServiceFactory> xFactory = getMultiServiceFactory();
 
     uno::Reference<ui::XAcceleratorConfiguration> xGlobalAccelCfg(
-        xFactory->createInstance(u"com.sun.star.ui.GlobalAcceleratorConfiguration"_ustr),
+        xFactory->createInstance(u"cpo.ui.GlobalAcceleratorConfiguration"_ustr),
         uno::UNO_QUERY);
     CPPUNIT_ASSERT(xGlobalAccelCfg.is());
 
@@ -53,7 +53,7 @@ void AcceleratorsTest::configNotification()
         args.getArray()[0] <<= u"com.sun.star.text.TextDocument"_ustr;
 
         xSwAccelCfg.set(xFactory->createInstanceWithArguments(
-                            u"com.sun.star.ui.ModuleAcceleratorConfiguration"_ustr, args),
+                            u"cpo.ui.ModuleAcceleratorConfiguration"_ustr, args),
                         uno::UNO_QUERY);
         CPPUNIT_ASSERT(xSwAccelCfg.is());
     }
@@ -67,7 +67,7 @@ void AcceleratorsTest::configNotification()
     args.getArray()[0] <<= u"com.sun.star.sheet.SpreadsheetDocument"_ustr;
     uno::Reference<ui::XAcceleratorConfiguration> xScAccelCfg(
         xFactory->createInstanceWithArguments(
-            u"com.sun.star.ui.ModuleAcceleratorConfiguration"_ustr, args),
+            u"cpo.ui.ModuleAcceleratorConfiguration"_ustr, args),
         uno::UNO_QUERY);
     CPPUNIT_ASSERT(xScAccelCfg.is());
 

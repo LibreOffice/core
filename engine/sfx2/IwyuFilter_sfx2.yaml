@@ -3,16 +3,16 @@ assumeFilename: sfx2/source/appl/app.cxx
 excludelist:
     sfx2/inc/sidebar/UnoDeck.hxx:
     # base class has to be a complete type
-    - com/sun/star/ui/XDeck.hpp
+    - cpo/ui/XDeck.hpp
     sfx2/inc/sidebar/UnoDecks.hxx:
     # base class has to be a complete type
-    - com/sun/star/ui/XDecks.hpp
+    - cpo/ui/XDecks.hpp
     sfx2/inc/sidebar/UnoPanel.hxx:
     # base class has to be a complete type
-    - com/sun/star/ui/XPanel.hpp
+    - cpo/ui/XPanel.hpp
     sfx2/inc/sidebar/UnoPanels.hxx:
     # base class has to be a complete type
-    - com/sun/star/ui/XPanels.hpp
+    - cpo/ui/XPanels.hpp
     sfx2/inc/recentdocsview.hxx:
     # Needed for struct declaration
     - com/sun/star/beans/PropertyValue.hpp
@@ -114,10 +114,10 @@ excludelist:
     - com/sun/star/lang/XMultiServiceFactory.hpp
     sfx2/source/sidebar/Panel.cxx:
     # Actually used
-    - com/sun/star/ui/XUIElement.hpp
+    - cpo/ui/XUIElement.hpp
     sfx2/source/sidebar/ResourceManager.cxx:
     # Needed for template
-    - com/sun/star/ui/XSidebarPanel.hpp
+    - cpo/ui/XSidebarPanel.hpp
     sfx2/source/sidebar/SidebarToolBox.cxx:
     # Actually used
     - com/sun/star/frame/XFrame.hpp
@@ -126,7 +126,7 @@ excludelist:
     # Actually used
     - com/sun/star/awt/XWindowPeer.hpp
     - com/sun/star/frame/XDispatch.hpp
-    - com/sun/star/ui/ContextChangeEventObject.hpp
+    - cpo/ui/ContextChangeEventObject.hpp
     sfx2/source/sidebar/SidebarDockingWindow.cxx:
     # Needed for json_parser_error
     - boost/property_tree/json_parser.hpp

@@ -24,12 +24,12 @@
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/frame/XLayoutManager.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
 #include <com/sun/star/frame/XModuleManager2.hpp>
 #include <com/sun/star/awt/XWindowListener.hpp>
 #include <com/sun/star/util/XURLTransformer.hpp>
-#include <com/sun/star/ui/XUIElementFactoryManager.hpp>
-#include <com/sun/star/ui/DockingArea.hpp>
+#include <cpo/ui/XUIElementFactoryManager.hpp>
+#include <cpo/ui/DockingArea.hpp>
 #include <com/sun/star/awt/XTopWindow2.hpp>
 
 #include <cppuhelper/basemutex.hxx>
@@ -88,16 +88,16 @@ namespace framework
             virtual void attachFrame( const cpo::uno::Reference< css::frame::XFrame >& Frame ) override;
             virtual void reset() override;
             virtual css::awt::Rectangle getCurrentDockingArea(  ) override;
-            virtual cpo::uno::Reference< css::ui::XDockingAreaAcceptor > getDockingAreaAcceptor() override;
-            virtual void setDockingAreaAcceptor( const cpo::uno::Reference< css::ui::XDockingAreaAcceptor >& xDockingAreaAcceptor ) final override;
+            virtual cpo::uno::Reference< cpo::ui::XDockingAreaAcceptor > getDockingAreaAcceptor() override;
+            virtual void setDockingAreaAcceptor( const cpo::uno::Reference< cpo::ui::XDockingAreaAcceptor >& xDockingAreaAcceptor ) final override;
             virtual void createElement( const OUString& aName ) override;
             virtual void destroyElement( const OUString& aName ) override;
             virtual bool requestElement( const OUString& ResourceURL ) override;
-            virtual cpo::uno::Reference< css::ui::XUIElement > getElement( const OUString& aName ) override;
-            virtual cpo::uno::Sequence< cpo::uno::Reference< css::ui::XUIElement > > getElements(  ) override;
+            virtual cpo::uno::Reference< cpo::ui::XUIElement > getElement( const OUString& aName ) override;
+            virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::ui::XUIElement > > getElements(  ) override;
             virtual bool showElement( const OUString& aName ) override;
             virtual bool hideElement( const OUString& aName ) override;
-            virtual bool dockWindow( const OUString& aName, css::ui::DockingArea DockingArea, const css::awt::Point& Pos ) override;
+            virtual bool dockWindow( const OUString& aName, cpo::ui::DockingArea DockingArea, const css::awt::Point& Pos ) override;
             virtual bool dockAllWindows( ::sal_Int16 nElementType ) override;
             virtual bool floatWindow( const OUString& aName ) override;
             virtual bool lockWindow( const OUString& ResourceURL ) override;
@@ -136,9 +136,9 @@ namespace framework
             virtual void disposing( const css::lang::EventObject& aEvent ) override;
 
             //  XUIConfigurationListener
-            virtual void elementInserted( const css::ui::ConfigurationEvent& Event ) override;
-            virtual void elementRemoved( const css::ui::ConfigurationEvent& Event ) override;
-            virtual void elementReplaced( const css::ui::ConfigurationEvent& Event ) override;
+            virtual void elementInserted( const cpo::ui::ConfigurationEvent& Event ) override;
+            virtual void elementRemoved( const cpo::ui::ConfigurationEvent& Event ) override;
+            virtual void elementReplaced( const cpo::ui::ConfigurationEvent& Event ) override;
 
             //  XLayoutManagerEventBroadcaster
             virtual void addLayoutManagerEventListener( const cpo::uno::Reference< css::frame::XLayoutManagerListener >& aLayoutManagerListener ) override;
@@ -175,17 +175,17 @@ namespace framework
 
             //  query
 
-            cpo::uno::Reference< css::ui::XUIElement > implts_findElement( std::u16string_view aName );
+            cpo::uno::Reference< cpo::ui::XUIElement > implts_findElement( std::u16string_view aName );
 
             bool implts_readWindowStateData( const OUString& rName, UIElement& rElementData );
             void implts_writeWindowStateData( const OUString& rName, const UIElement& rElementData );
             void implts_destroyElements();
             void implts_toggleFloatingUIElementsVisibility( bool bActive );
             void implts_reparentChildWindows();
-            cpo::uno::Reference< css::ui::XUIElement > implts_createDockingWindow( const OUString& aElementName );
+            cpo::uno::Reference< cpo::ui::XUIElement > implts_createDockingWindow( const OUString& aElementName );
 
             bool implts_isEmbeddedLayoutManager() const;
-            cpo::uno::Reference< css::ui::XUIElement > implts_createElement( const OUString& aName );
+            cpo::uno::Reference< cpo::ui::XUIElement > implts_createElement( const OUString& aName );
 
             // layouting methods
             bool implts_resizeContainerWindow( const css::awt::Size& rContainerSize, const css::awt::Point& rComponentPos );
@@ -232,8 +232,8 @@ namespace framework
             cpo::uno::Reference< cpo::uno::XComponentContext >             m_xContext; /** reference to factory, which has created this instance. */
             cpo::uno::Reference< css::util::XURLTransformer >              m_xURLTransformer;
             cpo::uno::Reference< css::frame::XFrame >                      m_xFrame;
-            cpo::uno::Reference< css::ui::XUIConfigurationManager >        m_xModuleCfgMgr;
-            cpo::uno::Reference< css::ui::XUIConfigurationManager >        m_xDocCfgMgr;
+            cpo::uno::Reference< cpo::ui::XUIConfigurationManager >        m_xModuleCfgMgr;
+            cpo::uno::Reference< cpo::ui::XUIConfigurationManager >        m_xDocCfgMgr;
             cpo::uno::Reference< css::awt::XWindow >                       m_xContainerWindow;
             cpo::uno::Reference< css::awt::XTopWindow2 >                   m_xContainerTopWindow;
             sal_Int32                                                      m_nLockCount;
@@ -248,14 +248,14 @@ namespace framework
             bool                                                           m_bPreserveContentSize;
             bool                                                           m_bMenuBarCloseButton;
             css::awt::Rectangle                                            m_aDockingArea;
-            cpo::uno::Reference< css::ui::XDockingAreaAcceptor >           m_xDockingAreaAcceptor;
+            cpo::uno::Reference< cpo::ui::XDockingAreaAcceptor >           m_xDockingAreaAcceptor;
             rtl::Reference< MenuBarManager >                               m_xInplaceMenuBar;
             rtl::Reference< MenuBarWrapper >                               m_xMenuBar;
             UIElement                                                      m_aStatusBarElement;
             UIElement                                                      m_aProgressBarElement;
             rtl::Reference< ProgressBarWrapper >                           m_xProgressBarBackup;
             cpo::uno::Reference< css::frame::XModuleManager2 >             m_xModuleManager;
-            cpo::uno::Reference< css::ui::XUIElementFactoryManager >       m_xUIElementFactoryManager;
+            cpo::uno::Reference< cpo::ui::XUIElementFactoryManager >       m_xUIElementFactoryManager;
             cpo::uno::Reference< css::container::XNameAccess >             m_xPersistentWindowState;
             cpo::uno::Reference< css::container::XNameAccess >             m_xPersistentWindowStateSupplier;
             std::unique_ptr<GlobalSettings>                                m_pGlobalSettings;

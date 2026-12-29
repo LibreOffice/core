@@ -44,7 +44,7 @@
 #include <tools/debug.hxx>
 #include <unotools/configmgr.hxx>
 #include <unotools/moduleoptions.hxx>
-#include <com/sun/star/ui/XUIElement.hpp>
+#include <cpo/ui/XUIElement.hpp>
 #include <com/sun/star/frame/LayoutManagerEvents.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <com/sun/star/frame/XLayoutManager.hpp>
@@ -1115,7 +1115,7 @@ Reference< cpo::task::XStatusIndicator > SfxWorkWindow::GetStatusIndicator()
             xLayoutManager->createElement( g_aProgressBarResName );
             xLayoutManager->showElement( g_aProgressBarResName );
 
-            Reference< css::ui::XUIElement > xProgressBar =
+            Reference< cpo::ui::XUIElement > xProgressBar =
                 xLayoutManager->getElement( g_aProgressBarResName );
             if ( xProgressBar.is() )
             {

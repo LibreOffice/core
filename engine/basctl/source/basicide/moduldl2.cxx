@@ -42,9 +42,9 @@
 #include <vcl/weld.hxx>
 
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFolderPicker.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <com/sun/star/script/DocumentScriptLibraryContainer.hpp>
 #include <com/sun/star/script/DocumentDialogLibraryContainer.hpp>
 #include <com/sun/star/script/XLibraryContainer.hpp>
@@ -69,7 +69,7 @@ using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::ucb;
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 
 namespace
 {

@@ -77,12 +77,12 @@ void PDFDialog::executedDialog( sal_Int16 nExecutionResult )
     destroyDialog();
 }
 
-void PDFDialog::runAsync(const cpo::uno::Reference< css::ui::dialogs::XDialogClosedListener >& xListener)
+void PDFDialog::runAsync(const cpo::uno::Reference< cpo::ui::dialogs::XDialogClosedListener >& xListener)
 {
     rtl::Reference<PDFDialog> xThis(this); // keep alive, 'this' may be droped otherwise
     SfxTabDialogController::runAsync(m_xAsyncDialog, [xThis, xListener](sal_Int32 nResponse) {
         xThis->executedAsyncDialog( xThis->m_xAsyncDialog, nResponse );
-        css::ui::dialogs::DialogClosedEvent aEvent;
+        cpo::ui::dialogs::DialogClosedEvent aEvent;
         aEvent.DialogResult = nResponse;
         xListener->dialogClosed( aEvent );
         xThis->destroyAsyncDialog();

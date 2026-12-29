@@ -34,7 +34,7 @@
 #include <com/sun/star/frame/XLayoutManager.hpp>
 #include <com/sun/star/frame/XPopupMenuController.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/ui/ContextMenuExecuteEvent.hpp>
+#include <cpo/ui/ContextMenuExecuteEvent.hpp>
 
 #include <COKit/COKit.hxx>
 #include <comphelper/kit.hxx>
@@ -1907,7 +1907,7 @@ void SfxDispatcher::ExecutePopup( const OUString& rResName, vcl::Window* pWin, c
     vcl::Window* pWindow = pWin ? pWin : xImp->pFrame->GetFrame().GetWorkWindow_Impl()->GetWindow();
     Point aPos = pPos ? *pPos : pWindow->GetPointerPosPixel();
 
-    css::ui::ContextMenuExecuteEvent aEvent;
+    cpo::ui::ContextMenuExecuteEvent aEvent;
     aEvent.SourceWindow = VCLUnoHelper::GetInterface( pWindow );
     aEvent.ExecutePosition.X = aPos.X();
     aEvent.ExecutePosition.Y = aPos.Y();

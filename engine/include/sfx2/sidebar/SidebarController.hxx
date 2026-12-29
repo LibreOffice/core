@@ -33,20 +33,20 @@
 #include <com/sun/star/beans/XPropertyChangeListener.hpp>
 #include <com/sun/star/frame/XStatusListener.hpp>
 #include <com/sun/star/frame/XFrameActionListener.hpp>
-#include <com/sun/star/ui/XContextChangeEventListener.hpp>
-#include <com/sun/star/ui/XSidebar.hpp>
+#include <cpo/ui/XContextChangeEventListener.hpp>
+#include <cpo/ui/XSidebar.hpp>
 
 #include <optional>
 #include <comphelper/compbase.hxx>
 
 namespace com::sun::star::awt { class XWindow; }
 namespace com::sun::star::frame { class XDispatch; }
-namespace com::sun::star::ui { class XUIElement; }
+namespace cpo::ui { class XUIElement; }
 
 typedef comphelper::WeakComponentImplHelper <
-    css::ui::XContextChangeEventListener,
+    cpo::ui::XContextChangeEventListener,
     css::beans::XPropertyChangeListener,
-    css::ui::XSidebar,
+    cpo::ui::XSidebar,
     css::frame::XStatusListener,
     css::frame::XFrameActionListener
     > SidebarControllerInterfaceBase;
@@ -83,7 +83,7 @@ public:
     void unregisterSidebarForFrame(const cpo::uno::Reference<css::frame::XController>& xFrame);
 
     // ui::XContextChangeEventListener
-    virtual void notifyContextChangeEvent (const css::ui::ContextChangeEventObject& rEvent) override;
+    virtual void notifyContextChangeEvent (const cpo::ui::ContextChangeEventObject& rEvent) override;
 
     // XEventListener
     virtual void disposing (const css::lang::EventObject& rEventObject) override;
@@ -232,7 +232,7 @@ private:
     */
     void UpdateConfigurations();
 
-    cpo::uno::Reference<css::ui::XUIElement> CreateUIElement (
+    cpo::uno::Reference<cpo::ui::XUIElement> CreateUIElement (
         const cpo::uno::Reference<css::awt::XWindow>& rxWindow,
         const OUString& rsImplementationURL,
         const Context& rContext);

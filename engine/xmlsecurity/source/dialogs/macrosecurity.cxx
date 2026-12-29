@@ -28,12 +28,12 @@
 #include <osl/file.hxx>
 #include <sal/log.hxx>
 
-#include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
+#include <cpo/ui/dialogs/XFolderPicker.hpp>
 #include <cpo/xml/crypto/XSecurityEnvironment.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/xmlsechelper.hxx>
 #include <cpo/uno/Exception.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 #include <sfx2/filedlghelper.hxx>
 #include <comphelper/diagnose_ex.hxx>
 #include <tools/urlobj.hxx>

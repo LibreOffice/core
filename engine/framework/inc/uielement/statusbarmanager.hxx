@@ -22,7 +22,7 @@
 #include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/frame/XStatusbarController.hpp>
 #include <com/sun/star/frame/XUIControllerFactory.hpp>
-#include <com/sun/star/ui/XUIConfigurationListener.hpp>
+#include <cpo/ui/XUIConfigurationListener.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 #include <cppuhelper/implbase.hxx>
@@ -38,7 +38,7 @@ namespace framework
 class StatusBarManager final: public ::cppu::WeakImplHelper<
                                    css::frame::XFrameActionListener,
                                    css::lang::XComponent,
-                                   css::ui::XUIConfigurationListener >
+                                   cpo::ui::XUIConfigurationListener >
 
 {
     friend class FrameworkStatusBar;
@@ -58,9 +58,9 @@ class StatusBarManager final: public ::cppu::WeakImplHelper<
         virtual void disposing( const css::lang::EventObject& Source ) override;
 
         // XUIConfigurationListener
-        virtual void elementInserted( const css::ui::ConfigurationEvent& Event ) override;
-        virtual void elementRemoved( const css::ui::ConfigurationEvent& Event ) override;
-        virtual void elementReplaced( const css::ui::ConfigurationEvent& Event ) override;
+        virtual void elementInserted( const cpo::ui::ConfigurationEvent& Event ) override;
+        virtual void elementRemoved( const cpo::ui::ConfigurationEvent& Event ) override;
+        virtual void elementReplaced( const cpo::ui::ConfigurationEvent& Event ) override;
 
         // XComponent
         void dispose() override;

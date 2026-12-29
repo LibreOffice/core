@@ -48,7 +48,7 @@
 #include <com/sun/star/sdb/application/XDatabaseDocumentUI.hpp>
 #include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/ucb/SimpleFileAccess.hpp>
-#include <com/sun/star/ui/UIConfigurationManager.hpp>
+#include <cpo/ui/UIConfigurationManager.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
 #include <cpo/view/XSelectionSupplier.hpp>
 #include <cpo/xml/sax/Writer.hpp>
@@ -97,7 +97,7 @@ using namespace ::com::sun::star;
 using namespace ::cpo::xml::sax;
 using namespace ::com::sun::star::script;
 using namespace ::com::sun::star::script::provider;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace ::cppu;
 
 namespace dbaccess

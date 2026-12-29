@@ -49,7 +49,7 @@ namespace sd::sidebar {
 MasterPagesSelector::MasterPagesSelector(weld::Widget* pParent, SdDrawDocument& rDocument,
                                          ViewShellBase& rBase,
                                          std::shared_ptr<MasterPageContainer> pContainer,
-                                         cpo::uno::Reference<css::ui::XSidebar> xSidebar,
+                                         cpo::uno::Reference<cpo::ui::XSidebar> xSidebar,
                                          const OUString& rUIFileName, const OUString& rIconViewId)
     : PanelLayout(pParent, u"MasterPagePanel"_ustr, rUIFileName)
     , mpContainer(std::move(pContainer))
@@ -623,7 +623,7 @@ void MasterPagesSelector::UpdateItemList (::std::unique_ptr<ItemList> && pNewIte
         mxSidebar->requestLayout();
 }
 
-css::ui::LayoutSize MasterPagesSelector::GetHeightForWidth(const sal_Int32 nWidth)
+cpo::ui::LayoutSize MasterPagesSelector::GetHeightForWidth(const sal_Int32 nWidth)
 {
     // there is no way to get margin of item programmatically, we use value provided in ui file.
     const int nMargin = 6;
@@ -638,7 +638,7 @@ css::ui::LayoutSize MasterPagesSelector::GetHeightForWidth(const sal_Int32 nWidt
         nRowCount = 1;
 
     sal_Int32 nPreferedHeight = nRowCount * (previewSize.getHeight() + (4 * nMargin));
-    return css::ui::LayoutSize(nPreferedHeight, nPreferedHeight, nPreferedHeight);
+    return cpo::ui::LayoutSize(nPreferedHeight, nPreferedHeight, nPreferedHeight);
 }
 
 } // end of namespace sd::sidebar

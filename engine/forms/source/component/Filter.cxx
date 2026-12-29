@@ -44,7 +44,7 @@
 #include <com/sun/star/sdbc/XRowSet.hpp>
 #include <com/sun/star/sdbcx/XColumnsSupplier.hpp>
 #include <com/sun/star/sdbcx/XTablesSupplier.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <com/sun/star/util/NumberFormatter.hpp>
 #include <com/sun/star/awt/XItemList.hpp>
 
@@ -73,7 +73,7 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::util;
     using namespace ::com::sun::star::form;
     using namespace ::com::sun::star::container;
-    using namespace ::com::sun::star::ui::dialogs;
+    using namespace ::cpo::ui::dialogs;
 
     OFilterControl::OFilterControl( const Reference< XComponentContext >& _rxORB )
         :m_aTextListeners( *this )

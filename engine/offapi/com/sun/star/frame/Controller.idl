@@ -62,7 +62,7 @@ published service Controller
         intercept calls of XDispatch::dispatch().
         </p>
      */
-    [optional] interface com::sun::star::ui::XContextMenuInterception;
+    [optional] interface cpo::ui::XContextMenuInterception;
 
     /** makes it possible to access and change the selection in a view
      */

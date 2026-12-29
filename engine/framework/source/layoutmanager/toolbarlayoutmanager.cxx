@@ -27,11 +27,11 @@
 
 #include <com/sun/star/awt/PosSize.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/ui/UIElementType.hpp>
+#include <cpo/ui/UIElementType.hpp>
 #include <com/sun/star/container/XNameReplace.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
-#include <com/sun/star/ui/XUIElementSettings.hpp>
-#include <com/sun/star/ui/XUIFunctionListener.hpp>
+#include <cpo/ui/XUIElementSettings.hpp>
+#include <cpo/ui/XUIFunctionListener.hpp>
 
 #include <comphelper/propertyvalue.hxx>
 #include <cppuhelper/queryinterface.hxx>

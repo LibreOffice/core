@@ -27,11 +27,11 @@
 #include <sfx2/passwd.hxx>
 
 #include <sfx2/sfxsids.hrc>
-#include <com/sun/star/ui/dialogs/ControlActions.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerControlAccess.hpp>
+#include <cpo/ui/dialogs/ControlActions.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFilePickerControlAccess.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <tools/debug.hxx>
 #include <tools/urlobj.hxx>
@@ -43,11 +43,10 @@
 #include <utility>
 #include <comphelper/diagnose_ex.hxx>
 
-using namespace ::com::sun::star;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 namespace
 {

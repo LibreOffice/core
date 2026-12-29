@@ -199,8 +199,8 @@
 #include <com/sun/star/datatransfer/XTransferable2.hpp>
 #include <com/sun/star/text/TextContentAnchorType.hpp>
 #include <com/sun/star/document/XRedlinesSupplier.hpp>
-#include <com/sun/star/ui/GlobalAcceleratorConfiguration.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/GlobalAcceleratorConfiguration.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
 #include <cpo/bridge/BridgeFactory.hpp>
 #include <cpo/bridge/XBridgeFactory.hpp>
 #include <cpo/bridge/XBridge.hpp>
@@ -361,7 +361,7 @@
 #include <vcl/settings.hxx>
 
 #include <officecfg/Setup.hxx>
-#include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
+#include <cpo/ui/XAcceleratorConfiguration.hpp>
 #include <svtools/acceleratorexecute.hxx>
 
 #include <tools/hostfilter.hxx>
@@ -12220,7 +12220,7 @@ static void lo_status_indicator_callback(void *data, comphelper::COKit::statusIn
 /// Used by preloadData (COKit) for providing different shortcuts for different languages.
 static void preLoadShortCutAccelerators()
 {
-    std::unordered_map<OUString, cpo::uno::Reference<css::ui::XAcceleratorConfiguration>>& acceleratorConfs = KitHelper::getAcceleratorConfs();
+    std::unordered_map<OUString, cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration>>& acceleratorConfs = KitHelper::getAcceleratorConfs();
     cpo::uno::Sequence<OUString> installedLocales(officecfg::Setup::Office::InstalledLocales::get()->getElementNames());
     OUString actualLang = officecfg::Setup::L10N::ooLocale::get();
 
@@ -12383,7 +12383,7 @@ static void preloadData()
         xBreakIterator->getLineBreak(u""_ustr, /*nMaxBreakPos*/0, aLocales[0], /*nMinBreakPos*/0, aHyphOptions, aUserOptions);
     }
 
-    cpo::uno::Reference< css::ui::XAcceleratorConfiguration > xGlobalCfg = css::ui::GlobalAcceleratorConfiguration::create(
+    cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > xGlobalCfg = cpo::ui::GlobalAcceleratorConfiguration::create(
         comphelper::getProcessComponentContext());
     xGlobalCfg->getAllKeyEvents();
 
@@ -12431,8 +12431,8 @@ static void preloadData()
     std::cerr << "Preload module UI configuration\n";
     try
     {
-        uno::Reference<css::ui::XModuleUIConfigurationManagerSupplier> xUICfgSupplier =
-            css::ui::theModuleUIConfigurationManagerSupplier::get(xContext);
+        uno::Reference<cpo::ui::XModuleUIConfigurationManagerSupplier> xUICfgSupplier =
+            cpo::ui::theModuleUIConfigurationManagerSupplier::get(xContext);
         uno::Reference<container::XNameAccess> xModules(
             css::frame::ModuleManager::create(xContext), uno::UNO_QUERY_THROW);
         for (const OUString& rModule : xModules->getElementNames())

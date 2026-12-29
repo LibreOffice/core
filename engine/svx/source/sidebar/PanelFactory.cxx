@@ -41,13 +41,13 @@
 #include <comphelper/compbase.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/XSidebar.hpp>
-#include <com/sun/star/ui/XUIElementFactory.hpp>
+#include <cpo/ui/XSidebar.hpp>
+#include <cpo/ui/XUIElementFactory.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace svx::sidebar;
 
 
@@ -55,10 +55,10 @@ namespace {
 
 /* Why this is not used ? Doesn't it need to inherit from XServiceInfo ?
 constexpr OUStringLiteral IMPLEMENTATION_NAME = u"org.apache.openoffice.comp.svx.sidebar.PanelFactory";
-constexpr OUStringLiteral SERVICE_NAME = u"com.sun.star.ui.UIElementFactory";
+constexpr OUStringLiteral SERVICE_NAME = u"cpo.ui.UIElementFactory";
 */
 
-typedef comphelper::WeakComponentImplHelper< css::ui::XUIElementFactory, css::lang::XServiceInfo >
+typedef comphelper::WeakComponentImplHelper< cpo::ui::XUIElementFactory, css::lang::XServiceInfo >
     PanelFactoryInterfaceBase;
 
 class PanelFactory
@@ -70,7 +70,7 @@ public:
     PanelFactory& operator=(const PanelFactory&) = delete;
 
     // XUIElementFactory
-    cpo::uno::Reference<css::ui::XUIElement> createUIElement (
+    cpo::uno::Reference<cpo::ui::XUIElement> createUIElement (
         const OUString& rsResourceURL,
         const ::cpo::uno::Sequence<css::beans::PropertyValue>& rArguments) override;
 
@@ -81,7 +81,7 @@ public:
     { return cppu::supportsService(this, ServiceName); }
 
     cpo::uno::Sequence<OUString> getSupportedServiceNames() override
-    { return {u"com.sun.star.ui.UIElementFactory"_ustr}; }
+    { return {u"cpo.ui.UIElementFactory"_ustr}; }
 };
 
 PanelFactory::PanelFactory()

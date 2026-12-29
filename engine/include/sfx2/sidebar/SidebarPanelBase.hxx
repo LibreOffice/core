@@ -26,11 +26,11 @@
 
 #include <comphelper/compbase.hxx>
 
-#include <com/sun/star/ui/XContextChangeEventListener.hpp>
-#include <com/sun/star/ui/XUIElement.hpp>
-#include <com/sun/star/ui/XToolPanel.hpp>
-#include <com/sun/star/ui/XSidebarPanel.hpp>
-#include <com/sun/star/ui/XUpdateModel.hpp>
+#include <cpo/ui/XContextChangeEventListener.hpp>
+#include <cpo/ui/XUIElement.hpp>
+#include <cpo/ui/XToolPanel.hpp>
+#include <cpo/ui/XSidebarPanel.hpp>
+#include <cpo/ui/XUpdateModel.hpp>
 #include <cpo/uno/Reference.h>
 
 class PanelLayout;
@@ -47,11 +47,11 @@ namespace sfx2::sidebar {
 
 class Panel;
 
-typedef comphelper::WeakComponentImplHelper<css::ui::XContextChangeEventListener,
-                                       css::ui::XUIElement,
-                                       css::ui::XToolPanel,
-                                       css::ui::XSidebarPanel,
-                                       css::ui::XUpdateModel>
+typedef comphelper::WeakComponentImplHelper<cpo::ui::XContextChangeEventListener,
+                                       cpo::ui::XUIElement,
+                                       cpo::ui::XToolPanel,
+                                       cpo::ui::XSidebarPanel,
+                                       cpo::ui::XUpdateModel>
             SidebarPanelBaseInterfaceBase;
 
 SFX2_DLLPUBLIC cpo::uno::Reference<css::frame::XFrame> GetFrame(const comphelper::NamedValueCollection& rArguments);
@@ -62,13 +62,13 @@ SFX2_DLLPUBLIC cpo::uno::Reference<css::frame::XFrame> GetFrame(const comphelper
 class SFX2_DLLPUBLIC SidebarPanelBase final : public SidebarPanelBaseInterfaceBase
 {
 public:
-    static cpo::uno::Reference<css::ui::XUIElement> Create(const OUString& rsResourceURL,
+    static cpo::uno::Reference<cpo::ui::XUIElement> Create(const OUString& rsResourceURL,
                                                            const cpo::uno::Reference<css::frame::XFrame>& rxFrame,
                                                            std::unique_ptr<PanelLayout> xControl,
-                                                           const css::ui::LayoutSize& rLayoutSize);
+                                                           const cpo::ui::LayoutSize& rLayoutSize);
 
     // XContextChangeEventListener
-    virtual void notifyContextChangeEvent (const css::ui::ContextChangeEventObject& rEvent) override;
+    virtual void notifyContextChangeEvent (const cpo::ui::ContextChangeEventObject& rEvent) override;
 
     // XEventListener
     virtual void disposing (const css::lang::EventObject& rEvent) override;
@@ -85,7 +85,7 @@ public:
     virtual cpo::uno::Reference<css::awt::XWindow> getWindow() override;
 
     // XSidebarPanel
-    virtual css::ui::LayoutSize getHeightForWidth(sal_Int32 nWidth) override;
+    virtual cpo::ui::LayoutSize getHeightForWidth(sal_Int32 nWidth) override;
     virtual sal_Int32 getMinimalWidth() override;
 
     // XUpdateModel
@@ -95,7 +95,7 @@ public:
 
 private:
     SidebarPanelBase(OUString sResourceURL, cpo::uno::Reference<css::frame::XFrame> xFrame,
-                     std::unique_ptr<PanelLayout> xControl, const css::ui::LayoutSize& rLayoutSize);
+                     std::unique_ptr<PanelLayout> xControl, const cpo::ui::LayoutSize& rLayoutSize);
     virtual ~SidebarPanelBase() override;
     SidebarPanelBase(const SidebarPanelBase&) = delete;
     SidebarPanelBase& operator=( const SidebarPanelBase& ) = delete;
@@ -105,7 +105,7 @@ private:
     cpo::uno::Reference<css::frame::XFrame> mxFrame;
     std::unique_ptr<PanelLayout> mxControl;
     const OUString msResourceURL;
-    const css::ui::LayoutSize maLayoutSize;
+    const cpo::ui::LayoutSize maLayoutSize;
 };
 
 } // end of namespace sfx2::sidebar

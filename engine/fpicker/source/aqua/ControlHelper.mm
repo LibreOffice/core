@@ -17,10 +17,10 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/CommonFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ControlActions.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ControlActions.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <osl/mutex.hxx>
 #include <vcl/svapp.hxx>
 #include "resourceprovider.hxx"
@@ -34,10 +34,10 @@
 #define POPUP_WIDTH_MAX 350
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::ui::dialogs;
-using namespace ::com::sun::star::ui::dialogs::TemplateDescription;
-using namespace ::com::sun::star::ui::dialogs::ExtendedFilePickerElementIds;
-using namespace ::com::sun::star::ui::dialogs::CommonFilePickerElementIds;
+using namespace ::cpo::ui::dialogs;
+using namespace ::cpo::ui::dialogs::TemplateDescription;
+using namespace ::cpo::ui::dialogs::ExtendedFilePickerElementIds;
+using namespace ::cpo::ui::dialogs::CommonFilePickerElementIds;
 using namespace cpo::uno;
 
 namespace {
@@ -708,7 +708,7 @@ void ControlHelper::HandleSetListValue(const NSControl* pControl, const sal_Int1
     layoutControls();
 }
 
-// cf. offapi/com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.idl
+// cf. offapi/cpo/ui/dialogs/ExtendedFilePickerElementIds.idl
 NSControl* ControlHelper::getControl( const sal_Int16 nControlId ) const
 {
     NSControl* pWidget = nil;

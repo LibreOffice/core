@@ -25,7 +25,7 @@
 #include "handlerhelper.hxx"
 
 #include <com/sun/star/lang/NullPointerException.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <com/sun/star/inspection/PropertyControlType.hpp>
 #include <com/sun/star/inspection/XObjectInspectorUI.hpp>
 #include <tools/debug.hxx>
@@ -42,7 +42,7 @@ namespace pcr
     using namespace cpo::uno;
     using namespace ::com::sun::star::lang;
     using namespace ::com::sun::star::beans;
-    using namespace ::com::sun::star::ui::dialogs;
+    using namespace ::cpo::ui::dialogs;
     using namespace ::com::sun::star::form::binding;
     using namespace ::com::sun::star::inspection;
 

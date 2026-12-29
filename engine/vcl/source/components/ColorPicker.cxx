@@ -11,7 +11,7 @@
 #include <com/sun/star/beans/XPropertyAccess.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <comphelper/compbase.hxx>
 #include <comphelper/propertyvalue.hxx>
@@ -24,7 +24,7 @@
 namespace
 {
 class ColorPicker : public comphelper::WeakComponentImplHelper<
-                        css::lang::XServiceInfo, css::ui::dialogs::XExecutableDialog,
+                        css::lang::XServiceInfo, cpo::ui::dialogs::XExecutableDialog,
                         css::lang::XInitialization, css::beans::XPropertyAccess>
 {
 public:
@@ -79,7 +79,7 @@ bool ColorPicker::supportsService(const OUString& rServiceName)
 
 cpo::uno::Sequence<OUString> ColorPicker::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.dialogs.ColorPicker"_ustr };
+    return { u"cpo.ui.dialogs.ColorPicker"_ustr };
 }
 
 cpo::uno::Sequence<css::beans::PropertyValue> ColorPicker::getPropertyValues()

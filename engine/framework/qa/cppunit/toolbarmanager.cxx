@@ -16,8 +16,8 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/frame/XLayoutManager.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/ui/XUIElement.hpp>
-#include <com/sun/star/ui/XUIElementSettings.hpp>
+#include <cpo/ui/XUIElement.hpp>
+#include <cpo/ui/XUIElementSettings.hpp>
 #include <com/sun/star/util/XCloseable.hpp>
 
 #include <comphelper/kit.hxx>
@@ -130,7 +130,7 @@ CPPUNIT_TEST_FIXTURE(ToolBarManagerTest, testRefillDuringDispose)
     VclPtr<ToolBox> pToolBox = dynamic_cast<ToolBox*>(
         VCLUnoHelper::GetWindow(xElement->getRealInterface().query<css::awt::XWindow>()));
     CPPUNIT_ASSERT(pToolBox);
-    auto xSettings = xElement.queryThrow<css::ui::XUIElementSettings>();
+    auto xSettings = xElement.queryThrow<cpo::ui::XUIElementSettings>();
 
     auto GetItemWindows = [&] {
         std::vector<vcl::Window*> aWindows;

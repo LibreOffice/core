@@ -172,7 +172,7 @@ excludelist:
     - com/sun/star/awt/XWindowListener.hpp
     sd/source/ui/sidebar/PanelFactory.hxx:
     # base class has to be a complete type
-    - com/sun/star/ui/XUIElementFactory.hpp
+    - cpo/ui/XUIElementFactory.hpp
     sd/source/ui/slidesorter/controller/SlsListener.hxx:
     # base class has to be a complete type
     - com/sun/star/document/XEventListener.hpp

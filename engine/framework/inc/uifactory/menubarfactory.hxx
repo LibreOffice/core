@@ -21,7 +21,7 @@
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/ui/XUIElementFactory.hpp>
+#include <cpo/ui/XUIElementFactory.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 #include <cppuhelper/implbase.hxx>
@@ -32,7 +32,7 @@ namespace framework
 {
 typedef ::cppu::WeakImplHelper<
     css::lang::XServiceInfo,
-    css::ui::XUIElementFactory> MenuBarFactory_BASE;
+    cpo::ui::XUIElementFactory> MenuBarFactory_BASE;
 
     class MenuBarFactory : public MenuBarFactory_BASE
     {
@@ -52,17 +52,17 @@ typedef ::cppu::WeakImplHelper<
 
             virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
             {
-                cpo::uno::Sequence< OUString > aSeq { u"com.sun.star.ui.UIElementFactory"_ustr };
+                cpo::uno::Sequence< OUString > aSeq { u"cpo.ui.UIElementFactory"_ustr };
                 return aSeq;
             }
 
             // XUIElementFactory
-            virtual cpo::uno::Reference< css::ui::XUIElement > createUIElement( const OUString& ResourceURL, const cpo::uno::Sequence< css::beans::PropertyValue >& Args ) override;
+            virtual cpo::uno::Reference< cpo::ui::XUIElement > createUIElement( const OUString& ResourceURL, const cpo::uno::Sequence< css::beans::PropertyValue >& Args ) override;
 
             static void CreateUIElement(const OUString& ResourceURL
                         ,const cpo::uno::Sequence< css::beans::PropertyValue >& Args
                         ,std::u16string_view ResourceType
-                        ,const cpo::uno::Reference< css::ui::XUIElement >& _xMenuBar
+                        ,const cpo::uno::Reference< cpo::ui::XUIElement >& _xMenuBar
                         ,const cpo::uno::Reference< cpo::uno::XComponentContext >& _rxContext);
 
         protected:

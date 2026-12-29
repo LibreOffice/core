@@ -19,8 +19,8 @@
 
 #pragma once
 
-#include <com/sun/star/ui/XUIElement.hpp>
-#include <com/sun/star/ui/DockingArea.hpp>
+#include <cpo/ui/XUIElement.hpp>
+#include <cpo/ui/DockingArea.hpp>
 #include <com/sun/star/awt/Point.hpp>
 #include <com/sun/star/awt/Size.hpp>
 
@@ -34,11 +34,11 @@ namespace framework
 struct DockedData
 {
     DockedData() : m_aPos( SAL_MAX_INT32, SAL_MAX_INT32 ),
-                   m_nDockedArea( css::ui::DockingArea_DOCKINGAREA_TOP ),
+                   m_nDockedArea( cpo::ui::DockingArea_DOCKINGAREA_TOP ),
                    m_bLocked( false ) {}
 
     css::awt::Point      m_aPos;
-    css::ui::DockingArea m_nDockedArea;
+    cpo::ui::DockingArea m_nDockedArea;
     bool                 m_bLocked;
 };
 
@@ -68,7 +68,7 @@ struct UIElement
 
     UIElement( OUString aName,
                OUString aType,
-               cpo::uno::Reference< css::ui::XUIElement > xUIElement
+               cpo::uno::Reference< cpo::ui::XUIElement > xUIElement
                ) : m_aType(std::move( aType )),
                    m_aName(std::move( aName )),
                    m_xUIElement(std::move( xUIElement )),
@@ -86,7 +86,7 @@ struct UIElement
     OUString                                                      m_aType;
     OUString                                                      m_aName;
     OUString                                                      m_aUIName;
-    cpo::uno::Reference< css::ui::XUIElement >                    m_xUIElement;
+    cpo::uno::Reference< cpo::ui::XUIElement >                    m_xUIElement;
     bool                                                               m_bFloating,
                                                                        m_bVisible,
                                                                        m_bUserActive,

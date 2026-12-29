@@ -19,14 +19,14 @@
 
 #include "helpers.hxx"
 
-#include <com/sun/star/ui/DockingArea.hpp>
+#include <cpo/ui/DockingArea.hpp>
 #include <com/sun/star/awt/Toolkit.hpp>
 #include <com/sun/star/awt/XTopWindow.hpp>
 #include <com/sun/star/frame/DispatchHelper.hpp>
 #include <com/sun/star/awt/XDockableWindow.hpp>
 #include <com/sun/star/awt/XDockableWindowListener.hpp>
 #include <com/sun/star/awt/XWindowListener.hpp>
-#include <com/sun/star/ui/XUIElement.hpp>
+#include <cpo/ui/XUIElement.hpp>
 
 #include <comphelper/kit.hxx>
 #include <comphelper/propertyvalue.hxx>
@@ -316,7 +316,7 @@ void impl_setDockingWindowVisibility( const cpo::uno::Reference< cpo::uno::XComp
 
 void impl_addWindowListeners(
     const cpo::uno::Reference< cpo::uno::XInterface >& xThis,
-    const cpo::uno::Reference< css::ui::XUIElement >& xUIElement )
+    const cpo::uno::Reference< cpo::ui::XUIElement >& xUIElement )
 {
     cpo::uno::Reference< css::awt::XWindow > xWindow( xUIElement->getRealInterface(), cpo::uno::UNO_QUERY );
     cpo::uno::Reference< css::awt::XDockableWindow > xDockWindow( xUIElement->getRealInterface(), cpo::uno::UNO_QUERY );

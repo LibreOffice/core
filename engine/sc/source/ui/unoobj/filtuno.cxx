@@ -18,7 +18,7 @@
  */
 
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 #include <tools/urlobj.hxx>
 #include <vcl/kit.hxx>
 #include <vcl/svapp.hxx>
@@ -54,7 +54,7 @@ using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace connectivity::dbase;
 
-constexpr OUString SCFILTEROPTIONSOBJ_SERVICE = u"com.sun.star.ui.dialogs.FilterOptionsDialog"_ustr;
+constexpr OUString SCFILTEROPTIONSOBJ_SERVICE = u"cpo.ui.dialogs.FilterOptionsDialog"_ustr;
 
 SC_SIMPLE_SERVICE_INFO( ScFilterOptionsObj, u"com.sun.star.comp.Calc.FilterOptionsDialog"_ustr, SCFILTEROPTIONSOBJ_SERVICE )
 

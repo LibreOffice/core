@@ -28,7 +28,7 @@
 #include <svx/galctrl.hxx>
 #include <svx/galmisc.hxx>
 #include <com/sun/star/media/XPlayer.hpp>
-#include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
+#include <cpo/ui/dialogs/XFolderPicker.hpp>
 #include <svtools/dialogclosedlistener.hxx>
 
 #include <string_view>
@@ -224,7 +224,7 @@ class TPGalleryThemeProperties : public SfxTabPage
 
     rtl::Reference< ::svt::DialogClosedListener >           xDialogListener;
     cpo::uno::Reference< css::media::XPlayer >              xMediaPlayer;
-    cpo::uno::Reference< css::ui::dialogs::XFolderPicker >  xFolderPicker;
+    cpo::uno::Reference< cpo::ui::dialogs::XFolderPicker >  xFolderPicker;
 
     DialogGalleryPreview m_aWndPreview;
     std::unique_ptr<weld::ComboBox> m_xCbbFileType;
@@ -253,7 +253,7 @@ class TPGalleryThemeProperties : public SfxTabPage
     DECL_LINK(SelectFileTypeHdl, weld::ComboBox&, void);
     DECL_LINK(DClickFoundHdl, weld::TreeView&, bool);
     DECL_LINK(PreviewTimerHdl, Timer*, void);
-    DECL_LINK(DialogClosedHdl, css::ui::dialogs::DialogClosedEvent*, void);
+    DECL_LINK(DialogClosedHdl, cpo::ui::dialogs::DialogClosedEvent*, void);
 
 public:
     TPGalleryThemeProperties(weld::Container* pPage, weld::DialogController* pController, const SfxItemSet& rSet);

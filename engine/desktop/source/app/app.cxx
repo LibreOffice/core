@@ -151,8 +151,8 @@ using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::frame;
 using namespace ::com::sun::star::document;
 using namespace ::cpo::task;
-using namespace ::com::sun::star::ui;
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui;
+using namespace ::cpo::ui::dialogs;
 using namespace ::com::sun::star::container;
 
 namespace desktop

@@ -21,4 +21,4 @@ excludelist:
     - unotest/bootstrapfixturebase.hxx
     svtools/source/uno/statusbarcontroller.cxx:
     # Needed for template
-    - com/sun/star/ui/XStatusbarItem.hpp
+    - cpo/ui/XStatusbarItem.hpp

@@ -45,11 +45,11 @@ sd.DrawController_HandoutView::com::sun::star::drawing::XDrawView
 sd.DrawController_NotesView::com::sun::star::drawing::XDrawView
 
 ### i84992 ###
-sd.DrawController_NotesView::com::sun::star::ui::XContextMenuInterception
-sd.DrawController_OutlineView::com::sun::star::ui::XContextMenuInterception
-sd.DrawController_HandoutView::com::sun::star::ui::XContextMenuInterception
-sd.DrawController_PresentationView::com::sun::star::ui::XContextMenuInterception
-sd.DrawController_DrawView::com::sun::star::ui::XContextMenuInterception
+sd.DrawController_NotesView::cpo::ui::XContextMenuInterception
+sd.DrawController_OutlineView::cpo::ui::XContextMenuInterception
+sd.DrawController_HandoutView::cpo::ui::XContextMenuInterception
+sd.DrawController_PresentationView::cpo::ui::XContextMenuInterception
+sd.DrawController_DrawView::cpo::ui::XContextMenuInterception
 
 ### i87746 ###
 sd.SdXShape::com::sun::star::drawing::Shape::Style

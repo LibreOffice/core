@@ -27,10 +27,11 @@
 #include <comphelper/processfactory.hxx>
 #include <comphelper/namedvaluecollection.hxx>
 #include <com/sun/star/awt/XWindowPeer.hpp>
-#include <com/sun/star/ui/ContextChangeEventMultiplexer.hpp>
-#include <com/sun/star/ui/UIElementType.hpp>
+#include <cpo/ui/ContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/UIElementType.hpp>
 
 using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
 
 namespace sfx2::sidebar {
@@ -39,7 +40,7 @@ Reference<ui::XUIElement> SidebarPanelBase::Create (
     const OUString& rsResourceURL,
     const cpo::uno::Reference<css::frame::XFrame>& rxFrame,
     std::unique_ptr<PanelLayout> xControl,
-    const css::ui::LayoutSize& rLayoutSize)
+    const cpo::ui::LayoutSize& rLayoutSize)
 {
     Reference<ui::XUIElement> xUIElement (
         new SidebarPanelBase(
@@ -54,7 +55,7 @@ SidebarPanelBase::SidebarPanelBase (
     OUString sResourceURL,
     cpo::uno::Reference<css::frame::XFrame> xFrame,
     std::unique_ptr<PanelLayout> xControl,
-    const css::ui::LayoutSize& rLayoutSize)
+    const cpo::ui::LayoutSize& rLayoutSize)
     : mxFrame(std::move(xFrame)),
       mxControl(std::move(xControl)),
       msResourceURL(std::move(sResourceURL)),
@@ -62,8 +63,8 @@ SidebarPanelBase::SidebarPanelBase (
 {
     if (mxFrame.is())
     {
-        cpo::uno::Reference<css::ui::XContextChangeEventMultiplexer> xMultiplexer (
-            css::ui::ContextChangeEventMultiplexer::get(
+        cpo::uno::Reference<cpo::ui::XContextChangeEventMultiplexer> xMultiplexer (
+            cpo::ui::ContextChangeEventMultiplexer::get(
                 ::comphelper::getProcessComponentContext()));
         xMultiplexer->addContextChangeEventListener(this, mxFrame->getController());
     }
@@ -88,8 +89,8 @@ void SidebarPanelBase::disposing(std::unique_lock<std::mutex>&)
 
     if (mxFrame.is())
     {
-        cpo::uno::Reference<css::ui::XContextChangeEventMultiplexer> xMultiplexer (
-            css::ui::ContextChangeEventMultiplexer::get(
+        cpo::uno::Reference<cpo::ui::XContextChangeEventMultiplexer> xMultiplexer (
+            cpo::ui::ContextChangeEventMultiplexer::get(
                 ::comphelper::getProcessComponentContext()));
         xMultiplexer->removeAllContextChangeEventListeners(this);
         mxFrame = nullptr;

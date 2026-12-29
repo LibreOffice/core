@@ -29,7 +29,7 @@
 #include <com/sun/star/i18n/InputSequenceCheckMode.hpp>
 #include <com/sun/star/i18n/UnicodeScript.hpp>
 #include <com/sun/star/i18n/XExtendedInputSequenceChecker.hpp>
-#include <com/sun/star/ui/ContextMenuExecuteEvent.hpp>
+#include <cpo/ui/ContextMenuExecuteEvent.hpp>
 
 #include <comphelper/scopeguard.hxx>
 #include <comphelper/string.hxx>

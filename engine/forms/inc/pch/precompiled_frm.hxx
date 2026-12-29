@@ -140,8 +140,8 @@
 #include <cpo/task/InteractionHandler.hpp>
 #include <cpo/task/XInteractionRequest.hpp>
 #include <com/sun/star/text/WritingMode2.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <cpo/uno/Reference.h>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/RuntimeException.hpp>

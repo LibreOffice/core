@@ -28,16 +28,16 @@
 #include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <com/sun/star/frame/theUICommandDescription.hpp>
-#include <com/sun/star/ui/GlobalAcceleratorConfiguration.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/ImageType.hpp>
-#include <com/sun/star/ui/XImageManager.hpp>
+#include <cpo/ui/GlobalAcceleratorConfiguration.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/ImageType.hpp>
+#include <cpo/ui/XImageManager.hpp>
 #include <com/sun/star/awt/KeyModifier.hpp>
 
 using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 namespace vcl::CommandInfoProvider {
 
@@ -104,7 +104,7 @@ static Reference<ui::XAcceleratorConfiguration> GetDocumentAcceleratorConfigurat
 
 static Reference<ui::XAcceleratorConfiguration> GetModuleAcceleratorConfiguration(const Reference<frame::XFrame>& rxFrame)
 {
-    cpo::uno::Reference<css::ui::XAcceleratorConfiguration> curModuleAcceleratorConfiguration;
+    cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration> curModuleAcceleratorConfiguration;
     try
     {
         Reference<ui::XModuleUIConfigurationManagerSupplier> xSupplier(GetModuleConfigurationSupplier());

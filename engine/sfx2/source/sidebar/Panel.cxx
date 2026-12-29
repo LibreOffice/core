@@ -32,14 +32,15 @@
 #include <sfx2/sidebar/Deck.hxx>
 #endif
 
-#include <com/sun/star/ui/XToolPanel.hpp>
-#include <com/sun/star/ui/XSidebarPanel.hpp>
-#include <com/sun/star/ui/XUIElement.hpp>
+#include <cpo/ui/XToolPanel.hpp>
+#include <cpo/ui/XSidebarPanel.hpp>
+#include <cpo/ui/XUIElement.hpp>
 
 #include <utility>
 #include <vcl/weldutils.hxx>
 
 using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
 
 namespace sfx2::sidebar {

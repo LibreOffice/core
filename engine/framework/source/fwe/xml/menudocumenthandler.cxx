@@ -26,8 +26,8 @@
 #include <cpo/xml/sax/SAXException.hpp>
 #include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
 #include <com/sun/star/lang/XSingleComponentFactory.hpp>
-#include <com/sun/star/ui/ItemType.hpp>
-#include <com/sun/star/ui/ItemStyle.hpp>
+#include <cpo/ui/ItemType.hpp>
+#include <cpo/ui/ItemStyle.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 
 #include <comphelper/processfactory.hxx>
@@ -90,9 +90,9 @@ struct MenuStyleItem
 }
 
 const MenuStyleItem MenuItemStyles[ ] = {
-    { css::ui::ItemStyle::ICON, ATTRIBUTE_ITEMSTYLE_IMAGE },
-    { css::ui::ItemStyle::TEXT, ATTRIBUTE_ITEMSTYLE_TEXT },
-    { css::ui::ItemStyle::RADIO_CHECK, ATTRIBUTE_ITEMSTYLE_RADIO }
+    { cpo::ui::ItemStyle::ICON, ATTRIBUTE_ITEMSTYLE_IMAGE },
+    { cpo::ui::ItemStyle::TEXT, ATTRIBUTE_ITEMSTYLE_TEXT },
+    { cpo::ui::ItemStyle::RADIO_CHECK, ATTRIBUTE_ITEMSTYLE_RADIO }
 };
 
 sal_Int32 const nMenuStyleItemEntries = SAL_N_ELEMENTS(MenuItemStyles);
@@ -193,7 +193,7 @@ void ReadMenuDocumentHandlerBase::initPropertyCommon(
     pProps[2].Value <<= Reference< XIndexContainer >();
     pProps[3].Value <<= rLabel;
     pProps[4].Value <<= nItemStyleBits;
-    pProps[5].Value <<= css::ui::ItemType::DEFAULT;
+    pProps[5].Value <<= cpo::ui::ItemType::DEFAULT;
 }
 
 OReadMenuDocumentHandler::OReadMenuDocumentHandler(
@@ -350,11 +350,11 @@ void OReadMenuBarHandler::startElement(
                         if ( !aToken.isEmpty() )
                         {
                             if ( aToken == ATTRIBUTE_ITEMSTYLE_TEXT )
-                                nItemBits |= css::ui::ItemStyle::TEXT;
+                                nItemBits |= cpo::ui::ItemStyle::TEXT;
                             else if ( aToken == ATTRIBUTE_ITEMSTYLE_IMAGE )
-                                nItemBits |= css::ui::ItemStyle::ICON;
+                                nItemBits |= cpo::ui::ItemStyle::ICON;
                             else if ( aToken == ATTRIBUTE_ITEMSTYLE_RADIO )
-                                nItemBits |= css::ui::ItemStyle::RADIO_CHECK;
+                                nItemBits |= cpo::ui::ItemStyle::RADIO_CHECK;
                         }
                     }
                     while ( nIndex >= 0 );
@@ -550,11 +550,11 @@ void OReadMenuPopupHandler::startElement(
                     if ( !aToken.isEmpty() )
                     {
                         if ( aToken == ATTRIBUTE_ITEMSTYLE_TEXT )
-                            nItemBits |= css::ui::ItemStyle::TEXT;
+                            nItemBits |= cpo::ui::ItemStyle::TEXT;
                         else if ( aToken == ATTRIBUTE_ITEMSTYLE_IMAGE )
-                            nItemBits |= css::ui::ItemStyle::ICON;
+                            nItemBits |= cpo::ui::ItemStyle::ICON;
                         else if ( aToken == ATTRIBUTE_ITEMSTYLE_RADIO )
-                            nItemBits |= css::ui::ItemStyle::RADIO_CHECK;
+                            nItemBits |= cpo::ui::ItemStyle::RADIO_CHECK;
                     }
                 }
                 while ( nIndex >= 0 );
@@ -606,11 +606,11 @@ void OReadMenuPopupHandler::startElement(
                     if ( !aToken.isEmpty() )
                     {
                         if ( aToken == ATTRIBUTE_ITEMSTYLE_TEXT )
-                            nItemBits |= css::ui::ItemStyle::TEXT;
+                            nItemBits |= cpo::ui::ItemStyle::TEXT;
                         else if ( aToken == ATTRIBUTE_ITEMSTYLE_IMAGE )
-                            nItemBits |= css::ui::ItemStyle::ICON;
+                            nItemBits |= cpo::ui::ItemStyle::ICON;
                         else if ( aToken == ATTRIBUTE_ITEMSTYLE_RADIO )
-                            nItemBits |= css::ui::ItemStyle::RADIO_CHECK;
+                            nItemBits |= cpo::ui::ItemStyle::RADIO_CHECK;
                     }
                 }
                 while ( nIndex >= 0 );
@@ -632,7 +632,7 @@ void OReadMenuPopupHandler::startElement(
     else if ( rName == ELEMENT_MENUSEPARATOR )
     {
         Sequence< PropertyValue > aMenuSeparator{ comphelper::makePropertyValue(
-            ITEM_DESCRIPTOR_TYPE, css::ui::ItemType::SEPARATOR_LINE) };
+            ITEM_DESCRIPTOR_TYPE, cpo::ui::ItemType::SEPARATOR_LINE) };
 
         m_xMenuContainer->insertByIndex( m_xMenuContainer->getCount(), Any( aMenuSeparator ) );
 
@@ -764,7 +764,7 @@ void OWriteMenuDocumentHandler::WriteMenu( const Reference< XIndexAccess >& rMen
             OUString    aCommandURL;
             OUString    aLabel;
             OUString    aHelpURL;
-            sal_Int16   nType( css::ui::ItemType::DEFAULT );
+            sal_Int16   nType( cpo::ui::ItemType::DEFAULT );
             sal_Int16   nItemBits( 0 );
             Reference< XIndexAccess > xSubMenu;
 
@@ -800,7 +800,7 @@ void OWriteMenuDocumentHandler::WriteMenu( const Reference< XIndexAccess >& rMen
             }
             else
             {
-                if ( nType == css::ui::ItemType::DEFAULT )
+                if ( nType == cpo::ui::ItemType::DEFAULT )
                 {
                     if ( !aCommandURL.isEmpty() )
                     {

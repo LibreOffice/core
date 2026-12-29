@@ -47,7 +47,7 @@
 #include <com/sun/star/sdbc/XRow.hpp>
 #include <com/sun/star/ucb/ContentCreationException.hpp>
 #include <com/sun/star/ucb/XContentAccess.hpp>
-#include <com/sun/star/ui/dialogs/XAsynchronousExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XAsynchronousExecutableDialog.hpp>
 #include <dialmgr.hxx>
 #include <strings.hrc>
 #include <svx/dialmgr.hxx>
@@ -62,7 +62,7 @@ using namespace ::cppu;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::sdbc;
 using namespace ::com::sun::star::ucb;
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 using namespace ::cpo::uno;
 using namespace ::cpo::uno;
 
@@ -997,7 +997,7 @@ void TPGalleryThemeProperties::EndSearchProgressHdl(sal_Int32 /*nResult*/)
   }
 }
 
-IMPL_LINK( TPGalleryThemeProperties, DialogClosedHdl, css::ui::dialogs::DialogClosedEvent*, pEvt, void )
+IMPL_LINK( TPGalleryThemeProperties, DialogClosedHdl, cpo::ui::dialogs::DialogClosedEvent*, pEvt, void )
 {
     DBG_ASSERT( xFolderPicker.is(), "TPGalleryThemeProperties::DialogClosedHdl(): no folder picker" );
 

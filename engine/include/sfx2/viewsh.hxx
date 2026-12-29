@@ -77,8 +77,8 @@ namespace com::sun::star::datatransfer::clipboard { class XClipboardNotifier; }
 namespace com::sun::star::embed { class XEmbeddedObject; }
 namespace com::sun::star::frame { class XController; }
 namespace com::sun::star::frame { class XModel; }
-namespace com::sun::star::ui { class XContextMenuInterceptor; }
-namespace com::sun::star::ui { struct ContextMenuExecuteEvent; }
+namespace cpo::ui { class XContextMenuInterceptor; }
+namespace cpo::ui { struct ContextMenuExecuteEvent; }
 namespace cpo::view { class XRenderable; }
 namespace cpo::security { class XCertificate; }
 namespace svtools { enum ColorConfigEntry : int; }
@@ -431,10 +431,10 @@ public:
     bool                        TryContextMenuInterception(const rtl::Reference<VCLXPopupMenu>& rIn,
                                                            const OUString& rMenuIdentifier,
                                                            rtl::Reference<VCLXPopupMenu>& rOut,
-                                                           css::ui::ContextMenuExecuteEvent aEvent);
+                                                           cpo::ui::ContextMenuExecuteEvent aEvent);
     bool                        TryContextMenuInterception(const rtl::Reference<VCLXPopupMenu>&,
                                                            const OUString& rMenuIdentifier,
-                                                           css::ui::ContextMenuExecuteEvent aEvent);
+                                                           cpo::ui::ContextMenuExecuteEvent aEvent);
 
     void                        ExecPrint( const cpo::uno::Sequence < css::beans::PropertyValue >&, bool, bool );
     // Like ExecPrint(), but only sets up for printing. Use Printer::ExecutePrintJob() and Printer::FinishPrintJob() afterwards.
@@ -445,8 +445,8 @@ public:
     cpo::uno::Reference< css::datatransfer::clipboard::XClipboardNotifier > GetClipboardNotifier() const;
 
     SAL_DLLPRIVATE SfxInPlaceClient* GetUIActiveIPClient_Impl() const;
-    SAL_DLLPRIVATE void AddContextMenuInterceptor_Impl( const cpo::uno::Reference < css::ui::XContextMenuInterceptor >& xInterceptor );
-    SAL_DLLPRIVATE void RemoveContextMenuInterceptor_Impl( const cpo::uno::Reference < css::ui::XContextMenuInterceptor >& xInterceptor );
+    SAL_DLLPRIVATE void AddContextMenuInterceptor_Impl( const cpo::uno::Reference < cpo::ui::XContextMenuInterceptor >& xInterceptor );
+    SAL_DLLPRIVATE void RemoveContextMenuInterceptor_Impl( const cpo::uno::Reference < cpo::ui::XContextMenuInterceptor >& xInterceptor );
     SAL_DLLPRIVATE bool GlobalKeyInput_Impl( const KeyEvent &rKeyEvent );
 
     SAL_DLLPRIVATE void NewIPClient_Impl( SfxInPlaceClient *pIPClient );

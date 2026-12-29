@@ -72,8 +72,8 @@
 #include <com/sun/star/script/vba/XVBACompatibility.hpp>
 #include <com/sun/star/sheet/XSpreadsheetView.hpp>
 #include <cpo/task/XJob.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XAcceleratorConfiguration.hpp>
 #include <com/sun/star/util/VetoException.hpp>
 #include <com/sun/star/lang/XSingleComponentFactory.hpp>
 #include <ooo/vba/excel/XWorkbook.hpp>
@@ -3576,7 +3576,7 @@ void removeKeysIfExists(const Reference<ui::XAcceleratorConfiguration>& xScAccel
 
 void ScDocShell::ResetKeyBindings( ScOptionsUtil::KeyBindingType eType )
 {
-    using namespace ::com::sun::star::ui;
+    using namespace ::cpo::ui;
 
     const Reference<cpo::uno::XComponentContext>& xContext = ::comphelper::getProcessComponentContext();
     if (!xContext.is())

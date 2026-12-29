@@ -10,7 +10,7 @@
 
 #pragma once
 
-#include <com/sun/star/ui/XDecks.hpp>
+#include <cpo/ui/XDecks.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -19,7 +19,7 @@ namespace sfx2::sidebar { class SidebarController; }
 
 /** get the decks
 */
-class SfxUnoDecks final : public cppu::WeakImplHelper<css::ui::XDecks>
+class SfxUnoDecks final : public cppu::WeakImplHelper<cpo::ui::XDecks>
 {
 
 public:

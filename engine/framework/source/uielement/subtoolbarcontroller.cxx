@@ -35,7 +35,7 @@
 #include <com/sun/star/frame/XSubToolbarController.hpp>
 #include <com/sun/star/frame/status/Visibility.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/theUIElementFactoryManager.hpp>
+#include <cpo/ui/theUIElementFactoryManager.hpp>
 #include <com/sun/star/container/NoSuchElementException.hpp>
 
 typedef cppu::ImplInheritanceHelper< svt::PopupWindowController,
@@ -48,7 +48,7 @@ class SubToolBarController : public ToolBarBase
 {
     OUString m_aSubTbName;
     OUString m_aLastCommand;
-    cpo::uno::Reference< css::ui::XUIElement > m_xUIElement;
+    cpo::uno::Reference< cpo::ui::XUIElement > m_xUIElement;
     void disposeUIElement();
 public:
     explicit SubToolBarController( const rtl::Reference< cpo::uno::XComponentContext >& rxContext,
@@ -250,11 +250,11 @@ std::unique_ptr<WeldToolbarPopup> SubToolBarController::weldPopupWindow()
     cpo::uno::Reference< css::frame::XFrame > xFrame ( getFrameInterface() );
 
     // create element with factory
-    static cpo::uno::WeakReference< css::ui::XUIElementFactoryManager > xWeakUIElementFactory;
-    cpo::uno::Reference< css::ui::XUIElementFactoryManager > xUIElementFactory = xWeakUIElementFactory;
+    static cpo::uno::WeakReference< cpo::ui::XUIElementFactoryManager > xWeakUIElementFactory;
+    cpo::uno::Reference< cpo::ui::XUIElementFactoryManager > xUIElementFactory = xWeakUIElementFactory;
     if ( !xUIElementFactory.is() )
     {
-        xUIElementFactory = css::ui::theUIElementFactoryManager::get( m_xContext );
+        xUIElementFactory = cpo::ui::theUIElementFactoryManager::get( m_xContext );
         xWeakUIElementFactory = xUIElementFactory;
     }
 
@@ -290,12 +290,12 @@ VclPtr<vcl::Window> SubToolBarController::createVclPopupWindow(vcl::Window* /*pP
         cpo::uno::Reference< css::frame::XFrame > xFrame ( getFrameInterface() );
 
         // create element with factory
-        static cpo::uno::WeakReference< css::ui::XUIElementFactoryManager > xWeakUIElementFactory;
-        cpo::uno::Reference< css::ui::XUIElement > xUIElement;
-        cpo::uno::Reference< css::ui::XUIElementFactoryManager > xUIElementFactory = xWeakUIElementFactory;
+        static cpo::uno::WeakReference< cpo::ui::XUIElementFactoryManager > xWeakUIElementFactory;
+        cpo::uno::Reference< cpo::ui::XUIElement > xUIElement;
+        cpo::uno::Reference< cpo::ui::XUIElementFactoryManager > xUIElementFactory = xWeakUIElementFactory;
         if ( !xUIElementFactory.is() )
         {
-            xUIElementFactory = css::ui::theUIElementFactoryManager::get( m_xContext );
+            xUIElementFactory = cpo::ui::theUIElementFactoryManager::get( m_xContext );
             xWeakUIElementFactory = xUIElementFactory;
         }
 
@@ -435,7 +435,7 @@ void SubToolBarController::endPopupMode( const css::awt::EndPopupModeEvent& e )
     if( !e.bTearoff )
         return;
 
-    cpo::uno::Reference< css::ui::XUIElement > xUIElement;
+    cpo::uno::Reference< cpo::ui::XUIElement > xUIElement;
     cpo::uno::Reference< css::frame::XLayoutManager > xLayoutManager = getLayoutManager();
 
     if ( !xLayoutManager.is() )

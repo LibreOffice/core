@@ -24,7 +24,7 @@
 #include "vistatypes.h"
 #include "IVistaFilePickerInternalNotify.hxx"
 
-#include <com/sun/star/ui/dialogs/XFilePickerListener.hpp>
+#include <cpo/ui/dialogs/XFilePickerListener.hpp>
 #include <cpo/uno/Reference.hxx>
 
 #include <cppuhelper/basemutex.hxx>
@@ -107,10 +107,10 @@ class VistaFilePickerEventHandler : public ::cppu::BaseMutex
         // XFilePickerNotifier
 
         /// @throws cpo::uno::RuntimeException
-        virtual void addFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener );
+        virtual void addFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener );
 
         /// @throws cpo::uno::RuntimeException
-        virtual void removeFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener );
+        virtual void removeFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener );
 
 
         // native interface

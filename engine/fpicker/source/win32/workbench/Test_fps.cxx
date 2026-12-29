@@ -25,19 +25,19 @@
 #include <rtl/ustring.hxx>
 #include <sal/types.h>
 #include <osl/diagnose.h>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/XFilterManager.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFilterManager.hpp>
 
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/ui/dialogs/XFilePickerListener.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerControlAccess.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerNotifier.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/CommonFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ListboxControlActions.hpp>
-#include <com/sun/star/ui/dialogs/XFilePreview.hpp>
+#include <cpo/ui/dialogs/XFilePickerListener.hpp>
+#include <cpo/ui/dialogs/XFilePickerControlAccess.hpp>
+#include <cpo/ui/dialogs/XFilePickerNotifier.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ListboxControlActions.hpp>
+#include <cpo/ui/dialogs/XFilePreview.hpp>
 
 #include <osl/thread.h>
 
@@ -56,12 +56,12 @@
 using namespace ::cppu                  ;
 using namespace ::cpo::uno   ;
 using namespace ::com::sun::star::lang  ;
-using namespace ::com::sun::star::ui::dialogs   ;
-using namespace ::com::sun::star::ui::dialogs::TemplateDescription;
+using namespace ::cpo::ui::dialogs   ;
+using namespace ::cpo::ui::dialogs::TemplateDescription;
 
-using namespace ::com::sun::star::ui::dialogs::CommonFilePickerElementIds;
-using namespace ::com::sun::star::ui::dialogs::ExtendedFilePickerElementIds;
-using namespace ::com::sun::star::ui::dialogs::ListboxControlActions;
+using namespace ::cpo::ui::dialogs::CommonFilePickerElementIds;
+using namespace ::cpo::ui::dialogs::ExtendedFilePickerElementIds;
+using namespace ::cpo::ui::dialogs::ListboxControlActions;
 
 using namespace std                     ;
 
@@ -93,16 +93,16 @@ public:
         throw(cpo::uno::RuntimeException);
 
     // XFilePickerListener
-    virtual void fileSelectionChanged( const css::ui::dialogs::FilePickerEvent& aEvent )
+    virtual void fileSelectionChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent )
         throw(cpo::uno::RuntimeException);
 
-    virtual void directoryChanged( const css::ui::dialogs::FilePickerEvent& aEvent )
+    virtual void directoryChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent )
         throw(cpo::uno::RuntimeException);
 
-    virtual OUString helpRequested( const css::ui::dialogs::FilePickerEvent& aEvent )
+    virtual OUString helpRequested( const cpo::ui::dialogs::FilePickerEvent& aEvent )
         throw(cpo::uno::RuntimeException);
 
-    virtual void controlStateChanged( const css::ui::dialogs::FilePickerEvent& aEvent )
+    virtual void controlStateChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent )
         throw(cpo::uno::RuntimeException);
 
     virtual void dialogSizeChanged(  )
@@ -114,7 +114,7 @@ void FilePickerListener::disposing( const css::lang::EventObject& Source )
 {
 }
 
-void FilePickerListener::fileSelectionChanged( const css::ui::dialogs::FilePickerEvent& aEvent )
+void FilePickerListener::fileSelectionChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent )
     throw(cpo::uno::RuntimeException)
 {
     try
@@ -181,19 +181,19 @@ void FilePickerListener::fileSelectionChanged( const css::ui::dialogs::FilePicke
     }
 }
 
-void FilePickerListener::directoryChanged( const css::ui::dialogs::FilePickerEvent& aEvent )
+void FilePickerListener::directoryChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent )
     throw(cpo::uno::RuntimeException)
 {
     Reference< XFilePickerControlAccess > rFilePickerCtrlAccess( aEvent.Source, UNO_QUERY );
 }
 
-OUString FilePickerListener::helpRequested( const css::ui::dialogs::FilePickerEvent& aEvent )
+OUString FilePickerListener::helpRequested( const cpo::ui::dialogs::FilePickerEvent& aEvent )
     throw(cpo::uno::RuntimeException)
 {
     return OUString( );
 }
 
-void FilePickerListener::controlStateChanged( const css::ui::dialogs::FilePickerEvent& aEvent )
+void FilePickerListener::controlStateChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent )
     throw(cpo::uno::RuntimeException)
 {
     try
@@ -263,7 +263,7 @@ int main(int nArgc, char* Argv[], char* Env[]  )
 
     Reference< XFilePicker > xFilePicker(
         g_xFactory->createInstanceWithArguments(
-            "com.sun.star.ui.dialogs.SystemFilePicker", arguments ), UNO_QUERY );
+            "cpo.ui.dialogs.SystemFilePicker", arguments ), UNO_QUERY );
 
         // install a FilePicker notifier
         Reference< XFilePickerListener > xFPListener(

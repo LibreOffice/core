@@ -51,7 +51,7 @@ std::unique_ptr<PanelLayout> ParaPropertyPanel::Create (
     weld::Widget* pParent,
     const cpo::uno::Reference<css::frame::XFrame>& rxFrame,
     SfxBindings* pBindings,
-    const cpo::uno::Reference<css::ui::XSidebar>& rxSidebar)
+    const cpo::uno::Reference<cpo::ui::XSidebar>& rxSidebar)
 {
     if (pParent == nullptr)
         throw lang::IllegalArgumentException(u"no parent Window given to ParaPropertyPanel::Create"_ustr, nullptr, 0);
@@ -571,7 +571,7 @@ FieldUnit ParaPropertyPanel::GetCurrentUnit( SfxItemState eState, const SfxPoolI
 ParaPropertyPanel::ParaPropertyPanel(weld::Widget* pParent,
     const cpo::uno::Reference<css::frame::XFrame>& rxFrame,
     SfxBindings* pBindings,
-    cpo::uno::Reference<css::ui::XSidebar> xSidebar)
+    cpo::uno::Reference<cpo::ui::XSidebar> xSidebar)
     : PanelLayout(pParent, u"ParaPropertyPanel"_ustr, u"svx/ui/sidebarparagraph.ui"_ustr),
       //Alignment
       mxTBxHorzAlign(m_xBuilder->weld_toolbar(u"horizontalalignment"_ustr)),

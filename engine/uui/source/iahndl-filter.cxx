@@ -27,7 +27,7 @@
 #include <com/sun/star/document/XInteractionFilterSelect.hpp>
 #include <cpo/task/XInteractionAbort.hpp>
 #include <cpo/task/XInteractionRequest.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 
 #include <comphelper/propertysequence.hxx>
 #include <comphelper/sequenceashashmap.hxx>

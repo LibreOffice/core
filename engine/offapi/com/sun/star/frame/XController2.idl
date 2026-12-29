@@ -54,7 +54,7 @@ interface XController2 : XController
 
     /** get the sidebar if exists
     */
-    ::com::sun::star::ui::XSidebarProvider getSidebar();
+    ::cpo::ui::XSidebarProvider getSidebar();
 };
 
 

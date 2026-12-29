@@ -12,8 +12,8 @@
 #include <com/sun/star/beans/XPropertyAccess.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/ui/dialogs/XAsynchronousExecutableDialog.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XAsynchronousExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <com/sun/star/document/XExporter.hpp>
 #include <com/sun/star/awt/XWindow.hpp>
 
@@ -32,8 +32,8 @@ namespace writerperfect
 /// EPUB export UI component implementation.
 class EPUBExportUIComponent
     : public cppu::WeakImplHelper<css::beans::XPropertyAccess, css::lang::XInitialization,
-                                  css::lang::XServiceInfo, css::ui::dialogs::XExecutableDialog,
-                                  css::ui::dialogs::XAsynchronousExecutableDialog,
+                                  css::lang::XServiceInfo, cpo::ui::dialogs::XExecutableDialog,
+                                  cpo::ui::dialogs::XAsynchronousExecutableDialog,
                                   css::document::XExporter>
 {
 public:
@@ -57,7 +57,7 @@ public:
     void setDialogTitle(const OUString& aTitle) override;
 
     void startExecuteModal(
-        const cpo::uno::Reference<css::ui::dialogs::XDialogClosedListener>& xListener) override;
+        const cpo::uno::Reference<cpo::ui::dialogs::XDialogClosedListener>& xListener) override;
 
     // XExporter
     void

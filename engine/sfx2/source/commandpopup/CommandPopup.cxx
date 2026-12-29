@@ -17,7 +17,7 @@
 #include <comphelper/processfactory.hxx>
 #include <comphelper/dispatchcommand.hxx>
 
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
 #include <com/sun/star/util/URL.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
 #include <com/sun/star/i18n/CharacterClassification.hpp>

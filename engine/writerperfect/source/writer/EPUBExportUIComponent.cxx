@@ -9,7 +9,7 @@
 
 #include "EPUBExportUIComponent.hxx"
 
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 #include <comphelper/namedvaluecollection.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <vcl/svapp.hxx>
@@ -61,7 +61,7 @@ bool EPUBExportUIComponent::supportsService(const OUString& rServiceName)
 
 cpo::uno::Sequence<OUString> EPUBExportUIComponent::getSupportedServiceNames()
 {
-    cpo::uno::Sequence<OUString> aRet = { u"com.sun.star.ui.dialogs.FilterOptionsDialog"_ustr };
+    cpo::uno::Sequence<OUString> aRet = { u"cpo.ui.dialogs.FilterOptionsDialog"_ustr };
     return aRet;
 }
 
@@ -94,7 +94,7 @@ void EPUBExportUIComponent::setSourceDocument(
 void EPUBExportUIComponent::setDialogTitle(const OUString& aTitle) { setTitle(aTitle); }
 
 void EPUBExportUIComponent::startExecuteModal(
-    const cpo::uno::Reference<css::ui::dialogs::XDialogClosedListener>& xListener)
+    const cpo::uno::Reference<cpo::ui::dialogs::XDialogClosedListener>& xListener)
 {
     SolarMutexGuard aSolarGuard;
 
@@ -110,7 +110,7 @@ void EPUBExportUIComponent::startExecuteModal(
     }
 
     weld::DialogController::runAsync(mxAsyncDialog, [xListener](sal_Int32 nResponse) {
-        css::ui::dialogs::DialogClosedEvent aEvent;
+        cpo::ui::dialogs::DialogClosedEvent aEvent;
         aEvent.DialogResult = nResponse;
         xListener->dialogClosed(aEvent);
     });

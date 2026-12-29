@@ -52,7 +52,7 @@ UIObjectUnoObj::~UIObjectUnoObj()
     mpObj.reset();
 }
 
-cpo::uno::Reference<css::ui::test::XUIObject> UIObjectUnoObj::getChild(const OUString& rID)
+cpo::uno::Reference<cpo::ui::test::XUIObject> UIObjectUnoObj::getChild(const OUString& rID)
 {
     SolarMutexGuard aGuard;
     std::unique_ptr<UIObject> pObj = mpObj->get_child(rID);
@@ -199,7 +199,7 @@ bool UIObjectUnoObj::supportsService(OUString const & ServiceName)
 
 cpo::uno::Sequence<OUString> UIObjectUnoObj::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.test.UIObject"_ustr };
+    return { u"cpo.ui.test.UIObject"_ustr };
 }
 
 OUString UIObjectUnoObj::getHierarchy()
@@ -208,7 +208,7 @@ OUString UIObjectUnoObj::getHierarchy()
     return mpObj->dumpHierarchy();
 }
 
-bool UIObjectUnoObj::equals(const cpo::uno::Reference<css::ui::test::XUIObject>& rOther)
+bool UIObjectUnoObj::equals(const cpo::uno::Reference<cpo::ui::test::XUIObject>& rOther)
 {
     return mpObj->equals(*static_cast<UIObjectUnoObj&>(*rOther).mpObj);
 }

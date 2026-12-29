@@ -25,8 +25,8 @@
 #include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 #include <utility>
@@ -37,7 +37,7 @@ using namespace cpo::uno;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::frame;
 using namespace com::sun::star::beans;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 
 namespace framework
 {
@@ -56,7 +56,7 @@ Reference< XUIElement > MenuBarFactory::createUIElement(
     const OUString& ResourceURL,
     const Sequence< PropertyValue >& Args )
 {
-    Reference< css::ui::XUIElement > xMenuBar = new MenuBarWrapper(m_xContext);
+    Reference< cpo::ui::XUIElement > xMenuBar = new MenuBarWrapper(m_xContext);
     CreateUIElement(ResourceURL, Args, u"private:resource/menubar/", xMenuBar, m_xContext);
     return xMenuBar;
 }
@@ -64,7 +64,7 @@ Reference< XUIElement > MenuBarFactory::createUIElement(
 void MenuBarFactory::CreateUIElement(const OUString& ResourceURL
                                      ,const Sequence< PropertyValue >& Args
                                      ,std::u16string_view ResourceType
-                                     ,const Reference< css::ui::XUIElement >& _xMenuBar
+                                     ,const Reference< cpo::ui::XUIElement >& _xMenuBar
                                      ,const cpo::uno::Reference< cpo::uno::XComponentContext >& _rxContext)
 {
     sal_Int32 nConfigPropertyIndex( Args.getLength() );

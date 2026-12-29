@@ -391,7 +391,7 @@ excludelist:
     # base class has to be a complete type
     - com/sun/star/frame/XDispatchProvider.hpp
     - com/sun/star/frame/XLayoutManagerListener.hpp
-    - com/sun/star/ui/XContextMenuInterception.hpp
+    - cpo/ui/XContextMenuInterception.hpp
     - com/sun/star/util/XModeChangeListener.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     - com/sun/star/util/XCloseListener.hpp
@@ -550,7 +550,7 @@ excludelist:
     - com/sun/star/document/XUndoAction.hpp
     chart2/source/controller/sidebar/Chart2PanelFactory.hxx:
     # base class has to be a complete type
-    - com/sun/star/ui/XUIElementFactory.hpp
+    - cpo/ui/XUIElementFactory.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     chart2/source/controller/sidebar/ChartSeriesPanel.cxx:
     # Needed for implicit dtor

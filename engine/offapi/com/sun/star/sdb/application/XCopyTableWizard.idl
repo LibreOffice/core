@@ -33,7 +33,7 @@ interface XCopyTableListener;
     <p>The <code>copy table wizard</code> described by this interfaces cares for those,
     and other, settings.</p>
  */
-interface XCopyTableWizard : ::com::sun::star::ui::dialogs::XExecutableDialog
+interface XCopyTableWizard : ::cpo::ui::dialogs::XExecutableDialog
 {
     /** specifies the basic operation for the wizard to execute.
 

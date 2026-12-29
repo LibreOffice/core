@@ -352,7 +352,7 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.ui.UICategoryDescription"_ustr};
+        return {u"cpo.ui.UICategoryDescription"_ustr};
     }
 
 };

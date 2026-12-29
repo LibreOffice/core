@@ -2014,7 +2014,7 @@ void SmViewShell::GetState(SfxItemSet &rSet)
 
 namespace
 {
-cpo::uno::Reference<css::ui::XSidebar>
+cpo::uno::Reference<cpo::ui::XSidebar>
 getSidebarFromModel(const cpo::uno::Reference<css::frame::XModel>& xModel)
 {
     cpo::uno::Reference<css::container::XChild> xChild(xModel, cpo::uno::UNO_QUERY);
@@ -2027,7 +2027,7 @@ getSidebarFromModel(const cpo::uno::Reference<css::frame::XModel>& xModel)
                                                               cpo::uno::UNO_QUERY);
     if (!xController.is())
         return nullptr;
-    cpo::uno::Reference<css::ui::XSidebarProvider> xSidebarProvider = xController->getSidebar();
+    cpo::uno::Reference<cpo::ui::XSidebarProvider> xSidebarProvider = xController->getSidebar();
     if (!xSidebarProvider.is())
         return nullptr;
     return xSidebarProvider->getSidebar();

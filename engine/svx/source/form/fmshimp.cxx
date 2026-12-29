@@ -71,7 +71,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/script/XEventAttacherManager.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <com/sun/star/util/XModeSelector.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
 #include <cpo/view/XSelectionSupplier.hpp>
@@ -254,7 +254,7 @@ const SdrObjKind nObjectTypes[] =
 };
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::sdb;

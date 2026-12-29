@@ -25,7 +25,7 @@ namespace svt
 
 
     using namespace ::com::sun::star::lang;
-    using namespace ::com::sun::star::ui::dialogs;
+    using namespace ::cpo::ui::dialogs;
 
 
     //= DialogClosedListener
@@ -40,7 +40,7 @@ namespace svt
     {
         if ( m_aDialogClosedLink.IsSet() )
         {
-            css::ui::dialogs::DialogClosedEvent aEvt( aEvent );
+            cpo::ui::dialogs::DialogClosedEvent aEvt( aEvent );
             m_aDialogClosedLink.Call( &aEvt );
         }
     }
@@ -48,7 +48,7 @@ namespace svt
     // XEventListener methods
     void DialogClosedListener::disposing( const EventObject& )
     {
-        m_aDialogClosedLink = Link<css::ui::dialogs::DialogClosedEvent*,void>();
+        m_aDialogClosedLink = Link<cpo::ui::dialogs::DialogClosedEvent*,void>();
     }
 
 

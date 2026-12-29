@@ -22,7 +22,7 @@
 #include <callbacks.hxx>
 
 #include <com/sun/star/awt/PopupMenuDirection.hpp>
-#include <com/sun/star/ui/XContextMenuInterceptor.hpp>
+#include <cpo/ui/XContextMenuInterceptor.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/frame/XController.hpp>
 #include <com/sun/star/frame/XPopupMenuController.hpp>
@@ -51,7 +51,7 @@ using namespace cpo::uno;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::datatransfer;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace ::cpo::view;
 
 InterimDBTreeListBox::InterimDBTreeListBox(vcl::Window* pParent)

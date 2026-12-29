@@ -26,13 +26,13 @@
 #include <uielement/statusbaritem.hxx>
 #include <com/sun/star/frame/XLayoutManager.hpp>
 #include <com/sun/star/frame/theStatusbarControllerFactory.hpp>
-#include <com/sun/star/ui/ItemStyle.hpp>
-#include <com/sun/star/ui/ItemType.hpp>
+#include <cpo/ui/ItemStyle.hpp>
+#include <cpo/ui/ItemType.hpp>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/awt/Command.hpp>
-#include <com/sun/star/ui/XStatusbarItem.hpp>
+#include <cpo/ui/XStatusbarItem.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/sequence.hxx>
@@ -95,26 +95,26 @@ StatusBarItemBits impl_convertItemStyleToItemBits( sal_Int16 nStyle )
 {
     StatusBarItemBits nItemBits( StatusBarItemBits::NONE );
 
-    if (( nStyle & css::ui::ItemStyle::ALIGN_RIGHT ) == css::ui::ItemStyle::ALIGN_RIGHT )
+    if (( nStyle & cpo::ui::ItemStyle::ALIGN_RIGHT ) == cpo::ui::ItemStyle::ALIGN_RIGHT )
         nItemBits |= StatusBarItemBits::Right;
-    else if ( nStyle & css::ui::ItemStyle::ALIGN_LEFT )
+    else if ( nStyle & cpo::ui::ItemStyle::ALIGN_LEFT )
         nItemBits |= StatusBarItemBits::Left;
     else
         nItemBits |= StatusBarItemBits::Center;
 
-    if (( nStyle & css::ui::ItemStyle::DRAW_FLAT ) == css::ui::ItemStyle::DRAW_FLAT )
+    if (( nStyle & cpo::ui::ItemStyle::DRAW_FLAT ) == cpo::ui::ItemStyle::DRAW_FLAT )
         nItemBits |= StatusBarItemBits::Flat;
-    else if ( nStyle & css::ui::ItemStyle::DRAW_OUT3D )
+    else if ( nStyle & cpo::ui::ItemStyle::DRAW_OUT3D )
         nItemBits |= StatusBarItemBits::Out;
     else
         nItemBits |= StatusBarItemBits::In;
 
-    if (( nStyle & css::ui::ItemStyle::AUTO_SIZE ) == css::ui::ItemStyle::AUTO_SIZE )
+    if (( nStyle & cpo::ui::ItemStyle::AUTO_SIZE ) == cpo::ui::ItemStyle::AUTO_SIZE )
         nItemBits |= StatusBarItemBits::AutoSize;
-    if ( nStyle & css::ui::ItemStyle::OWNER_DRAW )
+    if ( nStyle & cpo::ui::ItemStyle::OWNER_DRAW )
         nItemBits |= StatusBarItemBits::UserDraw;
 
-    if ( nStyle & css::ui::ItemStyle::MANDATORY )
+    if ( nStyle & cpo::ui::ItemStyle::MANDATORY )
         nItemBits |= StatusBarItemBits::Mandatory;
 
     return nItemBits;
@@ -238,7 +238,7 @@ void StatusBarManager::removeEventListener( const uno::Reference< lang::XEventLi
 }
 
 // XUIConfigurationListener
-void StatusBarManager::elementInserted( const css::ui::ConfigurationEvent& )
+void StatusBarManager::elementInserted( const cpo::ui::ConfigurationEvent& )
 {
     SolarMutexGuard g;
 
@@ -246,7 +246,7 @@ void StatusBarManager::elementInserted( const css::ui::ConfigurationEvent& )
         return;
 }
 
-void StatusBarManager::elementRemoved( const css::ui::ConfigurationEvent& )
+void StatusBarManager::elementRemoved( const cpo::ui::ConfigurationEvent& )
 {
     SolarMutexGuard g;
 
@@ -254,7 +254,7 @@ void StatusBarManager::elementRemoved( const css::ui::ConfigurationEvent& )
         return;
 }
 
-void StatusBarManager::elementReplaced( const css::ui::ConfigurationEvent& )
+void StatusBarManager::elementReplaced( const cpo::ui::ConfigurationEvent& )
 {
     SolarMutexGuard g;
 
@@ -386,7 +386,7 @@ void StatusBarManager::FillStatusBar( const uno::Reference< container::XIndexAcc
         sal_Int16                               nOffset( 0 );
         sal_Int16                               nStyle( 0 );
         sal_Int16                               nWidth( 0 );
-        sal_uInt16                              nType( css::ui::ItemType::DEFAULT );
+        sal_uInt16                              nType( cpo::ui::ItemType::DEFAULT );
 
         try
         {
@@ -416,7 +416,7 @@ void StatusBarManager::FillStatusBar( const uno::Reference< container::XIndexAcc
                     }
                 }
 
-                if (( nType == css::ui::ItemType::DEFAULT ) && !aCommandURL.isEmpty() )
+                if (( nType == cpo::ui::ItemType::DEFAULT ) && !aCommandURL.isEmpty() )
                 {
                     auto aProperties = vcl::CommandInfoProvider::GetCommandProperties(aCommandURL, u""_ustr);
                     OUString aString(vcl::CommandInfoProvider::GetLabelForCommand(aProperties));

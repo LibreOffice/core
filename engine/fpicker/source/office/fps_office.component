@@ -21,14 +21,14 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.svtools.OfficeFilePicker"
     constructor="fpicker_SvtFilePicker_get_implementation">
-    <service name="com.sun.star.ui.dialogs.OfficeFilePicker"/>
+    <service name="cpo.ui.dialogs.OfficeFilePicker"/>
   </implementation>
   <implementation name="com.sun.star.svtools.RemoteFilePicker"
     constructor="fpicker_SvtRemoteFilePicker_get_implementation">
-    <service name="com.sun.star.ui.dialogs.RemoteFilePicker"/>
+    <service name="cpo.ui.dialogs.RemoteFilePicker"/>
   </implementation>
   <implementation name="com.sun.star.svtools.OfficeFolderPicker"
     constructor="fpicker_SvtFolderPicker_get_implementation">
-    <service name="com.sun.star.ui.dialogs.OfficeFolderPicker"/>
+    <service name="cpo.ui.dialogs.OfficeFolderPicker"/>
   </implementation>
 </component>

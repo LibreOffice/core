@@ -11,7 +11,7 @@
 #pragma once
 
 
-#include <com/sun/star/ui/XDeck.hpp>
+#include <cpo/ui/XDeck.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -22,7 +22,7 @@ namespace sfx2::sidebar { class SidebarController; }
 
 /** get the decks
 */
-class SfxUnoDeck final : public cppu::WeakImplHelper<css::ui::XDeck>
+class SfxUnoDeck final : public cppu::WeakImplHelper<cpo::ui::XDeck>
 {
 
 public:
@@ -37,7 +37,7 @@ public:
     virtual bool isActive() override;
     virtual void activate( const bool bActivate ) override;
 
-    virtual cpo::uno::Reference<css::ui::XPanels> getPanels() override;
+    virtual cpo::uno::Reference<cpo::ui::XPanels> getPanels() override;
 
     virtual sal_Int32 getOrderIndex() override;
     virtual void setOrderIndex( const sal_Int32 newOrderIndex ) override;

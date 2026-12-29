@@ -412,10 +412,10 @@ SlideTransitionPane::SlideTransitionPane(
     Initialize();
 }
 
-css::ui::LayoutSize SlideTransitionPane::GetHeightForWidth(const sal_Int32 /*nWidth*/)
+cpo::ui::LayoutSize SlideTransitionPane::GetHeightForWidth(const sal_Int32 /*nWidth*/)
 {
     sal_Int32 nMinimumHeight = get_preferred_size().Height();
-    return css::ui::LayoutSize(nMinimumHeight, -1, nMinimumHeight);
+    return cpo::ui::LayoutSize(nMinimumHeight, -1, nMinimumHeight);
 }
 
 void SlideTransitionPane::Initialize()

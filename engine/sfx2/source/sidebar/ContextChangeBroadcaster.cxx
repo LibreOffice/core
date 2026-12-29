@@ -18,8 +18,8 @@
  */
 #include <sidebar/ContextChangeBroadcaster.hxx>
 #include <vcl/EnumContext.hxx>
-#include <com/sun/star/ui/ContextChangeEventObject.hpp>
-#include <com/sun/star/ui/ContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/ContextChangeEventObject.hpp>
+#include <cpo/ui/ContextChangeEventMultiplexer.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <osl/diagnose.h>
 #include <comphelper/diagnose_ex.hxx>
@@ -87,7 +87,7 @@ void ContextChangeBroadcaster::BroadcastContextChange (
         return;
     }
 
-    const css::ui::ContextChangeEventObject aEvent(
+    const cpo::ui::ContextChangeEventObject aEvent(
         rxFrame->getController(),
         rsModuleName,
         rsContextName);
@@ -98,8 +98,8 @@ void ContextChangeBroadcaster::BroadcastContextChange (
         KitHelper::notifyContextChange(aEvent);
     }
 
-    cpo::uno::Reference<css::ui::XContextChangeEventMultiplexer> xMultiplexer (
-        css::ui::ContextChangeEventMultiplexer::get(
+    cpo::uno::Reference<cpo::ui::XContextChangeEventMultiplexer> xMultiplexer (
+        cpo::ui::ContextChangeEventMultiplexer::get(
             ::comphelper::getProcessComponentContext()));
     if (xMultiplexer.is())
         xMultiplexer->broadcastContextChangeEvent(aEvent, rxFrame->getController());

@@ -18,7 +18,7 @@
  */
 #pragma once
 
-#include <com/sun/star/ui/XStatusbarItem.hpp>
+#include <cpo/ui/XStatusbarItem.hpp>
 #include <comphelper/compbase.hxx>
 #include <vcl/vclptr.hxx>
 
@@ -27,7 +27,7 @@ class StatusBar;
 namespace framework
 {
 
-typedef comphelper::WeakComponentImplHelper< css::ui::XStatusbarItem > StatusbarItem_Base;
+typedef comphelper::WeakComponentImplHelper< cpo::ui::XStatusbarItem > StatusbarItem_Base;
 
 class StatusbarItem final : public StatusbarItem_Base
 {
@@ -40,7 +40,7 @@ public:
 
     void disposing(std::unique_lock<std::mutex>&) override;
 
-    // css::ui::XStatusbarItem Attributes
+    // cpo::ui::XStatusbarItem Attributes
     virtual OUString getCommand() override;
     virtual ::sal_uInt16 getItemId() override;
     virtual ::sal_uInt32 getWidth() override;
@@ -58,7 +58,7 @@ public:
     virtual bool getVisible() override;
     virtual void setVisible( bool bVisible ) override;
 
-    // css::ui::XStatusbarItem Methods
+    // cpo::ui::XStatusbarItem Methods
     virtual void repaint(  ) override;
 
 private:

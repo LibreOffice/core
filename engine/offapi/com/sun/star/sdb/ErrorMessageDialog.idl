@@ -39,7 +39,7 @@ module com {  module sun {  module star {  module sdb {
     @see com::sun::star::sdb::InteractionHandler
     </p>
 */
-published service ErrorMessageDialog : com::sun::star::ui::dialogs::XExecutableDialog
+published service ErrorMessageDialog : cpo::ui::dialogs::XExecutableDialog
 {
     /** allows initializing the dialog
         <p>

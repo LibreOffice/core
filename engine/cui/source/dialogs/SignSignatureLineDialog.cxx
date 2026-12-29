@@ -32,8 +32,8 @@
 #include <com/sun/star/graphic/XGraphic.hpp>
 #include <com/sun/star/graphic/XGraphicProvider.hpp>
 #include <cpo/security/XCertificate.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
 
 using namespace comphelper;
 using namespace css;
@@ -44,7 +44,7 @@ using namespace css::frame;
 using namespace css::text;
 using namespace css::graphic;
 using namespace cpo::security;
-using namespace css::ui::dialogs;
+using namespace cpo::ui::dialogs;
 using namespace ::cpo::uno;
 
 SignSignatureLineDialog::SignSignatureLineDialog(weld::Widget* pParent, Reference<XModel> xModel)

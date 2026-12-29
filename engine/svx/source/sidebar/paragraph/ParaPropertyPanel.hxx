@@ -25,7 +25,7 @@
 #include <svx/relfld.hxx>
 
 #include <com/sun/star/frame/XFrame.hpp>
-#include <com/sun/star/ui/XSidebar.hpp>
+#include <cpo/ui/XSidebar.hpp>
 
 #include <svl/poolitem.hxx>
 #include <tools/fldunit.hxx>
@@ -47,7 +47,7 @@ public:
         weld::Widget* pParent,
         const cpo::uno::Reference<css::frame::XFrame>& rxFrame,
         SfxBindings* pBindings,
-        const cpo::uno::Reference<css::ui::XSidebar>& rxSidebar);
+        const cpo::uno::Reference<cpo::ui::XSidebar>& rxSidebar);
 
     SfxBindings* GetBindings() { return mpBindings;}
 
@@ -69,7 +69,7 @@ public:
         weld::Widget* pParent,
         const cpo::uno::Reference<css::frame::XFrame>& rxFrame,
         SfxBindings* pBindings,
-        cpo::uno::Reference<css::ui::XSidebar> xSidebar);
+        cpo::uno::Reference<cpo::ui::XSidebar> xSidebar);
 
 private:
     // UI controls
@@ -142,7 +142,7 @@ private:
 
     vcl::EnumContext maContext;
     SfxBindings* mpBindings;
-    cpo::uno::Reference<css::ui::XSidebar> mxSidebar;
+    cpo::uno::Reference<cpo::ui::XSidebar> mxSidebar;
 
     DECL_LINK(ModifyIndentHdl_Impl, weld::MetricSpinButton&, void);
     DECL_LINK(ULSpaceHdl_Impl, weld::MetricSpinButton&, void);

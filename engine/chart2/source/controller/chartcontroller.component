@@ -44,7 +44,7 @@
   </implementation>
   <implementation name="org.libreoffice.comp.chart2.sidebar.ChartPanelFactory"
       constructor="org_libreoffice_comp_chart2_sidebar_ChartPanelFactory">
-    <service name="com.sun.star.ui.UIElementFactory"/>
+    <service name="cpo.ui.UIElementFactory"/>
   </implementation>
   <implementation name="org.libreoffice.chart2.Chart2ToolboxController"
       constructor="org_libreoffice_chart2_Chart2ToolboxController">

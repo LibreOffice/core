@@ -19,9 +19,9 @@
 #include "vbacommandbarhelper.hxx"
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/theWindowStateConfiguration.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/theWindowStateConfiguration.hpp>
 #include <comphelper/random.hxx>
 #include <utility>
 #include <vbahelper/vbahelper.hxx>
@@ -93,7 +93,7 @@ VbaCommandBarHelper::VbaCommandBarHelper( cpo::uno::Reference< cpo::uno::XCompon
 
 void VbaCommandBarHelper::Init( )
 {
-    uno::Reference< css::ui::XUIConfigurationManagerSupplier > xUICfgSupplier( mxModel, uno::UNO_QUERY_THROW );
+    uno::Reference< cpo::ui::XUIConfigurationManagerSupplier > xUICfgSupplier( mxModel, uno::UNO_QUERY_THROW );
     m_xDocCfgMgr = xUICfgSupplier->getUIConfigurationManager();
 
     uno::Reference< lang::XServiceInfo > xServiceInfo( mxModel, uno::UNO_QUERY_THROW );
@@ -111,12 +111,12 @@ void VbaCommandBarHelper::Init( )
         throw cpo::uno::RuntimeException( u"Not implemented"_ustr );
     }
 
-    cpo::uno::Reference< css::ui::XModuleUIConfigurationManagerSupplier > xUICfgMgrSupp(
-        css::ui::theModuleUIConfigurationManagerSupplier::get(mxContext) );
+    cpo::uno::Reference< cpo::ui::XModuleUIConfigurationManagerSupplier > xUICfgMgrSupp(
+        cpo::ui::theModuleUIConfigurationManagerSupplier::get(mxContext) );
 
     m_xAppCfgMgr.set( xUICfgMgrSupp->getUIConfigurationManager( maModuleId ), uno::UNO_SET_THROW );
 
-    cpo::uno::Reference< css::container::XNameAccess > xNameAccess = css::ui::theWindowStateConfiguration::get( mxContext );
+    cpo::uno::Reference< css::container::XNameAccess > xNameAccess = cpo::ui::theWindowStateConfiguration::get( mxContext );
 
     m_xWindowState.set( xNameAccess->getByName( maModuleId ), uno::UNO_QUERY_THROW );
 }

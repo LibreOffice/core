@@ -41,7 +41,7 @@ interface XMenuBarMergingAcceptor : cpo::uno::XInterface
         interface. Settings of a merged menu bar cannot be retrieved.
         </p>
 
-        @see com::sun::star::ui::UIElementSettings
+        @see cpo::ui::UIElementSettings
         @see com::sun::star::frame::XDispatchProvider
         @see com::sun::star::frame::XLayoutManager
     */

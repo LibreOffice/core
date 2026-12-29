@@ -20,13 +20,13 @@
 
 #include <comphelper/compbase.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/XUIElementFactory.hpp>
+#include <cpo/ui/XUIElementFactory.hpp>
 
 
 namespace chart::sidebar {
 
 typedef comphelper::WeakComponentImplHelper <
-    css::ui::XUIElementFactory, css::lang::XServiceInfo
+    cpo::ui::XUIElementFactory, css::lang::XServiceInfo
     > PanelFactoryInterfaceBase;
 
 class ChartPanelFactory final
@@ -40,7 +40,7 @@ public:
     const ChartPanelFactory& operator=(const ChartPanelFactory&) = delete;
 
     // XUIElementFactory
-    virtual cpo::uno::Reference<css::ui::XUIElement> createUIElement(
+    virtual cpo::uno::Reference<cpo::ui::XUIElement> createUIElement(
         const OUString& rsResourceURL,
         const ::cpo::uno::Sequence<css::beans::PropertyValue>& rArguments) override;
 

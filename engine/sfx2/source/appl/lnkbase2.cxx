@@ -23,7 +23,7 @@
 #include <sot/exchange.hxx>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Sequence.hxx>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <sfx2/linkmgr.hxx>
 #include <sfx2/objsh.hxx>
 #include <vcl/svapp.hxx>
@@ -37,9 +37,8 @@
 #include <rtl/ustrbuf.hxx>
 #include <officecfg/Office/Common.hxx>
 
-using namespace ::com::sun::star;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 namespace sfx2
 {

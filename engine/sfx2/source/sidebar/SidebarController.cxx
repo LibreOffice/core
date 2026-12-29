@@ -31,7 +31,7 @@
 #include <sfx2/sidebar/SidebarChildWindow.hxx>
 #include <sidebar/Tools.hxx>
 #include <sfx2/sidebar/SidebarDockingWindow.hxx>
-#include <com/sun/star/ui/XSidebarProvider.hpp>
+#include <cpo/ui/XSidebarProvider.hpp>
 #include <com/sun/star/frame/XController2.hpp>
 #include <sfx2/sidebar/Context.hxx>
 #include <sfx2/viewsh.hxx>
@@ -57,9 +57,9 @@
 
 #include <com/sun/star/awt/XWindowPeer.hpp>
 #include <com/sun/star/frame/XDispatch.hpp>
-#include <com/sun/star/ui/ContextChangeEventMultiplexer.hpp>
-#include <com/sun/star/ui/ContextChangeEventObject.hpp>
-#include <com/sun/star/ui/theUIElementFactoryManager.hpp>
+#include <cpo/ui/ContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/ContextChangeEventObject.hpp>
+#include <cpo/ui/theUIElementFactoryManager.hpp>
 #include <com/sun/star/util/URL.hpp>
 #include <officecfg/Office/Common.hxx>
 
@@ -200,11 +200,11 @@ SidebarController* SidebarController::GetSidebarControllerForFrame (
 void SidebarController::registerSidebarForFrame(const cpo::uno::Reference<css::frame::XController>& xController)
 {
     // Listen for context change events.
-    cpo::uno::Reference<css::ui::XContextChangeEventMultiplexer> xMultiplexer (
-        css::ui::ContextChangeEventMultiplexer::get(
+    cpo::uno::Reference<cpo::ui::XContextChangeEventMultiplexer> xMultiplexer (
+        cpo::ui::ContextChangeEventMultiplexer::get(
             ::comphelper::getProcessComponentContext()));
     xMultiplexer->addContextChangeEventListener(
-        static_cast<css::ui::XContextChangeEventListener*>(this),
+        static_cast<cpo::ui::XContextChangeEventListener*>(this),
         xController);
 }
 
@@ -213,11 +213,11 @@ void SidebarController::unregisterSidebarForFrame(const cpo::uno::Reference<css:
     saveDeckState();
     disposeDecks();
 
-    cpo::uno::Reference<css::ui::XContextChangeEventMultiplexer> xMultiplexer (
-        css::ui::ContextChangeEventMultiplexer::get(
+    cpo::uno::Reference<cpo::ui::XContextChangeEventMultiplexer> xMultiplexer (
+        cpo::ui::ContextChangeEventMultiplexer::get(
             ::comphelper::getProcessComponentContext()));
     xMultiplexer->removeContextChangeEventListener(
-        static_cast<css::ui::XContextChangeEventListener*>(this),
+        static_cast<cpo::ui::XContextChangeEventListener*>(this),
         xController);
 }
 
@@ -346,7 +346,7 @@ void SidebarController::disposing(std::unique_lock<std::mutex>&)
     unregisterSidebarForFrame(xController);
 }
 
-void SidebarController::notifyContextChangeEvent (const css::ui::ContextChangeEventObject& rEvent)
+void SidebarController::notifyContextChangeEvent (const cpo::ui::ContextChangeEventObject& rEvent)
 {
     SolarMutexGuard aSolarMutexGuard;
 
@@ -1615,11 +1615,11 @@ sfx2::sidebar::SidebarController* SidebarController::GetSidebarControllerForView
     if (!xController->getModel().is())
         return nullptr;
 
-    Reference<css::ui::XSidebarProvider> xSidebarProvider = xController->getSidebar();
+    Reference<cpo::ui::XSidebarProvider> xSidebarProvider = xController->getSidebar();
     if (!xSidebarProvider.is())
         return nullptr;
 
-    Reference<css::ui::XSidebar> xSidebar = xSidebarProvider->getSidebar();
+    Reference<cpo::ui::XSidebar> xSidebar = xSidebarProvider->getSidebar();
     if (!xSidebar.is())
         return nullptr;
 

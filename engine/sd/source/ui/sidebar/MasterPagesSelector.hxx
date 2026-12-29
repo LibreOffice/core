@@ -32,7 +32,7 @@
 
 #include <osl/mutex.hxx>
 
-namespace com::sun::star::ui { class XSidebar; }
+namespace cpo::ui { class XSidebar; }
 class MouseEvent;
 class SdDrawDocument;
 class SdPage;
@@ -68,7 +68,7 @@ public:
     // Sidebar
     MasterPagesSelector(weld::Widget* pParent, SdDrawDocument& rDocument, ViewShellBase& rBase,
                         std::shared_ptr<MasterPageContainer> pContainer,
-                        cpo::uno::Reference<css::ui::XSidebar> xSidebar,
+                        cpo::uno::Reference<cpo::ui::XSidebar> xSidebar,
                         const OUString& rUIFileName, const OUString& rIconViewId);
 
     // Notebookbar
@@ -103,7 +103,7 @@ public:
     void ShowContextMenu(const Point& pPos);
 
     // ILayoutableWindow
-    virtual css::ui::LayoutSize GetHeightForWidth (const sal_Int32 nWidth) override;
+    virtual cpo::ui::LayoutSize GetHeightForWidth (const sal_Int32 nWidth) override;
 
 protected:
     mutable ::osl::Mutex maMutex;
@@ -172,7 +172,7 @@ protected:
     virtual void ExecuteCommand(const OUString& rIdent);
 
 private:
-    cpo::uno::Reference<css::ui::XSidebar> mxSidebar;
+    cpo::uno::Reference<cpo::ui::XSidebar> mxSidebar;
     UpdateTask maUpdateTask;
 
     /** The offset between ValueSet index and MasterPageContainer::Token

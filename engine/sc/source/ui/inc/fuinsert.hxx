@@ -21,7 +21,7 @@
 
 #include "fupoor.hxx"
 #include <scdllapi.h>
-#include <com/sun/star/ui/dialogs/DialogClosedEvent.hpp>
+#include <cpo/ui/dialogs/DialogClosedEvent.hpp>
 
 class FuInsertGraphic : public FuPoor
 {
@@ -43,7 +43,7 @@ class FuInsertChart : public FuPoor
  public:
     FuInsertChart( ScTabViewShell& pViewSh, vcl::Window* pWin, ScDrawView* pView,
                    SdrModel& rDoc, SfxRequest& rReq,
-                   const Link<css::ui::dialogs::DialogClosedEvent*, void>& rLink);
+                   const Link<cpo::ui::dialogs::DialogClosedEvent*, void>& rLink);
 };
 
 class FuInsertMedia : public FuPoor

@@ -87,7 +87,7 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.ui.DocumentAcceleratorConfiguration"_ustr};
+        return {u"cpo.ui.DocumentAcceleratorConfiguration"_ustr};
     }
 
     // XUIConfigurationStorage
@@ -204,7 +204,7 @@ void DocumentAcceleratorConfiguration::fillCache()
 namespace framework
 {
 
-cpo::uno::Reference< css::ui::XAcceleratorConfiguration > createDocumentAcceleratorConfiguration(
+cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > createDocumentAcceleratorConfiguration(
     const cpo::uno::Reference< cpo::uno::XComponentContext >& xContext,
     const cpo::uno::Reference< css::embed::XStorage >& xDocumentRoot, bool bMacroCallsAllowed)
 {
@@ -216,7 +216,7 @@ cpo::uno::Reference< css::ui::XAcceleratorConfiguration > createDocumentAccelera
 }
 
 void setDocumentAcceleratorMacroCallsAllowed(
-    const cpo::uno::Reference< css::ui::XAcceleratorConfiguration >& xConfig, bool bAllowed)
+    const cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration >& xConfig, bool bAllowed)
 {
     if (auto pConfig = dynamic_cast<DocumentAcceleratorConfiguration*>(xConfig.get()))
         pConfig->setMacroCallsAllowed(bAllowed);

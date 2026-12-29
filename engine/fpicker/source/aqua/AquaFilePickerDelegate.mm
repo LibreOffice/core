@@ -16,7 +16,7 @@
  *   except in compliance with the License. You may obtain a copy of
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
 #include <cpo/uno/Any.hxx>
 
 #include "SalAquaFilePicker.hxx"
@@ -59,7 +59,7 @@ using namespace cpo::uno;
 {
     (void)sender;
     if (filePicker != nullptr) {
-        css::ui::dialogs::FilePickerEvent evt;
+        cpo::ui::dialogs::FilePickerEvent evt;
         filePicker->fileSelectionChanged(evt);
     }
 }
@@ -69,7 +69,7 @@ using namespace cpo::uno;
     (void)sender;
     (void)path;
     if (filePicker != nullptr) {
-        css::ui::dialogs::FilePickerEvent evt;
+        cpo::ui::dialogs::FilePickerEvent evt;
         filePicker->directoryChanged(evt);
     }
 }
@@ -110,7 +110,7 @@ using namespace cpo::uno;
     Any aValue;
     aValue <<= ([static_cast<NSButton*>(sender) state] == NSControlStateValueOn);
     
-    filePicker->setValue(css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION, 0, aValue);
+    filePicker->setValue(cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION, 0, aValue);
 }
 
 @end

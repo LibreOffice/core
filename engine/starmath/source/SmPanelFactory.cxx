@@ -20,7 +20,7 @@
 #include <sal/config.h>
 
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
-#include <com/sun/star/ui/XUIElementFactory.hpp>
+#include <cpo/ui/XUIElementFactory.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 #include <cppuhelper/exc_hlp.hxx>
@@ -35,7 +35,7 @@
 
 namespace
 {
-typedef comphelper::WeakComponentImplHelper<css::ui::XUIElementFactory, css::lang::XServiceInfo>
+typedef comphelper::WeakComponentImplHelper<cpo::ui::XUIElementFactory, css::lang::XServiceInfo>
     PanelFactoryInterfaceBase;
 
 class SmPanelFactory final : public PanelFactoryInterfaceBase
@@ -47,7 +47,7 @@ public:
     const SmPanelFactory& operator=(const SmPanelFactory&) = delete;
 
     // XUIElementFactory
-    cpo::uno::Reference<css::ui::XUIElement>
+    cpo::uno::Reference<cpo::ui::XUIElement>
     createUIElement(const OUString& ResourceURL,
                     const cpo::uno::Sequence<css::beans::PropertyValue>& Arguments) override;
 
@@ -57,7 +57,7 @@ public:
     cpo::uno::Sequence<OUString> getSupportedServiceNames() override;
 };
 
-cpo::uno::Reference<css::ui::XUIElement> SmPanelFactory::createUIElement(
+cpo::uno::Reference<cpo::ui::XUIElement> SmPanelFactory::createUIElement(
     const OUString& ResourceURL, const cpo::uno::Sequence<css::beans::PropertyValue>& Arguments)
 {
     try
@@ -85,7 +85,7 @@ cpo::uno::Reference<css::ui::XUIElement> SmPanelFactory::createUIElement(
                 u"SmPanelFactory::createUIElement: no SfxBindings"_ustr);
 
         std::unique_ptr<PanelLayout> pPanel;
-        css::ui::LayoutSize aLayoutSize{ -1, -1, -1 };
+        cpo::ui::LayoutSize aLayoutSize{ -1, -1, -1 };
         if (ResourceURL.endsWith("/MathPropertiesPanel"))
         {
             pPanel = sm::sidebar::SmPropertiesPanel::Create(*pParent, xFrame);
@@ -128,7 +128,7 @@ bool SmPanelFactory::supportsService(OUString const& ServiceName)
 
 cpo::uno::Sequence<OUString> SmPanelFactory::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.UIElementFactory"_ustr };
+    return { u"cpo.ui.UIElementFactory"_ustr };
 }
 
 } // end of unnamed namespace

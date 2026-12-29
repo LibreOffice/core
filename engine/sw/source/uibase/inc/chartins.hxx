@@ -20,7 +20,7 @@
 
 #include <tools/gen.hxx>
 #include <tools/link.hxx>
-#include <com/sun/star/ui/dialogs/DialogClosedEvent.hpp>
+#include <cpo/ui/dialogs/DialogClosedEvent.hpp>
 
 namespace vcl { class Window; }
 
@@ -29,7 +29,7 @@ Point SwGetChartDialogPos( const vcl::Window *pParentWin, const Size& rDialogSiz
 class SwInsertChart
 {
 public:
-    SwInsertChart( const Link<css::ui::dialogs::DialogClosedEvent*,void>& rLink );
+    SwInsertChart( const Link<cpo::ui::dialogs::DialogClosedEvent*,void>& rLink );
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

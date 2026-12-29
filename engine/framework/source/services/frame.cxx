@@ -721,7 +721,7 @@ void lcl_enableLayoutManager(const cpo::uno::Reference< css::frame::XLayoutManag
 void XFrameImpl::disableLayoutManager(const cpo::uno::Reference< css::frame::XLayoutManager >& xLayoutManager)
 {
     removeFrameActionListener(xLayoutManager);
-    xLayoutManager->setDockingAreaAcceptor(cpo::uno::Reference< css::ui::XDockingAreaAcceptor >());
+    xLayoutManager->setDockingAreaAcceptor(cpo::uno::Reference< cpo::ui::XDockingAreaAcceptor >());
     xLayoutManager->attachFrame(cpo::uno::Reference< css::frame::XFrame >());
 }
 

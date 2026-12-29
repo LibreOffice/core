@@ -31,7 +31,7 @@
 #include <com/sun/star/lang/XEventListener.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <com/sun/star/embed/XEmbeddedObject.hpp>
 
 #include <comphelper/propertyvalue.hxx>
@@ -59,7 +59,7 @@ class IFrameObject : public ::cppu::WeakImplHelper <
         css::util::XCloseable,
         css::lang::XEventListener,
         css::frame::XSynchronousFrameLoader,
-        css::ui::dialogs::XExecutableDialog,
+        cpo::ui::dialogs::XExecutableDialog,
         css::lang::XServiceInfo,
         css::beans::XPropertySet >
 {

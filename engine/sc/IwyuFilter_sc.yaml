@@ -157,7 +157,7 @@ excludelist:
     - com/sun/star/document/XExporter.hpp
     - com/sun/star/document/XImporter.hpp
     - com/sun/star/lang/XServiceInfo.hpp
-    - com/sun/star/ui/dialogs/XExecutableDialog.hpp
+    - cpo/ui/dialogs/XExecutableDialog.hpp
     sc/inc/fmtuno.hxx:
     # base class has to be a complete type
     - com/sun/star/beans/XPropertySet.hpp
@@ -530,7 +530,7 @@ excludelist:
     sc/source/ui/sidebar/ScPanelFactory.hxx:
     # base class has to be a complete type
     - com/sun/star/lang/XServiceInfo.hpp
-    - com/sun/star/ui/XUIElementFactory.hpp
+    - cpo/ui/XUIElementFactory.hpp
     sc/source/ui/vba/vbaassistant.hxx:
     # base class has to be a complete type
     - ooo/vba/XAssistant.hpp

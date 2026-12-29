@@ -39,12 +39,12 @@ static OUString FilePicker_getSystemPickerServiceName()
 #ifdef UNX
     OUString aDesktopEnvironment (Application::GetDesktopEnvironment());
     if (aDesktopEnvironment.equalsIgnoreAsciiCase("macosx"))
-        return u"com.sun.star.ui.dialogs.AquaFilePicker"_ustr;
+        return u"cpo.ui.dialogs.AquaFilePicker"_ustr;
     else
-        return u"com.sun.star.ui.dialogs.SystemFilePicker"_ustr;
+        return u"cpo.ui.dialogs.SystemFilePicker"_ustr;
 #endif
 #ifdef _WIN32
-    return u"com.sun.star.ui.dialogs.Win32FilePicker"_ustr;
+    return u"cpo.ui.dialogs.Win32FilePicker"_ustr;
 #endif
 }
 
@@ -88,7 +88,7 @@ Reference< cpo::uno::XInterface > FilePicker_CreateInstance (
     {
         // Always fall back to OfficeFilePicker.
         xResult = xFactory->createInstanceWithContext (
-                u"com.sun.star.ui.dialogs.OfficeFilePicker"_ustr,
+                u"cpo.ui.dialogs.OfficeFilePicker"_ustr,
                 context);
     }
     if (xResult.is())
@@ -106,7 +106,7 @@ OUString FilePicker_getImplementationName()
 
 Sequence< OUString > FilePicker_getSupportedServiceNames()
 {
-    Sequence< OUString > aServiceNames { u"com.sun.star.ui.dialogs.FilePicker"_ustr };
+    Sequence< OUString > aServiceNames { u"cpo.ui.dialogs.FilePicker"_ustr };
     return aServiceNames;
 }
 
@@ -118,9 +118,9 @@ static OUString FolderPicker_getSystemPickerServiceName()
 #ifdef UNX
     OUString aDesktopEnvironment (Application::GetDesktopEnvironment());
     if (aDesktopEnvironment.equalsIgnoreAsciiCase("macosx"))
-        return u"com.sun.star.ui.dialogs.AquaFolderPicker"_ustr;
+        return u"cpo.ui.dialogs.AquaFolderPicker"_ustr;
 #endif
-    return u"com.sun.star.ui.dialogs.SystemFolderPicker"_ustr;
+    return u"cpo.ui.dialogs.SystemFolderPicker"_ustr;
 }
 
 Reference< cpo::uno::XInterface > FolderPicker_CreateInstance (
@@ -153,7 +153,7 @@ Reference< cpo::uno::XInterface > FolderPicker_CreateInstance (
     {
         // Always fall back to OfficeFolderPicker.
         xResult = xFactory->createInstanceWithContext (
-                 u"com.sun.star.ui.dialogs.OfficeFolderPicker"_ustr,
+                 u"cpo.ui.dialogs.OfficeFolderPicker"_ustr,
                 context);
     }
     if (xResult.is())
@@ -171,7 +171,7 @@ OUString FolderPicker_getImplementationName()
 
 Sequence< OUString > FolderPicker_getSupportedServiceNames()
 {
-    Sequence< OUString > aServiceNames { u"com.sun.star.ui.dialogs.FolderPicker"_ustr };
+    Sequence< OUString > aServiceNames { u"cpo.ui.dialogs.FolderPicker"_ustr };
     return aServiceNames;
 }
 

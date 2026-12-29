@@ -24,7 +24,7 @@
     #include <unotools/ucbstreamhelper.hxx>
     #include <sfx2/filedlghelper.hxx>
     #include <tools/urlobj.hxx>
-    #include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+    #include <cpo/ui/dialogs/TemplateDescription.hpp>
 #endif
 #include <editeng/editeng.hxx>
 #include <editeng/editview.hxx>
@@ -229,7 +229,7 @@ namespace frm
                         { "Text (*.txt)", "*.txt", EETextFormat::Text }
                     };
 
-                    ::sfx2::FileDialogHelper aFP( bLoad ? css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE : css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION, FileDialogFlags::NONE, GetFrameWeld() );
+                    ::sfx2::FileDialogHelper aFP( bLoad ? cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE : cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION, FileDialogFlags::NONE, GetFrameWeld() );
 
                     for (auto & aExportFormat : aExportFormats)
                     {

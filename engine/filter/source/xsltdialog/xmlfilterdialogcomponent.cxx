@@ -26,7 +26,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/awt/XWindow.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <vcl/svapp.hxx>
 
@@ -43,7 +43,7 @@ namespace {
 
 
 class XMLFilterDialogComponent : public comphelper::WeakComponentImplHelper<
-                                    css::ui::dialogs::XExecutableDialog,
+                                    cpo::ui::dialogs::XExecutableDialog,
                                     XServiceInfo,
                                     XInitialization,
                                     XTerminateListener>
@@ -107,7 +107,7 @@ Sequence< sal_Int8 > XMLFilterDialogComponent::getImplementationId()
 
 Sequence< OUString > XMLFilterDialogComponent::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.dialogs.XSLTFilterDialog"_ustr };
+    return { u"cpo.ui.dialogs.XSLTFilterDialog"_ustr };
 }
 
 bool XMLFilterDialogComponent::supportsService(const OUString& ServiceName)

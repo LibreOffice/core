@@ -34,24 +34,24 @@
 #include <strings.hrc>
 #include <uielement/toolbarmerger.hxx>
 
-#include <com/sun/star/ui/ItemType.hpp>
+#include <cpo/ui/ItemType.hpp>
 #include <com/sun/star/frame/XDispatchProvider.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/awt/XDockableWindow.hpp>
 #include <com/sun/star/frame/XLayoutManager.hpp>
-#include <com/sun/star/ui/DockingArea.hpp>
+#include <cpo/ui/DockingArea.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <com/sun/star/frame/theToolbarControllerFactory.hpp>
-#include <com/sun/star/ui/ItemStyle.hpp>
-#include <com/sun/star/ui/XUIElementSettings.hpp>
-#include <com/sun/star/ui/XUIConfigurationPersistence.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/ImageType.hpp>
-#include <com/sun/star/ui/UIElementType.hpp>
+#include <cpo/ui/ItemStyle.hpp>
+#include <cpo/ui/XUIElementSettings.hpp>
+#include <cpo/ui/XUIConfigurationPersistence.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/ImageType.hpp>
+#include <cpo/ui/UIElementType.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
 
@@ -88,7 +88,7 @@ using namespace ::com::sun::star::frame;
 using namespace ::com::sun::star::graphic;
 using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace ::com::sun::star;
 
 namespace framework
@@ -127,12 +127,12 @@ namespace
 
 sal_Int16 getCurrentImageType()
 {
-    sal_Int16 nImageType = css::ui::ImageType::SIZE_DEFAULT;
+    sal_Int16 nImageType = cpo::ui::ImageType::SIZE_DEFAULT;
     sal_Int16 nCurrentSymbolSize = SvtMiscOptions::GetCurrentSymbolsSize();
     if (nCurrentSymbolSize == SFX_SYMBOLS_SIZE_LARGE)
-        nImageType |= css::ui::ImageType::SIZE_LARGE;
+        nImageType |= cpo::ui::ImageType::SIZE_LARGE;
     else if (nCurrentSymbolSize == SFX_SYMBOLS_SIZE_32)
-        nImageType |= css::ui::ImageType::SIZE_32;
+        nImageType |= cpo::ui::ImageType::SIZE_32;
     return nImageType;
 }
 
@@ -903,17 +903,17 @@ void ToolBarManager::removeEventListener( const Reference< XEventListener >& xLi
 }
 
 // XUIConfigurationListener
-void ToolBarManager::elementInserted( const css::ui::ConfigurationEvent& Event )
+void ToolBarManager::elementInserted( const cpo::ui::ConfigurationEvent& Event )
 {
     impl_elementChanged(false,Event);
 }
 
-void ToolBarManager::elementRemoved( const css::ui::ConfigurationEvent& Event )
+void ToolBarManager::elementRemoved( const cpo::ui::ConfigurationEvent& Event )
 {
     impl_elementChanged(true,Event);
 }
 void ToolBarManager::impl_elementChanged(bool const isRemove,
-        const css::ui::ConfigurationEvent& Event)
+        const cpo::ui::ConfigurationEvent& Event)
 {
     SolarMutexGuard g;
 
@@ -981,7 +981,7 @@ void ToolBarManager::setToolBarImage(const Image& rImage,
     }
 }
 
-void ToolBarManager::elementReplaced( const css::ui::ConfigurationEvent& Event )
+void ToolBarManager::elementReplaced( const cpo::ui::ConfigurationEvent& Event )
 {
     impl_elementChanged(false,Event);
 }
@@ -1228,21 +1228,21 @@ void ToolBarManager::AddFrameActionListener()
 ToolBoxItemBits ToolBarManager::ConvertStyleToToolboxItemBits( sal_Int32 nStyle )
 {
     ToolBoxItemBits nItemBits( ToolBoxItemBits::NONE );
-    if ( nStyle & css::ui::ItemStyle::RADIO_CHECK )
+    if ( nStyle & cpo::ui::ItemStyle::RADIO_CHECK )
         nItemBits |= ToolBoxItemBits::RADIOCHECK;
-    if ( nStyle & css::ui::ItemStyle::ALIGN_LEFT )
+    if ( nStyle & cpo::ui::ItemStyle::ALIGN_LEFT )
         nItemBits |= ToolBoxItemBits::LEFT;
-    if ( nStyle & css::ui::ItemStyle::AUTO_SIZE )
+    if ( nStyle & cpo::ui::ItemStyle::AUTO_SIZE )
         nItemBits |= ToolBoxItemBits::AUTOSIZE;
-    if ( nStyle & css::ui::ItemStyle::DROP_DOWN )
+    if ( nStyle & cpo::ui::ItemStyle::DROP_DOWN )
         nItemBits |= ToolBoxItemBits::DROPDOWN;
-    if ( nStyle & css::ui::ItemStyle::REPEAT )
+    if ( nStyle & cpo::ui::ItemStyle::REPEAT )
         nItemBits |= ToolBoxItemBits::REPEAT;
-    if ( nStyle & css::ui::ItemStyle::DROPDOWN_ONLY )
+    if ( nStyle & cpo::ui::ItemStyle::DROPDOWN_ONLY )
         nItemBits |= ToolBoxItemBits::DROPDOWNONLY;
-    if ( nStyle & css::ui::ItemStyle::TEXT )
+    if ( nStyle & cpo::ui::ItemStyle::TEXT )
         nItemBits |= ToolBoxItemBits::TEXT_ONLY;
-    if ( nStyle & css::ui::ItemStyle::ICON )
+    if ( nStyle & cpo::ui::ItemStyle::ICON )
         nItemBits |= ToolBoxItemBits::ICON_ONLY;
 
     return nItemBits;
@@ -1361,7 +1361,7 @@ void ToolBarManager::FillToolbarFromContainer( const Reference< XIndexAccess >& 
         OUString                    aCommandURL;
         OUString                    aLabel;
         OUString                    aTooltip;
-        sal_uInt16                  nType( css::ui::ItemType::DEFAULT );
+        sal_uInt16                  nType( cpo::ui::ItemType::DEFAULT );
         sal_uInt32                  nStyle( 0 );
 
         try
@@ -1391,7 +1391,7 @@ void ToolBarManager::FillToolbarFromContainer( const Reference< XIndexAccess >& 
                     continue;
                 }
 
-                if (( nType == css::ui::ItemType::DEFAULT ) && !aCommandURL.isEmpty() )
+                if (( nType == cpo::ui::ItemType::DEFAULT ) && !aCommandURL.isEmpty() )
                 {
                     auto aProperties = vcl::CommandInfoProvider::GetCommandProperties(aCommandURL, m_aModuleIdentifier);
                     if (!aProperties.hasElements()) // E.g., user-provided macro command?
@@ -1426,15 +1426,15 @@ void ToolBarManager::FillToolbarFromContainer( const Reference< XIndexAccess >& 
 
                     ++nId;
                 }
-                else if ( nType == css::ui::ItemType::SEPARATOR_LINE )
+                else if ( nType == cpo::ui::ItemType::SEPARATOR_LINE )
                 {
                     m_pImpl->InsertSeparator();
                 }
-                else if ( nType == css::ui::ItemType::SEPARATOR_SPACE )
+                else if ( nType == cpo::ui::ItemType::SEPARATOR_SPACE )
                 {
                     m_pImpl->InsertSpace();
                 }
-                else if ( nType == css::ui::ItemType::SEPARATOR_LINEBREAK )
+                else if ( nType == cpo::ui::ItemType::SEPARATOR_LINEBREAK )
                 {
                     m_pImpl->InsertBreak();
                 }

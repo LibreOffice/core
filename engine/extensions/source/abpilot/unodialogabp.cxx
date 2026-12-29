@@ -33,7 +33,7 @@ namespace abp
     using namespace ::cpo::uno;
 using namespace cpo::uno;
     using namespace ::com::sun::star::beans;
-    using namespace ::com::sun::star::ui::dialogs;
+    using namespace ::cpo::ui::dialogs;
 
     OABSPilotUno::OABSPilotUno(const Reference< XComponentContext >& _rxORB)
         : OABSPilotUno_JBase(_rxORB)
@@ -49,7 +49,7 @@ using namespace cpo::uno;
 
     cpo::uno::Sequence<OUString> OABSPilotUno::getSupportedServiceNames()
     {
-        return { u"com.sun.star.ui.dialogs.AddressBookSourcePilot"_ustr };
+        return { u"cpo.ui.dialogs.AddressBookSourcePilot"_ustr };
     }
 
     Reference<XPropertySetInfo>  OABSPilotUno::getPropertySetInfo()

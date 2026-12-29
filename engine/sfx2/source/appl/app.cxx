@@ -331,7 +331,7 @@ std::vector<SfxViewShell*>& SfxApplication::GetViewShells_Impl() const
     return pImpl->maViewShells;
 }
 
-std::unordered_map<OUString, cpo::uno::Reference<css::ui::XAcceleratorConfiguration>>& SfxApplication::GetAcceleratorConfs_Impl() const
+std::unordered_map<OUString, cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration>>& SfxApplication::GetAcceleratorConfs_Impl() const
 {
     return pImpl->maAcceleratorConfs;
 }

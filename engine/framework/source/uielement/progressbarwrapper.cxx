@@ -21,7 +21,7 @@
 
 #include <uielement/statusindicatorinterfacewrapper.hxx>
 
-#include <com/sun/star/ui/UIElementType.hpp>
+#include <cpo/ui/UIElementType.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
 
 #include <vcl/status.hxx>
@@ -34,7 +34,7 @@ using namespace ::cpo;
 namespace framework{
 
 ProgressBarWrapper::ProgressBarWrapper() :
-UIElementWrapperBase( css::ui::UIElementType::PROGRESSBAR )
+UIElementWrapperBase( cpo::ui::UIElementType::PROGRESSBAR )
     ,   m_bOwnsInstance( false )
     ,   m_nRange( 100 )
     ,   m_nValue( 0 )

@@ -34,8 +34,8 @@
 #include <cppuhelper/supportsservice.hxx>
 
 using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 namespace sc::sidebar {
 
@@ -135,7 +135,7 @@ bool ScPanelFactory::supportsService(OUString const & ServiceName)
 
 cpo::uno::Sequence<OUString> ScPanelFactory::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.UIElementFactory"_ustr };
+    return { u"cpo.ui.UIElementFactory"_ustr };
 }
 
 } // end of namespace sc::sidebar

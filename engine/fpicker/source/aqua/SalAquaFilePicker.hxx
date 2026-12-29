@@ -22,8 +22,8 @@
 #include <cppuhelper/compbase.hxx>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerControlAccess.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFilePickerControlAccess.hpp>
 #include <com/sun/star/beans/StringPair.hpp>
 
 #include "SalAquaPicker.hxx"
@@ -35,7 +35,7 @@
 // Implementation class for the XFilePicker Interface
 
 typedef ::cppu::WeakComponentImplHelper <
-            css::ui::dialogs::XFilePicker,
+            cpo::ui::dialogs::XFilePicker,
             css::lang::XInitialization,
             css::lang::XServiceInfo >  SalAquaFilePicker_Base;
 
@@ -50,8 +50,8 @@ public:
 
     // XFilePickerNotifier
 
-    virtual void addFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener ) override;
-    virtual void removeFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener ) override;
+    virtual void addFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener ) override;
+    virtual void removeFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener ) override;
 
     // XExecutableDialog functions
 
@@ -119,10 +119,10 @@ public:
 
     // FilePicker Event functions
 
-   void fileSelectionChanged( css::ui::dialogs::FilePickerEvent aEvent );
-   void directoryChanged( css::ui::dialogs::FilePickerEvent aEvent );
-   // OUString helpRequested( css::ui::dialogs::FilePickerEvent aEvent ) const;
-   void controlStateChanged( css::ui::dialogs::FilePickerEvent aEvent );
+   void fileSelectionChanged( cpo::ui::dialogs::FilePickerEvent aEvent );
+   void directoryChanged( cpo::ui::dialogs::FilePickerEvent aEvent );
+   // OUString helpRequested( cpo::ui::dialogs::FilePickerEvent aEvent ) const;
+   void controlStateChanged( cpo::ui::dialogs::FilePickerEvent aEvent );
    void dialogSizeChanged( );
 
    AquaFilePickerDelegate * getDelegate() {
@@ -139,7 +139,7 @@ private:
 
     virtual void ensureFilterHelper();
 
-    cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >  m_xListener;
+    cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >  m_xListener;
     FilterHelper *m_pFilterHelper;
     OUString m_sSaveFileName;
     AquaFilePickerDelegate *m_pDelegate;

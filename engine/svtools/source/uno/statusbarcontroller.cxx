@@ -24,7 +24,7 @@
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
-#include <com/sun/star/ui/XStatusbarItem.hpp>
+#include <cpo/ui/XStatusbarItem.hpp>
 #include <cppuhelper/queryinterface.hxx>
 #include <utility>
 #include <vcl/svapp.hxx>

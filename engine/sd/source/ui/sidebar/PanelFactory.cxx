@@ -38,8 +38,8 @@
 #include <vcl/weldutils.hxx>
 
 using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 namespace sd::sidebar {
 
@@ -91,7 +91,7 @@ Reference<ui::XUIElement> PanelFactory::createUIElement (
 
     // Create a framework view.
     std::unique_ptr<PanelLayout> xControl;
-    css::ui::LayoutSize aLayoutSize (-1,-1,-1);
+    cpo::ui::LayoutSize aLayoutSize (-1,-1,-1);
 
     /** Note that these names have to be identical to (the tail of)
         the entries in officecfg/registry/data/org/openoffice/Office/Impress.xcu

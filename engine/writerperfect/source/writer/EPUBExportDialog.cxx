@@ -13,8 +13,8 @@
 
 #include <com/sun/star/document/XDocumentPropertiesSupplier.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
-#include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/XFolderPicker.hpp>
 #include <comphelper/kit.hxx>
 #include <comphelper/sequenceashashmap.hxx>
 #include <sfx2/filedlghelper.hxx>

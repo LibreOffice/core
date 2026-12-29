@@ -49,7 +49,7 @@ namespace svx
 {
 
 
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 using namespace ::svt;
 
 // class RegistrationItemSetHolder  -------------------------------------------------

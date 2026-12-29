@@ -83,7 +83,7 @@
 #include <framework/interaction.hxx>
 #include <framework/documentundoguard.hxx>
 #include <framework/documentmacrocalls.hxx>
-#include <com/sun/star/ui/UIConfigurationManager.hpp>
+#include <cpo/ui/UIConfigurationManager.hpp>
 #include <comphelper/interaction.hxx>
 #include <comphelper/storagehelper.hxx>
 #include <comphelper/documentconstants.hxx>

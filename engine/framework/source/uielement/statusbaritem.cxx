@@ -22,9 +22,9 @@
 #include <vcl/status.hxx>
 #include <vcl/svapp.hxx>
 
-#include <com/sun/star/ui/ItemStyle.hpp>
+#include <cpo/ui/ItemStyle.hpp>
 
-using namespace com::sun::star::ui;
+using namespace ::cpo::ui;
 
 namespace framework
 {

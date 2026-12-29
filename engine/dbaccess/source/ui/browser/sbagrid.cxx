@@ -22,7 +22,7 @@
 #include <sot/exchange.hxx>
 
 #include <svx/dbaexchange.hxx>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 
 #include <sbagrid.hxx>
 #include <dlgsize.hxx>
@@ -54,7 +54,7 @@
 #include <osl/diagnose.h>
 #include <algorithm>
 
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::sdbc;

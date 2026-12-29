@@ -74,7 +74,7 @@ struct ConvertData;
 namespace basegfx { class SystemDependentDataManager; }
 
 namespace cpo::uno { class XComponentContext; }
-namespace com::sun::star::ui::dialogs {
+namespace cpo::ui::dialogs {
     class XFilePicker;
     class XFolderPicker;
 }
@@ -1264,7 +1264,7 @@ public:
 
      @returns File picker if available, otherwise an empty reference.
     */
-    static cpo::uno::Reference< css::ui::dialogs::XFilePicker >
+    static cpo::uno::Reference< cpo::ui::dialogs::XFilePicker >
         createFilePicker( const cpo::uno::Reference< cpo::uno::XComponentContext >& rServiceManager );
 
     /** Create a platform specific folder picker, if one is available, otherwise return an
@@ -1274,7 +1274,7 @@ public:
 
      @returns Folder picker if available, otherwise an empty reference.
     */
-    static cpo::uno::Reference< css::ui::dialogs::XFolderPicker >
+    static cpo::uno::Reference< cpo::ui::dialogs::XFolderPicker >
         createFolderPicker( const cpo::uno::Reference< cpo::uno::XComponentContext >& rServiceManager );
 
     /** Returns true, if the VCL plugin should run on the system event loop.

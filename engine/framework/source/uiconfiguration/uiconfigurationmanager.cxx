@@ -38,11 +38,11 @@
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/io/XStream.hpp>
-#include <com/sun/star/ui/UIElementType.hpp>
-#include <com/sun/star/ui/ConfigurationEvent.hpp>
-#include <com/sun/star/ui/DocumentAcceleratorConfiguration.hpp>
-#include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager2.hpp>
+#include <cpo/ui/UIElementType.hpp>
+#include <cpo/ui/ConfigurationEvent.hpp>
+#include <cpo/ui/DocumentAcceleratorConfiguration.hpp>
+#include <cpo/ui/XAcceleratorConfiguration.hpp>
+#include <cpo/ui/XUIConfigurationManager2.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 
@@ -71,14 +71,14 @@ using namespace com::sun::star::embed;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::container;
 using namespace com::sun::star::beans;
-using namespace com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace framework;
 
 namespace {
 
 class UIConfigurationManager :   public ::cppu::WeakImplHelper<
                                         css::lang::XServiceInfo  ,
-                                        css::ui::XUIConfigurationManager2 >
+                                        cpo::ui::XUIConfigurationManager2 >
 {
 public:
     virtual OUString getImplementationName() override
@@ -93,7 +93,7 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.ui.UIConfigurationManager"_ustr};
+        return {u"cpo.ui.UIConfigurationManager"_ustr};
     }
 
     explicit UIConfigurationManager( cpo::uno::Reference< cpo::uno::XComponentContext > xContext );
@@ -104,8 +104,8 @@ public:
     virtual void removeEventListener( const cpo::uno::Reference< css::lang::XEventListener >& aListener ) override;
 
     // XUIConfiguration
-    virtual void addConfigurationListener( const cpo::uno::Reference< css::ui::XUIConfigurationListener >& Listener ) override;
-    virtual void removeConfigurationListener( const cpo::uno::Reference< css::ui::XUIConfigurationListener >& Listener ) override;
+    virtual void addConfigurationListener( const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& Listener ) override;
+    virtual void removeConfigurationListener( const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& Listener ) override;
 
     // XUIConfigurationManager
     virtual void reset() override;
@@ -117,8 +117,8 @@ public:
     virtual void removeSettings( const OUString& ResourceURL ) override;
     virtual void insertSettings( const OUString& NewResourceURL, const cpo::uno::Reference< css::container::XIndexAccess >& aNewData ) override;
     virtual cpo::uno::Reference< cpo::uno::XInterface > getImageManager() override;
-    virtual cpo::uno::Reference< css::ui::XAcceleratorConfiguration > getShortCutManager() override;
-    virtual cpo::uno::Reference< css::ui::XAcceleratorConfiguration > createShortCutManager() override;
+    virtual cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > getShortCutManager() override;
+    virtual cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > createShortCutManager() override;
     virtual cpo::uno::Reference< cpo::uno::XInterface > getEventsManager() override;
 
     // XUIConfigurationPersistence
@@ -172,7 +172,7 @@ private:
         UIElementType() : bModified( false ),
                           bLoaded( false ),
                           bShouldReloadRWOnStore( false ),
-                          nElementType( css::ui::UIElementType::UNKNOWN ) {}
+                          nElementType( cpo::ui::UIElementType::UNKNOWN ) {}
 
         bool                                                              bModified;
         bool                                                              bLoaded;
@@ -183,11 +183,11 @@ private:
     };
 
     typedef std::vector< UIElementType > UIElementTypesVector;
-    typedef std::vector< css::ui::ConfigurationEvent > ConfigEventNotifyContainer;
+    typedef std::vector< cpo::ui::ConfigurationEvent > ConfigEventNotifyContainer;
     typedef std::unordered_map< OUString, UIElementInfo > UIElementInfoHashMap;
 
     void            impl_Initialize();
-    void            implts_notifyContainerListener( const css::ui::ConfigurationEvent& aEvent, NotifyOp eOp );
+    void            implts_notifyContainerListener( const cpo::ui::ConfigurationEvent& aEvent, NotifyOp eOp );
     void            impl_fillSequenceWithElementTypeInfo( UIElementInfoHashMap& aUIElementInfoCollection, sal_Int16 nElementType );
     void            impl_preloadUIElementTypeList( sal_Int16 nElementType );
     UIElementData*  impl_findUIElementData( const OUString& aResourceURL, sal_Int16 nElementType, bool bLoad = true );
@@ -205,15 +205,15 @@ private:
     cpo::uno::Reference< cpo::uno::XComponentContext >        m_xContext;
     std::mutex                                                m_mutex;
     comphelper::OInterfaceContainerHelper4<css::lang::XEventListener>               m_aEventListeners;
-    comphelper::OInterfaceContainerHelper4<css::ui::XUIConfigurationListener>       m_aConfigListeners;
+    comphelper::OInterfaceContainerHelper4<cpo::ui::XUIConfigurationListener>       m_aConfigListeners;
     rtl::Reference< ImageManager >                            m_xImageManager;
-    cpo::uno::Reference< css::ui::XAcceleratorConfiguration > m_xAccConfig;
+    cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > m_xAccConfig;
     /// whether the macros of the document may run
     bool                                                      m_bMacroCallsAllowed;
 };
 
 // important: The order and position of the elements must match the constant
-// definition of "css::ui::UIElementType"
+// definition of "cpo::ui::UIElementType"
 constexpr std::u16string_view UIELEMENTTYPENAMES[] =
 {
     u"",  // Dummy value for unknown!
@@ -412,11 +412,11 @@ void UIConfigurationManager::impl_requestUIElementData( sal_Int16 nElementType, 
             {
                 switch ( nElementType )
                 {
-                    case css::ui::UIElementType::UNKNOWN:
+                    case cpo::ui::UIElementType::UNKNOWN:
                     break;
 
-                    case css::ui::UIElementType::MENUBAR:
-                    case css::ui::UIElementType::POPUPMENU:
+                    case cpo::ui::UIElementType::MENUBAR:
+                    case cpo::ui::UIElementType::POPUPMENU:
                     {
                         try
                         {
@@ -435,7 +435,7 @@ void UIConfigurationManager::impl_requestUIElementData( sal_Int16 nElementType, 
                     }
                     break;
 
-                    case css::ui::UIElementType::TOOLBAR:
+                    case cpo::ui::UIElementType::TOOLBAR:
                     {
                         try
                         {
@@ -452,7 +452,7 @@ void UIConfigurationManager::impl_requestUIElementData( sal_Int16 nElementType, 
                         break;
                     }
 
-                    case css::ui::UIElementType::STATUSBAR:
+                    case cpo::ui::UIElementType::STATUSBAR:
                     {
                         try
                         {
@@ -469,7 +469,7 @@ void UIConfigurationManager::impl_requestUIElementData( sal_Int16 nElementType, 
                         break;
                     }
 
-                    case css::ui::UIElementType::FLOATINGWINDOW:
+                    case cpo::ui::UIElementType::FLOATINGWINDOW:
                     {
                         break;
                     }
@@ -542,14 +542,14 @@ void UIConfigurationManager::impl_storeElementTypeData( Reference< XStorage > co
                 {
                     switch( rElementType.nElementType )
                     {
-                        case css::ui::UIElementType::MENUBAR:
-                        case css::ui::UIElementType::POPUPMENU:
+                        case cpo::ui::UIElementType::MENUBAR:
+                        case cpo::ui::UIElementType::POPUPMENU:
                         {
                             try
                             {
                                 MenuConfiguration aMenuCfg( m_xContext );
                                 aMenuCfg.StoreMenuBarConfigurationToXML(
-                                    rElement.xSettings, xOutputStream, rElementType.nElementType == css::ui::UIElementType::MENUBAR );
+                                    rElement.xSettings, xOutputStream, rElementType.nElementType == cpo::ui::UIElementType::MENUBAR );
                             }
                             catch ( const css::lang::WrappedTargetException& )
                             {
@@ -557,7 +557,7 @@ void UIConfigurationManager::impl_storeElementTypeData( Reference< XStorage > co
                         }
                         break;
 
-                        case css::ui::UIElementType::TOOLBAR:
+                        case cpo::ui::UIElementType::TOOLBAR:
                         {
                             try
                             {
@@ -569,7 +569,7 @@ void UIConfigurationManager::impl_storeElementTypeData( Reference< XStorage > co
                         }
                         break;
 
-                        case css::ui::UIElementType::STATUSBAR:
+                        case cpo::ui::UIElementType::STATUSBAR:
                         {
                             try
                             {
@@ -703,7 +703,7 @@ void UIConfigurationManager::impl_Initialize()
     if ( m_xDocConfigStorage.is() )
     {
         // Try to access our module sub folder
-        for ( sal_Int16 i = 1; i < css::ui::UIElementType::COUNT;
+        for ( sal_Int16 i = 1; i < cpo::ui::UIElementType::COUNT;
               i++ )
         {
             Reference< XStorage > xElementTypeStorage;
@@ -736,7 +736,7 @@ void UIConfigurationManager::impl_Initialize()
     else
     {
         // We have no storage, just initialize ui element types with empty storage!
-        for ( int i = 1; i < css::ui::UIElementType::COUNT; i++ )
+        for ( int i = 1; i < cpo::ui::UIElementType::COUNT; i++ )
             m_aUIElements[i].xStorage = m_xDocConfigStorage;
     }
 }
@@ -751,7 +751,7 @@ UIConfigurationManager::UIConfigurationManager( cpo::uno::Reference< cpo::uno::X
 {
     // Make sure we have a default initialized entry for every layer and user interface element type!
     // The following code depends on this!
-    m_aUIElements.resize( css::ui::UIElementType::COUNT );
+    m_aUIElements.resize( cpo::ui::UIElementType::COUNT );
 }
 
 // XComponent
@@ -810,7 +810,7 @@ void UIConfigurationManager::removeEventListener( const Reference< XEventListene
 }
 
 // XUIConfigurationManager
-void UIConfigurationManager::addConfigurationListener( const Reference< css::ui::XUIConfigurationListener >& xListener )
+void UIConfigurationManager::addConfigurationListener( const Reference< cpo::ui::XUIConfigurationListener >& xListener )
 {
     {
         SolarMutexGuard g;
@@ -824,7 +824,7 @@ void UIConfigurationManager::addConfigurationListener( const Reference< css::ui:
     m_aConfigListeners.addInterface( aGuard, xListener );
 }
 
-void UIConfigurationManager::removeConfigurationListener( const Reference< css::ui::XUIConfigurationListener >& xListener )
+void UIConfigurationManager::removeConfigurationListener( const Reference< cpo::ui::XUIConfigurationListener >& xListener )
 {
     /* SAFE AREA ----------------------------------------------------------------------------------------------- */
     std::unique_lock aGuard(m_mutex);
@@ -849,7 +849,7 @@ void UIConfigurationManager::reset()
     {
         // Remove all elements from our user-defined storage!
         bool bCommit( false );
-        for ( int i = 1; i < css::ui::UIElementType::COUNT; i++ )
+        for ( int i = 1; i < cpo::ui::UIElementType::COUNT; i++ )
         {
             UIElementType&        rElementType = m_aUIElements[i];
 
@@ -884,7 +884,7 @@ void UIConfigurationManager::reset()
         // remove settings from user defined layer and notify listener about removed settings data!
         // Try to access our module sub folder
         ConfigEventNotifyContainer aRemoveEventNotifyContainer;
-        for ( sal_Int16 j = 1; j < css::ui::UIElementType::COUNT; j++ )
+        for ( sal_Int16 j = 1; j < cpo::ui::UIElementType::COUNT; j++ )
         {
             UIElementType& rDocElementType = m_aUIElements[j];
 
@@ -917,7 +917,7 @@ void UIConfigurationManager::reset()
 
 Sequence< Sequence< PropertyValue > > UIConfigurationManager::getUIElementsInfo( sal_Int16 ElementType )
 {
-    if (( ElementType < 0 ) || ( ElementType >= css::ui::UIElementType::COUNT ))
+    if (( ElementType < 0 ) || ( ElementType >= cpo::ui::UIElementType::COUNT ))
         throw IllegalArgumentException();
 
     SolarMutexGuard g;
@@ -927,9 +927,9 @@ Sequence< Sequence< PropertyValue > > UIConfigurationManager::getUIElementsInfo(
     std::vector< Sequence< PropertyValue > > aElementInfoSeq;
     UIElementInfoHashMap aUIElementInfoCollection;
 
-    if ( ElementType == css::ui::UIElementType::UNKNOWN )
+    if ( ElementType == cpo::ui::UIElementType::UNKNOWN )
     {
-        for ( sal_Int16 i = 0; i < css::ui::UIElementType::COUNT; i++ )
+        for ( sal_Int16 i = 0; i < cpo::ui::UIElementType::COUNT; i++ )
             impl_fillSequenceWithElementTypeInfo( aUIElementInfoCollection, i );
     }
     else
@@ -964,8 +964,8 @@ bool UIConfigurationManager::hasSettings( const OUString& ResourceURL )
 {
     sal_Int16 nElementType = RetrieveTypeFromResourceURL( ResourceURL );
 
-    if (( nElementType == css::ui::UIElementType::UNKNOWN ) ||
-        ( nElementType >= css::ui::UIElementType::COUNT   ))
+    if (( nElementType == cpo::ui::UIElementType::UNKNOWN ) ||
+        ( nElementType >= cpo::ui::UIElementType::COUNT   ))
         throw IllegalArgumentException();
     UIElementData* pDataSettings = impl_findUIElementData( ResourceURL, nElementType, false );
     if ( pDataSettings && !pDataSettings->bDefault )
@@ -978,8 +978,8 @@ Reference< XIndexAccess > UIConfigurationManager::getSettings( const OUString& R
 {
     sal_Int16 nElementType = RetrieveTypeFromResourceURL( ResourceURL );
 
-    if (( nElementType == css::ui::UIElementType::UNKNOWN ) ||
-        ( nElementType >= css::ui::UIElementType::COUNT   ))
+    if (( nElementType == cpo::ui::UIElementType::UNKNOWN ) ||
+        ( nElementType >= cpo::ui::UIElementType::COUNT   ))
         throw IllegalArgumentException();
 
     SolarMutexGuard g;
@@ -1006,8 +1006,8 @@ void UIConfigurationManager::replaceSettings( const OUString& ResourceURL, const
 {
     sal_Int16 nElementType = RetrieveTypeFromResourceURL( ResourceURL );
 
-    if (( nElementType == css::ui::UIElementType::UNKNOWN ) ||
-        ( nElementType >= css::ui::UIElementType::COUNT   ))
+    if (( nElementType == cpo::ui::UIElementType::UNKNOWN ) ||
+        ( nElementType >= cpo::ui::UIElementType::COUNT   ))
         throw IllegalArgumentException();
     else if ( m_bReadOnly )
         throw IllegalAccessException();
@@ -1060,8 +1060,8 @@ void UIConfigurationManager::removeSettings( const OUString& ResourceURL )
 {
     sal_Int16 nElementType = RetrieveTypeFromResourceURL( ResourceURL );
 
-    if (( nElementType == css::ui::UIElementType::UNKNOWN ) ||
-        ( nElementType >= css::ui::UIElementType::COUNT   ))
+    if (( nElementType == cpo::ui::UIElementType::UNKNOWN ) ||
+        ( nElementType >= cpo::ui::UIElementType::COUNT   ))
         throw IllegalArgumentException( "The ResourceURL is not valid or "
                                         "describes an unknown type. "
                                         "ResourceURL: " + ResourceURL, nullptr, 0 );
@@ -1120,8 +1120,8 @@ void UIConfigurationManager::insertSettings( const OUString& NewResourceURL, con
 {
     sal_Int16 nElementType = RetrieveTypeFromResourceURL( NewResourceURL );
 
-    if (( nElementType == css::ui::UIElementType::UNKNOWN ) ||
-        ( nElementType >= css::ui::UIElementType::COUNT   ))
+    if (( nElementType == cpo::ui::UIElementType::UNKNOWN ) ||
+        ( nElementType >= cpo::ui::UIElementType::COUNT   ))
         throw IllegalArgumentException();
     else if ( m_bReadOnly )
         throw IllegalAccessException();
@@ -1247,7 +1247,7 @@ bool UIConfigurationManager::hasMacroCalls()
     if ( m_bDisposed )
         throw DisposedException();
 
-    for ( sal_Int16 i = 1; i < css::ui::UIElementType::COUNT; i++ )
+    for ( sal_Int16 i = 1; i < cpo::ui::UIElementType::COUNT; i++ )
     {
         impl_preloadUIElementTypeList( i );
         for ( auto const& rElement : m_aUIElements[i].aElementsHashMap )
@@ -1360,7 +1360,7 @@ void UIConfigurationManager::reload()
     // Try to access our module sub folder
     ConfigEventNotifyContainer aRemoveNotifyContainer;
     ConfigEventNotifyContainer aReplaceNotifyContainer;
-    for ( sal_Int16 i = 1; i < css::ui::UIElementType::COUNT; i++ )
+    for ( sal_Int16 i = 1; i < cpo::ui::UIElementType::COUNT; i++ )
     {
         try
         {
@@ -1397,7 +1397,7 @@ void UIConfigurationManager::store()
         return;
 
     // Try to access our module sub folder
-    for ( int i = 1; i < css::ui::UIElementType::COUNT; i++ )
+    for ( int i = 1; i < cpo::ui::UIElementType::COUNT; i++ )
     {
         try
         {
@@ -1451,7 +1451,7 @@ void UIConfigurationManager::storeToStorage( const Reference< XStorage >& Storag
         return;
 
     // Try to access our module sub folder
-    for ( int i = 1; i < css::ui::UIElementType::COUNT; i++ )
+    for ( int i = 1; i < cpo::ui::UIElementType::COUNT; i++ )
     {
         try
         {

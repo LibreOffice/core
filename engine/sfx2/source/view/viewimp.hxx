@@ -20,7 +20,7 @@
 #ifndef INCLUDED_SFX2_SOURCE_VIEW_VIEWIMP_HXX
 #define INCLUDED_SFX2_SOURCE_VIEW_VIEWIMP_HXX
 
-#include <com/sun/star/ui/XContextMenuInterceptor.hpp>
+#include <cpo/ui/XContextMenuInterceptor.hpp>
 #include <memory>
 #include <bitset>
 #include <sfx2/viewsh.hxx>
@@ -41,7 +41,7 @@ class SfxClipboardChangeListener;
 struct SfxViewShell_Impl
 {
     std::mutex aMutex;
-    ::comphelper::OInterfaceContainerHelper4<css::ui::XContextMenuInterceptor>
+    ::comphelper::OInterfaceContainerHelper4<cpo::ui::XContextMenuInterceptor>
         aInterceptorContainer;
     SfxShellArr_Impl aArr;
     Size aMargin;

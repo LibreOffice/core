@@ -22,7 +22,7 @@ module com {  module sun {  module star {  module sdb {
 
 interface XTextConnectionSettings {
 
-    interface com::sun::star::ui::dialogs::XExecutableDialog;
+    interface cpo::ui::dialogs::XExecutableDialog;
 
     interface com::sun::star::beans::XPropertySet;
 };

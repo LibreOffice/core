@@ -61,7 +61,7 @@
 #include <ChartRangeSelectionListener.hxx>
 #include <gridwin.hxx>
 #include <undomanager.hxx>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 #include <svx/svdpagv.hxx>
 #include <o3tl/temporary.hxx>
 #include <officecfg/Office/Common.hxx>
@@ -345,7 +345,7 @@ void ScTabViewShell::SetInsertWizardUndoMark()
     m_InsertWizardUndoMark = GetUndoManager()->MarkTopUndoAction();
 }
 
-IMPL_LINK( ScTabViewShell, DialogClosedHdl, css::ui::dialogs::DialogClosedEvent*, pEvent, void )
+IMPL_LINK( ScTabViewShell, DialogClosedHdl, cpo::ui::dialogs::DialogClosedEvent*, pEvent, void )
 {
     assert(m_InsertWizardUndoMark != MARK_INVALID);
     UndoStackMark nInsertWizardUndoMark = m_InsertWizardUndoMark;

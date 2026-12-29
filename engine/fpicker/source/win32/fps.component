@@ -18,12 +18,12 @@
 -->
 <component loader="cpo.loader.SharedLibrary" environment="@CPPU_ENV@"
     xmlns="http://openoffice.org/2010/uno-components">
-  <implementation name="com.sun.star.ui.dialogs.Win32FilePicker"
+  <implementation name="cpo.ui.dialogs.Win32FilePicker"
     constructor="fpicker_win32_FilePicker_get_implementation">
-    <service name="com.sun.star.ui.dialogs.SystemFilePicker"/>
+    <service name="cpo.ui.dialogs.SystemFilePicker"/>
   </implementation>
-  <implementation name="com.sun.star.ui.dialogs.Win32FolderPicker"
+  <implementation name="cpo.ui.dialogs.Win32FolderPicker"
     constructor="fpicker_win32_FolderPicker_get_implementation">
-    <service name="com.sun.star.ui.dialogs.SystemFolderPicker"/>
+    <service name="cpo.ui.dialogs.SystemFolderPicker"/>
   </implementation>
 </component>

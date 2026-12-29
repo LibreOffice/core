@@ -21,7 +21,7 @@
 
 #include <com/sun/star/frame/XModel.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/frame/XLayoutManager.hpp>
@@ -51,8 +51,8 @@ class VbaCommandBarHelper
 private:
     cpo::uno::Reference< cpo::uno::XComponentContext > mxContext;
     cpo::uno::Reference< css::frame::XModel > mxModel;
-    cpo::uno::Reference< css::ui::XUIConfigurationManager > m_xDocCfgMgr; // current document
-    cpo::uno::Reference< css::ui::XUIConfigurationManager > m_xAppCfgMgr;
+    cpo::uno::Reference< cpo::ui::XUIConfigurationManager > m_xDocCfgMgr; // current document
+    cpo::uno::Reference< cpo::ui::XUIConfigurationManager > m_xAppCfgMgr;
     cpo::uno::Reference< css::container::XNameAccess > m_xWindowState;
     OUString maModuleId;
 

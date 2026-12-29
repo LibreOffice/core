@@ -17,8 +17,8 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/ui/XUIElementFactory.hpp>
-#include <com/sun/star/ui/XSidebar.hpp>
+#include <cpo/ui/XUIElementFactory.hpp>
+#include <cpo/ui/XSidebar.hpp>
 
 #include "A11yCheckIssuesPanel.hxx"
 #include "CommentsPanel.hxx"
@@ -46,13 +46,13 @@
 
 
 using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 namespace {
 
 typedef comphelper::WeakComponentImplHelper <
-        css::ui::XUIElementFactory, css::lang::XServiceInfo
+        cpo::ui::XUIElementFactory, css::lang::XServiceInfo
         > PanelFactoryInterfaceBase;
 
 class SwPanelFactory final : public PanelFactoryInterfaceBase
@@ -65,7 +65,7 @@ public:
     SwPanelFactory();
 
     // XUIElementFactory
-    cpo::uno::Reference<css::ui::XUIElement> createUIElement(
+    cpo::uno::Reference<cpo::ui::XUIElement> createUIElement(
         const OUString& rsResourceURL,
         const cpo::uno::Sequence<css::beans::PropertyValue>& rArguments) override;
 
@@ -76,7 +76,7 @@ public:
     { return cppu::supportsService(this, ServiceName); }
 
     cpo::uno::Sequence<OUString> getSupportedServiceNames() override
-    { return {u"com.sun.star.ui.UIElementFactory"_ustr}; }
+    { return {u"cpo.ui.UIElementFactory"_ustr}; }
 };
 
 SwPanelFactory::SwPanelFactory()

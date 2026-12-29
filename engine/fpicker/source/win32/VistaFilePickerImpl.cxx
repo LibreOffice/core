@@ -23,9 +23,9 @@
 
 #include "VistaFilePickerImpl.hxx"
 
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ControlActions.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ControlActions.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <com/sun/star/beans/StringPair.hpp>
 #include <com/sun/star/awt/XWindow.hpp>
 #include <com/sun/star/awt/XSystemDependentWindowPeer.hpp>
@@ -347,7 +347,7 @@ void VistaFilePickerImpl::doRequest(Request& rRequest)
 
 void VistaFilePickerImpl::impl_sta_addFilePickerListener(Request& rRequest)
 {
-    const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener > xListener = rRequest.getArgumentOrDefault(PROP_PICKER_LISTENER, cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >());
+    const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener > xListener = rRequest.getArgumentOrDefault(PROP_PICKER_LISTENER, cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >());
     if ( ! xListener.is())
         return;
 
@@ -361,7 +361,7 @@ void VistaFilePickerImpl::impl_sta_addFilePickerListener(Request& rRequest)
 
 void VistaFilePickerImpl::impl_sta_removeFilePickerListener(Request& rRequest)
 {
-    const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener > xListener = rRequest.getArgumentOrDefault(PROP_PICKER_LISTENER, cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >());
+    const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener > xListener = rRequest.getArgumentOrDefault(PROP_PICKER_LISTENER, cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >());
     if ( ! xListener.is())
         return;
 
@@ -529,45 +529,45 @@ void VistaFilePickerImpl::impl_sta_enableFeatures(::sal_Int32 nFeatures, ::sal_I
     GUID aGUID = {};
     switch (nTemplate)
     {
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE :
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_PREVIEW :
-        case css::ui::dialogs::TemplateDescription::FILESAVE_SIMPLE :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_PREVIEW :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_SIMPLE :
             aGUID = CLIENTID_FILEDIALOG_SIMPLE;
             break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_READONLY_VERSION :
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_READONLY_VERSION_FILTEROPTIONS :
-        case css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD_FILTEROPTIONS :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_READONLY_VERSION :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_READONLY_VERSION_FILTEROPTIONS :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD_FILTEROPTIONS :
             aGUID = CLIENTID_FILEDIALOG_OPTIONS;
             break;
 
-        case css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD :
             aGUID = CLIENTID_FILESAVE_PASSWORD;
             break;
 
-        case css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION :
-        case css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_SELECTION :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_SELECTION :
             aGUID = CLIENTID_FILESAVE_SELECTION;
             break;
 
-        case css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_TEMPLATE :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_TEMPLATE :
             aGUID = CLIENTID_FILESAVE_TEMPLATE;
             break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW_IMAGE_TEMPLATE :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW_IMAGE_TEMPLATE :
             aGUID = CLIENTID_FILEOPEN_LINK_TEMPLATE;
             break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW_IMAGE_ANCHOR :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW_IMAGE_ANCHOR :
             aGUID = CLIENTID_FILEOPEN_LINK_ANCHOR;
             break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_PLAY :
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PLAY :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_PLAY :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PLAY :
             aGUID = CLIENTID_FILEOPEN_PLAY;
             break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW :
             aGUID = CLIENTID_FILEOPEN_LINK;
             break;
     }
@@ -582,7 +582,7 @@ void VistaFilePickerImpl::impl_sta_enableFeatures(::sal_Int32 nFeatures, ::sal_I
     if ((nFeatures & FEATURE_VERSION) == FEATURE_VERSION)
     {
         iCustom->StartVisualGroup (GROUP_VERSION, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_VERSION).replaceFirst("~","").getStr()));
-        iCustom->AddComboBox      (css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_VERSION);
+        iCustom->AddComboBox      (cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_VERSION);
         iCustom->EndVisualGroup   ();
         iCustom->MakeProminent    (GROUP_VERSION);
     }
@@ -590,7 +590,7 @@ void VistaFilePickerImpl::impl_sta_enableFeatures(::sal_Int32 nFeatures, ::sal_I
     if ((nFeatures & FEATURE_TEMPLATE) == FEATURE_TEMPLATE)
     {
         iCustom->StartVisualGroup (GROUP_TEMPLATE, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_TEMPLATES).replaceFirst("~","").getStr()));
-        iCustom->AddComboBox      (css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_TEMPLATE);
+        iCustom->AddComboBox      (cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_TEMPLATE);
         iCustom->EndVisualGroup   ();
         iCustom->MakeProminent    (GROUP_TEMPLATE);
     }
@@ -598,7 +598,7 @@ void VistaFilePickerImpl::impl_sta_enableFeatures(::sal_Int32 nFeatures, ::sal_I
     if ((nFeatures & FEATURE_IMAGETEMPLATE) == FEATURE_IMAGETEMPLATE)
     {
         iCustom->StartVisualGroup (GROUP_IMAGETEMPLATE, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_IMAGE_TEMPLATE).replaceFirst("~","").getStr()));
-        iCustom->AddComboBox      (css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_TEMPLATE);
+        iCustom->AddComboBox      (cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_TEMPLATE);
         iCustom->EndVisualGroup   ();
         iCustom->MakeProminent    (GROUP_IMAGETEMPLATE);
     }
@@ -606,7 +606,7 @@ void VistaFilePickerImpl::impl_sta_enableFeatures(::sal_Int32 nFeatures, ::sal_I
     if ((nFeatures & FEATURE_IMAGEANCHOR) == FEATURE_IMAGEANCHOR)
     {
         iCustom->StartVisualGroup (GROUP_IMAGEANCHOR, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_IMAGE_ANCHOR).replaceFirst("~","").getStr()));
-        iCustom->AddComboBox      (css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_ANCHOR);
+        iCustom->AddComboBox      (cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_ANCHOR);
         iCustom->EndVisualGroup   ();
         iCustom->MakeProminent    (GROUP_IMAGEANCHOR);
     }
@@ -616,55 +616,55 @@ void VistaFilePickerImpl::impl_sta_enableFeatures(::sal_Int32 nFeatures, ::sal_I
     sal_uInt16 nControlId(0);
     if ((nFeatures & FEATURE_AUTOEXTENSION) == FEATURE_AUTOEXTENSION)
     {
-        nControlId = css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION;
+        nControlId = cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION;
         iCustom->AddCheckButton (nControlId, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_AUTO_EXTENSION).replaceFirst("~","").getStr()), true);
         setLabelToControl(iCustom, nControlId);
     }
 
     if ((nFeatures & FEATURE_PASSWORD) == FEATURE_PASSWORD)
     {
-        nControlId = css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PASSWORD;
+        nControlId = cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PASSWORD;
         iCustom->AddCheckButton (nControlId, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_PASSWORD).replaceFirst("~","").getStr()), false);
         setLabelToControl(iCustom, nControlId);
     }
 
     if ((nFeatures & FEATURE_READONLY) == FEATURE_READONLY)
     {
-        nControlId = css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_READONLY;
+        nControlId = cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_READONLY;
         iCustom->AddCheckButton (nControlId, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_READONLY).replaceFirst("~","").getStr()), false);
         setLabelToControl(iCustom, nControlId);
     }
 
     if ((nFeatures & FEATURE_FILTEROPTIONS) == FEATURE_FILTEROPTIONS)
     {
-        nControlId = css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_FILTEROPTIONS;
+        nControlId = cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_FILTEROPTIONS;
         iCustom->AddCheckButton (nControlId, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_FILTER_OPTIONS).replaceFirst("~","").getStr()), false);
         setLabelToControl(iCustom, nControlId);
     }
 
     if ((nFeatures & FEATURE_LINK) == FEATURE_LINK)
     {
-        nControlId = css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_LINK;
+        nControlId = cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_LINK;
         iCustom->AddCheckButton (nControlId, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_INSERT_AS_LINK).replaceFirst("~","").getStr()), false);
         setLabelToControl(iCustom, nControlId);
     }
 
     if ((nFeatures & FEATURE_SELECTION) == FEATURE_SELECTION)
     {
-        nControlId = css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_SELECTION;
+        nControlId = cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_SELECTION;
         iCustom->AddCheckButton (nControlId, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_SELECTION).replaceFirst("~","").getStr()), false);
         setLabelToControl(iCustom, nControlId);
     }
 
     /* can be ignored ... new COM dialog supports preview native now  !
     if ((nFeatures & FEATURE_PREVIEW) == FEATURE_PREVIEW)
-        iCustom->AddCheckButton (css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PREVIEW, L"Preview", false);
+        iCustom->AddCheckButton (cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PREVIEW, L"Preview", false);
     */
 
     iCustom->EndVisualGroup();
 
     if ((nFeatures & FEATURE_PLAY) == FEATURE_PLAY)
-        iCustom->AddPushButton (css::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_PLAY).replaceFirst("~","").getStr()));
+        iCustom->AddPushButton (cpo::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY, o3tl::toW(FpsResId(STR_SVT_FILEPICKER_PLAY).replaceFirst("~","").getStr()));
 
 }
 
@@ -771,7 +771,7 @@ void VistaFilePickerImpl::impl_sta_SetDefaultName(Request& rRequest)
     // if we have the autoextension check box set, remove (or change ???) the extension of the filename
     // so that the autoextension mechanism can do its job
     BOOL bValue = FALSE;
-    HRESULT hResult = iCustom->GetCheckButtonState( css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION, &bValue);
+    HRESULT hResult = iCustom->GetCheckButtonState( cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION, &bValue);
     if ( FAILED(hResult) )
         return;
     if ( bValue )
@@ -808,7 +808,7 @@ void VistaFilePickerImpl::impl_sta_setFiltersOnDialog()
     iDialog->SetFileTypeIndex(nCurrentFilter + 1);
 
     BOOL bValue = FALSE;
-    HRESULT hResult = iCustomize->GetCheckButtonState( css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION, &bValue);
+    HRESULT hResult = iCustomize->GetCheckButtonState( cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION, &bValue);
     if ( FAILED(hResult) )
         return;
 
@@ -891,7 +891,7 @@ void VistaFilePickerImpl::impl_sta_ShowDialogModal(Request& rRequest)
                     return;
 
                 BOOL bValue = FALSE;
-                HRESULT hResult = iCustom->GetCheckButtonState( css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION, &bValue);
+                HRESULT hResult = iCustom->GetCheckButtonState( cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION, &bValue);
                 if ( bValue )
                 {
                     UINT nFileType;
@@ -1001,13 +1001,13 @@ void VistaFilePickerImpl::impl_sta_SetControlValue(Request& rRequest)
 
     switch (nId)
     {
-        case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION :
-        case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PASSWORD :
-        case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_READONLY :
-        case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_FILTEROPTIONS :
-        case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_LINK :
-        //case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PREVIEW : // can be ignored ... preview is supported native now !
-        case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_SELECTION :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PASSWORD :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_READONLY :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_FILTEROPTIONS :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_LINK :
+        //case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PREVIEW : // can be ignored ... preview is supported native now !
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_SELECTION :
             {
                 bool bValue   = false;
                 aValue >>= bValue;
@@ -1015,15 +1015,15 @@ void VistaFilePickerImpl::impl_sta_SetControlValue(Request& rRequest)
             }
             break;
 
-        case css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_VERSION :
-        case css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_TEMPLATE :
-        case css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_TEMPLATE :
-        case css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_ANCHOR :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_VERSION :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_TEMPLATE :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_TEMPLATE :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_ANCHOR :
             {
                 HRESULT hResult;
                 switch (nAction)
                 {
-                    case css::ui::dialogs::ControlActions::DELETE_ITEMS :
+                    case cpo::ui::dialogs::ControlActions::DELETE_ITEMS :
                         {
                             hResult = iCustom->RemoveAllControlItems(nId);
                             if ( FAILED(hResult) )
@@ -1031,7 +1031,7 @@ void VistaFilePickerImpl::impl_sta_SetControlValue(Request& rRequest)
                         }
                         break;
 
-                    case css::ui::dialogs::ControlActions::ADD_ITEMS :
+                    case cpo::ui::dialogs::ControlActions::ADD_ITEMS :
                         {
                             aValue >>= m_lItems;
                             for (::sal_Int32 i=0; i<m_lItems.getLength(); ++i)
@@ -1042,7 +1042,7 @@ void VistaFilePickerImpl::impl_sta_SetControlValue(Request& rRequest)
                         }
                         break;
 
-                    case css::ui::dialogs::ControlActions::SET_SELECT_ITEM :
+                    case cpo::ui::dialogs::ControlActions::SET_SELECT_ITEM :
                         {
                             ::sal_Int32 nItem    = 0;
                             aValue >>= nItem;
@@ -1053,7 +1053,7 @@ void VistaFilePickerImpl::impl_sta_SetControlValue(Request& rRequest)
             }
             break;
 
-        case css::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY :
             {
             }
             break;
@@ -1076,12 +1076,12 @@ void VistaFilePickerImpl::impl_sta_GetControlValue(Request& rRequest)
     if( m_bWasExecuted )
         switch (nId)
         {
-        case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PASSWORD :
-        case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_READONLY :
-        case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_FILTEROPTIONS :
-        case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_LINK :
-        //case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PREVIEW : // can be ignored ... preview is supported native now !
-        case css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_SELECTION :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PASSWORD :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_READONLY :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_FILTEROPTIONS :
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_LINK :
+        //case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_PREVIEW : // can be ignored ... preview is supported native now !
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_SELECTION :
             {
                 BOOL    bValue  = FALSE;
                 HRESULT hResult = iCustom->GetCheckButtonState(nId, &bValue);
@@ -1089,10 +1089,10 @@ void VistaFilePickerImpl::impl_sta_GetControlValue(Request& rRequest)
                     aValue <<= bool(bValue);
             }
             break;
-        case css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_VERSION:
-        case css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_TEMPLATE:
-        case css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_TEMPLATE:
-        case css::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_ANCHOR:
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_VERSION:
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_TEMPLATE:
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_TEMPLATE:
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::LISTBOX_IMAGE_ANCHOR:
             {
                 DWORD    bValue = 0;
                 HRESULT hResult = iCustom->GetSelectedControlItem(nId, &bValue);

@@ -33,7 +33,7 @@
 #include "target.hxx"
 #include <shellids.hxx>
 #include <tabprotection.hxx>
-#include <com/sun/star/ui/dialogs/DialogClosedEvent.hpp>
+#include <cpo/ui/dialogs/DialogClosedEvent.hpp>
 #include <com/sun/star/sheet/XSpreadsheet.hpp>
 #include <dragdata.hxx>
 
@@ -249,7 +249,7 @@ private:
     DECL_LINK( SimpleRefAborted, const OUString&, void );
     DECL_LINK( SimpleRefChange, const OUString&, void );
     DECL_LINK( FormControlActivated, LinkParamNone*, void );
-    DECL_LINK( DialogClosedHdl, css::ui::dialogs::DialogClosedEvent*, void );
+    DECL_LINK( DialogClosedHdl, cpo::ui::dialogs::DialogClosedEvent*, void );
     DECL_LINK( GoToRefErrorHdl, weld::Button&, void );
 
 protected:

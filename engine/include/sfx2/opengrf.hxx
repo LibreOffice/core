@@ -24,7 +24,7 @@
 #include <comphelper/errcode.hxx>
 #include <unotools/resmgr.hxx>
 
-namespace com::sun::star::ui::dialogs { class XFilePickerControlAccess; }
+namespace cpo::ui::dialogs { class XFilePickerControlAccess; }
 namespace cpo::uno { template <class interface_type> class Reference; }
 namespace weld { class Window; }
 
@@ -58,7 +58,7 @@ public:
     OUString const &        GetDetectedFilter() const;
     void                    SetDetectedFilter(const OUString&);
 
-    cpo::uno::Reference<css::ui::dialogs::XFilePickerControlAccess> const & GetFilePickerControlAccess() const;
+    cpo::uno::Reference<cpo::ui::dialogs::XFilePickerControlAccess> const & GetFilePickerControlAccess() const;
     static TranslateId SvxOpenGrfErr2ResId(ErrCode err);
 
 private:

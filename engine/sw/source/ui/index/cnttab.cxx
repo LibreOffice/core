@@ -34,8 +34,8 @@
 #include <sfx2/sfxdlg.hxx>
 #include <svx/dialogs.hrc>
 #include <svx/flagsdef.hxx>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
 #include <svtools/indexentryres.hxx>
 #include <toolkit/helper/vclunohelper.hxx>
 #include <column.hxx>
@@ -80,7 +80,7 @@
 
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::lang;
-using namespace com::sun::star::ui::dialogs;
+using namespace cpo::ui::dialogs;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::sfx2;

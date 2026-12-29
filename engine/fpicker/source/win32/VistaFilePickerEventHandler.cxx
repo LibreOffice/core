@@ -27,8 +27,8 @@
 #include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/document/XDocumentRevisionListPersistence.hpp>
 #include <com/sun/star/util/RevisionTag.hpp>
-#include <com/sun/star/ui/dialogs/CommonFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
 
 #include <osl/file.hxx>
 
@@ -130,7 +130,7 @@ STDMETHODIMP VistaFilePickerEventHandler::OnShareViolation(IFileDialog*         
 
                                                            FDE_SHAREVIOLATION_RESPONSE* /*pResponse*/)
 {
-    impl_sendEvent(E_CONTROL_STATE_CHANGED, css::ui::dialogs::CommonFilePickerElementIds::LISTBOX_FILTER);
+    impl_sendEvent(E_CONTROL_STATE_CHANGED, cpo::ui::dialogs::CommonFilePickerElementIds::LISTBOX_FILTER);
     return S_OK;
 }
 
@@ -143,7 +143,7 @@ STDMETHODIMP VistaFilePickerEventHandler::OnTypeChange(IFileDialog* pDialog)
     if ( hResult == S_OK )
     {
         if ( m_pInternalNotify->onFileTypeChanged( nFileTypeIndex ))
-            impl_sendEvent(E_CONTROL_STATE_CHANGED, css::ui::dialogs::CommonFilePickerElementIds::LISTBOX_FILTER);
+            impl_sendEvent(E_CONTROL_STATE_CHANGED, cpo::ui::dialogs::CommonFilePickerElementIds::LISTBOX_FILTER);
     }
 
     return S_OK;
@@ -183,7 +183,7 @@ STDMETHODIMP VistaFilePickerEventHandler::OnCheckButtonToggled(IFileDialogCustom
                                                                DWORD                 nIDCtl    ,
                                                                BOOL                  bChecked  )
 {
-    if (nIDCtl == css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION)
+    if (nIDCtl == cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION)
         m_pInternalNotify->onAutoExtensionChanged(bChecked);
 
     impl_sendEvent(E_CONTROL_STATE_CHANGED, static_cast<sal_Int16>( nIDCtl));
@@ -200,15 +200,15 @@ STDMETHODIMP VistaFilePickerEventHandler::OnControlActivating(IFileDialogCustomi
 }
 
 
-void VistaFilePickerEventHandler::addFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener )
+void VistaFilePickerEventHandler::addFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener )
 {
-    m_lListener.addInterface(cppu::UnoType<css::ui::dialogs::XFilePickerListener>::get(), xListener);
+    m_lListener.addInterface(cppu::UnoType<cpo::ui::dialogs::XFilePickerListener>::get(), xListener);
 }
 
 
-void VistaFilePickerEventHandler::removeFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener )
+void VistaFilePickerEventHandler::removeFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener )
 {
-    m_lListener.removeInterface(cppu::UnoType<css::ui::dialogs::XFilePickerListener>::get(), xListener);
+    m_lListener.removeInterface(cppu::UnoType<cpo::ui::dialogs::XFilePickerListener>::get(), xListener);
 }
 
 
@@ -240,12 +240,12 @@ void doRequest(Request& rRequest)
 {
     const ::sal_Int32 nEventID   = rRequest.getRequest();
     const ::sal_Int16 nControlID = rRequest.getArgumentOrDefault(PROP_CONTROL_ID, ::sal_Int16(0));
-    const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener > xListener = rRequest.getArgumentOrDefault(PROP_PICKER_LISTENER, cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >());
+    const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener > xListener = rRequest.getArgumentOrDefault(PROP_PICKER_LISTENER, cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >());
 
     if ( ! xListener.is())
         return;
 
-    css::ui::dialogs::FilePickerEvent aEvent;
+    cpo::ui::dialogs::FilePickerEvent aEvent;
     aEvent.ElementId = nControlID;
 
     switch (nEventID)
@@ -279,7 +279,7 @@ void doRequest(Request& rRequest)
 void VistaFilePickerEventHandler::impl_sendEvent(  EEventType eEventType,
                                                  ::sal_Int16  nControlID)
 {
-    comphelper::OInterfaceContainerHelper2* pContainer = m_lListener.getContainer( cppu::UnoType<css::ui::dialogs::XFilePickerListener>::get());
+    comphelper::OInterfaceContainerHelper2* pContainer = m_lListener.getContainer( cppu::UnoType<cpo::ui::dialogs::XFilePickerListener>::get());
     if ( ! pContainer)
         return;
 
@@ -288,8 +288,8 @@ void VistaFilePickerEventHandler::impl_sendEvent(  EEventType eEventType,
     {
         try
         {
-            cpo::uno::Reference< css::ui::dialogs::XFilePickerListener > xListener (
-                static_cast< css::ui::dialogs::XFilePickerListener* >(pIterator.next()));
+            cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener > xListener (
+                static_cast< cpo::ui::dialogs::XFilePickerListener* >(pIterator.next()));
 
             Request rRequest;
             rRequest.setRequest (eEventType);

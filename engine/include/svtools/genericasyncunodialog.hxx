@@ -19,14 +19,14 @@
 
 #pragma once
 
-#include <com/sun/star/ui/dialogs/XAsynchronousExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XAsynchronousExecutableDialog.hpp>
 #include <svtools/genericunodialog.hxx>
 #include <vcl/svapp.hxx>
 
 namespace svt
 {
 typedef cppu::ImplInheritanceHelper<::svt::OGenericUnoDialog,
-                                    css::ui::dialogs::XAsynchronousExecutableDialog>
+                                    cpo::ui::dialogs::XAsynchronousExecutableDialog>
     OGenericUnoAsyncDialogBase;
 
 /** abstract base class for implementing UNO objects representing asynchronous dialogs
@@ -69,7 +69,7 @@ public:
     }
 
     virtual void startExecuteModal(
-        const cpo::uno::Reference<css::ui::dialogs::XDialogClosedListener>& xListener) override
+        const cpo::uno::Reference<cpo::ui::dialogs::XDialogClosedListener>& xListener) override
     {
         SolarMutexGuard aSolarGuard;
 
@@ -113,7 +113,7 @@ protected:
     }
 
     virtual void
-    runAsync(const cpo::uno::Reference<css::ui::dialogs::XDialogClosedListener>& /*xListener*/)
+    runAsync(const cpo::uno::Reference<cpo::ui::dialogs::XDialogClosedListener>& /*xListener*/)
     {
     }
 

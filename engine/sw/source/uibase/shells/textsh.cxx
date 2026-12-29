@@ -88,8 +88,8 @@
 #include <drawdoc.hxx>
 #include <svtools/embedhlp.hxx>
 #include <sfx2/event.hxx>
-#include <com/sun/star/ui/dialogs/DialogClosedEvent.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/DialogClosedEvent.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 #include <IDocumentUndoRedo.hxx>
 #include <formatcontentcontrol.hxx>
 #include <com/sun/star/i18n/WordType.hpp>
@@ -100,7 +100,7 @@ using namespace ::cpo;
 
 SFX_IMPL_INTERFACE(SwTextShell, SwBaseShell)
 
-IMPL_STATIC_LINK( SwTextShell, DialogClosedHdl, css::ui::dialogs::DialogClosedEvent*, pEvent, void )
+IMPL_STATIC_LINK( SwTextShell, DialogClosedHdl, cpo::ui::dialogs::DialogClosedEvent*, pEvent, void )
 {
     if (SwView* pView = GetActiveView())
     {

@@ -29,10 +29,10 @@
 #include <uielement/uielement.hxx>
 #include <services/layoutmanager.hxx>
 
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
 #include <com/sun/star/awt/XWindowListener.hpp>
-#include <com/sun/star/ui/XUIElementFactory.hpp>
-#include <com/sun/star/ui/DockingArea.hpp>
+#include <cpo/ui/XUIElementFactory.hpp>
+#include <cpo/ui/DockingArea.hpp>
 #include <com/sun/star/awt/XWindow2.hpp>
 #include <com/sun/star/awt/XDockableWindow.hpp>
 #include <com/sun/star/awt/XDockableWindowListener.hpp>
@@ -45,7 +45,7 @@ namespace framework
 {
 
 class ToolbarLayoutManager : public ::cppu::WeakImplHelper< css::awt::XDockableWindowListener,
-                                                            css::ui::XUIConfigurationListener,
+                                                            cpo::ui::XUIConfigurationListener,
                                                             css::awt::XWindowListener >
 {
     public:
@@ -59,14 +59,14 @@ class ToolbarLayoutManager : public ::cppu::WeakImplHelper< css::awt::XDockableW
         };
 
         ToolbarLayoutManager( cpo::uno::Reference< cpo::uno::XComponentContext > xContext,
-                              cpo::uno::Reference< css::ui::XUIElementFactory >  xUIElementFactory,
+                              cpo::uno::Reference< cpo::ui::XUIElementFactory >  xUIElementFactory,
                               LayoutManager* pParentLayouter );
         virtual ~ToolbarLayoutManager() override;
 
         void reset();
         void attach( const cpo::uno::Reference< css::frame::XFrame >& xFrame,
-                     const cpo::uno::Reference< css::ui::XUIConfigurationManager >& xModuleCfgMgr,
-                     const cpo::uno::Reference< css::ui::XUIConfigurationManager >& xDocCfgMgr,
+                     const cpo::uno::Reference< cpo::ui::XUIConfigurationManager >& xModuleCfgMgr,
+                     const cpo::uno::Reference< cpo::ui::XUIConfigurationManager >& xDocCfgMgr,
                      const cpo::uno::Reference< css::container::XNameAccess >& xPersistentWindowState );
 
         void setParentWindow( const cpo::uno::Reference< css::awt::XVclWindowPeer >& xParentWindow );
@@ -100,7 +100,7 @@ class ToolbarLayoutManager : public ::cppu::WeakImplHelper< css::awt::XDockableW
         void setVisible(bool bVisible);
 
         // docking and further functions
-        bool dockToolbar( std::u16string_view rResourceURL, css::ui::DockingArea eDockingArea, const css::awt::Point& aPos );
+        bool dockToolbar( std::u16string_view rResourceURL, cpo::ui::DockingArea eDockingArea, const css::awt::Point& aPos );
         bool dockAllToolbars();
         bool floatToolbar( std::u16string_view rResourceURL );
         bool lockToolbar( std::u16string_view rResourceURL );
@@ -114,8 +114,8 @@ class ToolbarLayoutManager : public ::cppu::WeakImplHelper< css::awt::XDockableW
         bool isToolbarLocked( std::u16string_view rResourceURL );
         css::awt::Point getToolbarPos( std::u16string_view rResourceURL );
         css::awt::Size getToolbarSize( std::u16string_view rResourceURL );
-        cpo::uno::Reference< css::ui::XUIElement > getToolbar( std::u16string_view aName );
-        cpo::uno::Sequence< cpo::uno::Reference< css::ui::XUIElement > > getToolbars();
+        cpo::uno::Reference< cpo::ui::XUIElement > getToolbar( std::u16string_view aName );
+        cpo::uno::Sequence< cpo::uno::Reference< cpo::ui::XUIElement > > getToolbars();
 
         void updateToolbarsTips();
 
@@ -147,9 +147,9 @@ class ToolbarLayoutManager : public ::cppu::WeakImplHelper< css::awt::XDockableW
         virtual void endPopupMode( const css::awt::EndPopupModeEvent& e ) override;
 
         // XUIConfigurationListener
-        virtual void elementInserted( const css::ui::ConfigurationEvent& Event ) override;
-        virtual void elementRemoved( const css::ui::ConfigurationEvent& Event ) override;
-        virtual void elementReplaced( const css::ui::ConfigurationEvent& Event ) override;
+        virtual void elementInserted( const cpo::ui::ConfigurationEvent& Event ) override;
+        virtual void elementRemoved( const cpo::ui::ConfigurationEvent& Event ) override;
+        virtual void elementReplaced( const cpo::ui::ConfigurationEvent& Event ) override;
 
     private:
         enum DockingOperation
@@ -194,7 +194,7 @@ class ToolbarLayoutManager : public ::cppu::WeakImplHelper< css::awt::XDockableW
 
         void             implts_setDockingAreaWindowSizes( const css::awt::Rectangle& rBorderSpace );
         css::awt::Point  implts_findNextCascadeFloatingPos();
-        void             implts_renumberRowColumnData( css::ui::DockingArea eDockingArea, const UIElement& rUIElement );
+        void             implts_renumberRowColumnData( cpo::ui::DockingArea eDockingArea, const UIElement& rUIElement );
         void             implts_calcWindowPosSizeOnSingleRowColumn( sal_Int32 nDockingArea,
                                                                     sal_Int32 nOffset,
                                                                     SingleRowColumnWindowData& rRowColumnWindowData,
@@ -218,24 +218,24 @@ class ToolbarLayoutManager : public ::cppu::WeakImplHelper< css::awt::XDockableW
 
         static ::tools::Rectangle implts_calcHotZoneRect( const ::tools::Rectangle& rRect, sal_Int32 nHotZoneOffset );
         void             implts_calcDockingPosSize( UIElement& aUIElement, DockingOperation& eDockOperation, ::tools::Rectangle& rTrackingRect, const Point& rMousePos );
-        static DockingOperation implts_determineDockingOperation( css::ui::DockingArea DockingArea, const ::tools::Rectangle& rRowColRect, const Point& rMousePos );
-        ::tools::Rectangle      implts_getWindowRectFromRowColumn( css::ui::DockingArea DockingArea, const SingleRowColumnWindowData& rRowColumnWindowData, const ::Point& rMousePos, std::u16string_view rExcludeElementName );
-        ::tools::Rectangle      implts_determineFrontDockingRect( css::ui::DockingArea eDockingArea,
+        static DockingOperation implts_determineDockingOperation( cpo::ui::DockingArea DockingArea, const ::tools::Rectangle& rRowColRect, const Point& rMousePos );
+        ::tools::Rectangle      implts_getWindowRectFromRowColumn( cpo::ui::DockingArea DockingArea, const SingleRowColumnWindowData& rRowColumnWindowData, const ::Point& rMousePos, std::u16string_view rExcludeElementName );
+        ::tools::Rectangle      implts_determineFrontDockingRect( cpo::ui::DockingArea eDockingArea,
                                                            sal_Int32 nRowCol,
                                                            const ::tools::Rectangle& rDockedElementRect,
                                                            std::u16string_view rMovedElementName,
                                                            const ::tools::Rectangle& rMovedElementRect );
-        ::tools::Rectangle      implts_calcTrackingAndElementRect( css::ui::DockingArea eDockingArea,
+        ::tools::Rectangle      implts_calcTrackingAndElementRect( cpo::ui::DockingArea eDockingArea,
                                                             sal_Int32 nRowCol,
                                                             UIElement& rUIElement,
                                                             const ::tools::Rectangle& rTrackingRect,
                                                             const ::tools::Rectangle& rRowColumnRect,
                                                             const ::Size& rContainerWinSize );
 
-        void             implts_getDockingAreaElementInfos( css::ui::DockingArea DockingArea, std::vector< SingleRowColumnWindowData >& rRowColumnsWindowData );
-        void             implts_getDockingAreaElementInfoOnSingleRowCol( css::ui::DockingArea, sal_Int32 nRowCol, SingleRowColumnWindowData& rRowColumnWindowData );
-        void             implts_findNextDockingPos( css::ui::DockingArea DockingArea, const ::Size& aUIElementSize, css::awt::Point& rVirtualPos, ::Point& rPixelPos );
-        static void      implts_setTrackingRect( css::ui::DockingArea eDockingArea, const ::Point& rMousePos, ::tools::Rectangle& rTrackingRect );
+        void             implts_getDockingAreaElementInfos( cpo::ui::DockingArea DockingArea, std::vector< SingleRowColumnWindowData >& rRowColumnsWindowData );
+        void             implts_getDockingAreaElementInfoOnSingleRowCol( cpo::ui::DockingArea, sal_Int32 nRowCol, SingleRowColumnWindowData& rRowColumnWindowData );
+        void             implts_findNextDockingPos( cpo::ui::DockingArea DockingArea, const ::Size& aUIElementSize, css::awt::Point& rVirtualPos, ::Point& rPixelPos );
+        static void      implts_setTrackingRect( cpo::ui::DockingArea eDockingArea, const ::Point& rMousePos, ::tools::Rectangle& rTrackingRect );
 
         // creation methods
 
@@ -258,9 +258,9 @@ class ToolbarLayoutManager : public ::cppu::WeakImplHelper< css::awt::XDockableW
         cpo::uno::Reference< css::frame::XFrame >                            m_xFrame;
         cpo::uno::Reference< css::awt::XWindow2 >                            m_xContainerWindow;
         cpo::uno::Reference< css::awt::XWindow >                             m_xDockAreaWindows[DOCKINGAREAS_COUNT];
-        cpo::uno::Reference< css::ui::XUIElementFactory >                    m_xUIElementFactoryManager;
-        cpo::uno::Reference< css::ui::XUIConfigurationManager >              m_xModuleCfgMgr;
-        cpo::uno::Reference< css::ui::XUIConfigurationManager >              m_xDocCfgMgr;
+        cpo::uno::Reference< cpo::ui::XUIElementFactory >                    m_xUIElementFactoryManager;
+        cpo::uno::Reference< cpo::ui::XUIConfigurationManager >              m_xModuleCfgMgr;
+        cpo::uno::Reference< cpo::ui::XUIConfigurationManager >              m_xDocCfgMgr;
         cpo::uno::Reference< css::container::XNameAccess >                   m_xPersistentWindowState;
         LayoutManager*                                                       m_pParentLayouter;
 

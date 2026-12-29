@@ -54,7 +54,7 @@ void SvtFolderPicker::setDialogTitle( const OUString& _rTitle)
     setTitle( _rTitle );
 }
 
-void SvtFolderPicker::startExecuteModal( const Reference< css::ui::dialogs::XDialogClosedListener >& xListener )
+void SvtFolderPicker::startExecuteModal( const Reference< cpo::ui::dialogs::XDialogClosedListener >& xListener )
 {
     m_xListener = xListener;
     prepareDialog();
@@ -100,7 +100,7 @@ void SvtFolderPicker::DialogClosedHdl(sal_Int32 nResult)
     if ( m_xListener.is() )
     {
         sal_Int16 nRet = static_cast<sal_Int16>(nResult);
-        css::ui::dialogs::DialogClosedEvent aEvent( *this, nRet );
+        cpo::ui::dialogs::DialogClosedEvent aEvent( *this, nRet );
         m_xListener->dialogClosed( aEvent );
         m_xListener.clear();
     }
@@ -161,7 +161,7 @@ bool SvtFolderPicker::supportsService( const OUString& sServiceName )
 /* XServiceInfo */
 Sequence< OUString > SvtFolderPicker::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.dialogs.OfficeFolderPicker"_ustr };
+    return { u"cpo.ui.dialogs.OfficeFolderPicker"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

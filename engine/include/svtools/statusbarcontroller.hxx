@@ -31,7 +31,7 @@ namespace com::sun::star::awt { class XWindow; }
 namespace com::sun::star::beans { struct PropertyValue; }
 namespace com::sun::star::frame { class XDispatch; }
 namespace com::sun::star::frame { class XFrame; }
-namespace com::sun::star::ui { class XStatusbarItem; }
+namespace cpo::ui { class XStatusbarItem; }
 namespace cpo::uno { class XComponentContext; }
 namespace com::sun::star::util { class XURLTransformer; }
 
@@ -123,7 +123,7 @@ class SVT_DLLPUBLIC StatusbarController :
         URLToDispatchMap                                          m_aListenerMap;
         comphelper::OInterfaceContainerHelper4<css::lang::XEventListener> m_aEventListeners;
         mutable cpo::uno::Reference< css::util::XURLTransformer > m_xURLTransformer;
-        cpo::uno::Reference< css::ui::XStatusbarItem >            m_xStatusbarItem;
+        cpo::uno::Reference< cpo::ui::XStatusbarItem >            m_xStatusbarItem;
         std::mutex m_aMutex; // for m_aEventListeners
 };
 

@@ -27,7 +27,7 @@
 #include <accelerators/acceleratorcache.hxx>
 
 #include <com/sun/star/container/XNameAccess.hpp>
-#include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
+#include <cpo/ui/XAcceleratorConfiguration.hpp>
 
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
@@ -52,9 +52,9 @@ inline constexpr OUString CFG_ENTRY_MODULES = u"Modules"_ustr;
  */
 class XMLBasedAcceleratorConfiguration : public    ::cppu::WeakImplHelper<
                                                        css::form::XReset,                    // TODO use XPresetHandler instead if available
-                                                       css::ui::XAcceleratorConfiguration >  // => css::ui::XUIConfigurationPersistence
-                                                                                             //    css::ui::XUIConfigurationStorage
-                                                                                             //    css::ui::XUIConfiguration
+                                                       cpo::ui::XAcceleratorConfiguration >  // => cpo::ui::XUIConfigurationPersistence
+                                                                                             //    cpo::ui::XUIConfigurationStorage
+                                                                                             //    cpo::ui::XUIConfiguration
 {
 
     // member
@@ -122,9 +122,9 @@ class XMLBasedAcceleratorConfiguration : public    ::cppu::WeakImplHelper<
         virtual bool hasStorage() override;
 
         // XUIConfiguration
-        virtual void addConfigurationListener(const cpo::uno::Reference< css::ui::XUIConfigurationListener >& xListener) override;
+        virtual void addConfigurationListener(const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& xListener) override;
 
-        virtual void removeConfigurationListener(const cpo::uno::Reference< css::ui::XUIConfigurationListener >& xListener) override;
+        virtual void removeConfigurationListener(const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& xListener) override;
 
         // XReset
         // TODO use XPresetHandler instead if available
@@ -194,9 +194,9 @@ class XMLBasedAcceleratorConfiguration : public    ::cppu::WeakImplHelper<
 class XCUBasedAcceleratorConfiguration : public  ::cppu::WeakImplHelper<
                                                      css::util::XChangesListener,
                                                      css::form::XReset,                    // TODO use XPresetHandler instead if available
-                                                     css::ui::XAcceleratorConfiguration >  // => css::ui::XUIConfigurationPersistence
-                                                                                           //    css::ui::XUIConfigurationStorage
-                                                                                           //    css::ui::XUIConfiguration
+                                                     cpo::ui::XAcceleratorConfiguration >  // => cpo::ui::XUIConfigurationPersistence
+                                                                                           //    cpo::ui::XUIConfigurationStorage
+                                                                                           //    cpo::ui::XUIConfiguration
 {
 
     // member
@@ -260,9 +260,9 @@ class XCUBasedAcceleratorConfiguration : public  ::cppu::WeakImplHelper<
         virtual bool hasStorage() override;
 
         // XUIConfiguration
-        virtual void addConfigurationListener(const cpo::uno::Reference< css::ui::XUIConfigurationListener >& xListener) override;
+        virtual void addConfigurationListener(const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& xListener) override;
 
-        virtual void removeConfigurationListener(const cpo::uno::Reference< css::ui::XUIConfigurationListener >& xListener) override;
+        virtual void removeConfigurationListener(const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& xListener) override;
 
         // XReset
         // TODO use XPresetHandler instead if available
@@ -310,13 +310,13 @@ class XCUBasedAcceleratorConfiguration : public  ::cppu::WeakImplHelper<
 /** Creates the key binding configuration of a document stored in xDocumentRoot. A binding to a
     macro call is left out while bMacroCallsAllowed is false.
  */
-cpo::uno::Reference< css::ui::XAcceleratorConfiguration > createDocumentAcceleratorConfiguration(
+cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > createDocumentAcceleratorConfiguration(
     const cpo::uno::Reference< cpo::uno::XComponentContext >& xContext,
     const cpo::uno::Reference< css::embed::XStorage >& xDocumentRoot, bool bMacroCallsAllowed);
 
 /** Sets whether the document key binding configuration xConfig keeps its bindings to macro calls. */
 void setDocumentAcceleratorMacroCallsAllowed(
-    const cpo::uno::Reference< css::ui::XAcceleratorConfiguration >& xConfig, bool bAllowed);
+    const cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration >& xConfig, bool bAllowed);
 
 } // namespace framework
 

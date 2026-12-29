@@ -25,7 +25,7 @@
 #include <sfx2/docfilt.hxx>
 #include <sfx2/sfxresid.hxx>
 #include <sal/log.hxx>
-#include <com/sun/star/ui/dialogs/XFilterGroupManager.hpp>
+#include <cpo/ui/dialogs/XFilterGroupManager.hpp>
 #include <com/sun/star/beans/StringPair.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <unotools/confignode.hxx>
@@ -48,7 +48,7 @@ namespace sfx2
 
 
     using namespace ::cpo::uno;
-    using namespace ::com::sun::star::ui::dialogs;
+    using namespace ::cpo::ui::dialogs;
     using namespace ::com::sun::star::lang;
     using namespace ::com::sun::star::beans;
     using namespace ::cpo::uno;

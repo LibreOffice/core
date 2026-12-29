@@ -71,7 +71,7 @@
 #include <com/sun/star/accessibility/XAccessibleRelationSet.hpp>
 #include <com/sun/star/accessibility/XAccessibleTable.hpp>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
+#include <cpo/ui/XAcceleratorConfiguration.hpp>
 
 #include <cppuhelper/weakref.hxx>
 
@@ -5628,7 +5628,7 @@ bool SfxViewShell::ExecKey_Impl(const KeyEvent& aKey)
         OUString key = sModule + viewLang;
 
         // Check it in configurations map. Create a configuration manager if there isn't one for the key.
-        std::unordered_map<OUString, cpo::uno::Reference<css::ui::XAcceleratorConfiguration>>& acceleratorConfs = SfxApplication::Get()->GetAcceleratorConfs_Impl();
+        std::unordered_map<OUString, cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration>>& acceleratorConfs = SfxApplication::Get()->GetAcceleratorConfs_Impl();
         if (acceleratorConfs.find(key) == acceleratorConfs.end())
         {
             // Create a new configuration manager for the module.
@@ -6394,7 +6394,7 @@ bool SfxViewShell::TryContextMenuInterception(const rtl::Reference<VCLXPopupMenu
 }
 
 bool SfxViewShell::TryContextMenuInterception(const rtl::Reference<VCLXPopupMenu>& rPopupMenu,
-                                              const OUString& rMenuIdentifier, css::ui::ContextMenuExecuteEvent aEvent)
+                                              const OUString& rMenuIdentifier, cpo::ui::ContextMenuExecuteEvent aEvent)
 {
     bool bModified = false;
 
@@ -6414,25 +6414,25 @@ bool SfxViewShell::TryContextMenuInterception(const rtl::Reference<VCLXPopupMenu
     {
         try
         {
-            css::ui::ContextMenuInterceptorAction eAction;
+            cpo::ui::ContextMenuInterceptorAction eAction;
             {
                 SolarMutexReleaser rel;
                 eAction = rListener->notifyContextMenuExecute( aEvent );
             }
             switch ( eAction )
             {
-                case css::ui::ContextMenuInterceptorAction_CANCELLED:
+                case cpo::ui::ContextMenuInterceptorAction_CANCELLED:
                     // interceptor does not want execution
                     return false;
-                case css::ui::ContextMenuInterceptorAction_EXECUTE_MODIFIED:
+                case cpo::ui::ContextMenuInterceptorAction_EXECUTE_MODIFIED:
                     // interceptor wants his modified menu to be executed
                     bModified = true;
                     break;
-                case css::ui::ContextMenuInterceptorAction_CONTINUE_MODIFIED:
+                case cpo::ui::ContextMenuInterceptorAction_CONTINUE_MODIFIED:
                     // interceptor has modified menu, but allows for calling other interceptors
                     bModified = true;
                     continue;
-                case css::ui::ContextMenuInterceptorAction_IGNORED:
+                case cpo::ui::ContextMenuInterceptorAction_IGNORED:
                     // interceptor is indifferent
                     continue;
                 default:

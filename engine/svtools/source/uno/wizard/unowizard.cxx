@@ -27,9 +27,9 @@
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/ucb/AlreadyInitializedException.hpp>
-#include <com/sun/star/ui/dialogs/XWizard.hpp>
-#include <com/sun/star/ui/dialogs/XWizardController.hpp>
-#include <com/sun/star/ui/dialogs/WizardButton.hpp>
+#include <cpo/ui/dialogs/XWizard.hpp>
+#include <cpo/ui/dialogs/XWizardController.hpp>
+#include <cpo/ui/dialogs/WizardButton.hpp>
 #include <com/sun/star/util/InvalidStateException.hpp>
 
 #include <comphelper/proparrhlp.hxx>
@@ -41,6 +41,7 @@
 #include <tools/urlobj.hxx>
 
 using namespace ::com::sun::star;
+using namespace ::cpo;
 using namespace ::svt::uno;
 
 namespace {
@@ -50,19 +51,19 @@ namespace {
     using cpo::uno::UNO_QUERY;
     using cpo::uno::Any;
     using cpo::uno::Sequence;
-    using css::ui::dialogs::XWizard;
+    using cpo::ui::dialogs::XWizard;
     using css::beans::XPropertySetInfo;
     using cpo::uno::XComponentContext;
     using css::beans::Property;
     using css::lang::IllegalArgumentException;
     using css::ucb::AlreadyInitializedException;
-    using css::ui::dialogs::XWizardController;
-    using css::ui::dialogs::XWizardPage;
+    using cpo::ui::dialogs::XWizardController;
+    using cpo::ui::dialogs::XWizardPage;
     using css::container::NoSuchElementException;
     using css::util::InvalidStateException;
     using css::awt::XWindow;
 
-    namespace WizardButton = css::ui::dialogs::WizardButton;
+    namespace WizardButton = cpo::ui::dialogs::WizardButton;
 
     WizardButtonFlags lcl_convertWizardButtonToWZB( const sal_Int16 i_nWizardButton )
     {
@@ -256,7 +257,7 @@ namespace {
 
     Sequence< OUString > Wizard::getSupportedServiceNames()
     {
-        return { u"com.sun.star.ui.dialogs.Wizard"_ustr };
+        return { u"cpo.ui.dialogs.Wizard"_ustr };
     }
 
     Reference< XPropertySetInfo > Wizard::getPropertySetInfo()

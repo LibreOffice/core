@@ -10,7 +10,7 @@
 #ifndef INCLUDED_SFX2_LOKHELPER_HXX
 #define INCLUDED_SFX2_LOKHELPER_HXX
 
-#include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
+#include <cpo/ui/XAcceleratorConfiguration.hpp>
 #include <cpo/security/XCertificate.hpp>
 #include <cpo/xml/crypto/XCertificateCreator.hpp>
 
@@ -101,7 +101,7 @@ struct KitCaretTextPosition
     std::optional<sal_Int32> moAnchorIndex = std::nullopt;
 };
 
-namespace com::sun::star::ui { struct ContextChangeEventObject; };
+namespace cpo::ui { struct ContextChangeEventObject; };
 namespace tools { class JsonWriter; }
 namespace com::sun::star::beans { struct PropertyValue; };
 
@@ -115,7 +115,7 @@ public:
     static constexpr sal_Int32 AIBodyTextMaxChars = 60 * 1024;
 
     /// Gets the short cut accelerators.
-    static std::unordered_map<OUString, cpo::uno::Reference<css::ui::XAcceleratorConfiguration>>& getAcceleratorConfs();
+    static std::unordered_map<OUString, cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration>>& getAcceleratorConfs();
     /// Create a new view shell from the current view frame.
     /// This assumes a single document is ever loaded.
     static int createView();
@@ -280,7 +280,7 @@ public:
     static OString makeModifiedStatusPayload(bool bModified);
 
     /// Notify about the editing context change.
-    static void notifyContextChange(const css::ui::ContextChangeEventObject& rEvent);
+    static void notifyContextChange(const cpo::ui::ContextChangeEventObject& rEvent);
 
     /// Emits an COKitCallbackType::VIEW_RENDER_STATE
     static void notifyViewRenderState(SfxViewShell const* pViewShell, vcl::ITiledRenderable* pDoc);

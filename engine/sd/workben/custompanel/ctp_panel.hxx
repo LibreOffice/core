@@ -20,7 +20,7 @@
 #pragma once
 
 #include <AbstractView.hxx>
-#include <com/sun/star/ui/XToolPanel.hpp>
+#include <cpo/ui/XToolPanel.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/drawing/framework/XResourceId.hpp>
 #include <com/sun/star/awt/XPaintListener.hpp>
@@ -34,7 +34,7 @@ namespace sd::colortoolpanel
 {
 
     typedef ::cppu::WeakComponentImplHelper    <   css::drawing::framework::XView
-                                                ,   css::ui::XToolPanel
+                                                ,   cpo::ui::XToolPanel
                                                 ,   css::awt::XPaintListener
                                                 >   SingleColorPanel_Base;
     class SingleColorPanel  :public ::cppu::BaseMutex

@@ -36,14 +36,14 @@
 #include <unotools/ucbhelper.hxx>
 
 #include <comphelper/processfactory.hxx>
-#include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/XFolderPicker.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 
 #include <cuihyperdlg.hxx>
 #include <dialmgr.hxx>
 #include <strings.hrc>
 
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 

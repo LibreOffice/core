@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/ui/XUIElement.hpp>
+#include <cpo/ui/XUIElement.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
@@ -36,7 +36,7 @@ namespace framework
 {
 
 typedef ::cppu::WeakImplHelper<
-           css::ui::XUIElement,
+           cpo::ui::XUIElement,
            css::lang::XInitialization,
            css::lang::XComponent,
            css::util::XUpdatable > UIElementWrapperBase_BASE;

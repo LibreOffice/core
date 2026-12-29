@@ -24,7 +24,7 @@
 #include <sfx2/dispatch.hxx>
 #include <sfx2/module.hxx>
 #include <sfx2/filedlghelper.hxx>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <svl/urihelper.hxx>
 #include <svtools/ehdl.hxx>
 #include <svtools/inettbc.hxx>
@@ -353,7 +353,7 @@ IMPL_LINK(SvxIMapDlg, TbxClickHdl, const OUString&, rNewItemId, void)
 void SvxIMapDlg::DoOpen()
 {
     ::sfx2::FileDialogHelper aDlg(
-        css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
+        cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
         FileDialogFlags::NONE, m_xDialog.get());
 
     ImageMap        aLoadIMap;
@@ -393,7 +393,7 @@ void SvxIMapDlg::DoOpen()
 bool SvxIMapDlg::DoSave()
 {
     ::sfx2::FileDialogHelper aDlg(
-        css::ui::dialogs::TemplateDescription::FILESAVE_SIMPLE,
+        cpo::ui::dialogs::TemplateDescription::FILESAVE_SIMPLE,
         FileDialogFlags::NONE, m_xDialog.get());
 
     const OUString    aBinFilter( IMAP_BINARY_FILTER );

@@ -22,7 +22,7 @@
 module com {  module sun {  module star {  module form {
 
 
-published service TabOrderDialog : com::sun::star::ui::dialogs::XExecutableDialog
+published service TabOrderDialog : cpo::ui::dialogs::XExecutableDialog
 {
     createWithModel([in] com::sun::star::awt::XTabControllerModel TabbingModel,
                     [in] com::sun::star::awt::XControlContainer ControlContext,

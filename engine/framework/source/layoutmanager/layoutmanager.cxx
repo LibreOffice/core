@@ -38,10 +38,10 @@
 #include <com/sun/star/frame/FrameAction.hpp>
 #include <com/sun/star/awt/PosSize.hpp>
 #include <com/sun/star/awt/XDevice.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/theWindowStateConfiguration.hpp>
-#include <com/sun/star/ui/theUIElementFactoryManager.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/theWindowStateConfiguration.hpp>
+#include <cpo/ui/theUIElementFactoryManager.hpp>
 #include <com/sun/star/container/XNameReplace.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <com/sun/star/frame/LayoutManagerEvents.hpp>
@@ -75,7 +75,7 @@ using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace ::com::sun::star::frame;
 
 constexpr OUString STATUS_BAR_ALIAS = u"private:resource/statusbar/statusbar"_ustr;
@@ -2529,7 +2529,7 @@ void LayoutManager::implts_createMSCompatibleMenuBar( const OUString& aName )
     assert(nFormsMenu != -1);
 
     // Create the MS compatible Form menu
-    cpo::uno::Reference< css::ui::XUIElement > xFormsMenu = implts_createElement( u"private:resource/menubar/mscompatibleformsmenu"_ustr );
+    cpo::uno::Reference< cpo::ui::XUIElement > xFormsMenu = implts_createElement( u"private:resource/menubar/mscompatibleformsmenu"_ustr );
     if(!xFormsMenu.is())
         return;
 

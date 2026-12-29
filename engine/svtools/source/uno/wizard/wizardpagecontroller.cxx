@@ -31,7 +31,7 @@ namespace svt::uno
     using cpo::uno::Reference;
     using cpo::uno::UNO_SET_THROW;
     using cpo::uno::Exception;
-    using css::ui::dialogs::XWizardController;
+    using cpo::ui::dialogs::XWizardController;
     using css::awt::XWindow;
 
     using namespace ::com::sun::star;

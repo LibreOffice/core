@@ -48,7 +48,7 @@
 #include <com/sun/star/container/XIndexContainer.hpp>
 #include <com/sun/star/script/provider/theMasterScriptProviderFactory.hpp>
 #include <com/sun/star/script/provider/XScriptProvider.hpp>
-#include <com/sun/star/ui/UIConfigurationManager.hpp>
+#include <cpo/ui/UIConfigurationManager.hpp>
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/embed/Aspects.hpp>
 #include <com/sun/star/document/DocumentProperties.hpp>

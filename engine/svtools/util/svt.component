@@ -25,21 +25,21 @@
   </implementation>
   <implementation name="com.sun.star.comp.svtools.OAddressBookSourceDialogUno"
       constructor="com_sun_star_comp_svtools_OAddressBookSourceDialogUno_get_implementation">
-    <service name="com.sun.star.ui.AddressBookSourceDialog"/>
+    <service name="cpo.ui.AddressBookSourceDialog"/>
   </implementation>
   <implementation name="com.sun.star.comp.svtools.uno.Wizard"
       constructor="com_sun_star_comp_svtools_uno_Wizard_get_implementation">
-    <service name="com.sun.star.ui.dialogs.Wizard"/>
+    <service name="cpo.ui.dialogs.Wizard"/>
   </implementation>
   <implementation name="com.sun.star.svtools.SvFilterOptionsDialog"
       constructor="com_sun_star_svtools_SvFilterOptionsDialog_get_implementation">
-    <service name="com.sun.star.ui.dialogs.FilterOptionsDialog"/>
+    <service name="cpo.ui.dialogs.FilterOptionsDialog"/>
   </implementation>
   <implementation name="com.sun.star.comp.svt.FilePicker">
-    <service name="com.sun.star.ui.dialogs.FilePicker"/>
+    <service name="cpo.ui.dialogs.FilePicker"/>
   </implementation>
   <implementation name="com.sun.star.comp.svt.FolderPicker">
-    <service name="com.sun.star.ui.dialogs.FolderPicker"/>
+    <service name="cpo.ui.dialogs.FolderPicker"/>
   </implementation>
   <implementation name="com.sun.star.comp.embed.DocumentCloser"
       constructor="com_sun_star_comp_embed_DocumentCloser_get_implementation">

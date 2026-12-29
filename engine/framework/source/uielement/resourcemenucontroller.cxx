@@ -32,13 +32,13 @@
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <com/sun/star/frame/XStorable.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
 #include <com/sun/star/util/URL.hpp>
 
 namespace {
 
-class ResourceMenuController : public cppu::ImplInheritanceHelper< svt::PopupMenuControllerBase, css::ui::XUIConfigurationListener >
+class ResourceMenuController : public cppu::ImplInheritanceHelper< svt::PopupMenuControllerBase, cpo::ui::XUIConfigurationListener >
 {
 public:
     ResourceMenuController( const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
@@ -54,9 +54,9 @@ public:
     virtual void disposing( const css::lang::EventObject& rEvent ) override;
 
     // XUIConfigurationListener
-    virtual void elementInserted( const css::ui::ConfigurationEvent& rEvent ) override;
-    virtual void elementRemoved( const css::ui::ConfigurationEvent& rEvent ) override;
-    virtual void elementReplaced( const css::ui::ConfigurationEvent& rEvent ) override;
+    virtual void elementInserted( const cpo::ui::ConfigurationEvent& rEvent ) override;
+    virtual void elementRemoved( const cpo::ui::ConfigurationEvent& rEvent ) override;
+    virtual void elementReplaced( const cpo::ui::ConfigurationEvent& rEvent ) override;
 
     // XMenuListener
     virtual void itemActivated( const css::awt::MenuEvent& rEvent ) override;
@@ -75,7 +75,7 @@ private:
     rtl::Reference< framework::MenuBarManager > m_xMenuBarManager;
     cpo::uno::Reference< css::frame::XDispatchProvider > m_xDispatchProvider;
     cpo::uno::Reference< css::container::XIndexAccess > m_xMenuContainer;
-    cpo::uno::Reference< css::ui::XUIConfigurationManager > m_xConfigManager, m_xModuleConfigManager;
+    cpo::uno::Reference< cpo::ui::XUIConfigurationManager > m_xConfigManager, m_xModuleConfigManager;
     void addVerbs( const cpo::uno::Sequence< css::embed::VerbDescriptor >& rVerbs );
     virtual void disposing(std::unique_lock<std::mutex>& rGuard) override;
 
@@ -150,9 +150,9 @@ void ResourceMenuController::updatePopupMenu()
         {
             cpo::uno::Reference< css::frame::XController > xController( m_xFrame->getController() );
             cpo::uno::Reference< css::frame::XModel > xModel( xController->getModel() );
-            cpo::uno::Reference< css::ui::XUIConfigurationManagerSupplier > xSupplier( xModel, cpo::uno::UNO_QUERY_THROW );
+            cpo::uno::Reference< cpo::ui::XUIConfigurationManagerSupplier > xSupplier( xModel, cpo::uno::UNO_QUERY_THROW );
             m_xConfigManager.set( xSupplier->getUIConfigurationManager() );
-            cpo::uno::Reference< css::ui::XUIConfiguration > xConfig( m_xConfigManager, cpo::uno::UNO_QUERY_THROW );
+            cpo::uno::Reference< cpo::ui::XUIConfiguration > xConfig( m_xConfigManager, cpo::uno::UNO_QUERY_THROW );
             xConfig->addConfigurationListener( this );
         }
         catch( const cpo::uno::RuntimeException& )
@@ -163,10 +163,10 @@ void ResourceMenuController::updatePopupMenu()
     {
         try
         {
-            cpo::uno::Reference< css::ui::XModuleUIConfigurationManagerSupplier > xModuleCfgMgrSupplier(
-                css::ui::theModuleUIConfigurationManagerSupplier::get( m_xContext ) );
+            cpo::uno::Reference< cpo::ui::XModuleUIConfigurationManagerSupplier > xModuleCfgMgrSupplier(
+                cpo::ui::theModuleUIConfigurationManagerSupplier::get( m_xContext ) );
             m_xModuleConfigManager.set( xModuleCfgMgrSupplier->getUIConfigurationManager( m_aModuleName ) );
-            cpo::uno::Reference< css::ui::XUIConfiguration > xConfig( m_xModuleConfigManager, cpo::uno::UNO_QUERY_THROW );
+            cpo::uno::Reference< cpo::ui::XUIConfiguration > xConfig( m_xModuleConfigManager, cpo::uno::UNO_QUERY_THROW );
             xConfig->addConfigurationListener( this );
         }
         catch ( const css::container::NoSuchElementException& )
@@ -289,18 +289,18 @@ void ResourceMenuController::itemSelected( const css::awt::MenuEvent& /*rEvent*/
     // Must override this, because we are managed by MenuBarManager, so don't want the handler found in the base class.
 }
 
-void ResourceMenuController::elementInserted( const css::ui::ConfigurationEvent& rEvent )
+void ResourceMenuController::elementInserted( const cpo::ui::ConfigurationEvent& rEvent )
 {
     if ( rEvent.ResourceURL == m_aMenuURL )
         m_xMenuContainer.clear();
 }
 
-void ResourceMenuController::elementRemoved( const css::ui::ConfigurationEvent& rEvent )
+void ResourceMenuController::elementRemoved( const cpo::ui::ConfigurationEvent& rEvent )
 {
     elementInserted( rEvent );
 }
 
-void ResourceMenuController::elementReplaced( const css::ui::ConfigurationEvent& rEvent )
+void ResourceMenuController::elementReplaced( const cpo::ui::ConfigurationEvent& rEvent )
 {
     elementInserted( rEvent );
 }
@@ -327,11 +327,11 @@ void ResourceMenuController::disposing( const css::lang::EventObject& rEvent )
 
 void ResourceMenuController::disposing(std::unique_lock<std::mutex>& rGuard)
 {
-    cpo::uno::Reference< css::ui::XUIConfiguration > xConfig( m_xConfigManager, cpo::uno::UNO_QUERY );
+    cpo::uno::Reference< cpo::ui::XUIConfiguration > xConfig( m_xConfigManager, cpo::uno::UNO_QUERY );
     if ( xConfig.is() )
         xConfig->removeConfigurationListener( this );
 
-    cpo::uno::Reference< css::ui::XUIConfiguration > xModuleConfig( m_xModuleConfigManager, cpo::uno::UNO_QUERY );
+    cpo::uno::Reference< cpo::ui::XUIConfiguration > xModuleConfig( m_xModuleConfigManager, cpo::uno::UNO_QUERY );
     if ( xModuleConfig.is() )
         xModuleConfig->removeConfigurationListener( this );
 

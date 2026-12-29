@@ -35,7 +35,7 @@
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/basemutex.hxx>
 #include <cpo/task/XStatusIndicatorSupplier.hpp>
-#include <com/sun/star/ui/XContextMenuInterception.hpp>
+#include <cpo/ui/XContextMenuInterception.hpp>
 
 #include <sfx2/groupid.hxx>
 
@@ -54,7 +54,7 @@ typedef ::cppu::WeakImplHelper  <   css::frame::XController2
                                 ,   css::frame::XControllerBorder
                                 ,   css::frame::XDispatchProvider
                                 ,   cpo::task::XStatusIndicatorSupplier
-                                ,   css::ui::XContextMenuInterception
+                                ,   cpo::ui::XContextMenuInterception
                                 ,   css::frame::XDispatchInformationProvider
                                 ,   css::frame::XInfobarProvider
                                 ,   css::frame::XTitle
@@ -90,7 +90,7 @@ public:
     virtual OUString getViewControllerName() override;
     virtual cpo::uno::Sequence< css::beans::PropertyValue > getCreationArguments() override;
 
-    virtual cpo::uno::Reference< css::ui::XSidebarProvider > getSidebar() override;
+    virtual cpo::uno::Reference< cpo::ui::XSidebarProvider > getSidebar() override;
 
 
     //  XController
@@ -138,8 +138,8 @@ public:
     virtual void addEventListener( const cpo::uno::Reference< css::lang::XEventListener >& aListener ) override ;
 
     virtual void removeEventListener( const cpo::uno::Reference< css::lang::XEventListener >& aListener ) override ;
-    virtual void registerContextMenuInterceptor( const cpo::uno::Reference< css::ui::XContextMenuInterceptor >& xInterceptor ) override;
-    virtual void releaseContextMenuInterceptor( const cpo::uno::Reference< css::ui::XContextMenuInterceptor >& xInterceptor ) override;
+    virtual void registerContextMenuInterceptor( const cpo::uno::Reference< cpo::ui::XContextMenuInterceptor >& xInterceptor ) override;
+    virtual void releaseContextMenuInterceptor( const cpo::uno::Reference< cpo::ui::XContextMenuInterceptor >& xInterceptor ) override;
 
     //  XDispatchInformationProvider
     virtual cpo::uno::Sequence< sal_Int16 > getSupportedCommandGroups() override;

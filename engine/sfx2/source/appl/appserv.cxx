@@ -35,9 +35,9 @@
 #include <com/sun/star/text/ModuleDispatcher.hpp>
 #include <cpo/task/OfficeRestartManager.hpp>
 #include <cpo/task/XInteractionHandler.hpp>
-#include <com/sun/star/ui/dialogs/AddressBookSourcePilot.hpp>
-#include <com/sun/star/ui/UIElementType.hpp>
-#include <com/sun/star/ui/XUIElement.hpp>
+#include <cpo/ui/dialogs/AddressBookSourcePilot.hpp>
+#include <cpo/ui/UIElementType.hpp>
+#include <cpo/ui/XUIElement.hpp>
 #include <cpo/uno/Reference.hxx>
 #include <com/sun/star/util/XCloseable.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
@@ -119,7 +119,7 @@ using namespace ::com::sun::star::frame;
 using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 
 namespace
 {
@@ -920,7 +920,7 @@ void SfxApplication::MiscExec_Impl( SfxRequest& rReq )
                                 xPropertySet->getPropertyValue( u"Type"_ustr ) >>= nType;
                                 xPropertySet->getPropertyValue( u"ResourceURL"_ustr ) >>= aResName;
 
-                                if (( nType == css::ui::UIElementType::TOOLBAR ) &&
+                                if (( nType == cpo::ui::UIElementType::TOOLBAR ) &&
                                     !aResName.isEmpty() )
                                 {
                                     if ( xLayoutManager->isElementVisible( aResName ) )

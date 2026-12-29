@@ -33,8 +33,8 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/Sequence.h>
 #include <cpo/uno/Any.h>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <unotools/localedatawrapper.hxx>
 #include <unotools/syslocale.hxx>
@@ -144,7 +144,7 @@ bool SvFilterOptionsDialog::supportsService( const OUString& rServiceName )
 }
 cpo::uno::Sequence< OUString > SvFilterOptionsDialog::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.dialogs.FilterOptionsDialog"_ustr };
+    return { u"cpo.ui.dialogs.FilterOptionsDialog"_ustr };
 }
 
 // XPropertyAccess

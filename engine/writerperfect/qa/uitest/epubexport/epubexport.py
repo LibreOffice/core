@@ -22,7 +22,7 @@ class EPUBExportTest(UITestCase):
 
         # Make sure we get what we asked for.
         self.assertEqual("com.sun.star.comp.Writer.EPUBExportUIComponent", uiComponent.getImplementationName())
-        self.assertEqual(True, uiComponent.supportsService("com.sun.star.ui.dialogs.FilterOptionsDialog"))
+        self.assertEqual(True, uiComponent.supportsService("cpo.ui.dialogs.FilterOptionsDialog"))
         # Just make sure this doesn't fail.
         uiComponent.setTitle(str())
 

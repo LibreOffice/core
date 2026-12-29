@@ -34,13 +34,13 @@ namespace framework
             // Fills the submitted menu with the structure contained in the second
             // parameter rActionTriggerContainer
             // @param pNewMenu = must be a valid and empty menu
-            // @param rActionTriggerContainer = must be an instance of service "com.sun.star.ui.ActionTriggerContainer"
+            // @param rActionTriggerContainer = must be an instance of service "cpo.ui.ActionTriggerContainer"
             static void
                 CreateMenuFromActionTriggerContainer(
                     const cpo::uno::Reference<css::awt::XPopupMenu>& rNewMenu,
                     const cpo::uno::Reference<css::container::XIndexContainer>& rActionTriggerContainer);
 
-            // Creates a "css::ui::ActionTriggerContainer" with the structure of the menu
+            // Creates a "cpo::ui::ActionTriggerContainer" with the structure of the menu
             // provided as a parameter. The implementation class stores the menu pointer
             // to optimize the time of creation of a menu from an actiontrigger structure.
             // IMPORTANT: The caller must ensure that the menu pointer is valid through the
@@ -53,7 +53,7 @@ namespace framework
 
             // Fills the submitted rActionTriggerContainer with the structure of the menu
             // provided as the second parameter
-            // @param rActionTriggerContainer = must be an instance of service "com.sun.star.ui.ActionTriggerContainer"
+            // @param rActionTriggerContainer = must be an instance of service "cpo.ui.ActionTriggerContainer"
             // @param rMenu = must be a valid menu
             static void
                 FillActionTriggerContainerFromMenu(

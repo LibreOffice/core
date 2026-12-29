@@ -29,7 +29,7 @@
 #include <com/sun/star/sdb/SQLContext.hpp>
 #include <com/sun/star/sdbc/SQLWarning.hpp>
 #include <com/sun/star/sdb/CommandType.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <tools/debug.hxx>
 #include <comphelper/diagnose_ex.hxx>
 #include <comphelper/interaction.hxx>
@@ -45,8 +45,8 @@ namespace dbp
 
 
     using namespace ::com::sun::star;
+    using namespace ::cpo;
     using namespace ::cpo::uno;
-using namespace cpo::uno;
     using namespace ::com::sun::star::container;
     using namespace ::com::sun::star::sdb;
     using namespace ::com::sun::star::sdbc;

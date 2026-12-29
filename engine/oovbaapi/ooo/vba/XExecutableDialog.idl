@@ -22,7 +22,7 @@
 module ooo {  module vba {
 
 /** The VBA equivalent to the UNO interface
-    com::sun::star::ui::dialogs::XExecutableDialog.
+    cpo::ui::dialogs::XExecutableDialog.
  */
 interface XExecutableDialog
 {

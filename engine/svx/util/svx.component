@@ -78,7 +78,7 @@
   </implementation>
   <implementation name="org.apache.openoffice.comp.svx.sidebar.PanelFactory"
       constructor="org_apache_openoffice_comp_svx_sidebar_PanelFactory_get_implementation">
-    <service name="com.sun.star.ui.UIElementFactory"/>
+    <service name="cpo.ui.UIElementFactory"/>
   </implementation>
   <implementation name="com.sun.star.comp.svx.NumberingToolBoxControl"
       constructor="com_sun_star_comp_svx_NumberingToolBoxControl_get_implementation">

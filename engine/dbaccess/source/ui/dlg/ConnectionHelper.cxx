@@ -36,8 +36,8 @@
 #include "dsselect.hxx"
 #include <svl/filenotation.hxx>
 #include <com/sun/star/awt/XSystemDependentWindowPeer.hpp>
-#include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFolderPicker.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <com/sun/star/lang/SystemDependent.hpp>
 #include <com/sun/star/mozilla/MozillaBootstrap.hpp>
 #include <cpo/task/InteractionHandler.hpp>
@@ -64,7 +64,7 @@ namespace dbaui
     using namespace ::cpo;
     using namespace ::cpo::uno;
     using namespace ::com::sun::star::ucb;
-    using namespace ::com::sun::star::ui::dialogs;
+    using namespace ::cpo::ui::dialogs;
     using namespace ::com::sun::star::sdbc;
     using namespace ::com::sun::star::mozilla;
     using namespace ::svt;

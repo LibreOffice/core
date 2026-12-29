@@ -21,8 +21,8 @@
 
 #include <cppuhelper/compbase.hxx>
 #include <cppuhelper/basemutex.hxx>
-#include <com/sun/star/ui/dialogs/XControlInformation.hpp>
-#include <com/sun/star/ui/dialogs/XControlAccess.hpp>
+#include <cpo/ui/dialogs/XControlInformation.hpp>
+#include <cpo/ui/dialogs/XControlAccess.hpp>
 #include <com/sun/star/awt/XWindow.hpp>
 #include <com/sun/star/util/XCancellable.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
@@ -41,8 +41,8 @@ namespace svt
 {
 
 
-    typedef ::cppu::WeakComponentImplHelper    <   css::ui::dialogs::XControlAccess
-                                                ,   css::ui::dialogs::XControlInformation
+    typedef ::cppu::WeakComponentImplHelper    <   cpo::ui::dialogs::XControlAccess
+                                                ,   cpo::ui::dialogs::XControlInformation
                                                 ,   css::lang::XEventListener
                                                 ,   css::util::XCancellable
                                                 ,   css::lang::XInitialization

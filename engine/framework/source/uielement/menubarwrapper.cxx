@@ -21,7 +21,7 @@
 
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
-#include <com/sun/star/ui/UIElementType.hpp>
+#include <cpo/ui/UIElementType.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
 
@@ -41,7 +41,7 @@ using namespace com::sun::star::lang;
 using namespace com::sun::star::container;
 using namespace com::sun::star::awt;
 using namespace com::sun::star::util;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 
 namespace framework
 {

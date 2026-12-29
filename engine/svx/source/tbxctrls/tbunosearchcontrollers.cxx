@@ -46,7 +46,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/text/XTextRange.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
-#include <com/sun/star/ui/XUIElement.hpp>
+#include <cpo/ui/XUIElement.hpp>
 #include <com/sun/star/container/XEnumeration.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
 #include <com/sun/star/util/SearchAlgorithms.hpp>
@@ -1616,7 +1616,7 @@ void FindbarDispatcher::dispatch( const css::util::URL& aURL, const cpo::uno::Se
         return;
 
     static constexpr OUString sResourceURL( u"private:resource/toolbar/findbar"_ustr );
-    cpo::uno::Reference< css::ui::XUIElement > xUIElement = xLayoutManager->getElement(sResourceURL);
+    cpo::uno::Reference< cpo::ui::XUIElement > xUIElement = xLayoutManager->getElement(sResourceURL);
     if (!xUIElement.is())
     {
         // show the findbar if necessary

@@ -41,8 +41,8 @@
 #include <sfx2/objsh.hxx>
 #include <o3tl/string_view.hxx>
 #include <svtools/acceleratorexecute.hxx>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
 #include <frozen/bits/defines.h>
 #include <frozen/bits/elsa_std.h>
 #include <frozen/unordered_map.h>

@@ -27,10 +27,10 @@ fwk.Desktop::com::sun::star::lang::XComponent
 fwl.TypeDetection::com::sun::star::container::XNameReplace
 
 ### i50165 ###
-fwk.UIConfigurationManager::com::sun::star::ui::XUIConfigurationStorage
-fwk.UIConfigurationManager::com::sun::star::ui::XUIConfigurationPersistence
-fwk.UIConfigurationManager::com::sun::star::ui::XUIConfiguration
-fwk.UIConfigurationManager::com::sun::star::ui::XUIConfigurationManager
+fwk.UIConfigurationManager::cpo::ui::XUIConfigurationStorage
+fwk.UIConfigurationManager::cpo::ui::XUIConfigurationPersistence
+fwk.UIConfigurationManager::cpo::ui::XUIConfiguration
+fwk.UIConfigurationManager::cpo::ui::XUIConfigurationManager
 
 ### i50578 ###
 fwk.StatusBarControllerFactory::com::sun::star::lang::XMultiComponentFactory

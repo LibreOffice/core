@@ -22,10 +22,10 @@
 #include <com/sun/star/frame/XFramesSupplier.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/ContextChangeEventMultiplexer.hpp>
-#include <com/sun/star/ui/ContextChangeEventObject.hpp>
-#include <com/sun/star/ui/XContextChangeEventListener.hpp>
-#include <com/sun/star/ui/XContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/ContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/ContextChangeEventObject.hpp>
+#include <cpo/ui/XContextChangeEventListener.hpp>
+#include <cpo/ui/XContextChangeEventMultiplexer.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <comphelper/compbase.hxx>
 #include <comphelper/kit.hxx>
@@ -100,7 +100,7 @@ void PointSidebarAt(SfxViewShell& rHostView, SmViewShell& rFormulaView, bool bFo
     try
     {
         const uno::Reference<ui::XContextChangeEventMultiplexer> xMultiplexer
-            = css::ui::ContextChangeEventMultiplexer::get(comphelper::getProcessComponentContext());
+            = cpo::ui::ContextChangeEventMultiplexer::get(comphelper::getProcessComponentContext());
         if (!bFormula)
             xMultiplexer->removeContextChangeEventListener(xListener, xFormula);
 
@@ -127,7 +127,7 @@ void PointSidebarAt(SfxViewShell& rHostView, SmViewShell& rFormulaView, bool bFo
 constexpr int nElementGroups = 15;
 
 typedef comphelper::WeakComponentImplHelper<css::lang::XInitialization, css::lang::XServiceInfo,
-                                            css::ui::XContextChangeEventListener>
+                                            cpo::ui::XContextChangeEventListener>
     NotebookbarElementsControllerBase;
 
 /** Drives the element categories box and the element group icon views welded
@@ -176,7 +176,7 @@ public:
     }
 
     // XContextChangeEventListener
-    void notifyContextChangeEvent(const css::ui::ContextChangeEventObject& rEvent) override;
+    void notifyContextChangeEvent(const cpo::ui::ContextChangeEventObject& rEvent) override;
 
     // XEventListener
     void disposing(const css::lang::EventObject&) override {}
@@ -244,7 +244,7 @@ void NotebookbarElementsController::initialize(const cpo::uno::Sequence<cpo::uno
 
     try
     {
-        css::ui::ContextChangeEventMultiplexer::get(comphelper::getProcessComponentContext())
+        cpo::ui::ContextChangeEventMultiplexer::get(comphelper::getProcessComponentContext())
             ->addContextChangeEventListener(this, nullptr);
         mbListeningForFormulas = true;
     }
@@ -262,7 +262,7 @@ void NotebookbarElementsController::StopListeningForFormulas()
     mbListeningForFormulas = false;
     try
     {
-        css::ui::ContextChangeEventMultiplexer::get(comphelper::getProcessComponentContext())
+        cpo::ui::ContextChangeEventMultiplexer::get(comphelper::getProcessComponentContext())
             ->removeContextChangeEventListener(this, nullptr);
     }
     catch (const cpo::uno::Exception&)
@@ -292,7 +292,7 @@ void NotebookbarElementsController::disposing(std::unique_lock<std::mutex>& /*rG
 }
 
 void NotebookbarElementsController::notifyContextChangeEvent(
-    const css::ui::ContextChangeEventObject& rEvent)
+    const cpo::ui::ContextChangeEventObject& rEvent)
 {
     if (mpFormulaEnteredEvent || !mpBuilder)
         return;

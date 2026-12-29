@@ -11,7 +11,7 @@
 #ifndef INCLUDED_SFX2_SIDEBAR_SIDEBAR_HXX
 #define INCLUDED_SFX2_SIDEBAR_SIDEBAR_HXX
 
-#include <com/sun/star/ui/XSidebarProvider.hpp>
+#include <cpo/ui/XSidebarProvider.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -20,7 +20,7 @@ namespace sfx2::sidebar { class SidebarController; }
 
 /** get the sidebar for a given frame
 */
-class SfxUnoSidebar final : public cppu::WeakImplHelper<css::ui::XSidebarProvider>
+class SfxUnoSidebar final : public cppu::WeakImplHelper<cpo::ui::XSidebarProvider>
 {
 
 private:
@@ -41,9 +41,9 @@ public:
 
     virtual cpo::uno::Reference<css::frame::XFrame> getFrame() override;
 
-    virtual cpo::uno::Reference<css::ui::XDecks> getDecks() override;
+    virtual cpo::uno::Reference<cpo::ui::XDecks> getDecks() override;
 
-    virtual cpo::uno::Reference<css::ui::XSidebar> getSidebar() override;
+    virtual cpo::uno::Reference<cpo::ui::XSidebar> getSidebar() override;
 
 };
 

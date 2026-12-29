@@ -53,8 +53,8 @@
 #include <com/sun/star/document/XEventBroadcaster.hpp>
 #include <com/sun/star/document/XDocumentEventBroadcaster.hpp>
 #include <com/sun/star/document/XDocumentRecovery.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager2.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManager2.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
 #include <com/sun/star/util/XCloseable.hpp>
 #include <com/sun/star/util/XModifiable.hpp>
 
@@ -143,7 +143,7 @@ typedef cppu::PartialWeakComponentImplHelper<   css::frame::XModel3
                                                 ,   css::util::XCloseable
                                                 ,   css::lang::XServiceInfo
                                                 ,   css::sdb::XOfficeDatabaseDocument
-                                                ,   css::ui::XUIConfigurationManagerSupplier
+                                                ,   cpo::ui::XUIConfigurationManagerSupplier
                                                 ,   css::document::XStorageBasedDocument
                                                 ,   css::document::XEmbeddedScripts
                                                 ,   css::document::XScriptInvocationContext
@@ -167,7 +167,7 @@ class ODatabaseDocument :public ModelDependentComponent             // ModelDepe
     };
 
     typedef std::map< OUString, cpo::uno::Reference< css::frame::XUntitledNumbers > > TNumberedController;
-    cpo::uno::Reference< css::ui::XUIConfigurationManager2>                                     m_xUIConfigurationManager;
+    cpo::uno::Reference< cpo::ui::XUIConfigurationManager2>                                     m_xUIConfigurationManager;
 
     ::comphelper::OInterfaceContainerHelper3<css::util::XModifyListener>                        m_aModifyListeners;
     ::comphelper::OInterfaceContainerHelper3<css::util::XCloseListener>                         m_aCloseListener;
@@ -365,7 +365,7 @@ public:
     virtual void removeCloseListener( const cpo::uno::Reference< css::util::XCloseListener >& Listener ) override;
 
     // XUIConfigurationManagerSupplier
-    virtual cpo::uno::Reference< css::ui::XUIConfigurationManager > getUIConfigurationManager(  ) override;
+    virtual cpo::uno::Reference< cpo::ui::XUIConfigurationManager > getUIConfigurationManager(  ) override;
 
     // XDocumentSubStorageSupplier
     virtual cpo::uno::Reference< css::embed::XStorage > getDocumentSubStorage( const OUString& aStorageName, sal_Int32 nMode ) override;
@@ -462,7 +462,7 @@ public:
 
 private:
     /// @throws cpo::uno::RuntimeException
-    cpo::uno::Reference< css::ui::XUIConfigurationManager2 > const & getUIConfigurationManager2();
+    cpo::uno::Reference< cpo::ui::XUIConfigurationManager2 > const & getUIConfigurationManager2();
 
     /** returns whether the model is currently being initialized
     */

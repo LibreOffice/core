@@ -23,7 +23,7 @@ module com { module sun { module star { module sdb {
 /**
     This interface could be incomplete since I derived it from its places of use.
 */
-service OrderDialog : com::sun::star::ui::dialogs::XExecutableDialog
+service OrderDialog : cpo::ui::dialogs::XExecutableDialog
 {
     createDefault();
 

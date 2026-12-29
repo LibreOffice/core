@@ -10,6 +10,6 @@ Option Explicit
 Function doUnitTest as String
     ' CreateUnoService
     Dim filepicker
-    filepicker = CreateUnoService("com.sun.star.ui.dialogs.FilePicker")
+    filepicker = CreateUnoService("cpo.ui.dialogs.FilePicker")
     doUnitTest = "OK"
 End Function

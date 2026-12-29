@@ -16,13 +16,13 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XIndexContainer.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationPersistence.hpp>
-#include <com/sun/star/ui/XImageManager.hpp>
-#include <com/sun/star/ui/ImageType.hpp>
-#include <com/sun/star/ui/ItemType.hpp>
-#include <com/sun/star/ui/ItemStyle.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationPersistence.hpp>
+#include <cpo/ui/XImageManager.hpp>
+#include <cpo/ui/ImageType.hpp>
+#include <cpo/ui/ItemType.hpp>
+#include <cpo/ui/ItemStyle.hpp>
 #include <utility>
 #include <vcl/alpha.hxx>
 #include <vcl/dibtools.hxx>
@@ -68,7 +68,7 @@ void CustomToolBarImportHelper::applyIcons()
 
         vcl::Window* topwin = Application::GetActiveTopWindow();
         if ( topwin != nullptr && topwin->GetBackgroundColor().IsDark() )
-                nColor = css::ui::ImageType::COLOR_HIGHCONTRAST;
+                nColor = cpo::ui::ImageType::COLOR_HIGHCONTRAST;
 
         ScaleImage( pimages[ 0 ], 16 );
         xImageManager->replaceImages( ui::ImageType::SIZE_DEFAULT | nColor,  commands, images );
@@ -85,7 +85,7 @@ void CustomToolBarImportHelper::addIcon( const uno::Reference< graphic::XGraphic
     iconcommands.push_back( item );
 }
 
-CustomToolBarImportHelper::CustomToolBarImportHelper( SfxObjectShell& rDocShell,  const cpo::uno::Reference< css::ui::XUIConfigurationManager>& rxAppCfgMgr ) : mrDocSh( rDocShell )
+CustomToolBarImportHelper::CustomToolBarImportHelper( SfxObjectShell& rDocShell,  const cpo::uno::Reference< cpo::ui::XUIConfigurationManager>& rxAppCfgMgr ) : mrDocSh( rDocShell )
 {
     m_xCfgSupp.set( mrDocSh.GetModel(), uno::UNO_QUERY_THROW );
     m_xAppCfgMgr.set( rxAppCfgMgr, uno::UNO_SET_THROW );

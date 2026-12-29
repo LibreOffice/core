@@ -44,7 +44,7 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/configuration/theDefaultProvider.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
-#include <com/sun/star/ui/XUIElement.hpp>
+#include <cpo/ui/XUIElement.hpp>
 #include <comphelper/processfactory.hxx>
 #include <svl/itempool.hxx>
 
@@ -2443,7 +2443,7 @@ static void lcl_SetSearchLabelWindow(const OUString& rStr, const SfxViewFrame& r
             rViewFrame.GetFrame().GetFrameInterface(), cpo::uno::UNO_QUERY_THROW);
     cpo::uno::Reference< css::frame::XLayoutManager > xLayoutManager;
     xPropSet->getPropertyValue(u"LayoutManager"_ustr) >>= xLayoutManager;
-    cpo::uno::Reference< css::ui::XUIElement > xUIElement =
+    cpo::uno::Reference< cpo::ui::XUIElement > xUIElement =
         xLayoutManager->getElement(u"private:resource/toolbar/findbar"_ustr);
     if (!xUIElement.is())
         return;
@@ -2489,7 +2489,7 @@ OUString SvxSearchDialogWrapper::GetSearchLabel()
     xPropSet->getPropertyValue(u"LayoutManager"_ustr) >>= xLayoutManager;
     if (!xLayoutManager.is())
         return OUString();
-    cpo::uno::Reference< css::ui::XUIElement > xUIElement =
+    cpo::uno::Reference< cpo::ui::XUIElement > xUIElement =
         xLayoutManager->getElement(u"private:resource/toolbar/findbar"_ustr);
     if (!xUIElement.is())
         return OUString();

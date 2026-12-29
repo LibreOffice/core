@@ -29,7 +29,7 @@
 #include <com/sun/star/frame/XLayoutManager.hpp>
 #include <com/sun/star/frame/XToolbarController.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/ui/XImageManager.hpp>
+#include <cpo/ui/XImageManager.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/util/XURLTransformer.hpp>
 
@@ -102,7 +102,7 @@ public:
 typedef ::cppu::WeakImplHelper<
            css::frame::XFrameActionListener,
            css::lang::XComponent,
-           css::ui::XUIConfigurationListener
+           cpo::ui::XUIConfigurationListener
         > ToolbarManager_Base;
 
 class ToolBarManager final : public ToolbarManager_Base
@@ -128,9 +128,9 @@ class ToolBarManager final : public ToolbarManager_Base
         virtual void disposing( const css::lang::EventObject& Source ) override;
 
         // XUIConfigurationListener
-        virtual void elementInserted( const css::ui::ConfigurationEvent& Event ) override;
-        virtual void elementRemoved( const css::ui::ConfigurationEvent& Event ) override;
-        virtual void elementReplaced( const css::ui::ConfigurationEvent& Event ) override;
+        virtual void elementInserted( const cpo::ui::ConfigurationEvent& Event ) override;
+        virtual void elementRemoved( const cpo::ui::ConfigurationEvent& Event ) override;
+        virtual void elementReplaced( const cpo::ui::ConfigurationEvent& Event ) override;
 
         // XComponent
         void dispose() override;
@@ -208,7 +208,7 @@ class ToolBarManager final : public ToolbarManager_Base
         bool IsPluginMode() const;
         void HandleClick(ClickAction eAction);
         void setToolBarImage(const Image& _aImage,const CommandToInfoMap::const_iterator& _pIter);
-        void impl_elementChanged(bool _bRemove,const css::ui::ConfigurationEvent& Event );
+        void impl_elementChanged(bool _bRemove,const cpo::ui::ConfigurationEvent& Event );
 
         typedef std::unordered_map< ToolBoxItemId, cpo::uno::Reference< css::frame::XStatusListener > >  ToolBarControllerMap;
         typedef ::std::vector< cpo::uno::Reference< css::frame::XSubToolbarController > >             SubToolBarControllerVector;
@@ -236,8 +236,8 @@ class ToolBarManager final : public ToolbarManager_Base
         comphelper::OInterfaceContainerHelper4<XEventListener>       m_aListenerContainer;
         cpo::uno::Reference< cpo::uno::XComponentContext >           m_xContext;
         cpo::uno::Reference< css::frame::XUIControllerFactory >      m_xToolbarControllerFactory;
-        cpo::uno::Reference< css::ui::XImageManager >                m_xModuleImageManager;
-        cpo::uno::Reference< css::ui::XImageManager >                m_xDocImageManager;
+        cpo::uno::Reference< cpo::ui::XImageManager >                m_xModuleImageManager;
+        cpo::uno::Reference< cpo::ui::XImageManager >                m_xDocImageManager;
 
         CommandToInfoMap                                             m_aCommandMap;
         SubToolBarToSubToolBarControllerMap                          m_aSubToolBarControllerMap;

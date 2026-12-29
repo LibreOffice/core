@@ -19,9 +19,9 @@
 
 #include <svx/sidebar/ContextChangeEventMultiplexer.hxx>
 
-#include <com/sun/star/ui/ContextChangeEventObject.hpp>
-#include <com/sun/star/ui/XContextChangeEventMultiplexer.hpp>
-#include <com/sun/star/ui/ContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/ContextChangeEventObject.hpp>
+#include <cpo/ui/XContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/ContextChangeEventMultiplexer.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <comphelper/processfactory.hxx>
 #include <sfx2/kit/helper.hxx>
@@ -38,13 +38,13 @@ void ContextChangeEventMultiplexer::NotifyContextChange (
     if (!(rxController.is() && rxController->getFrame().is()))
         return;
 
-    const css::ui::ContextChangeEventObject aEvent(
+    const cpo::ui::ContextChangeEventObject aEvent(
         rxController,
         GetModuleName(rxController->getFrame()),
         vcl::EnumContext::GetContextName(eContext));
 
-    cpo::uno::Reference<css::ui::XContextChangeEventMultiplexer> xMultiplexer (
-        css::ui::ContextChangeEventMultiplexer::get(
+    cpo::uno::Reference<cpo::ui::XContextChangeEventMultiplexer> xMultiplexer (
+        cpo::ui::ContextChangeEventMultiplexer::get(
             ::comphelper::getProcessComponentContext()));
     if (xMultiplexer.is())
         xMultiplexer->broadcastContextChangeEvent(aEvent, rxController);

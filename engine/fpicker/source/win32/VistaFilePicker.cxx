@@ -25,10 +25,10 @@
 
 #include <com/sun/star/awt/XWindow.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerNotifier.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerListener.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFilePickerNotifier.hpp>
+#include <cpo/ui/dialogs/XFilePickerListener.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 
 #include <cppuhelper/interfacecontainer.h>
 #include <cppuhelper/supportsservice.hxx>
@@ -53,7 +53,7 @@ VistaFilePicker::~VistaFilePicker()
 {
 }
 
-void VistaFilePicker::addFilePickerListener(const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener)
+void VistaFilePicker::addFilePickerListener(const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener)
 {
     Request rRequest;
     rRequest.setRequest (VistaFilePickerImpl::E_ADD_PICKER_LISTENER);
@@ -62,7 +62,7 @@ void VistaFilePicker::addFilePickerListener(const cpo::uno::Reference< css::ui::
     m_rDialog.doRequest(rRequest);
 }
 
-void VistaFilePicker::removeFilePickerListener(const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener )
+void VistaFilePicker::removeFilePickerListener(const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener )
 {
     Request rRequest;
     rRequest.setRequest (VistaFilePickerImpl::E_REMOVE_PICKER_LISTENER);
@@ -197,7 +197,7 @@ void VistaFilePicker::ensureInit()
         }
         else
         {
-            initialize( { cpo::uno::Any(css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE) });
+            initialize( { cpo::uno::Any(cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE) });
         }
     }
 }
@@ -215,9 +215,9 @@ void VistaFilePicker::ensureInit()
     const bool bOK          = rRequest.getArgumentOrDefault(PROP_DIALOG_SHOW_RESULT, false );
     m_lLastFiles = rRequest.getArgumentOrDefault(PROP_SELECTED_FILES    , cpo::uno::Sequence< OUString >());
 
-    ::sal_Int16 nResult = css::ui::dialogs::ExecutableDialogResults::CANCEL;
+    ::sal_Int16 nResult = cpo::ui::dialogs::ExecutableDialogResults::CANCEL;
     if (bOK)
-        nResult = css::ui::dialogs::ExecutableDialogResults::OK;
+        nResult = cpo::ui::dialogs::ExecutableDialogResults::OK;
     return nResult;
 }
 
@@ -332,19 +332,19 @@ void VistaFilePicker::initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArg
 
     switch(nTemplate)
     {
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE :
         {
             bFileOpenDialog = true;
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILESAVE_SIMPLE :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_SIMPLE :
         {
             bFileOpenDialog = false;
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD :
         {
             bFileOpenDialog  = false;
             nFeatures        |= FEATURE_AUTOEXTENSION;
@@ -352,7 +352,7 @@ void VistaFilePicker::initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArg
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD_FILTEROPTIONS :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD_FILTEROPTIONS :
         {
             bFileOpenDialog = false;
             nFeatures        |= FEATURE_AUTOEXTENSION;
@@ -361,7 +361,7 @@ void VistaFilePicker::initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArg
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_SELECTION :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_SELECTION :
         {
             bFileOpenDialog  = false;
             nFeatures        |= FEATURE_AUTOEXTENSION;
@@ -369,7 +369,7 @@ void VistaFilePicker::initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArg
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_TEMPLATE :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_TEMPLATE :
         {
             bFileOpenDialog  = false;
             nFeatures        |= FEATURE_AUTOEXTENSION;
@@ -377,7 +377,7 @@ void VistaFilePicker::initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArg
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW_IMAGE_TEMPLATE :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW_IMAGE_TEMPLATE :
         {
             bFileOpenDialog  = true;
             nFeatures        |= FEATURE_LINK;
@@ -386,7 +386,7 @@ void VistaFilePicker::initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArg
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW_IMAGE_ANCHOR :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW_IMAGE_ANCHOR :
         {
             bFileOpenDialog  = true;
             nFeatures        |= FEATURE_LINK;
@@ -395,14 +395,14 @@ void VistaFilePicker::initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArg
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_PLAY :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_PLAY :
         {
             bFileOpenDialog  = true;
             nFeatures        |= FEATURE_PLAY;
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PLAY :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PLAY :
         {
             bFileOpenDialog  = true;
             nFeatures        |= FEATURE_LINK;
@@ -410,7 +410,7 @@ void VistaFilePicker::initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArg
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_READONLY_VERSION :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_READONLY_VERSION :
         {
             bFileOpenDialog  = true;
             nFeatures        |= FEATURE_READONLY;
@@ -418,7 +418,7 @@ void VistaFilePicker::initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArg
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_READONLY_VERSION_FILTEROPTIONS :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_READONLY_VERSION_FILTEROPTIONS :
         {
             bFileOpenDialog  = true;
             nFeatures        |= FEATURE_READONLY;
@@ -427,7 +427,7 @@ void VistaFilePicker::initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArg
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PREVIEW :
         {
             bFileOpenDialog  = true;
             nFeatures        |= FEATURE_LINK;
@@ -435,14 +435,14 @@ void VistaFilePicker::initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArg
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION :
+        case cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION :
         {
             bFileOpenDialog  = false;
             nFeatures        |= FEATURE_AUTOEXTENSION;
         }
         break;
 
-        case css::ui::dialogs::TemplateDescription::FILEOPEN_PREVIEW :
+        case cpo::ui::dialogs::TemplateDescription::FILEOPEN_PREVIEW :
         {
             bFileOpenDialog  = true;
             nFeatures        |= FEATURE_PREVIEW;
@@ -495,9 +495,9 @@ void VistaFilePicker::setDescription( const OUString& aDescription )
 OUString VistaFilePicker::getImplementationName()
 {
     if (m_bFolderPicker)
-        return u"com.sun.star.ui.dialogs.Win32FolderPicker"_ustr;
+        return u"cpo.ui.dialogs.Win32FolderPicker"_ustr;
     else
-        return u"com.sun.star.ui.dialogs.Win32FilePicker"_ustr;
+        return u"cpo.ui.dialogs.Win32FilePicker"_ustr;
 }
 
 bool VistaFilePicker::supportsService(const OUString& sServiceName)
@@ -508,9 +508,9 @@ bool VistaFilePicker::supportsService(const OUString& sServiceName)
 cpo::uno::Sequence< OUString > VistaFilePicker::getSupportedServiceNames()
 {
         return {
-            u"com.sun.star.ui.dialogs.FilePicker"_ustr,
-            u"com.sun.star.ui.dialogs.SystemFilePicker"_ustr,
-            u"com.sun.star.ui.dialogs.SystemFolderPicker"_ustr };
+            u"cpo.ui.dialogs.FilePicker"_ustr,
+            u"cpo.ui.dialogs.SystemFilePicker"_ustr,
+            u"cpo.ui.dialogs.SystemFolderPicker"_ustr };
 }
 
 } // namespace vista

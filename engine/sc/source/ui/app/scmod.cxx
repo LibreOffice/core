@@ -18,7 +18,7 @@
  */
 
 #include <com/sun/star/datatransfer/clipboard/SystemClipboard.hpp>
-#include <com/sun/star/ui/dialogs/XSLTFilterDialog.hpp>
+#include <cpo/ui/dialogs/XSLTFilterDialog.hpp>
 #include <comphelper/kit.hxx>
 #include <docuno.hxx>
 #include <comphelper/processfactory.hxx>
@@ -531,7 +531,7 @@ void ScModule::Execute( SfxRequest& rReq )
         {
             try
             {
-                cpo::uno::Reference < css::ui::dialogs::XExecutableDialog > xDialog = css::ui::dialogs::XSLTFilterDialog::create( ::comphelper::getProcessComponentContext());
+                cpo::uno::Reference < cpo::ui::dialogs::XExecutableDialog > xDialog = cpo::ui::dialogs::XSLTFilterDialog::create( ::comphelper::getProcessComponentContext());
                 (void)xDialog->execute();
             }
             catch( cpo::uno::RuntimeException& )

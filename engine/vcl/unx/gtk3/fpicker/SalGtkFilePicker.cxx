@@ -25,14 +25,14 @@
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/lang/SystemDependent.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
-#include <com/sun/star/ui/dialogs/CommonFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
 #include <osl/diagnose.h>
 #include <rtl/process.h>
 #include <sal/log.hxx>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/ControlActions.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/ControlActions.hpp>
 #include <cpo/uno/Any.hxx>
 #include <unx/gtk/gtkdata.hxx>
 #include <unx/gtk/gtkinst.hxx>
@@ -52,10 +52,10 @@
 #include "SalGtkFilePicker.hxx"
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::ui::dialogs;
-using namespace ::com::sun::star::ui::dialogs::TemplateDescription;
-using namespace ::com::sun::star::ui::dialogs::ExtendedFilePickerElementIds;
-using namespace ::com::sun::star::ui::dialogs::CommonFilePickerElementIds;
+using namespace ::cpo::ui::dialogs;
+using namespace ::cpo::ui::dialogs::TemplateDescription;
+using namespace ::cpo::ui::dialogs::ExtendedFilePickerElementIds;
+using namespace ::cpo::ui::dialogs::CommonFilePickerElementIds;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
 using namespace ::cpo;
@@ -1018,7 +1018,7 @@ sal_Int16 SalGtkFilePicker::execute()
     return retVal;
 }
 
-// cf. offapi/com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.idl
+// cf. offapi/cpo/ui/dialogs/ExtendedFilePickerElementIds.idl
 GtkWidget *SalGtkFilePicker::getWidget( sal_Int16 nControlId, GType *pType )
 {
     GType      tType = GTK_TYPE_CHECK_BUTTON; //prevent warning by initializing

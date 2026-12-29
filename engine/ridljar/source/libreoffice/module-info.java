@@ -103,9 +103,9 @@ module org.libreoffice.uno
     exports com.sun.star.text;
     exports com.sun.star.text.textfield;
     exports com.sun.star.ucb;
-    exports com.sun.star.ui;
-    exports com.sun.star.ui.dialogs;
-    exports com.sun.star.ui.test;
+    exports cpo.ui;
+    exports cpo.ui.dialogs;
+    exports cpo.ui.test;
     exports com.sun.star.uno;
     exports cpo.uri;
     exports com.sun.star.util;

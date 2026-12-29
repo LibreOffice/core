@@ -19,12 +19,12 @@
 
 <component loader="cpo.loader.SharedLibrary" environment="@CPPU_ENV@"
     xmlns="http://openoffice.org/2010/uno-components">
-  <implementation name="com.sun.star.ui.dialogs.SalAquaFilePicker"
+  <implementation name="cpo.ui.dialogs.SalAquaFilePicker"
     constructor="fpicker_SalAquaFilePicker_get_implementation">
-    <service name="com.sun.star.ui.dialogs.AquaFilePicker"/>
+    <service name="cpo.ui.dialogs.AquaFilePicker"/>
   </implementation>
-  <implementation name="com.sun.star.ui.dialogs.SalAquaFolderPicker"
+  <implementation name="cpo.ui.dialogs.SalAquaFolderPicker"
     constructor="fpicker_SalAquaFolderPicker_get_implementation">
-    <service name="com.sun.star.ui.dialogs.AquaFolderPicker"/>
+    <service name="cpo.ui.dialogs.AquaFolderPicker"/>
   </implementation>
 </component>

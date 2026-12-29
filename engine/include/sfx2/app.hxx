@@ -27,7 +27,7 @@
 #include <svl/poolitem.hxx>
 #include <vcl/bitmap.hxx>
 #include <tools/link.hxx>
-#include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
+#include <cpo/ui/XAcceleratorConfiguration.hpp>
 #include <unordered_map>
 
 #include <sfx2/shell.hxx>
@@ -184,7 +184,7 @@ public:
     SAL_DLLPRIVATE std::vector<SfxViewFrame*>& GetViewFrames_Impl() const;
     SAL_DLLPRIVATE std::vector<SfxViewShell*>& GetViewShells_Impl() const;
     /* unordered_map<ModuleName+Language, acceleratorConfigurationClassInstance> */
-    SAL_DLLPRIVATE std::unordered_map<OUString, cpo::uno::Reference<css::ui::XAcceleratorConfiguration>>& GetAcceleratorConfs_Impl() const;
+    SAL_DLLPRIVATE std::unordered_map<OUString, cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration>>& GetAcceleratorConfs_Impl() const;
     SAL_DLLPRIVATE std::vector<SfxObjectShell*>& GetObjectShells_Impl() const;
     SAL_DLLPRIVATE void         SetViewFrame_Impl(SfxViewFrame *pViewFrame);
 

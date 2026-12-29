@@ -24,7 +24,7 @@
 #include <com/sun/star/frame/XLayoutManager.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <cpo/uri/UriReferenceFactory.hpp>
-#include <com/sun/star/ui/XUIElement.hpp>
+#include <cpo/ui/XUIElement.hpp>
 
 #include <cppuhelper/supportsservice.hxx>
 #include <sal/log.hxx>
@@ -243,7 +243,7 @@ void PopupMenuDispatcher::impl_RetrievePopupControllerQuery()
 
         if ( xLayoutManager.is() )
         {
-            cpo::uno::Reference< css::ui::XUIElement > xMenuBar = xLayoutManager->getElement( u"private:resource/menubar/menubar"_ustr );
+            cpo::uno::Reference< cpo::ui::XUIElement > xMenuBar = xLayoutManager->getElement( u"private:resource/menubar/menubar"_ustr );
 
             m_xPopupCtrlQuery.set( xMenuBar, cpo::uno::UNO_QUERY );
         }

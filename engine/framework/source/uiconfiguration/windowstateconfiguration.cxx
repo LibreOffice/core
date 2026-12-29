@@ -32,7 +32,7 @@
 #include <com/sun/star/frame/XModuleManager2.hpp>
 #include <com/sun/star/awt/Point.hpp>
 #include <com/sun/star/awt/Size.hpp>
-#include <com/sun/star/ui/DockingArea.hpp>
+#include <cpo/ui/DockingArea.hpp>
 #include <com/sun/star/util/XChangesBatch.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
@@ -59,7 +59,7 @@ using namespace com::sun::star::util;
 using namespace com::sun::star::configuration;
 using namespace com::sun::star::container;
 using namespace ::com::sun::star::frame;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace framework;
 
 namespace {
@@ -165,7 +165,7 @@ class ConfigurationAccess_WindowState : public  ::cppu::WeakImplHelper< XNameCon
                 , bNoClose(false)
                 , bSoftClose(false)
                 , bContextActive(false)
-                , aDockingArea(css::ui::DockingArea_DOCKINGAREA_TOP)
+                , aDockingArea(cpo::ui::DockingArea_DOCKINGAREA_TOP)
                 , aDockPos(0, 0)
                 , aPos(0, 0)
                 , aSize(0, 0)
@@ -183,7 +183,7 @@ class ConfigurationAccess_WindowState : public  ::cppu::WeakImplHelper< XNameCon
                                                     bNoClose : 1,
                                                     bSoftClose : 1,
                                                     bContextActive : 1;
-            css::ui::DockingArea                    aDockingArea;
+            cpo::ui::DockingArea                    aDockingArea;
             css::awt::Point                         aDockPos;
             css::awt::Size                          aDockSize;
             css::awt::Point                         aPos;
@@ -1023,7 +1023,7 @@ void ConfigurationAccess_WindowState::impl_fillStructFromSequence( WindowStateIn
 
                     case PROPERTY_DOCKINGAREA:
                     {
-                        css::ui::DockingArea eDockingArea;
+                        cpo::ui::DockingArea eDockingArea;
                         if ( rSeq[i].Value >>= eDockingArea )
                         {
                             rWinStateInfo.aDockingArea = eDockingArea;
@@ -1247,7 +1247,7 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.ui.WindowStateConfiguration"_ustr};
+        return {u"cpo.ui.WindowStateConfiguration"_ustr};
     }
 
     // XNameAccess

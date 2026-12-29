@@ -33,7 +33,7 @@
 #include <salhelper/simplereferenceobject.hxx>
 
 #include <com/sun/star/frame/XDispatchProvider.hpp>
-#include <com/sun/star/ui/XContextMenuInterception.hpp>
+#include <cpo/ui/XContextMenuInterception.hpp>
 #include <com/sun/star/util/XModeChangeListener.hpp>
 #include <com/sun/star/util/XCloseListener.hpp>
 #include <com/sun/star/util/XModifyListener.hpp>
@@ -91,7 +91,7 @@ class ChartController final : public ::cppu::WeakImplHelper <
          css::frame::XController2   //comprehends XComponent (css::frame::XController is required interface)
         ,css::frame::XDispatchProvider     //(required interface)
         ,cpo::view::XSelectionSupplier     //(optional interface)
-        ,css::ui::XContextMenuInterception //(optional interface)
+        ,cpo::ui::XContextMenuInterception //(optional interface)
         ,css::util::XCloseListener         //(needed for communication with XModel)
         ,css::frame::XDispatch
         ,css::awt::XWindow //this is the Window Controller part of this Controller, that will be given to a Frame via setComponent
@@ -134,7 +134,7 @@ public:
     virtual cpo::uno::Reference<css::awt::XWindow> getComponentWindow() override;
     virtual OUString getViewControllerName() override;
     virtual cpo::uno::Sequence<css::beans::PropertyValue> getCreationArguments() override;
-    virtual cpo::uno::Reference<css::ui::XSidebarProvider> getSidebar() override;
+    virtual cpo::uno::Reference<cpo::ui::XSidebarProvider> getSidebar() override;
 
     // css::lang::XComponent (base of XController)
     virtual void
@@ -168,12 +168,12 @@ public:
     virtual void
         removeSelectionChangeListener( const cpo::uno::Reference< cpo::view::XSelectionChangeListener > & xListener ) override;
 
-    // css::ui::XContextMenuInterception (optional interface)
+    // cpo::ui::XContextMenuInterception (optional interface)
     virtual void
-        registerContextMenuInterceptor( const cpo::uno::Reference< css::ui::XContextMenuInterceptor > & xInterceptor) override;
+        registerContextMenuInterceptor( const cpo::uno::Reference< cpo::ui::XContextMenuInterceptor > & xInterceptor) override;
 
     virtual void
-        releaseContextMenuInterceptor( const cpo::uno::Reference< css::ui::XContextMenuInterceptor > & xInterceptor) override;
+        releaseContextMenuInterceptor( const cpo::uno::Reference< cpo::ui::XContextMenuInterceptor > & xInterceptor) override;
 
     //additional interfaces
 

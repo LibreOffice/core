@@ -30,7 +30,7 @@
 namespace com::sun::star::frame { class XDispatchProvider; }
 namespace com::sun::star::frame { class XFrame; }
 namespace com::sun::star::frame { class XModel; }
-namespace com::sun::star::ui { class XAcceleratorConfiguration; }
+namespace cpo::ui { class XAcceleratorConfiguration; }
 namespace cpo::uno { class XComponentContext; }
 namespace com::sun::star::util { class XURLTransformer; }
 
@@ -78,9 +78,9 @@ class SVT_DLLPUBLIC AcceleratorExecute final
         cpo::uno::Reference< css::frame::XDispatchProvider > m_xDispatcher;
 
         /** TODO document me */
-        cpo::uno::Reference< css::ui::XAcceleratorConfiguration > m_xGlobalCfg;
-        cpo::uno::Reference< css::ui::XAcceleratorConfiguration > m_xModuleCfg;
-        cpo::uno::Reference< css::ui::XAcceleratorConfiguration > m_xDocCfg;
+        cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > m_xGlobalCfg;
+        cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > m_xModuleCfg;
+        cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > m_xDocCfg;
     // interface
     public:
 
@@ -173,14 +173,14 @@ class SVT_DLLPUBLIC AcceleratorExecute final
 
 
         /** TODO document me */
-        static cpo::uno::Reference< css::ui::XAcceleratorConfiguration > st_openModuleConfig(const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext ,
+        static cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > st_openModuleConfig(const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext ,
                                                                                               const cpo::uno::Reference< css::frame::XFrame >&              xFrame);
 
-        static cpo::uno::Reference<css::ui::XAcceleratorConfiguration> kit_createNewAcceleratorConfiguration(const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext, const OUString& sModule);
-        void kit_setModuleConfig(const cpo::uno::Reference<css::ui::XAcceleratorConfiguration>& acceleratorConfig);
+        static cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration> kit_createNewAcceleratorConfiguration(const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext, const OUString& sModule);
+        void kit_setModuleConfig(const cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration>& acceleratorConfig);
 
         /** TODO document me */
-        static cpo::uno::Reference< css::ui::XAcceleratorConfiguration > st_openDocConfig(const cpo::uno::Reference< css::frame::XModel >& xModel);
+        static cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > st_openDocConfig(const cpo::uno::Reference< css::frame::XModel >& xModel);
 
 
     // internal

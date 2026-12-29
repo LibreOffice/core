@@ -22,12 +22,12 @@
 
 #include <com/sun/star/frame/ModuleManager.hpp>
 #include <com/sun/star/frame/Desktop.hpp>
-#include <com/sun/star/ui/GlobalAcceleratorConfiguration.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager2.hpp>
-#include <com/sun/star/ui/XModuleUIConfigurationManager2.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/GlobalAcceleratorConfiguration.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/XUIConfigurationManager2.hpp>
+#include <cpo/ui/XModuleUIConfigurationManager2.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
 #include <com/sun/star/awt/KeyModifier.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <com/sun/star/beans/PropertyValue.hpp>
@@ -135,12 +135,12 @@ void AcceleratorExecute::init(const cpo::uno::Reference< cpo::uno::XComponentCon
     // <- SAFE ----------------------------------
 
     // open all needed configuration objects
-    cpo::uno::Reference< css::ui::XAcceleratorConfiguration > xGlobalCfg;
-    cpo::uno::Reference< css::ui::XAcceleratorConfiguration > xModuleCfg;
-    cpo::uno::Reference< css::ui::XAcceleratorConfiguration > xDocCfg   ;
+    cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > xGlobalCfg;
+    cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > xModuleCfg;
+    cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > xDocCfg   ;
 
     // global cfg
-    xGlobalCfg = css::ui::GlobalAcceleratorConfiguration::create(rxContext);
+    xGlobalCfg = cpo::ui::GlobalAcceleratorConfiguration::create(rxContext);
     if (!bDesktopIsUsed)
     {
         // module cfg
@@ -268,9 +268,9 @@ OUString AcceleratorExecute::impl_ts_findCommand(const css::awt::KeyEvent& aKey)
     // SAFE -> ----------------------------------
     std::unique_lock aLock(m_aLock);
 
-    cpo::uno::Reference< css::ui::XAcceleratorConfiguration > xGlobalCfg = m_xGlobalCfg;
-    cpo::uno::Reference< css::ui::XAcceleratorConfiguration > xModuleCfg = m_xModuleCfg;
-    cpo::uno::Reference< css::ui::XAcceleratorConfiguration > xDocCfg    = m_xDocCfg   ;
+    cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > xGlobalCfg = m_xGlobalCfg;
+    cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > xModuleCfg = m_xModuleCfg;
+    cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > xDocCfg    = m_xDocCfg   ;
 
     aLock.unlock();
     // <- SAFE ----------------------------------
@@ -381,7 +381,7 @@ OUString AcceleratorExecute::impl_ts_findCommand(const css::awt::KeyEvent& aKey)
 }
 
 
-cpo::uno::Reference< css::ui::XAcceleratorConfiguration > AcceleratorExecute::st_openModuleConfig(const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
+cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > AcceleratorExecute::st_openModuleConfig(const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
                                                                                                    const cpo::uno::Reference< css::frame::XFrame >&              xFrame)
 {
     cpo::uno::Reference< css::frame::XModuleManager2 > xModuleDetection(
@@ -395,15 +395,15 @@ cpo::uno::Reference< css::ui::XAcceleratorConfiguration > AcceleratorExecute::st
     catch(const cpo::uno::RuntimeException&)
         { throw; }
     catch(const cpo::uno::Exception&)
-        { return cpo::uno::Reference< css::ui::XAcceleratorConfiguration >(); }
+        { return cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration >(); }
 
-    cpo::uno::Reference< css::ui::XModuleUIConfigurationManagerSupplier > xUISupplier(
-        css::ui::theModuleUIConfigurationManagerSupplier::get(rxContext) );
+    cpo::uno::Reference< cpo::ui::XModuleUIConfigurationManagerSupplier > xUISupplier(
+        cpo::ui::theModuleUIConfigurationManagerSupplier::get(rxContext) );
 
-    cpo::uno::Reference< css::ui::XAcceleratorConfiguration > xAccCfg;
+    cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > xAccCfg;
     try
     {
-        cpo::uno::Reference< css::ui::XUIConfigurationManager >   xUIManager = xUISupplier->getUIConfigurationManager(sModule);
+        cpo::uno::Reference< cpo::ui::XUIConfigurationManager >   xUIManager = xUISupplier->getUIConfigurationManager(sModule);
         xAccCfg = xUIManager->getShortCutManager();
     }
     catch(const css::container::NoSuchElementException&)
@@ -411,15 +411,15 @@ cpo::uno::Reference< css::ui::XAcceleratorConfiguration > AcceleratorExecute::st
     return xAccCfg;
 }
 
-cpo::uno::Reference<css::ui::XAcceleratorConfiguration> AcceleratorExecute::kit_createNewAcceleratorConfiguration(const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext, const OUString& sModule)
+cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration> AcceleratorExecute::kit_createNewAcceleratorConfiguration(const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext, const OUString& sModule)
 {
-    cpo::uno::Reference< css::ui::XModuleUIConfigurationManagerSupplier > xUISupplier(css::ui::theModuleUIConfigurationManagerSupplier::get(rxContext));
+    cpo::uno::Reference< cpo::ui::XModuleUIConfigurationManagerSupplier > xUISupplier(cpo::ui::theModuleUIConfigurationManagerSupplier::get(rxContext));
 
     try
     {
-        cpo::uno::Reference<css::ui::XUIConfigurationManager> xUIManager = xUISupplier->getUIConfigurationManager(sModule);
+        cpo::uno::Reference<cpo::ui::XUIConfigurationManager> xUIManager = xUISupplier->getUIConfigurationManager(sModule);
 
-        css::ui::XModuleUIConfigurationManager2* t = static_cast<css::ui::XModuleUIConfigurationManager2*>(xUIManager.get());
+        cpo::ui::XModuleUIConfigurationManager2* t = static_cast<cpo::ui::XModuleUIConfigurationManager2*>(xUIManager.get());
 
         // Return new short cut manager in case current view's language is different from previous ones.
         return t->createShortCutManager();
@@ -427,21 +427,21 @@ cpo::uno::Reference<css::ui::XAcceleratorConfiguration> AcceleratorExecute::kit_
     catch(const css::container::NoSuchElementException&)
     {}
 
-    return cpo::uno::Reference<css::ui::XAcceleratorConfiguration>();
+    return cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration>();
 }
 
-void AcceleratorExecute::kit_setModuleConfig(const cpo::uno::Reference<css::ui::XAcceleratorConfiguration>& acceleratorConfig)
+void AcceleratorExecute::kit_setModuleConfig(const cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration>& acceleratorConfig)
 {
     this->m_xModuleCfg = acceleratorConfig;
 }
 
-cpo::uno::Reference< css::ui::XAcceleratorConfiguration > AcceleratorExecute::st_openDocConfig(const cpo::uno::Reference< css::frame::XModel >& xModel)
+cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > AcceleratorExecute::st_openDocConfig(const cpo::uno::Reference< css::frame::XModel >& xModel)
 {
-    cpo::uno::Reference< css::ui::XAcceleratorConfiguration >       xAccCfg;
-    cpo::uno::Reference< css::ui::XUIConfigurationManagerSupplier > xUISupplier(xModel, cpo::uno::UNO_QUERY);
+    cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration >       xAccCfg;
+    cpo::uno::Reference< cpo::ui::XUIConfigurationManagerSupplier > xUISupplier(xModel, cpo::uno::UNO_QUERY);
     if (xUISupplier.is())
     {
-        cpo::uno::Reference< css::ui::XUIConfigurationManager >     xUIManager = xUISupplier->getUIConfigurationManager();
+        cpo::uno::Reference< cpo::ui::XUIConfigurationManager >     xUIManager = xUISupplier->getUIConfigurationManager();
         xAccCfg = xUIManager->getShortCutManager();
     }
     return xAccCfg;

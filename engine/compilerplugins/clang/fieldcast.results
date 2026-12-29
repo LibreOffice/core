@@ -152,7 +152,7 @@ include/sfx2/sfxstatuslistener.hxx:69
     SfxStatusListener m_xDispatch cpo::uno::Reference<css::frame::XDispatch>
     SfxOfficeDispatch
 include/sfx2/sidebar/Panel.hxx:102
-    sfx2::sidebar::Panel mxElement cpo::uno::Reference<css::ui::XUIElement>
+    sfx2::sidebar::Panel mxElement cpo::uno::Reference<cpo::ui::XUIElement>
     sfx2::sidebar::SidebarPanelBase
 include/sot/storage.hxx:52
     SotStorageStream pOwnStm BaseStorageStream *

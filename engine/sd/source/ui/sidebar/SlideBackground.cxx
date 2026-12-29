@@ -17,8 +17,8 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/ui/XDeck.hpp>
-#include <com/sun/star/ui/XPanel.hpp>
+#include <cpo/ui/XDeck.hpp>
+#include <cpo/ui/XPanel.hpp>
 #include <com/sun/star/frame/XController2.hpp>
 #include <SlideSorter.hxx>
 #include <SlideSorterViewShell.hxx>

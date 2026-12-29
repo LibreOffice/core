@@ -21,7 +21,7 @@
 
 #include <com/sun/star/awt/XWindow.hpp>
 #include <com/sun/star/beans/XPropertyAccess.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <com/sun/star/document/XImporter.hpp>
 #include <com/sun/star/document/XExporter.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
@@ -32,7 +32,7 @@ namespace com::sun::star::io { class XInputStream; }
 
 class SwXFilterOptions final : public ::cppu::WeakImplHelper<
                             css::beans::XPropertyAccess,
-                            css::ui::dialogs::XExecutableDialog,
+                            cpo::ui::dialogs::XExecutableDialog,
                             css::document::XImporter,
                             css::document::XExporter,
                             css::lang::XInitialization,

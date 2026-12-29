@@ -342,12 +342,12 @@ void Test::createInstance(
         } else {
             expImpl = u"com.sun.star.datatransfer.VCLGenericClipboard"_ustr;
         }
-    } else if (name == "com.sun.star.ui.dialogs.FolderPicker") {
+    } else if (name == "cpo.ui.dialogs.FolderPicker") {
         // FolderPicker is a wrapper returning either a platform-specific or the
         // generic OfficeFolderPicker. In headless mode it is always the
         // generic one.
         expImpl = u"com.sun.star.svtools.OfficeFolderPicker"_ustr;
-        expServs = {u"com.sun.star.ui.dialogs.OfficeFolderPicker"_ustr};
+        expServs = {u"cpo.ui.dialogs.OfficeFolderPicker"_ustr};
     } else if (expImpl == "com.sun.star.comp.Calc.SpreadsheetDocument") {
         expImpl = u"ScModelObj"_ustr;
     } else if (expImpl == "com.sun.star.comp.Draw.DrawingDocument"

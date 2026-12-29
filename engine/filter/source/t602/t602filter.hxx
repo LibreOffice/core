@@ -26,7 +26,7 @@
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/beans/XPropertyAccess.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <cpo/xml/sax/XDocumentHandler.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <comphelper/attributelist.hxx>
@@ -74,7 +74,7 @@ struct inistruct
 };
 
 class T602ImportFilterDialog : public cppu::WeakImplHelper <
-        css::ui::dialogs::XExecutableDialog,
+        cpo::ui::dialogs::XExecutableDialog,
         css::lang::XServiceInfo,
         css::beans::XPropertyAccess
 >

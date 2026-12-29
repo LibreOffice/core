@@ -48,7 +48,7 @@ published service DatasourceAdministrationDialog
 
     /** allows starting execution of the administration dialog
     */
-    interface com::sun::star::ui::dialogs::XExecutableDialog;
+    interface cpo::ui::dialogs::XExecutableDialog;
 
     /** allows initializing the dialog
         <p>

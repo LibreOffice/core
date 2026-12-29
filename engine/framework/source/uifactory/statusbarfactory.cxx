@@ -25,7 +25,7 @@
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::beans;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 
 using namespace framework;
 
@@ -48,11 +48,11 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.ui.StatusBarFactory"_ustr};
+        return {u"cpo.ui.StatusBarFactory"_ustr};
     }
 
     // XUIElementFactory
-    virtual cpo::uno::Reference< css::ui::XUIElement > createUIElement( const OUString& ResourceURL, const cpo::uno::Sequence< css::beans::PropertyValue >& Args ) override;
+    virtual cpo::uno::Reference< cpo::ui::XUIElement > createUIElement( const OUString& ResourceURL, const cpo::uno::Sequence< css::beans::PropertyValue >& Args ) override;
 };
 
 StatusBarFactory::StatusBarFactory( const cpo::uno::Reference< cpo::uno::XComponentContext >& xContext ) :
@@ -65,7 +65,7 @@ Reference< XUIElement > StatusBarFactory::createUIElement(
     const OUString& ResourceURL,
     const Sequence< PropertyValue >& Args )
 {
-    Reference< css::ui::XUIElement > xStatusBar = new StatusBarWrapper(m_xContext);
+    Reference< cpo::ui::XUIElement > xStatusBar = new StatusBarWrapper(m_xContext);
     MenuBarFactory::CreateUIElement(ResourceURL, Args, u"private:resource/statusbar/", xStatusBar, m_xContext);
     return xStatusBar;
 }

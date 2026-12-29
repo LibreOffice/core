@@ -53,7 +53,7 @@ private:
 
     // OGenericUnoAsyncDialog
     virtual std::shared_ptr<SfxTabDialogController> createAsyncDialog(const cpo::uno::Reference<css::awt::XWindow>& rParent) override;
-    virtual void runAsync(const cpo::uno::Reference< css::ui::dialogs::XDialogClosedListener >& xListener) override;
+    virtual void runAsync(const cpo::uno::Reference< cpo::ui::dialogs::XDialogClosedListener >& xListener) override;
     virtual void executedAsyncDialog(std::shared_ptr<SfxTabDialogController> xAsyncDialog, sal_Int32 nExecutionResult) override;
 
     // XPropertyAccess

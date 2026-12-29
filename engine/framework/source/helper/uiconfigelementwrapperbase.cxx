@@ -24,7 +24,7 @@
 
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/ui/XUIConfiguration.hpp>
+#include <cpo/ui/XUIConfiguration.hpp>
 
 #include <vcl/svapp.hxx>
 #include <comphelper/sequence.hxx>
@@ -51,7 +51,7 @@ using namespace cpo::uno;
 using namespace com::sun::star::frame;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::container;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 
 namespace framework
 {
@@ -146,17 +146,17 @@ void UIConfigElementWrapperBase::update()
     // can be implemented by derived class
 }
 
-void UIConfigElementWrapperBase::elementInserted( const css::ui::ConfigurationEvent& )
+void UIConfigElementWrapperBase::elementInserted( const cpo::ui::ConfigurationEvent& )
 {
     // can be implemented by derived class
 }
 
-void UIConfigElementWrapperBase::elementRemoved( const css::ui::ConfigurationEvent& )
+void UIConfigElementWrapperBase::elementRemoved( const cpo::ui::ConfigurationEvent& )
 {
     // can be implemented by derived class
 }
 
-void UIConfigElementWrapperBase::elementReplaced( const css::ui::ConfigurationEvent& )
+void UIConfigElementWrapperBase::elementReplaced( const cpo::ui::ConfigurationEvent& )
 {
     // can be implemented by derived class
 }
@@ -400,7 +400,7 @@ cpo::uno::Sequence< css::beans::Property > UIConfigElementWrapperBase::impl_getS
     return
     {
         css::beans::Property( UIELEMENT_PROPNAME_CONFIGLISTENER, UIELEMENT_PROPHANDLE_CONFIGLISTENER , cppu::UnoType<bool>::get(), css::beans::PropertyAttribute::TRANSIENT  ),
-        css::beans::Property( UIELEMENT_PROPNAME_CONFIGSOURCE, UIELEMENT_PROPHANDLE_CONFIGSOURCE   , cppu::UnoType<css::ui::XUIConfigurationManager>::get(), css::beans::PropertyAttribute::TRANSIENT  ),
+        css::beans::Property( UIELEMENT_PROPNAME_CONFIGSOURCE, UIELEMENT_PROPHANDLE_CONFIGSOURCE   , cppu::UnoType<cpo::ui::XUIConfigurationManager>::get(), css::beans::PropertyAttribute::TRANSIENT  ),
         css::beans::Property( UIELEMENT_PROPNAME_FRAME, UIELEMENT_PROPHANDLE_FRAME          , cppu::UnoType<css::frame::XFrame>::get(), css::beans::PropertyAttribute::TRANSIENT | css::beans::PropertyAttribute::READONLY ),
         css::beans::Property( UIELEMENT_PROPNAME_NOCLOSE, UIELEMENT_PROPHANDLE_NOCLOSE        , cppu::UnoType<bool>::get(), css::beans::PropertyAttribute::TRANSIENT ),
         css::beans::Property( UIELEMENT_PROPNAME_PERSISTENT, UIELEMENT_PROPHANDLE_PERSISTENT     , cppu::UnoType<bool>::get(), css::beans::PropertyAttribute::TRANSIENT  ),

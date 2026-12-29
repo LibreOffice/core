@@ -22,7 +22,7 @@
 #include <com/sun/star/frame/XDispatch.hpp>
 #include <com/sun/star/frame/XLayoutManager.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
 
 #include <svtools/popupmenucontrollerbase.hxx>
 #include <rtl/ustring.hxx>
@@ -77,8 +77,8 @@ namespace framework
 
             cpo::uno::Reference< cpo::uno::XComponentContext >        m_xContext;
             cpo::uno::Reference< css::container::XNameAccess >        m_xPersistentWindowState;
-            cpo::uno::Reference< css::ui::XUIConfigurationManager >   m_xModuleCfgMgr;
-            cpo::uno::Reference< css::ui::XUIConfigurationManager >   m_xDocCfgMgr;
+            cpo::uno::Reference< cpo::ui::XUIConfigurationManager >   m_xModuleCfgMgr;
+            cpo::uno::Reference< cpo::ui::XUIConfigurationManager >   m_xDocCfgMgr;
             bool                                                      m_bResetActive;
             std::vector< OUString >                                   m_aCommandVector;
             IntlWrapper                                               m_aIntlWrapper;

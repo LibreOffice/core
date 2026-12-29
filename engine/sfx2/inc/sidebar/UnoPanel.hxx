@@ -10,7 +10,7 @@
 
 #pragma once
 
-#include <com/sun/star/ui/XPanel.hpp>
+#include <cpo/ui/XPanel.hpp>
 
 
 #include <cppuhelper/implbase.hxx>
@@ -25,7 +25,7 @@ namespace sfx2::sidebar { class SidebarController; }
 
 /** get the Panel
 */
-class SfxUnoPanel final : public cppu::WeakImplHelper<css::ui::XPanel>
+class SfxUnoPanel final : public cppu::WeakImplHelper<cpo::ui::XPanel>
 {
 
 public:

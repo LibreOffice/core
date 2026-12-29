@@ -36,10 +36,10 @@
 #include <com/sun/star/util/XURLTransformer.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/frame/XLayoutManager.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/UIElementType.hpp>
-#include <com/sun/star/ui/theWindowStateConfiguration.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/UIElementType.hpp>
+#include <cpo/ui/theWindowStateConfiguration.hpp>
 
 #include <comphelper/propertyvalue.hxx>
 #include <officecfg/Office/Common.hxx>
@@ -64,7 +64,7 @@ using namespace ::com::sun::star::frame;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 
 constexpr OUString CMD_RESTOREVISIBILITY = u".cmd:RestoreVisibility"_ustr;
 
@@ -251,7 +251,7 @@ Sequence< Sequence< css::beans::PropertyValue > > ToolbarsMenuController::getLay
                 xPropSet->getPropertyValue(u"Type"_ustr) >>= nType;
                 xPropSet->getPropertyValue(u"ResourceURL"_ustr) >>= aResName;
 
-                if (( nType == css::ui::UIElementType::TOOLBAR ) &&
+                if (( nType == cpo::ui::UIElementType::TOOLBAR ) &&
                     !aResName.isEmpty() )
                 {
                     ToolBarInfo aToolBarInfo;
@@ -702,7 +702,7 @@ void ToolbarsMenuController::initializeImpl( std::unique_lock<std::mutex>& rGuar
         return;
 
     Reference< XModuleManager2 > xModuleManager = ModuleManager::create( m_xContext );
-    Reference< XNameAccess > xPersistentWindowStateSupplier = css::ui::theWindowStateConfiguration::get( m_xContext );
+    Reference< XNameAccess > xPersistentWindowStateSupplier = cpo::ui::theWindowStateConfiguration::get( m_xContext );
 
     // Retrieve persistent window state reference for our module
     try

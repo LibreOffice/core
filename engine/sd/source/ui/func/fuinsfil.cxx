@@ -40,9 +40,9 @@
 #include <svx/svdpagv.hxx>
 #include <svx/svxids.hrc>
 #include <tools/debug.hxx>
-#include <com/sun/star/ui/dialogs/XFilterManager.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFilterManager.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 
 #include <sdresid.hxx>
 #include <drawdoc.hxx>
@@ -62,8 +62,9 @@
 #include <memory>
 
 using namespace ::com::sun::star::lang;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 using namespace ::com::sun::star;
 
 typedef ::std::pair< OUString, OUString > FilterDesc;

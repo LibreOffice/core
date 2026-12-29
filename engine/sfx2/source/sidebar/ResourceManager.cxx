@@ -38,8 +38,8 @@
 #include <o3tl/string_view.hxx>
 
 #include <com/sun/star/frame/ModuleManager.hpp>
-#include <com/sun/star/ui/XSidebarPanel.hpp>
-#include <com/sun/star/ui/XUpdateModel.hpp>
+#include <cpo/ui/XSidebarPanel.hpp>
+#include <cpo/ui/XUpdateModel.hpp>
 
 #include <map>
 
@@ -816,7 +816,7 @@ void ResourceManager::UpdateModel(const cpo::uno::Reference<css::frame::XModel>&
 
         for (auto const& elem : rContainer)
         {
-            cpo::uno::Reference<css::ui::XUpdateModel> xPanel(elem->GetPanelComponent(), cpo::uno::UNO_QUERY);
+            cpo::uno::Reference<cpo::ui::XUpdateModel> xPanel(elem->GetPanelComponent(), cpo::uno::UNO_QUERY);
             if (xPanel.is()) // tdf#108814 interface is optional
             {
                 xPanel->updateModel(xModel);

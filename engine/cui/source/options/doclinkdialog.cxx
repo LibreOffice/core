@@ -19,7 +19,7 @@
 
 #include "doclinkdialog.hxx"
 
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/configuration/ReadWriteAccess.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
@@ -39,7 +39,7 @@
 namespace svx
 {
     using namespace ::com::sun::star;
-    using namespace ::cpo::uno;
+    using namespace ::cpo;
     using namespace ::com::sun::star::ucb;
     using namespace ::cpo::uno;
     using namespace ::svt;

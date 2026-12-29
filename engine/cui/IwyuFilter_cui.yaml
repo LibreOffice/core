@@ -32,4 +32,4 @@ excludelist:
     - com/sun/star/frame/XModel.hpp
     cui/source/customize/cfg.cxx:
     # Actually used
-    - com/sun/star/ui/dialogs/XFilePicker.hpp
+    - cpo/ui/dialogs/XFilePicker.hpp

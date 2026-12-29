@@ -44,7 +44,7 @@
 #include <com/sun/star/sdbc/XConnection.hpp>
 #include <com/sun/star/form/XReset.hpp>
 #include <com/sun/star/beans/XMultiPropertySet.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <com/sun/star/util/XRefreshable.hpp>
 
 #include <connectivity/dbtools.hxx>
@@ -105,7 +105,7 @@ namespace frm
     using ::com::sun::star::form::XReset;
     using ::com::sun::star::beans::XMultiPropertySet;
     using ::com::sun::star::lang::WrappedTargetException;
-    using ::com::sun::star::ui::dialogs::XExecutableDialog;
+    using ::cpo::ui::dialogs::XExecutableDialog;
     using ::com::sun::star::beans::NamedValue;
     using ::com::sun::star::util::XRefreshable;
     using ::com::sun::star::awt::XControlModel;

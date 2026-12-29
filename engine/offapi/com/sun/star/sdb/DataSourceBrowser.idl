@@ -243,11 +243,11 @@ published service DataSourceBrowser
         <p>Context menu interception is currently supported only for the browser control where the registered
         data sources and all their tables and queries are displayed in a tree view.</p>
 
-        <p>The selection supplied by com::sun::star::ui::ContextMenuExecuteEvent::Selection,
+        <p>The selection supplied by cpo::ui::ContextMenuExecuteEvent::Selection,
         in the event structure passed to the context menu interceptors, actually is a value from the
         com::sun::star::sdb::application::NamedDatabaseObject group.</p>
     */
-    [optional] interface ::com::sun::star::ui::XContextMenuInterception;
+    [optional] interface ::cpo::ui::XContextMenuInterception;
 };
 
 }; }; }; };

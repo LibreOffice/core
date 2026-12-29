@@ -93,7 +93,7 @@
 #include <utility>
 #include <thread>
 
-using namespace ::com::sun::star;
+using namespace ::cpo;
 using namespace ::cpo::uno;
 
 namespace {

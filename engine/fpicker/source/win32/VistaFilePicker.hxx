@@ -26,10 +26,10 @@
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerControlAccess.hpp>
-#include <com/sun/star/ui/dialogs/XFilePreview.hpp>
-#include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFilePickerControlAccess.hpp>
+#include <cpo/ui/dialogs/XFilePreview.hpp>
+#include <cpo/ui/dialogs/XFolderPicker.hpp>
 
 #include <cppuhelper/compbase.hxx>
 #include <cppuhelper/basemutex.hxx>
@@ -44,9 +44,9 @@ namespace vista{
 
 
 typedef ::cppu::WeakComponentImplHelper<
-                css::ui::dialogs::XFilePicker,
-                css::ui::dialogs::XFilePreview,
-                css::ui::dialogs::XFolderPicker,
+                cpo::ui::dialogs::XFilePicker,
+                cpo::ui::dialogs::XFilePreview,
+                cpo::ui::dialogs::XFolderPicker,
                 css::lang::XInitialization,
                 css::lang::XServiceInfo >   TVistaFilePickerBase;
 
@@ -74,9 +74,9 @@ public:
     // XFilePickerNotifier
 
 
-    virtual void addFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener ) override;
+    virtual void addFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener ) override;
 
-    virtual void removeFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener ) override;
+    virtual void removeFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener ) override;
 
 
     // XExecutableDialog functions

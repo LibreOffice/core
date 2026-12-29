@@ -23,7 +23,7 @@
 
 #include <comphelper/diagnose_ex.hxx>
 
-#include <com/sun/star/ui/dialogs/WizardTravelType.hpp>
+#include <cpo/ui/dialogs/WizardTravelType.hpp>
 
 using vcl::RoadmapWizardTypes::WizardPath;
 using vcl::RoadmapWizardTypes::PathId;
@@ -35,10 +35,10 @@ namespace svt::uno
     using cpo::uno::Reference;
     using cpo::uno::Exception;
     using cpo::uno::Sequence;
-    using css::ui::dialogs::XWizardController;
-    using css::ui::dialogs::XWizardPage;
+    using cpo::ui::dialogs::XWizardController;
+    using cpo::ui::dialogs::XWizardPage;
 
-    namespace WizardTravelType = css::ui::dialogs::WizardTravelType;
+    namespace WizardTravelType = cpo::ui::dialogs::WizardTravelType;
 
 
     namespace

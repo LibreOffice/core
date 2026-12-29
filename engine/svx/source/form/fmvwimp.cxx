@@ -46,7 +46,7 @@
 #include <toolkit/helper/vclunohelper.hxx>
 
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 #include <com/sun/star/sdbc/XRowSet.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
 #include <com/sun/star/util/XNumberFormats.hpp>
@@ -125,7 +125,7 @@ using namespace ::dbtools;
     using ::com::sun::star::container::XElementAccess;
     using ::com::sun::star::awt::XWindow;
     using ::com::sun::star::awt::FocusEvent;
-    using ::com::sun::star::ui::dialogs::XExecutableDialog;
+    using ::cpo::ui::dialogs::XExecutableDialog;
     using ::com::sun::star::sdbc::XDataSource;
     using ::com::sun::star::container::XIndexContainer;
     using ::com::sun::star::sdbc::XConnection;

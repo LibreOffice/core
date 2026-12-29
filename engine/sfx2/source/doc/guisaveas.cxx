@@ -16,13 +16,13 @@
  *   except in compliance with the License. You may obtain a copy of
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
-#include <com/sun/star/ui/dialogs/XAsynchronousExecutableDialog.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerControlAccess.hpp>
-#include <com/sun/star/ui/dialogs/CommonFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XAsynchronousExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFilePickerControlAccess.hpp>
+#include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <cpo/view/XSelectionSupplier.hpp>
 #include <com/sun/star/beans/PropertyExistException.hpp>
 #include <com/sun/star/beans/XPropertyAccess.hpp>
@@ -281,7 +281,7 @@ class ModelData_Impl
 
     bool m_bRecommendReadOnly;
 
-    DECL_LINK(OptionsDialogClosedHdl, css::ui::dialogs::DialogClosedEvent*, void);
+    DECL_LINK(OptionsDialogClosedHdl, cpo::ui::dialogs::DialogClosedEvent*, void);
 
 public:
     ModelData_Impl( SfxStoringHelper& aOwner,
@@ -675,7 +675,7 @@ void SfxStoringHelper::CallFinishGUIStoreModel()
         SfxViewShell::Current()->SetStoringHelper(nullptr);
 }
 
-IMPL_LINK( ModelData_Impl, OptionsDialogClosedHdl, css::ui::dialogs::DialogClosedEvent*, pEvt, void )
+IMPL_LINK( ModelData_Impl, OptionsDialogClosedHdl, cpo::ui::dialogs::DialogClosedEvent*, pEvt, void )
 {
     SfxViewShell* pNotifier = comphelper::COKit::isActive() ? SfxViewShell::Current() : nullptr;
 
@@ -915,17 +915,17 @@ bool ModelData_Impl::OutputFileDialog( sal_Int16 nStoreMode,
     // get the filename by dialog ...
     // create the file dialog
     sal_Int16  aDialogMode = bAllowOptions
-        ? css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD_FILTEROPTIONS
-        : css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD;
+        ? cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD_FILTEROPTIONS
+        : cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION_PASSWORD;
     FileDialogFlags aDialogFlags = FileDialogFlags::NONE;
 
     if( ( nStoreMode & EXPORT_REQUESTED ) && !( nStoreMode & WIDEEXPORT_REQUESTED ) )
     {
         if ( (nStoreMode & PDFEXPORT_REQUESTED) || (nStoreMode & EPUBEXPORT_REQUESTED) )
-            aDialogMode = css::ui::dialogs::TemplateDescription::
+            aDialogMode = cpo::ui::dialogs::TemplateDescription::
                 FILESAVE_AUTOEXTENSION;
         else
-            aDialogMode = css::ui::dialogs::TemplateDescription::
+            aDialogMode = cpo::ui::dialogs::TemplateDescription::
                 FILESAVE_AUTOEXTENSION_SELECTION;
         aDialogFlags = FileDialogFlags::Export;
     }

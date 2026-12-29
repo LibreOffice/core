@@ -22,7 +22,7 @@
 #include <memory>
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/XImageManager.hpp>
+#include <cpo/ui/XImageManager.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 #include <cppuhelper/implbase.hxx>
@@ -32,7 +32,7 @@
 namespace framework
 {
     class ImageManagerImpl;
-    class ImageManager final : public ::cppu::WeakImplHelper< css::ui::XImageManager, css::lang::XServiceInfo>
+    class ImageManager final : public ::cppu::WeakImplHelper< cpo::ui::XImageManager, css::lang::XServiceInfo>
     {
         public:
             ImageManager( const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext, bool bForModule );
@@ -50,7 +50,7 @@ namespace framework
 
             virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
             {
-                cpo::uno::Sequence< OUString > aSeq { u"com.sun.star.ui.ImageManager"_ustr };
+                cpo::uno::Sequence< OUString > aSeq { u"cpo.ui.ImageManager"_ustr };
                 return aSeq;
             }
 
@@ -72,8 +72,8 @@ namespace framework
             virtual void insertImages( ::sal_Int16 nImageType, const cpo::uno::Sequence< OUString >& aCommandURLSequence, const cpo::uno::Sequence< cpo::uno::Reference< css::graphic::XGraphic > >& aGraphicSequence ) override;
 
             // XUIConfiguration
-            virtual void addConfigurationListener( const cpo::uno::Reference< css::ui::XUIConfigurationListener >& Listener ) override;
-            virtual void removeConfigurationListener( const cpo::uno::Reference< css::ui::XUIConfigurationListener >& Listener ) override;
+            virtual void addConfigurationListener( const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& Listener ) override;
+            virtual void removeConfigurationListener( const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& Listener ) override;
 
             // XUIConfigurationPersistence
             virtual void reload() override;

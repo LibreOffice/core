@@ -11,14 +11,14 @@
 
 #include <comphelper/compbase.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/ui/test/XUIObject.hpp>
+#include <cpo/ui/test/XUIObject.hpp>
 
 #include <memory>
 
 #include <vcl/uitest/uiobject.hxx>
 
 typedef ::comphelper::WeakComponentImplHelper <
-    css::ui::test::XUIObject, css::lang::XServiceInfo
+    cpo::ui::test::XUIObject, css::lang::XServiceInfo
     > UIObjectBase;
 
 class UIObjectUnoObj : public UIObjectBase
@@ -31,7 +31,7 @@ public:
     explicit UIObjectUnoObj(std::unique_ptr<UIObject> pObj);
     virtual ~UIObjectUnoObj() override;
 
-    cpo::uno::Reference<css::ui::test::XUIObject> getChild(const OUString& rID) override;
+    cpo::uno::Reference<cpo::ui::test::XUIObject> getChild(const OUString& rID) override;
 
     void executeAction(const OUString& rAction, const cpo::uno::Sequence<css::beans::PropertyValue>& xPropValues) override;
 
@@ -49,7 +49,7 @@ public:
 
     OUString getHierarchy() override;
 
-    bool equals(const cpo::uno::Reference<css::ui::test::XUIObject>& rOther) override;
+    bool equals(const cpo::uno::Reference<cpo::ui::test::XUIObject>& rOther) override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -19,13 +19,13 @@
 
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/CommonFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
 #include <cppuhelper/interfacecontainer.h>
 #include <cppuhelper/supportsservice.hxx>
 #include <osl/diagnose.h>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <osl/mutex.hxx>
 #include <sal/log.hxx>
 #include <vcl/svapp.hxx>
@@ -42,7 +42,7 @@
 #pragma mark DEFINES
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo::uno;
 
@@ -141,7 +141,7 @@ void SalAquaFolderPicker::setDescription( const OUString& rDescription )
 
 OUString SalAquaFolderPicker::getImplementationName()
 {
-    return u"com.sun.star.ui.dialogs.SalAquaFolderPicker"_ustr;
+    return u"cpo.ui.dialogs.SalAquaFolderPicker"_ustr;
 }
 
 bool SalAquaFolderPicker::supportsService( const OUString& sServiceName )
@@ -151,7 +151,7 @@ bool SalAquaFolderPicker::supportsService( const OUString& sServiceName )
 
 cpo::uno::Sequence<OUString> SalAquaFolderPicker::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.dialogs.SystemFolderPicker"_ustr, u"com.sun.star.ui.dialogs.AquaFolderPicker"_ustr };
+    return { u"cpo.ui.dialogs.SystemFolderPicker"_ustr, u"cpo.ui.dialogs.AquaFolderPicker"_ustr };
 }
 
 // XCancellable

@@ -23,7 +23,7 @@
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <comphelper/uno3.hxx>
@@ -45,7 +45,7 @@ namespace svt
 inline constexpr OUString UNODIALOG_PROPERTY_TITLE = u"Title"_ustr;
 inline constexpr OUString UNODIALOG_PROPERTY_PARENT = u"ParentWindow"_ustr;
 
-    typedef cppu::WeakImplHelper< css::ui::dialogs::XExecutableDialog,
+    typedef cppu::WeakImplHelper< cpo::ui::dialogs::XExecutableDialog,
                                   css::lang::XServiceInfo,
                                   css::lang::XInitialization > OGenericUnoDialogBase;
 

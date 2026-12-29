@@ -20,7 +20,7 @@
 #include <unotools/viewoptions.hxx>
 #include <o3tl/string_view.hxx>
 
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 
 #include <boost/property_tree/json_parser.hpp>
 
@@ -522,8 +522,8 @@ void SfxAutoRedactDialog::StartFileDialog(StartFileDialogType nType, const OUStr
     OUString aFilterJsonStr(SfxResId(STR_REDACTION_JSON_FILE_FILTER));
 
     bool bSave = nType == StartFileDialogType::SaveAs;
-    short nDialogType = bSave ? css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION
-                              : css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE;
+    short nDialogType = bSave ? cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION
+                              : cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE;
     m_pFileDlg.reset(new sfx2::FileDialogHelper(nDialogType, FileDialogFlags::NONE, getDialog()));
 
     m_pFileDlg->SetTitle(rTitle);

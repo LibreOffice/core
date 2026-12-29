@@ -26,6 +26,6 @@
   </implementation>
   <implementation name="com.sun.star.comp.Writer.T602ImportFilterDialog"
     constructor="filter_T602ImportFilterDialog_get_implementation">
-    <service name="com.sun.star.ui.dialogs.FilterOptionsDialog"/>
+    <service name="cpo.ui.dialogs.FilterOptionsDialog"/>
   </implementation>
 </component>

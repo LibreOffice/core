@@ -46,7 +46,7 @@ module com { module sun { module star { module frame {
         floating window.</li>
     </ul>
 
-    @see com::sun::star::ui::UIElementTypes
+    @see cpo::ui::UIElementTypes
     @see com::sun::star::frame::XFrame
     </p>
 */
@@ -104,7 +104,7 @@ interface XLayoutManager
         allowed to dispose this object, it will be destroyed on reference count!
         </p>
     */
-    com::sun::star::ui::XDockingAreaAcceptor getDockingAreaAcceptor();
+    cpo::ui::XDockingAreaAcceptor getDockingAreaAcceptor();
 
     /** sets a docking area acceptor that controls the border space of the frame's container window.
 
@@ -119,7 +119,7 @@ interface XLayoutManager
         allowed to dispose this object, it will be destroyed on reference count!
         </p>
     */
-    void setDockingAreaAcceptor( [in] com::sun::star::ui::XDockingAreaAcceptor xDockingAreaAcceptor );
+    void setDockingAreaAcceptor( [in] cpo::ui::XDockingAreaAcceptor xDockingAreaAcceptor );
 
     /** creates a new user interface element.
 
@@ -172,12 +172,12 @@ interface XLayoutManager
         the user interface element is controlled by the layout manager. It can be disposed at every time!
         </p>
     */
-    com::sun::star::ui::XUIElement getElement( [in] string ResourceURL );
+    cpo::ui::XUIElement getElement( [in] string ResourceURL );
 
     /** retrieves all user interface elements which are currently instantiated.
 
         @return
-            a sequence of user interface elements providing com::sun::star::ui::XUIElement
+            a sequence of user interface elements providing cpo::ui::XUIElement
             interface.
 
         <p>
@@ -185,7 +185,7 @@ interface XLayoutManager
         the user interface elements is controlled by the layout manager. They can be disposed at every time!
         </p>
     */
-    sequence< com::sun::star::ui::XUIElement > getElements();
+    sequence< cpo::ui::XUIElement > getElements();
 
     /** shows a user interface element.
 
@@ -227,9 +227,9 @@ interface XLayoutManager
         @return
             returns `TRUE` if the user interface element has been docked, otherwise `FALSE` will be returned.
 
-        @see com::sun::star::ui::DockingArea
+        @see cpo::ui::DockingArea
     */
-    boolean dockWindow( [in] string ResourceURL, [in] com::sun::star::ui::DockingArea DockingArea, [in] com::sun::star::awt::Point Pos );
+    boolean dockWindow( [in] string ResourceURL, [in] cpo::ui::DockingArea DockingArea, [in] com::sun::star::awt::Point Pos );
 
     /** docks all windows which are member of the provided user interface element type.
 
@@ -240,7 +240,7 @@ interface XLayoutManager
             returns `TRUE` if all user interface elements of the requested type could be
             docked, otherwise `FALSE` will be returned.
 
-        @see com::sun::star::ui::UIElementType
+        @see cpo::ui::UIElementType
     */
     boolean dockAllWindows( [in] short nElementType );
 
@@ -477,9 +477,9 @@ interface XLayoutManager
         removing of settings data of user interface elements.
         </p>
 
-        @see com::sun::star::ui::XUIConfiguration
+        @see cpo::ui::XUIConfiguration
     */
-    interface ::com::sun::star::ui::XUIConfigurationListener;
+    interface ::cpo::ui::XUIConfigurationListener;
 
     /** provides functions to merge menus for inplace editing of components
         inside OpenOffice.org.

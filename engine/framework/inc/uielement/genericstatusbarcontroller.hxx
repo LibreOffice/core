@@ -32,7 +32,7 @@ class GenericStatusbarController final : public svt::StatusbarController
     public:
         GenericStatusbarController( const cpo::uno::Reference< cpo::uno::XComponentContext >& rxContext,
                                     const cpo::uno::Reference< css::frame::XFrame >& rFrame,
-                                    const cpo::uno::Reference< css::ui::XStatusbarItem >& rxItem,
+                                    const cpo::uno::Reference< cpo::ui::XStatusbarItem >& rxItem,
                                     AddonStatusbarItemData *pItemData );
         virtual ~GenericStatusbarController() override;
 

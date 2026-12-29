@@ -35,7 +35,7 @@
 #include <comphelper/diagnose_ex.hxx>
 #include <osl/diagnose.h>
 #include <com/sun/star/util/AliasProgrammaticPair.hpp>
-#include <com/sun/star/ui/dialogs/AddressBookSourcePilot.hpp>
+#include <cpo/ui/dialogs/AddressBookSourcePilot.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/sdb/DatabaseContext.hpp>
@@ -61,7 +61,7 @@ namespace svt
     using namespace ::cpo::uno;
 using namespace cpo::uno;
     using namespace ::com::sun::star::container;
-    using namespace ::com::sun::star::ui::dialogs;
+    using namespace ::cpo::ui::dialogs;
     using namespace ::com::sun::star::util;
     using namespace ::com::sun::star::beans;
     using namespace ::com::sun::star::sdb;
@@ -1062,7 +1062,7 @@ void AssignmentPersistentData::ImplCommit()
         catch(const Exception&) { }
         if (!xAdminDialog.is())
         {
-            ShowServiceNotAvailableError(m_xDialog.get(), u"com.sun.star.ui.dialogs.AddressBookSourcePilot", true);
+            ShowServiceNotAvailableError(m_xDialog.get(), u"cpo.ui.dialogs.AddressBookSourcePilot", true);
             return;
         }
 

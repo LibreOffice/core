@@ -39,8 +39,8 @@
 #include <com/sun/star/text/MailMergeEvent.hpp>
 #include <com/sun/star/frame/XStorable.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <vcl/errinf.hxx>
 #include <vcl/print.hxx>

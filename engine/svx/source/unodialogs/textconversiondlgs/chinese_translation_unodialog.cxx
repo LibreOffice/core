@@ -23,11 +23,11 @@
 #include <vcl/svapp.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 
 namespace textconversiondlgs
 {
-using namespace ::com::sun::star;
+using namespace ::cpo;
 
 ChineseTranslation_UnoDialog::ChineseTranslation_UnoDialog(const cpo::uno::Reference< css::awt::XWindow >& xParentWindow)
 {

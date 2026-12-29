@@ -21,7 +21,7 @@
 #include <shellio.hxx>
 #include <swdll.hxx>
 #include <vcl/svapp.hxx>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
 #include <comphelper/namedvaluecollection.hxx>
 #include <comphelper/propertysequence.hxx>
 #include <comphelper/servicehelper.hxx>
@@ -33,7 +33,7 @@
 #include <memory>
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 using namespace ::com::sun::star::document;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo;
@@ -130,7 +130,7 @@ bool SwXFilterOptions::supportsService( const OUString& rServiceName )
 
 cpo::uno::Sequence< OUString > SwXFilterOptions::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.dialogs.FilterOptionsDialog"_ustr };
+    return { u"cpo.ui.dialogs.FilterOptionsDialog"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

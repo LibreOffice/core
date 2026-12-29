@@ -22,7 +22,7 @@
 #include <ToolBarManager.hxx>
 #include <tools/link.hxx>
 #include <framework/ConfigurationChangeListener.hxx>
-#include <com/sun/star/ui/XContextChangeEventListener.hpp>
+#include <cpo/ui/XContextChangeEventListener.hpp>
 #include <comphelper/compbase.hxx>
 #include <o3tl/deleter.hxx>
 #include <rtl/ref.hxx>

@@ -325,12 +325,12 @@ bool XMLBasedAcceleratorConfiguration::hasStorage()
     return false;
 }
 
-void XMLBasedAcceleratorConfiguration::addConfigurationListener(const cpo::uno::Reference< css::ui::XUIConfigurationListener >& /*xListener*/)
+void XMLBasedAcceleratorConfiguration::addConfigurationListener(const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& /*xListener*/)
 {
     SAL_INFO("fwk.accelerators", "XMLBasedAcceleratorConfiguration::addConfigurationListener(): implement me");
 }
 
-void XMLBasedAcceleratorConfiguration::removeConfigurationListener(const cpo::uno::Reference< css::ui::XUIConfigurationListener >& /*xListener*/)
+void XMLBasedAcceleratorConfiguration::removeConfigurationListener(const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& /*xListener*/)
 {
     SAL_INFO("fwk.accelerators", "XMLBasedAcceleratorConfiguration::removeConfigurationListener(): implement me");
 }
@@ -846,12 +846,12 @@ bool XCUBasedAcceleratorConfiguration::hasStorage()
     return false;
 }
 
-void XCUBasedAcceleratorConfiguration::addConfigurationListener(const cpo::uno::Reference< css::ui::XUIConfigurationListener >& /*xListener*/)
+void XCUBasedAcceleratorConfiguration::addConfigurationListener(const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& /*xListener*/)
 {
     SAL_INFO("fwk.accelerators", "XCUBasedAcceleratorConfiguration::addConfigurationListener(): implement me");
 }
 
-void XCUBasedAcceleratorConfiguration::removeConfigurationListener(const cpo::uno::Reference< css::ui::XUIConfigurationListener >& /*xListener*/)
+void XCUBasedAcceleratorConfiguration::removeConfigurationListener(const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& /*xListener*/)
 {
     SAL_INFO("fwk.accelerators", "XCUBasedAcceleratorConfiguration::removeConfigurationListener(): implement me");
 }

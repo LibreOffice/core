@@ -21,9 +21,9 @@
 
 #include <sfx2/tbxctrl.hxx>
 #include <svx/svxdllapi.h>
-#include <com/sun/star/ui/XContextChangeEventListener.hpp>
+#include <cpo/ui/XContextChangeEventListener.hpp>
 
-namespace com::sun::star::ui
+namespace cpo::ui
 {
 class XContextChangeEventMultiplexer;
 }
@@ -59,7 +59,7 @@ public:
     virtual VclPtr<InterimItemWindow> CreateItemWindow(vcl::Window* pParent) override;
 };
 
-class ParaLRSpacingControl : public SfxToolBoxControl, public css::ui::XContextChangeEventListener
+class ParaLRSpacingControl : public SfxToolBoxControl, public cpo::ui::XContextChangeEventListener
 {
 public:
     ParaLRSpacingControl(sal_uInt16 nSlotId, ToolBoxItemId nId, ToolBox& rTbx);
@@ -74,7 +74,7 @@ public:
 
     // XContextChangeEventListener
     virtual void
-    notifyContextChangeEvent(const css::ui::ContextChangeEventObject& rEvent) override;
+    notifyContextChangeEvent(const cpo::ui::ContextChangeEventObject& rEvent) override;
 
     virtual ::cpo::uno::Any queryInterface(const ::cpo::uno::Type& aType) override;
 
@@ -85,7 +85,7 @@ public:
     virtual void release() noexcept override;
 
 private:
-    cpo::uno::Reference<css::ui::XContextChangeEventMultiplexer> m_xMultiplexer;
+    cpo::uno::Reference<cpo::ui::XContextChangeEventMultiplexer> m_xMultiplexer;
 };
 
 class SVX_DLLPUBLIC ParaLeftSpacingControl final : public ParaLRSpacingControl

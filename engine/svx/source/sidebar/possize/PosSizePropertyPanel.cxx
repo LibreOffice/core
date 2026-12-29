@@ -62,7 +62,7 @@ PosSizePropertyPanel::PosSizePropertyPanel(
     weld::Widget* pParent,
     const cpo::uno::Reference<css::frame::XFrame>& rxFrame,
     SfxBindings* pBindings,
-    cpo::uno::Reference<css::ui::XSidebar> xSidebar)
+    cpo::uno::Reference<cpo::ui::XSidebar> xSidebar)
 :   PanelLayout(pParent, u"PosSizePropertyPanel"_ustr, u"svx/ui/sidebarpossize.ui"_ustr),
     mxFtPosX(m_xBuilder->weld_label(u"horizontallabel"_ustr)),
     mxMtrPosX(m_xBuilder->weld_metric_spin_button(u"horizontalpos"_ustr, FieldUnit::CM)),
@@ -263,7 +263,7 @@ std::unique_ptr<PanelLayout> PosSizePropertyPanel::Create (
     weld::Widget* pParent,
     const cpo::uno::Reference<css::frame::XFrame>& rxFrame,
     SfxBindings* pBindings,
-    const cpo::uno::Reference<css::ui::XSidebar>& rxSidebar)
+    const cpo::uno::Reference<cpo::ui::XSidebar>& rxSidebar)
 {
     if (pParent == nullptr)
         throw lang::IllegalArgumentException(u"no parent Window given to PosSizePropertyPanel::Create"_ustr, nullptr, 0);

@@ -22,8 +22,8 @@
 #include <helper/uiconfigelementwrapperbase.hxx>
 
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/ui/XUIFunctionListener.hpp>
-#include <com/sun/star/ui/XContextChangeEventListener.hpp>
+#include <cpo/ui/XUIFunctionListener.hpp>
+#include <cpo/ui/XContextChangeEventListener.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <rtl/ref.hxx>
 #include <memory>
@@ -40,8 +40,8 @@ namespace framework
 class ToolBarManager;
 
 class ToolBarWrapper final : public cppu::ImplInheritanceHelper<UIConfigElementWrapperBase,
-                                                                css::ui::XUIFunctionListener,
-                                                                css::ui::XContextChangeEventListener>
+                                                                cpo::ui::XUIFunctionListener,
+                                                                cpo::ui::XContextChangeEventListener>
 {
     public:
         ToolBarWrapper( const cpo::uno::Reference< cpo::uno::XComponentContext >& xContext );
@@ -66,7 +66,7 @@ class ToolBarWrapper final : public cppu::ImplInheritanceHelper<UIConfigElementW
         virtual void functionExecute( const OUString& aUIElementName, const OUString& aCommand ) override;
 
         // XContextChangeEventListener
-        virtual void notifyContextChangeEvent( const css::ui::ContextChangeEventObject& aEvent ) override;
+        virtual void notifyContextChangeEvent( const cpo::ui::ContextChangeEventObject& aEvent ) override;
 
         // XEventListener
         using cppu::OPropertySetHelper::disposing;
@@ -78,7 +78,7 @@ class ToolBarWrapper final : public cppu::ImplInheritanceHelper<UIConfigElementW
 
         rtl::Reference< ToolBarManager >                        m_xToolBarManager;
         cpo::uno::Reference< cpo::uno::XComponentContext >      m_xContext;
-        cpo::uno::Reference< css::ui::XUIElement >              m_xSubElement;
+        cpo::uno::Reference< cpo::ui::XUIElement >              m_xSubElement;
 
         std::unique_ptr<weld::Builder>                          m_xBuilder;
         std::unique_ptr<weld::Container>                        m_xTopLevel;

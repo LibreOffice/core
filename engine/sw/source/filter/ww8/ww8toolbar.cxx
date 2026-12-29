@@ -10,10 +10,10 @@
 #include "ww8toolbar.hxx"
 #include "ww8scan.hxx"
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/ui/XUIConfigurationPersistence.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationPersistence.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
 #include <com/sun/star/lang/XSingleComponentFactory.hpp>
-#include <com/sun/star/ui/ItemType.hpp>
+#include <cpo/ui/ItemType.hpp>
 #include <fstream>
 #include <comphelper/documentinfo.hxx>
 #include <comphelper/indexedpropertyvalues.hxx>
@@ -191,7 +191,7 @@ bool SwCTBWrapper::ImportCustomToolBar( SfxObjectShell& rDocSh )
     {
         try
         {
-            cpo::uno::Reference<css::ui::XUIConfigurationManager> xCfgMgr;
+            cpo::uno::Reference<cpo::ui::XUIConfigurationManager> xCfgMgr;
             if (!comphelper::IsFuzzing())
             {
                 const uno::Reference< cpo::uno::XComponentContext >& xContext = ::comphelper::getProcessComponentContext();

@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/ui/XDockingAreaAcceptor.hpp>
+#include <cpo/ui/XDockingAreaAcceptor.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
 
 #include <cppuhelper/implbase.hxx>
@@ -27,7 +27,7 @@
 
 namespace framework{
 
-class DockingAreaDefaultAcceptor final : public ::cppu::WeakImplHelper< css::ui::XDockingAreaAcceptor >
+class DockingAreaDefaultAcceptor final : public ::cppu::WeakImplHelper< cpo::ui::XDockingAreaAcceptor >
 {
     public:
 

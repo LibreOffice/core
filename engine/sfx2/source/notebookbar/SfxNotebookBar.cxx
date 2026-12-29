@@ -38,7 +38,7 @@
 using namespace sfx2;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace css::ui;
+using namespace cpo::ui;
 using namespace css;
 
 constexpr OUString MENUBAR_STR = u"private:resource/menubar/menubar"_ustr;

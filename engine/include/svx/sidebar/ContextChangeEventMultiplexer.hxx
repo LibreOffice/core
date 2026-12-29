@@ -27,7 +27,7 @@
 
 class SfxViewShell;
 
-/** Convenience frontend for css::ui::ContextChangeEventMultiplexer
+/** Convenience frontend for cpo::ui::ContextChangeEventMultiplexer
 */
 class SVX_DLLPUBLIC ContextChangeEventMultiplexer
 {

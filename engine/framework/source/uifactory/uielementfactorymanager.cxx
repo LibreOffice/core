@@ -36,7 +36,7 @@
 #include <com/sun/star/frame/UnknownModuleException.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/frame/XModuleManager2.hpp>
-#include <com/sun/star/ui/XUIElementFactoryManager.hpp>
+#include <cpo/ui/XUIElementFactoryManager.hpp>
 
 #include <rtl/ref.hxx>
 #include <sal/log.hxx>
@@ -53,7 +53,7 @@ using namespace com::sun::star::beans;
 using namespace com::sun::star::frame;
 using namespace com::sun::star::configuration;
 using namespace com::sun::star::container;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace framework;
 
 namespace framework
@@ -343,7 +343,7 @@ namespace {
 
 typedef comphelper::WeakComponentImplHelper<
     css::lang::XServiceInfo,
-    css::ui::XUIElementFactoryManager> UIElementFactoryManager_BASE;
+    cpo::ui::XUIElementFactoryManager> UIElementFactoryManager_BASE;
 
 class UIElementFactoryManager : public UIElementFactoryManager_BASE
 {
@@ -363,15 +363,15 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.ui.UIElementFactoryManager"_ustr};
+        return {u"cpo.ui.UIElementFactoryManager"_ustr};
     }
 
     // XUIElementFactory
-    virtual cpo::uno::Reference< css::ui::XUIElement > createUIElement( const OUString& ResourceURL, const cpo::uno::Sequence< css::beans::PropertyValue >& Args ) override;
+    virtual cpo::uno::Reference< cpo::ui::XUIElement > createUIElement( const OUString& ResourceURL, const cpo::uno::Sequence< css::beans::PropertyValue >& Args ) override;
 
     // XUIElementFactoryRegistration
     virtual cpo::uno::Sequence< cpo::uno::Sequence< css::beans::PropertyValue > > getRegisteredFactories(  ) override;
-    virtual cpo::uno::Reference< css::ui::XUIElementFactory > getFactory( const OUString& ResourceURL, const OUString& ModuleIdentifier ) override;
+    virtual cpo::uno::Reference< cpo::ui::XUIElementFactory > getFactory( const OUString& ResourceURL, const OUString& ModuleIdentifier ) override;
     virtual void registerFactory( const OUString& aType, const OUString& aName, const OUString& aModuleIdentifier, const OUString& aFactoryImplementationName ) override;
     virtual void deregisterFactory( const OUString& aType, const OUString& aName, const OUString& aModuleIdentifier ) override;
 

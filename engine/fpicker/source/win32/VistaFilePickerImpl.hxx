@@ -236,7 +236,7 @@ class VistaFilePickerImpl : public  IVistaFilePickerInternalNotify
          *
          *  Internal new controls will be added to the dialog. Every control can be accessed
          *  by its own control id. Those control ID must be one of the const set
-         *  css::ui::dialogs::ExtendedFilePickerElementIds.
+         *  cpo::ui::dialogs::ExtendedFilePickerElementIds.
          *
          *  @see setControlValue()
          *  @see getControlValue()

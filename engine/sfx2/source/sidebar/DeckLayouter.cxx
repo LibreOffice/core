@@ -33,7 +33,7 @@
 #include <cpo/uno/Reference.hxx>
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
-#include <com/sun/star/ui/XSidebarPanel.hpp>
+#include <cpo/ui/XSidebarPanel.hpp>
 
 #include <utility>
 
@@ -56,7 +56,7 @@ namespace {
     {
     public:
         std::shared_ptr<Panel> mpPanel;
-        css::ui::LayoutSize maLayoutSize;
+        cpo::ui::LayoutSize maLayoutSize;
         sal_Int32 mnDistributedHeight;
         sal_Int32 mnWeight;
         bool mbShowTitleBar;

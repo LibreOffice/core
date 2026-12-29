@@ -23,8 +23,8 @@
 #include <osl/diagnose.h>
 #include <vcl/svapp.hxx>
 
-#include <com/sun/star/ui/ItemStyle.hpp>
-#include <com/sun/star/ui/XStatusbarItem.hpp>
+#include <cpo/ui/ItemStyle.hpp>
+#include <cpo/ui/XStatusbarItem.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/awt/ImageDrawMode.hpp>
 #include <com/sun/star/awt/Size.hpp>
@@ -32,6 +32,7 @@
 #include <com/sun/star/graphic/GraphicType.hpp>
 
 using namespace ::com::sun::star;
+using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::frame;
 

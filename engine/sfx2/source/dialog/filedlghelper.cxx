@@ -26,18 +26,18 @@
 #include <sfx2/filedlghelper.hxx>
 #include <sal/types.h>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/ui/dialogs/CommonFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ControlActions.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/FilePreviewImageFormats.hpp>
-#include <com/sun/star/ui/dialogs/FolderPicker.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/XControlInformation.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerControlAccess.hpp>
-#include <com/sun/star/ui/dialogs/XFilePreview.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/XAsynchronousExecutableDialog.hpp>
+#include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ControlActions.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/FilePreviewImageFormats.hpp>
+#include <cpo/ui/dialogs/FolderPicker.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XControlInformation.hpp>
+#include <cpo/ui/dialogs/XFilePickerControlAccess.hpp>
+#include <cpo/ui/dialogs/XFilePreview.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XAsynchronousExecutableDialog.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XSingleServiceFactory.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
@@ -111,8 +111,8 @@
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::ui::dialogs;
-using namespace ::com::sun::star::ui::dialogs::TemplateDescription;
+using namespace ::cpo::ui::dialogs;
+using namespace ::cpo::ui::dialogs::TemplateDescription;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::beans;
@@ -812,7 +812,7 @@ static bool lcl_isSystemFilePicker( const uno::Reference< XExecutableDialog >& _
         uno::Reference< XServiceInfo > xSI( _rxFP, UNO_QUERY );
         if ( !xSI.is() )
             return true;
-        return xSI->supportsService( u"com.sun.star.ui.dialogs.SystemFilePicker"_ustr );
+        return xSI->supportsService( u"cpo.ui.dialogs.SystemFilePicker"_ustr );
     }
     catch( const Exception& )
     {
@@ -894,13 +894,13 @@ FileDialogHelper_Impl::FileDialogHelper_Impl(
     {
         case SFX2_IMPL_DIALOG_SYSTEM:
         case SFX2_IMPL_DIALOG_OOO:
-            pServiceName = "com.sun.star.ui.dialogs.OfficeFilePicker";
+            pServiceName = "cpo.ui.dialogs.OfficeFilePicker";
             break;
         case SFX2_IMPL_DIALOG_REMOTE:
-            pServiceName = "com.sun.star.ui.dialogs.RemoteFilePicker";
+            pServiceName = "cpo.ui.dialogs.RemoteFilePicker";
             break;
         default:
-            pServiceName = "com.sun.star.ui.dialogs.FilePicker";
+            pServiceName = "cpo.ui.dialogs.FilePicker";
             break;
     }
 
@@ -1170,9 +1170,9 @@ FileDialogHelper_Impl::FileDialogHelper_Impl(
     mxFileDlg->addFilePickerListener( this );
 }
 
-cpo::uno::Reference<css::ui::dialogs::XFolderPicker> createFolderPicker(const cpo::uno::Reference<cpo::uno::XComponentContext>& rContext, weld::Window* pPreferredParent)
+cpo::uno::Reference<cpo::ui::dialogs::XFolderPicker> createFolderPicker(const cpo::uno::Reference<cpo::uno::XComponentContext>& rContext, weld::Window* pPreferredParent)
 {
-    auto xRet = css::ui::dialogs::FolderPicker::create(rContext);
+    auto xRet = cpo::ui::dialogs::FolderPicker::create(rContext);
 
     // see FileDialogHelper_Impl::FileDialogHelper_Impl (above) for args to FilePicker
     // reuse the same arguments for FolderPicker

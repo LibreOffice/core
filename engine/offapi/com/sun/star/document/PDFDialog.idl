@@ -25,7 +25,7 @@ module com {  module sun {  module star {  module document {
  */
 service PDFDialog
 {
-    service com::sun::star::ui::dialogs::FilterOptionsDialog;
+    service cpo::ui::dialogs::FilterOptionsDialog;
 
     /** PDFDialog options can be set as sequence of
         com.sun.star.beans.PropertyValue at the FilterData property of the
@@ -36,7 +36,7 @@ service PDFDialog
         "officecfg/registry/schema/org/openoffice/Office/Common.xcs"
     */
 
-    interface ::com::sun::star::ui::dialogs::XAsynchronousExecutableDialog;
+    interface ::cpo::ui::dialogs::XAsynchronousExecutableDialog;
 };
 
 

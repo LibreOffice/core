@@ -33,7 +33,7 @@
 #include <atomic>
 #include <queue>
 
-namespace com::sun::star::ui { class XUIElement; }
+namespace cpo::ui { class XUIElement; }
 
 namespace sc {
 
@@ -252,7 +252,7 @@ void DataStream::MakeToolbarVisible()
         return;
 
     static constexpr OUString sResourceURL( u"private:resource/toolbar/datastreams"_ustr );
-    cpo::uno::Reference< css::ui::XUIElement > xUIElement = xLayoutManager->getElement(sResourceURL);
+    cpo::uno::Reference< cpo::ui::XUIElement > xUIElement = xLayoutManager->getElement(sResourceURL);
     if (!xUIElement.is())
     {
         xLayoutManager->createElement( sResourceURL );

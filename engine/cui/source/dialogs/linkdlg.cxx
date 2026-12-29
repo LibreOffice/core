@@ -36,8 +36,8 @@
 #include <sfx2/lnkbase.hxx>
 #include <sfx2/objsh.hxx>
 
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
-#include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/XFolderPicker.hpp>
 #include <comphelper/processfactory.hxx>
 
 #include <dialmgr.hxx>

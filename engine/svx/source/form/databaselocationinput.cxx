@@ -23,7 +23,7 @@
 
 #include <svx/strings.hrc>
 
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
@@ -47,7 +47,7 @@ namespace svx
     using ::cpo::uno::UNO_QUERY_THROW;
     using ::cpo::uno::Exception;
 
-    namespace TemplateDescription = ::com::sun::star::ui::dialogs::TemplateDescription;
+    namespace TemplateDescription = ::cpo::ui::dialogs::TemplateDescription;
 
     class DatabaseLocationInputController_Impl
     {

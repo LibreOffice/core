@@ -56,7 +56,7 @@
 #include <com/sun/star/util/CloseVetoException.hpp>
 #include <com/sun/star/frame/LayoutManagerEvents.hpp>
 #include <com/sun/star/frame/XLayoutManagerEventBroadcaster.hpp>
-#include <com/sun/star/ui/XSidebar.hpp>
+#include <cpo/ui/XSidebar.hpp>
 #include <com/sun/star/chart2/XDataProviderAccess.hpp>
 #include <com/sun/star/sheet/XSpreadsheetDocument.hpp>
 
@@ -709,7 +709,7 @@ cpo::uno::Sequence<css::beans::PropertyValue> ChartController::getCreationArgume
     return {};
 }
 
-cpo::uno::Reference<css::ui::XSidebarProvider> ChartController::getSidebar() { return {}; }
+cpo::uno::Reference<cpo::ui::XSidebarProvider> ChartController::getSidebar() { return {}; }
 
 void ChartController::impl_createDrawViewController()
 {

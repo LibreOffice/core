@@ -21,11 +21,11 @@
 
 #include <com/sun/star/media/XPlayer.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerControlAccess.hpp>
-#include <com/sun/star/ui/dialogs/FilePickerEvent.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFilePickerControlAccess.hpp>
+#include <cpo/ui/dialogs/FilePickerEvent.hpp>
 #include <vcl/idle.hxx>
 #include <osl/diagnose.h>
 #include <vcl/svapp.hxx>
@@ -42,7 +42,7 @@ class SdFileDialog_Imp : public sfx2::FileDialogHelper
 private:
     friend class SdOpenSoundFileDialog;
 
-    cpo::uno::Reference< css::ui::dialogs::XFilePickerControlAccess >   mxControlAccess;
+    cpo::uno::Reference< cpo::ui::dialogs::XFilePickerControlAccess >   mxControlAccess;
 
     cpo::uno::Reference< css::media::XPlayer > mxPlayer;
     ImplSVEvent * mnPlaySoundEvent;
@@ -59,16 +59,16 @@ public:
     void StopPlaying();
 
     // overwritten from FileDialogHelper, to receive user feedback
-    virtual void ControlStateChanged( const css::ui::dialogs::FilePickerEvent& aEvent ) override;
+    virtual void ControlStateChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent ) override;
 };
 
-void SdFileDialog_Imp::ControlStateChanged( const css::ui::dialogs::FilePickerEvent& aEvent )
+void SdFileDialog_Imp::ControlStateChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent )
 {
     SolarMutexGuard aGuard;
 
     switch( aEvent.ElementId )
     {
-        case css::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY:
+        case cpo::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY:
             if( mxControlAccess.is() )
             {
                 if( mnPlaySoundEvent )
@@ -108,7 +108,7 @@ IMPL_LINK_NOARG(SdFileDialog_Imp, PlayMusicHdl, void*, void)
     {
         try
         {
-            mxControlAccess->setLabel( css::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY,
+            mxControlAccess->setLabel( cpo::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY,
                                        SdResId( STR_PLAY ) );
             mbLabelPlaying = false;
         }
@@ -139,7 +139,7 @@ IMPL_LINK_NOARG(SdFileDialog_Imp, PlayMusicHdl, void*, void)
             {
                 try
                 {
-                    mxControlAccess->setLabel( css::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY,
+                    mxControlAccess->setLabel( cpo::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY,
                                                SdResId( STR_STOP ) );
                     mbLabelPlaying = true;
                 }
@@ -171,7 +171,7 @@ IMPL_LINK_NOARG(SdFileDialog_Imp, IsMusicStoppedHdl, Timer *, void)
 
     try
     {
-        mxControlAccess->setLabel( css::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY,
+        mxControlAccess->setLabel( cpo::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY,
                                    SdResId( STR_PLAY ) );
         mbLabelPlaying = false;
     }
@@ -184,14 +184,14 @@ IMPL_LINK_NOARG(SdFileDialog_Imp, IsMusicStoppedHdl, Timer *, void)
 }
 
 SdFileDialog_Imp::SdFileDialog_Imp(weld::Window* pParent)
-    : FileDialogHelper(css::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PLAY, FileDialogFlags::NONE, pParent)
+    : FileDialogHelper(cpo::ui::dialogs::TemplateDescription::FILEOPEN_LINK_PLAY, FileDialogFlags::NONE, pParent)
     , mnPlaySoundEvent(nullptr)
     , mbLabelPlaying(false)
     , maUpdateIdle( "SdFileDialog_Imp maUpdateIdle" )
 {
     maUpdateIdle.SetInvokeHandler(LINK(this, SdFileDialog_Imp, IsMusicStoppedHdl));
 
-    cpo::uno::Reference < css::ui::dialogs::XFilePicker > xFileDlg = GetFilePicker();
+    cpo::uno::Reference < cpo::ui::dialogs::XFilePicker > xFileDlg = GetFilePicker();
 
     // get the control access
     mxControlAccess = xFileDlg;
@@ -201,7 +201,7 @@ SdFileDialog_Imp::SdFileDialog_Imp(weld::Window* pParent)
 
     try
     {
-        mxControlAccess->setLabel( css::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY,
+        mxControlAccess->setLabel( cpo::ui::dialogs::ExtendedFilePickerElementIds::PUSHBUTTON_PLAY,
                                    SdResId( STR_PLAY ) );
     }
     catch (const css::lang::IllegalArgumentException&)
@@ -286,9 +286,9 @@ void SdOpenSoundFileDialog::SetPath( const OUString& rPath )
 bool SdOpenSoundFileDialog::IsInsertAsLinkSelected() const
 {
     bool bInsertAsLinkSelected = false;
-    cpo::uno::Reference<css::ui::dialogs::XFilePicker> const xFilePicker(mpImpl->GetFilePicker());
-    cpo::uno::Reference<css::ui::dialogs::XFilePickerControlAccess> const xControlAccess(xFilePicker, cpo::uno::UNO_QUERY_THROW);
-    xControlAccess->getValue(css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_LINK, 0) >>= bInsertAsLinkSelected;
+    cpo::uno::Reference<cpo::ui::dialogs::XFilePicker> const xFilePicker(mpImpl->GetFilePicker());
+    cpo::uno::Reference<cpo::ui::dialogs::XFilePickerControlAccess> const xControlAccess(xFilePicker, cpo::uno::UNO_QUERY_THROW);
+    xControlAccess->getValue(cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_LINK, 0) >>= bInsertAsLinkSelected;
     return bInsertAsLinkSelected;
 }
 

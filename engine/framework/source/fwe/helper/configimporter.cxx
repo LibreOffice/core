@@ -20,7 +20,7 @@
 #include <framework/configimporter.hxx>
 #include <toolboxconfiguration.hxx>
 #include <com/sun/star/embed/ElementModes.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager2.hpp>
+#include <cpo/ui/XUIConfigurationManager2.hpp>
 
 using namespace ::com::sun::star;
 using namespace ::cpo;

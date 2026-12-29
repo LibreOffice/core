@@ -32,8 +32,8 @@
 #include <com/sun/star/datatransfer/dnd/XDragSource.hpp>
 #include <com/sun/star/datatransfer/dnd/XDropTarget.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
-#include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFolderPicker.hpp>
 #include <memory>
 
 namespace com::sun::star::awt {
@@ -199,10 +199,10 @@ public:
     virtual void            AddToRecentDocumentList(const OUString& rFileUrl, const OUString& rMimeType, const OUString& rDocumentService) = 0;
 
     // if you override this, make sure to override hasNativeFileSelection too.
-    virtual cpo::uno::Reference< css::ui::dialogs::XFilePicker > createFilePicker( const cpo::uno::Reference< cpo::uno::XComponentContext >& )
-        { return cpo::uno::Reference< css::ui::dialogs::XFilePicker >(); }
-    virtual cpo::uno::Reference< css::ui::dialogs::XFolderPicker > createFolderPicker( const cpo::uno::Reference< cpo::uno::XComponentContext >& )
-        { return cpo::uno::Reference< css::ui::dialogs::XFolderPicker >(); }
+    virtual cpo::uno::Reference< cpo::ui::dialogs::XFilePicker > createFilePicker( const cpo::uno::Reference< cpo::uno::XComponentContext >& )
+        { return cpo::uno::Reference< cpo::ui::dialogs::XFilePicker >(); }
+    virtual cpo::uno::Reference< cpo::ui::dialogs::XFolderPicker > createFolderPicker( const cpo::uno::Reference< cpo::uno::XComponentContext >& )
+        { return cpo::uno::Reference< cpo::ui::dialogs::XFolderPicker >(); }
 
     // callbacks for printer updates
     virtual void            updatePrinterUpdate() {}

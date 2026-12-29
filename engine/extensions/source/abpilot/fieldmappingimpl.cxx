@@ -19,8 +19,8 @@
 
 #include "fieldmappingimpl.hxx"
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
-#include <com/sun/star/ui/AddressBookSourceDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/AddressBookSourceDialog.hpp>
 #include <com/sun/star/awt/XWindow.hpp>
 #include <com/sun/star/sdb/CommandType.hpp>
 #include <tools/debug.hxx>
@@ -45,8 +45,8 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::lang;
     using namespace ::com::sun::star::beans;
     using namespace ::com::sun::star::sdb;
-    using namespace ::com::sun::star::ui;
-    using namespace ::com::sun::star::ui::dialogs;
+    using namespace ::cpo::ui;
+    using namespace ::cpo::ui::dialogs;
 
 
     const char16_t sDriverSettingsNodeName[] = u"/org.openoffice.Office.DataAccess/DriverSettings/com.sun.star.comp.sdbc.MozabDriver";

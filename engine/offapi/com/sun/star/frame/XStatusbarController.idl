@@ -58,7 +58,7 @@ interface XStatusbarController
                 The command is used to identify the status bar controller
                 implementation.
             </li>
-            <li><b>StatusbarItem</b><br/>a com::sun::star::ui::XStatusbarItem
+            <li><b>StatusbarItem</b><br/>a cpo::ui::XStatusbarItem
                 instance which represents the status bar item associated with
                 this controller.
             </li>

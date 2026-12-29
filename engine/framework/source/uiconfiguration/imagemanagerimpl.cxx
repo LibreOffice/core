@@ -26,7 +26,7 @@
 #include <properties.h>
 
 #include <com/sun/star/frame/theUICommandDescription.hpp>
-#include <com/sun/star/ui/ConfigurationEvent.hpp>
+#include <cpo/ui/ConfigurationEvent.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/lang/IllegalAccessException.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
@@ -36,7 +36,7 @@
 #include <com/sun/star/embed/StorageWrappedTargetException.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/io/XStream.hpp>
-#include <com/sun/star/ui/ImageType.hpp>
+#include <cpo/ui/ImageType.hpp>
 #include <vcl/graph.hxx>
 #include <vcl/svapp.hxx>
 #include <o3tl/enumrange.hxx>
@@ -59,7 +59,7 @@ using namespace ::com::sun::star::embed;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::beans;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace ::cppu;
 using namespace ::cpo;
 
@@ -250,21 +250,21 @@ static std::optional<ImageIndex> implts_convertImageTypeToIndex(sal_Int16 nImage
     vcl::ImageType nType = vcl::ImageType::Size16;
     vcl::ImageWritingDirection nDir = vcl::ImageWritingDirection::DontCare;
 
-    if (nImageType & css::ui::ImageType::SIZE_LARGE)
+    if (nImageType & cpo::ui::ImageType::SIZE_LARGE)
     {
         nType = vcl::ImageType::Size26;
-        nSanitize |= css::ui::ImageType::SIZE_LARGE;
+        nSanitize |= cpo::ui::ImageType::SIZE_LARGE;
     }
-    else if (nImageType & css::ui::ImageType::SIZE_32)
+    else if (nImageType & cpo::ui::ImageType::SIZE_32)
     {
         nType = vcl::ImageType::Size32;
-        nSanitize |= css::ui::ImageType::SIZE_32;
+        nSanitize |= cpo::ui::ImageType::SIZE_32;
     }
 
-    if (nImageType & css::ui::ImageType::DIR_RL_TB)
+    if (nImageType & cpo::ui::ImageType::DIR_RL_TB)
     {
         nDir = vcl::ImageWritingDirection::RightLeftTopBottom;
-        nSanitize |= css::ui::ImageType::DIR_RL_TB;
+        nSanitize |= cpo::ui::ImageType::DIR_RL_TB;
     }
 
     if (nSanitize != nImageType)
@@ -1238,7 +1238,7 @@ bool ImageManagerImpl::isReadOnly() const
     return m_bReadOnly;
 }
 // XUIConfiguration
-void ImageManagerImpl::addConfigurationListener( const uno::Reference< css::ui::XUIConfigurationListener >& xListener )
+void ImageManagerImpl::addConfigurationListener( const uno::Reference< cpo::ui::XUIConfigurationListener >& xListener )
 {
     {
         SolarMutexGuard g;
@@ -1252,7 +1252,7 @@ void ImageManagerImpl::addConfigurationListener( const uno::Reference< css::ui::
     m_aConfigListeners.addInterface( aGuard, xListener );
 }
 
-void ImageManagerImpl::removeConfigurationListener( const uno::Reference< css::ui::XUIConfigurationListener >& xListener )
+void ImageManagerImpl::removeConfigurationListener( const uno::Reference< cpo::ui::XUIConfigurationListener >& xListener )
 {
     /* SAFE AREA ----------------------------------------------------------------------------------------------- */
     std::unique_lock aGuard(m_mutex);

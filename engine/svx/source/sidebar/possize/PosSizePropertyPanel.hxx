@@ -26,7 +26,7 @@
 #include <svl/poolitem.hxx>
 #include <tools/fldunit.hxx>
 #include <tools/fract.hxx>
-#include <com/sun/star/ui/XSidebar.hpp>
+#include <cpo/ui/XSidebar.hpp>
 #include <basegfx/range/b2drange.hxx>
 #include <vcl/EnumContext.hxx>
 #include <vcl/customweld.hxx>
@@ -52,7 +52,7 @@ public:
         weld::Widget* pParent,
         const cpo::uno::Reference<css::frame::XFrame>& rxFrame,
         SfxBindings* pBindings,
-        const cpo::uno::Reference<css::ui::XSidebar>& rxSidebar);
+        const cpo::uno::Reference<cpo::ui::XSidebar>& rxSidebar);
 
     virtual void HandleContextChange(
         const vcl::EnumContext& rContext) override;
@@ -71,7 +71,7 @@ public:
         weld::Widget* pParent,
         const cpo::uno::Reference<css::frame::XFrame>& rxFrame,
         SfxBindings* pBindings,
-        cpo::uno::Reference<css::ui::XSidebar> xSidebar);
+        cpo::uno::Reference<cpo::ui::XSidebar> xSidebar);
 
     virtual void GetControlState(
         const sal_uInt16 nSId,
@@ -163,7 +163,7 @@ private:
     bool                                    mbMtrHeightBlanked : 1;
     bool                                    mbMtrAngleBlanked : 1;
 
-    cpo::uno::Reference<css::ui::XSidebar> mxSidebar;
+    cpo::uno::Reference<cpo::ui::XSidebar> mxSidebar;
 
     DECL_LINK( ChangePosXHdl, weld::MetricSpinButton&, void );
     DECL_LINK( ChangePosYHdl, weld::MetricSpinButton&, void );

@@ -193,7 +193,7 @@ IMPL_STATIC_LINK_NOARG(CreationWizardUnoDlg, InstallKitNotifierHdl, void*, vcl::
     return SfxViewShell::Current();
 }
 
-void CreationWizardUnoDlg::startExecuteModal( const cpo::uno::Reference<css::ui::dialogs::XDialogClosedListener>& xListener )
+void CreationWizardUnoDlg::startExecuteModal( const cpo::uno::Reference<cpo::ui::dialogs::XDialogClosedListener>& xListener )
 {
     SolarMutexGuard aSolarGuard;
     createDialogOnDemand();
@@ -214,7 +214,7 @@ void CreationWizardUnoDlg::startExecuteModal( const cpo::uno::Reference<css::ui:
             {
                 ::cpo::uno::Reference< ::cpo::uno::XInterface > xSource;
                 // Notify UNO listener to perform correct action depending on the result
-                css::ui::dialogs::DialogClosedEvent aEvent( xSource, nResult );
+                cpo::ui::dialogs::DialogClosedEvent aEvent( xSource, nResult );
                 xListener->dialogClosed( aEvent );
             }
             xThat->m_xDialog.reset();

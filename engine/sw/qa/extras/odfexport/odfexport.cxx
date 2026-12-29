@@ -40,10 +40,10 @@
 #include <com/sun/star/text/XTextDocument.hpp>
 #include <com/sun/star/util/XRefreshable.hpp>
 #include <com/sun/star/text/XTextTable.hpp>
-#include <com/sun/star/ui/ImageType.hpp>
-#include <com/sun/star/ui/XImageManager.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/ImageType.hpp>
+#include <cpo/ui/XImageManager.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
 
 #include <comphelper/storagehelper.hxx>
 #include <comphelper/fileformat.h>
@@ -1453,7 +1453,7 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf60700_images)
     };
 
     static constexpr sal_Int16 imageType
-        = css::ui::ImageType::COLOR_NORMAL | css::ui::ImageType::SIZE_DEFAULT;
+        = cpo::ui::ImageType::COLOR_NORMAL | cpo::ui::ImageType::SIZE_DEFAULT;
 
     // Create and persist a custom icon to the document
     {
@@ -1466,7 +1466,7 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf60700_images)
         cpo::uno::Sequence<OUString> aImportURL{ u".uno:OpenFromWriter"_ustr };
         cpo::uno::Sequence<uno::Reference<graphic::XGraphic>> aImportGraph{ xGraphic };
 
-        cpo::uno::Reference<css::ui::XImageManager> xImgMgr(getUIConfigManager()->getImageManager(),
+        cpo::uno::Reference<cpo::ui::XImageManager> xImgMgr(getUIConfigManager()->getImageManager(),
                                                             uno::UNO_QUERY);
 
         xImgMgr->insertImages(imageType, aImportURL, aImportGraph);
@@ -1478,7 +1478,7 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf60700_images)
     // Verify that the custom icon is still present after save-and-reload
     {
         uno::Reference<ui::XUIConfigurationManager> xConfigManager = getUIConfigManager();
-        cpo::uno::Reference<css::ui::XImageManager> xImgMgr(xConfigManager->getImageManager(),
+        cpo::uno::Reference<cpo::ui::XImageManager> xImgMgr(xConfigManager->getImageManager(),
                                                             uno::UNO_QUERY);
 
         CPPUNIT_ASSERT(xImgMgr->hasImage(imageType, u".uno:OpenFromWriter"_ustr));
@@ -1509,7 +1509,7 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf60700_accelerators)
 
     // Create and persist a custom keyboard shortcut to the document
     {
-        cpo::uno::Reference<css::ui::XAcceleratorConfiguration> xAccel
+        cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration> xAccel
             = getUIConfigManager()->getShortCutManager();
 
         xAccel->setKeyEvent(aCtrlU, sCommand);
@@ -1522,7 +1522,7 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf60700_accelerators)
     // Verify that the custom keyboard shortcut is still present after save-and-reload
     {
         uno::Reference<ui::XUIConfigurationManager> xConfigManager = getUIConfigManager();
-        cpo::uno::Reference<css::ui::XAcceleratorConfiguration> xAccel
+        cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration> xAccel
             = getUIConfigManager()->getShortCutManager();
 
         CPPUNIT_ASSERT_EQUAL(sCommand, xAccel->getCommandByKeyEvent(aCtrlU));

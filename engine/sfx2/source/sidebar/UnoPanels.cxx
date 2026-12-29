@@ -14,7 +14,7 @@
 #include <sfx2/sidebar/SidebarController.hxx>
 
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
-#include <com/sun/star/ui/XPanel.hpp>
+#include <cpo/ui/XPanel.hpp>
 #include <sidebar/UnoPanel.hxx>
 
 #include <utility>

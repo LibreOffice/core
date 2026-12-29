@@ -428,7 +428,7 @@ void StatusIndicatorFactory::impl_createProgress()
                 xLayoutManager->createElement( sPROGRESS_RESOURCE );
                 xLayoutManager->hideElement( sPROGRESS_RESOURCE );
 
-                cpo::uno::Reference< css::ui::XUIElement > xProgressBar = xLayoutManager->getElement(sPROGRESS_RESOURCE);
+                cpo::uno::Reference< cpo::ui::XUIElement > xProgressBar = xLayoutManager->getElement(sPROGRESS_RESOURCE);
                 if (xProgressBar.is())
                     xProgress.set(xProgressBar->getRealInterface(), cpo::uno::UNO_QUERY);
                 xLayoutManager->unlock();
@@ -471,7 +471,7 @@ void StatusIndicatorFactory::impl_showProgress()
             xLayoutManager->createElement( sPROGRESS_RESOURCE );
             xLayoutManager->showElement( sPROGRESS_RESOURCE );
 
-            cpo::uno::Reference< css::ui::XUIElement > xProgressBar = xLayoutManager->getElement(sPROGRESS_RESOURCE);
+            cpo::uno::Reference< cpo::ui::XUIElement > xProgressBar = xLayoutManager->getElement(sPROGRESS_RESOURCE);
             if (xProgressBar.is())
                 xProgress.set(xProgressBar->getRealInterface(), cpo::uno::UNO_QUERY);
         }

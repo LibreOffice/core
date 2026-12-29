@@ -20,7 +20,7 @@
 
 module com { module sun { module star { module cui {
 
-published service ColorPicker : com::sun::star::ui::dialogs::XExecutableDialog
+published service ColorPicker : cpo::ui::dialogs::XExecutableDialog
 {
     createWithParent([in] com::sun::star::awt::XWindow Parent);
 };

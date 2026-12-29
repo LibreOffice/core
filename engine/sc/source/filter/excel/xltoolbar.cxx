@@ -10,9 +10,9 @@
 #include <sal/log.hxx>
 #include <o3tl/untaint.hxx>
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/ui/XUIConfigurationPersistence.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/ItemType.hpp>
+#include <cpo/ui/XUIConfigurationPersistence.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/ItemType.hpp>
 #include <comphelper/indexedpropertyvalues.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertyvalue.hxx>

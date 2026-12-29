@@ -25,7 +25,7 @@
   </implementation>
   <implementation name="com.sun.star.comp.framework.AddonsToolBarFactory"
       constructor="com_sun_star_comp_framework_AddonsToolBarFactory_get_implementation">
-    <service name="com.sun.star.ui.ToolBarFactory"/>
+    <service name="cpo.ui.ToolBarFactory"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.AutoRecovery"
       constructor="com_sun_star_comp_framework_AutoRecovery_get_implementation"
@@ -45,12 +45,12 @@
   </implementation>
   <implementation name="com.sun.star.comp.framework.DocumentAcceleratorConfiguration"
       constructor="com_sun_star_comp_framework_DocumentAcceleratorConfiguration_get_implementation">
-    <service name="com.sun.star.ui.DocumentAcceleratorConfiguration"/>
+    <service name="cpo.ui.DocumentAcceleratorConfiguration"/>
   </implementation>
   <implementation name="org.apache.openoffice.comp.framework.ContextChangeEventMultiplexer"
       constructor="org_apache_openoffice_comp_framework_ContextChangeEventMultiplexer_get_implementation"
       single-instance="true">
-    <singleton name="com.sun.star.ui.ContextChangeEventMultiplexer"/>
+    <singleton name="cpo.ui.ContextChangeEventMultiplexer"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.Frame"
       constructor="com_sun_star_comp_framework_Frame_get_implementation">
@@ -59,11 +59,11 @@
   <implementation name="com.sun.star.comp.framework.GlobalAcceleratorConfiguration"
       constructor="com_sun_star_comp_framework_GlobalAcceleratorConfiguration_get_implementation"
       single-instance="true">
-    <service name="com.sun.star.ui.GlobalAcceleratorConfiguration"/>
+    <service name="cpo.ui.GlobalAcceleratorConfiguration"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.ImageManager"
       constructor="com_sun_star_comp_framework_ImageManager_get_implementation">
-    <service name="com.sun.star.ui.ImageManager"/>
+    <service name="cpo.ui.ImageManager"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.JobExecutor"
       constructor="com_sun_star_comp_framework_JobExecutor_get_implementation"
@@ -81,11 +81,11 @@
   </implementation>
   <implementation name="com.sun.star.comp.framework.MenuBarFactory"
       constructor="com_sun_star_comp_framework_MenuBarFactory_get_implementation">
-    <service name="com.sun.star.ui.UIElementFactory"/>
+    <service name="cpo.ui.UIElementFactory"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.ModuleAcceleratorConfiguration"
       constructor="com_sun_star_comp_framework_ModuleAcceleratorConfiguration_get_implementation">
-    <service name="com.sun.star.ui.ModuleAcceleratorConfiguration"/>
+    <service name="cpo.ui.ModuleAcceleratorConfiguration"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.ModuleManager"
       constructor="com_sun_star_comp_framework_ModuleManager_get_implementation"
@@ -94,13 +94,13 @@
   </implementation>
   <implementation name="com.sun.star.comp.framework.ModuleUIConfigurationManager"
       constructor="com_sun_star_comp_framework_ModuleUIConfigurationManager_get_implementation">
-    <service name="com.sun.star.ui.ModuleUIConfigurationManager"/>
+    <service name="cpo.ui.ModuleUIConfigurationManager"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.ModuleUIConfigurationManagerSupplier"
       constructor="com_sun_star_comp_framework_ModuleUIConfigurationManagerSupplier_get_implementation"
       single-instance="true">
-    <service name="com.sun.star.ui.ModuleUIConfigurationManagerSupplier"/>
-    <singleton name="com.sun.star.ui.theModuleUIConfigurationManagerSupplier"/>
+    <service name="cpo.ui.ModuleUIConfigurationManagerSupplier"/>
+    <singleton name="cpo.ui.theModuleUIConfigurationManagerSupplier"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.ObjectMenuController"
       constructor="com_sun_star_comp_framework_ObjectMenuController_get_implementation">
@@ -143,7 +143,7 @@
   </implementation>
   <implementation name="com.sun.star.comp.framework.StatusBarFactory"
       constructor="com_sun_star_comp_framework_StatusBarFactory_get_implementation">
-    <service name="com.sun.star.ui.StatusBarFactory"/>
+    <service name="cpo.ui.StatusBarFactory"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.StatusIndicatorFactory"
       constructor="com_sun_star_comp_framework_StatusIndicatorFactory_get_implementation">
@@ -162,13 +162,13 @@
   </implementation>
   <implementation name="com.sun.star.comp.framework.ToolBarFactory"
       constructor="com_sun_star_comp_framework_ToolBarFactory_get_implementation">
-    <service name="com.sun.star.ui.ToolBarFactory"/>
+    <service name="cpo.ui.ToolBarFactory"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.UICategoryDescription"
       constructor="com_sun_star_comp_framework_UICategoryDescription_get_implementation"
       single-instance="true">
-    <service name="com.sun.star.ui.UICategoryDescription"/>
-    <singleton name="com.sun.star.ui.theUICategoryDescription"/>
+    <service name="cpo.ui.UICategoryDescription"/>
+    <singleton name="cpo.ui.theUICategoryDescription"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.UICommandDescription"
       constructor="com_sun_star_comp_framework_UICommandDescription_get_implementation"
@@ -178,13 +178,13 @@
   </implementation>
   <implementation name="com.sun.star.comp.framework.UIConfigurationManager"
       constructor="com_sun_star_comp_framework_UIConfigurationManager_get_implementation">
-    <service name="com.sun.star.ui.UIConfigurationManager"/>
+    <service name="cpo.ui.UIConfigurationManager"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.UIElementFactoryManager"
       constructor="com_sun_star_comp_framework_UIElementFactoryManager_get_implementation"
       single-instance="true">
-    <service name="com.sun.star.ui.UIElementFactoryManager"/>
-    <singleton name="com.sun.star.ui.theUIElementFactoryManager"/>
+    <service name="cpo.ui.UIElementFactoryManager"/>
+    <singleton name="cpo.ui.theUIElementFactoryManager"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.URLTransformer"
       constructor="com_sun_star_comp_framework_URLTransformer_get_implementation">
@@ -193,14 +193,14 @@
   <implementation name="com.sun.star.comp.framework.WindowContentFactoryManager"
       constructor="com_sun_star_comp_framework_WindowContentFactoryManager_get_implementation"
       single-instance="true">
-    <service name="com.sun.star.ui.WindowContentFactoryManager"/>
-    <singleton name="com.sun.star.ui.theWindowContentFactoryManager"/>
+    <service name="cpo.ui.WindowContentFactoryManager"/>
+    <singleton name="cpo.ui.theWindowContentFactoryManager"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.WindowStateConfiguration"
       constructor="com_sun_star_comp_framework_WindowStateConfiguration_get_implementation"
       single-instance="true">
-    <service name="com.sun.star.ui.WindowStateConfiguration"/>
-    <singleton name="com.sun.star.ui.theWindowStateConfiguration"/>
+    <service name="cpo.ui.WindowStateConfiguration"/>
+    <singleton name="cpo.ui.theWindowStateConfiguration"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.jobs.JobDispatch"
       constructor="com_sun_star_comp_framework_jobs_JobDispatch_get_implementation">

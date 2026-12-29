@@ -42,7 +42,7 @@
 #include <sfx2/sfxsids.hrc>
 #include <statcach.hxx>
 #include <sidebar/ContextChangeBroadcaster.hxx>
-#include <com/sun/star/ui/dialogs/XSLTFilterDialog.hpp>
+#include <cpo/ui/dialogs/XSLTFilterDialog.hpp>
 #include <toolkit/helper/vclunohelper.hxx>
 #include <tools/debug.hxx>
 

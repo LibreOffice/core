@@ -21,6 +21,6 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="org.openoffice.comp.abp.OAddressBookSourcePilot"
       constructor="org_openoffice_comp_abp_OAddressBookSourcePilot">
-    <service name="com.sun.star.ui.dialogs.AddressBookSourcePilot"/>
+    <service name="cpo.ui.dialogs.AddressBookSourcePilot"/>
   </implementation>
 </component>

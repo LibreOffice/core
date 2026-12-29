@@ -21,9 +21,9 @@
 
 #include <cppuhelper/compbase.hxx>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerControlAccess.hpp>
-#include <com/sun/star/ui/dialogs/XFilePreview.hpp>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFilePickerControlAccess.hpp>
+#include <cpo/ui/dialogs/XFilePreview.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/beans/StringPair.hpp>
 
@@ -40,8 +40,8 @@ struct ElementEntry_Impl;
 
 
 typedef cppu::WeakComponentImplHelper<
-        css::ui::dialogs::XFilePicker,
-        css::ui::dialogs::XFilePreview,
+        cpo::ui::dialogs::XFilePicker,
+        cpo::ui::dialogs::XFilePreview,
         css::lang::XInitialization
         > SalGtkFilePicker_Base;
 
@@ -54,8 +54,8 @@ class SalGtkFilePicker : public SalGtkPicker, public SalGtkFilePicker_Base
 
         // XFilePickerNotifier
 
-        virtual void addFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener ) override;
-        virtual void removeFilePickerListener( const cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >& xListener ) override;
+        virtual void addFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener ) override;
+        virtual void removeFilePickerListener( const cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >& xListener ) override;
 
         // XExecutableDialog functions
 
@@ -138,13 +138,13 @@ class SalGtkFilePicker : public SalGtkPicker, public SalGtkFilePicker_Base
 
         void ensureFilterVector( const OUString& _rInitialCurrentFilter );
 
-        void impl_fileSelectionChanged( const css::ui::dialogs::FilePickerEvent& aEvent );
-        void impl_directoryChanged( const css::ui::dialogs::FilePickerEvent& aEvent );
-        void impl_controlStateChanged( const css::ui::dialogs::FilePickerEvent& aEvent );
+        void impl_fileSelectionChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent );
+        void impl_directoryChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent );
+        void impl_controlStateChanged( const cpo::ui::dialogs::FilePickerEvent& aEvent );
         void impl_initialize(GtkWidget* pParentWidget, sal_Int16 templateId);
 
     private:
-        cpo::uno::Reference< css::ui::dialogs::XFilePickerListener >
+        cpo::uno::Reference< cpo::ui::dialogs::XFilePickerListener >
             m_xListener;
         std::unique_ptr<std::vector<FilterEntry>> m_pFilterVector;
         GtkWidget  *m_pVBox;

@@ -20,7 +20,7 @@
 #ifndef INCLUDED_SFX2_SOURCE_DIALOG_FILTERGROUPING_HXX
 #define INCLUDED_SFX2_SOURCE_DIALOG_FILTERGROUPING_HXX
 
-#include <com/sun/star/ui/dialogs/XFilterManager.hpp>
+#include <cpo/ui/dialogs/XFilterManager.hpp>
 #include <com/sun/star/container/XEnumeration.hpp>
 #include "filedlgimpl.hxx"
 
@@ -52,7 +52,7 @@ namespace sfx2
     */
     void appendFiltersForSave(
         TSortedFilterList& _rFilterMatcher,
-        const cpo::uno::Reference< css::ui::dialogs::XFilterManager >& _rFilterManager,
+        const cpo::uno::Reference< cpo::ui::dialogs::XFilterManager >& _rFilterManager,
         OUString& /* [out] */ _rFirstNonEmpty,
         FileDialogHelper_Impl& _rFileDlgImpl,
         std::u16string_view _rFactory
@@ -60,7 +60,7 @@ namespace sfx2
 
     void appendExportFilters(
         TSortedFilterList& _rFilterMatcher,
-        const cpo::uno::Reference< css::ui::dialogs::XFilterManager >& _rFilterManager,
+        const cpo::uno::Reference< cpo::ui::dialogs::XFilterManager >& _rFilterManager,
         OUString& /* [out] */ _rFirstNonEmpty,
         FileDialogHelper_Impl& _rFileDlgImpl
         );
@@ -71,7 +71,7 @@ namespace sfx2
     */
     void appendFiltersForOpen(
         TSortedFilterList& _rFilterMatcher,
-        const cpo::uno::Reference< css::ui::dialogs::XFilterManager >& _rFilterManager,
+        const cpo::uno::Reference< cpo::ui::dialogs::XFilterManager >& _rFilterManager,
         OUString& /* [out] */ _rFirstNonEmpty,
         FileDialogHelper_Impl& _rFileDlgImpl
     );

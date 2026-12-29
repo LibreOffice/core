@@ -22,8 +22,8 @@
 
 #include <cpo/xml/sax/SAXException.hpp>
 #include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
-#include <com/sun/star/ui/ItemType.hpp>
-#include <com/sun/star/ui/ItemStyle.hpp>
+#include <cpo/ui/ItemType.hpp>
+#include <cpo/ui/ItemStyle.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/container/XIndexContainer.hpp>
@@ -85,14 +85,14 @@ struct ToolboxStyleItem
 }
 
 constexpr ToolboxStyleItem Styles[ ] = {
-    { css::ui::ItemStyle::RADIO_CHECK,   ATTRIBUTE_ITEMSTYLE_RADIO },
-    { css::ui::ItemStyle::ALIGN_LEFT,    ATTRIBUTE_ITEMSTYLE_LEFT },
-    { css::ui::ItemStyle::AUTO_SIZE,     ATTRIBUTE_ITEMSTYLE_AUTO },
-    { css::ui::ItemStyle::REPEAT,        ATTRIBUTE_ITEMSTYLE_REPEAT },
-    { css::ui::ItemStyle::DROPDOWN_ONLY, ATTRIBUTE_ITEMSTYLE_DROPDOWNONLY },
-    { css::ui::ItemStyle::DROP_DOWN,     ATTRIBUTE_ITEMSTYLE_DROPDOWN },
-    { css::ui::ItemStyle::ICON,          ATTRIBUTE_ITEMSTYLE_IMAGE },
-    { css::ui::ItemStyle::TEXT,          ATTRIBUTE_ITEMSTYLE_TEXT },
+    { cpo::ui::ItemStyle::RADIO_CHECK,   ATTRIBUTE_ITEMSTYLE_RADIO },
+    { cpo::ui::ItemStyle::ALIGN_LEFT,    ATTRIBUTE_ITEMSTYLE_LEFT },
+    { cpo::ui::ItemStyle::AUTO_SIZE,     ATTRIBUTE_ITEMSTYLE_AUTO },
+    { cpo::ui::ItemStyle::REPEAT,        ATTRIBUTE_ITEMSTYLE_REPEAT },
+    { cpo::ui::ItemStyle::DROPDOWN_ONLY, ATTRIBUTE_ITEMSTYLE_DROPDOWNONLY },
+    { cpo::ui::ItemStyle::DROP_DOWN,     ATTRIBUTE_ITEMSTYLE_DROPDOWN },
+    { cpo::ui::ItemStyle::ICON,          ATTRIBUTE_ITEMSTYLE_IMAGE },
+    { cpo::ui::ItemStyle::TEXT,          ATTRIBUTE_ITEMSTYLE_TEXT },
 };
 
 sal_Int32 const nStyleItemEntries = SAL_N_ELEMENTS(Styles);
@@ -298,21 +298,21 @@ void OReadToolBoxDocumentHandler::startElement(
                                 if ( !aToken.isEmpty() )
                                 {
                                     if ( aToken == ATTRIBUTE_ITEMSTYLE_RADIO )
-                                        nItemBits |= css::ui::ItemStyle::RADIO_CHECK;
+                                        nItemBits |= cpo::ui::ItemStyle::RADIO_CHECK;
                                     else if ( aToken == ATTRIBUTE_ITEMSTYLE_LEFT )
-                                        nItemBits |= css::ui::ItemStyle::ALIGN_LEFT;
+                                        nItemBits |= cpo::ui::ItemStyle::ALIGN_LEFT;
                                     else if ( aToken == ATTRIBUTE_ITEMSTYLE_AUTOSIZE )
-                                        nItemBits |= css::ui::ItemStyle::AUTO_SIZE;
+                                        nItemBits |= cpo::ui::ItemStyle::AUTO_SIZE;
                                     else if ( aToken == ATTRIBUTE_ITEMSTYLE_REPEAT )
-                                        nItemBits |= css::ui::ItemStyle::REPEAT;
+                                        nItemBits |= cpo::ui::ItemStyle::REPEAT;
                                     else if ( aToken == ATTRIBUTE_ITEMSTYLE_DROPDOWNONLY )
-                                        nItemBits |= css::ui::ItemStyle::DROPDOWN_ONLY;
+                                        nItemBits |= cpo::ui::ItemStyle::DROPDOWN_ONLY;
                                     else if ( aToken == ATTRIBUTE_ITEMSTYLE_DROPDOWN )
-                                        nItemBits |= css::ui::ItemStyle::DROP_DOWN;
+                                        nItemBits |= cpo::ui::ItemStyle::DROP_DOWN;
                                     else if ( aToken == ATTRIBUTE_ITEMSTYLE_TEXT )
-                                        nItemBits |= css::ui::ItemStyle::TEXT;
+                                        nItemBits |= cpo::ui::ItemStyle::TEXT;
                                     else if ( aToken == ATTRIBUTE_ITEMSTYLE_IMAGE )
-                                        nItemBits |= css::ui::ItemStyle::ICON;
+                                        nItemBits |= cpo::ui::ItemStyle::ICON;
                                 }
                             }
                             while ( nIndex >= 0 );
@@ -357,7 +357,7 @@ void OReadToolBoxDocumentHandler::startElement(
                 auto aToolbarItemProp( comphelper::InitPropertySequence( {
                     { m_aCommandURL, cpo::uno::Any( aCommandURL ) },
                     { m_aLabel, cpo::uno::Any( aLabel ) },
-                    { m_aType, cpo::uno::Any( css::ui::ItemType::DEFAULT ) },
+                    { m_aType, cpo::uno::Any( cpo::ui::ItemType::DEFAULT ) },
                     { m_aStyle, cpo::uno::Any( nItemBits ) },
                     { m_aIsVisible, cpo::uno::Any( bVisible ) },
                 } ) );
@@ -382,7 +382,7 @@ void OReadToolBoxDocumentHandler::startElement(
 
             Sequence< PropertyValue > aToolbarItemProp{
                 comphelper::makePropertyValue(m_aCommandURL, OUString()),
-                comphelper::makePropertyValue(m_aType, css::ui::ItemType::SEPARATOR_SPACE)
+                comphelper::makePropertyValue(m_aType, cpo::ui::ItemType::SEPARATOR_SPACE)
             };
 
             m_rItemContainer->insertByIndex( m_rItemContainer->getCount(), Any( aToolbarItemProp ) );
@@ -404,7 +404,7 @@ void OReadToolBoxDocumentHandler::startElement(
 
             Sequence< PropertyValue > aToolbarItemProp{
                 comphelper::makePropertyValue(m_aCommandURL, OUString()),
-                comphelper::makePropertyValue(m_aType, css::ui::ItemType::SEPARATOR_LINEBREAK)
+                comphelper::makePropertyValue(m_aType, cpo::ui::ItemType::SEPARATOR_LINEBREAK)
             };
 
             m_rItemContainer->insertByIndex( m_rItemContainer->getCount(), Any( aToolbarItemProp ) );
@@ -426,7 +426,7 @@ void OReadToolBoxDocumentHandler::startElement(
 
             Sequence< PropertyValue > aToolbarItemProp{
                 comphelper::makePropertyValue(m_aCommandURL, OUString()),
-                comphelper::makePropertyValue(m_aType, css::ui::ItemType::SEPARATOR_LINE)
+                comphelper::makePropertyValue(m_aType, cpo::ui::ItemType::SEPARATOR_LINE)
             };
 
             m_rItemContainer->insertByIndex( m_rItemContainer->getCount(), Any( aToolbarItemProp ) );
@@ -606,17 +606,17 @@ void OWriteToolBoxDocumentHandler::WriteToolBoxDocument()
             OUString    aCommandURL;
             OUString    aLabel;
             bool    bVisible( true );
-            sal_Int16   nType( css::ui::ItemType::DEFAULT );
+            sal_Int16   nType( cpo::ui::ItemType::DEFAULT );
             sal_Int16   nStyle( 0 );
 
             ExtractToolbarParameters( aProps, aCommandURL, aLabel, nStyle, bVisible, nType );
-            if ( nType == css::ui::ItemType::DEFAULT )
+            if ( nType == cpo::ui::ItemType::DEFAULT )
                 WriteToolBoxItem( aCommandURL, aLabel, nStyle, bVisible );
-            else if ( nType == css::ui::ItemType::SEPARATOR_SPACE )
+            else if ( nType == cpo::ui::ItemType::SEPARATOR_SPACE )
                 WriteToolBoxSpace();
-            else if ( nType == css::ui::ItemType::SEPARATOR_LINE )
+            else if ( nType == cpo::ui::ItemType::SEPARATOR_LINE )
                 WriteToolBoxSeparator();
-            else if ( nType == css::ui::ItemType::SEPARATOR_LINEBREAK )
+            else if ( nType == cpo::ui::ItemType::SEPARATOR_LINEBREAK )
                 WriteToolBoxBreak();
         }
     }

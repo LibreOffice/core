@@ -47,11 +47,11 @@
 #include <com/sun/star/frame/XLayoutManager.hpp>
 #include <com/sun/star/frame/XMenuBarMergingAcceptor.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
-#include <com/sun/star/ui/XDockingAreaAcceptor.hpp>
-#include <com/sun/star/ui/XUIElementSettings.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XDockingAreaAcceptor.hpp>
+#include <cpo/ui/XUIElementSettings.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
 #include <com/sun/star/embed/StateChangeInProgressException.hpp>
 
 #include <com/sun/star/embed/EmbedMisc.hpp>
@@ -501,10 +501,10 @@ uno::Reference< container::XIndexAccess > DocumentHolder::RetrieveOwnMenu_Impl()
 {
     uno::Reference< container::XIndexAccess > xResult;
 
-    uno::Reference< css::ui::XUIConfigurationManagerSupplier > xUIConfSupplier(
+    uno::Reference< cpo::ui::XUIConfigurationManagerSupplier > xUIConfSupplier(
                 m_xComponent,
                 uno::UNO_QUERY );
-    uno::Reference< css::ui::XUIConfigurationManager > xUIConfigManager;
+    uno::Reference< cpo::ui::XUIConfigurationManager > xUIConfigManager;
     if( xUIConfSupplier.is())
     {
         xUIConfigManager.set(
@@ -535,7 +535,7 @@ uno::Reference< container::XIndexAccess > DocumentHolder::RetrieveOwnMenu_Impl()
         {
             uno::Reference< ui::XModuleUIConfigurationManagerSupplier > xModConfSupplier =
                     ui::theModuleUIConfigurationManagerSupplier::get(m_xContext);
-            uno::Reference< css::ui::XUIConfigurationManager > xModUIConfMan(
+            uno::Reference< cpo::ui::XUIConfigurationManager > xModUIConfMan(
                     xModConfSupplier->getUIConfigurationManager( aModuleIdent ),
                     uno::UNO_SET_THROW );
             xResult = xModUIConfMan->getSettings(
@@ -634,7 +634,7 @@ bool DocumentHolder::MergeMenus_Impl( const uno::Reference< css::frame::XLayoutM
     bool bMenuMerged = false;
     try
     {
-        uno::Reference< css::ui::XUIElementSettings > xUISettings(
+        uno::Reference< cpo::ui::XUIElementSettings > xUISettings(
             xContLM->getElement( u"private:resource/menubar/menubar"_ustr ),
             uno::UNO_QUERY_THROW );
         uno::Reference< container::XIndexAccess > xContMenu = xUISettings->getSettings( true );
@@ -664,7 +664,7 @@ bool DocumentHolder::ShowUI( const uno::Reference< css::frame::XLayoutManager >&
     {
         // the LM of the embedded frame and its current DockingAreaAcceptor
         uno::Reference< css::frame::XLayoutManager > xOwnLM;
-        uno::Reference< css::ui::XDockingAreaAcceptor > xDocAreaAcc;
+        uno::Reference< cpo::ui::XDockingAreaAcceptor > xDocAreaAcc;
 
         try
         {
@@ -731,7 +731,7 @@ bool DocumentHolder::ShowUI( const uno::Reference< css::frame::XLayoutManager >&
                     if (bLockOwnLM)
                         xOwnLM->lock();
                     xOwnLM->setVisible( false );
-                    xOwnLM->setDockingAreaAcceptor( uno::Reference< css::ui::XDockingAreaAcceptor >() );
+                    xOwnLM->setDockingAreaAcceptor( uno::Reference< cpo::ui::XDockingAreaAcceptor >() );
 
                     // unmerge menu
                     uno::Reference< css::frame::XMenuBarMergingAcceptor > xMerge( xOwnLM, uno::UNO_QUERY_THROW );
@@ -777,7 +777,7 @@ bool DocumentHolder::HideUI( const uno::Reference< css::frame::XLayoutManager >&
                 if ( xSupp.is() )
                     xSupp->setActiveFrame( nullptr );
 
-                uno::Reference< css::ui::XDockingAreaAcceptor > xDocAreaAcc = xOwnLM->getDockingAreaAcceptor();
+                uno::Reference< cpo::ui::XDockingAreaAcceptor > xDocAreaAcc = xOwnLM->getDockingAreaAcceptor();
 
                 xOwnLM->setDockingAreaAcceptor( uno::Reference < ui::XDockingAreaAcceptor >() );
                 xOwnLM->lock();

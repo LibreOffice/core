@@ -32,7 +32,7 @@
 #include <com/sun/star/system/SystemShellExecute.hpp>
 #include <com/sun/star/system/SystemShellExecuteFlags.hpp>
 #include <cpo/task/InteractionHandler.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <cpo/xml/XImportFilter.hpp>
 #include <cpo/xml/XExportFilter.hpp>
 #include <cpo/xml/sax/Writer.hpp>
@@ -283,7 +283,7 @@ void XMLFilterTestDialog::onExportBrowse()
     {
         // Open Fileopen-Dialog
         ::sfx2::FileDialogHelper aDlg(
-            css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
+            cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
             FileDialogFlags::NONE, m_xDialog.get());
 
         Reference< XNameAccess > xFilterContainer( mxContext->getServiceManager()->createInstanceWithContext( u"com.sun.star.document.FilterFactory"_ustr, mxContext ), UNO_QUERY );
@@ -514,7 +514,7 @@ void XMLFilterTestDialog::onImportBrowse()
 {
     // Open Fileopen-Dialog
     ::sfx2::FileDialogHelper aDlg(
-        css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
+        cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
         FileDialogFlags::NONE, m_xDialog.get());
     OUString aFilterName( m_xFilterInfo->maInterfaceName );
     OUString aExtensions;

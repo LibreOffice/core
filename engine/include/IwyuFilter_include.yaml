@@ -375,12 +375,12 @@ excludelist:
     - com/sun/star/datatransfer/clipboard/XClipboardListener.hpp
     include/svtools/dialogclosedlistener.hxx:
     # base class has to be a complete type
-    - com/sun/star/ui/dialogs/XDialogClosedListener.hpp
+    - cpo/ui/dialogs/XDialogClosedListener.hpp
     include/svtools/genericunodialog.hxx:
     # base class has to be a complete type
     - com/sun/star/lang/XInitialization.hpp
     - com/sun/star/lang/XServiceInfo.hpp
-    - com/sun/star/ui/dialogs/XExecutableDialog.hpp
+    - cpo/ui/dialogs/XExecutableDialog.hpp
     include/svtools/openfiledroptargetlistener.hxx:
     # base class has to be a complete type
     - com/sun/star/datatransfer/dnd/XDropTargetListener.hpp
@@ -520,7 +520,7 @@ excludelist:
     - com/sun/star/frame/XControllerBorder.hpp
     - com/sun/star/frame/XDispatchProvider.hpp
     - cpo/task/XStatusIndicatorSupplier.hpp
-    - com/sun/star/ui/XContextMenuInterception.hpp
+    - cpo/ui/XContextMenuInterception.hpp
     - com/sun/star/frame/XDispatchInformationProvider.hpp
     - com/sun/star/frame/XTitle.hpp
     - com/sun/star/frame/XTitleChangeBroadcaster.hpp
@@ -548,7 +548,7 @@ excludelist:
     - com/sun/star/document/XDocumentSubStorageSupplier.hpp
     - com/sun/star/document/XStorageBasedDocument.hpp
     - com/sun/star/script/provider/XScriptProviderSupplier.hpp
-    - com/sun/star/ui/XUIConfigurationManagerSupplier.hpp
+    - cpo/ui/XUIConfigurationManagerSupplier.hpp
     - com/sun/star/embed/XVisualObject.hpp
     - com/sun/star/lang/XUnoTunnel.hpp
     - com/sun/star/frame/XModule.hpp
@@ -574,18 +574,18 @@ excludelist:
     - com/sun/star/lang/XComponent.hpp
     include/sfx2/sidebar/SidebarController.hxx:
     # base class has to be a complete type
-    - com/sun/star/ui/XContextChangeEventListener.hpp
+    - cpo/ui/XContextChangeEventListener.hpp
     - com/sun/star/beans/XPropertyChangeListener.hpp
-    - com/sun/star/ui/XSidebar.hpp
+    - cpo/ui/XSidebar.hpp
     - com/sun/star/frame/XStatusListener.hpp
     - com/sun/star/frame/XFrameActionListener.hpp
     include/sfx2/sidebar/SidebarPanelBase.hxx:
     # base class has to be a complete type
-    - com/sun/star/ui/XContextChangeEventListener.hpp
-    - com/sun/star/ui/XUIElement.hpp
-    - com/sun/star/ui/XToolPanel.hpp
-    - com/sun/star/ui/XSidebarPanel.hpp
-    - com/sun/star/ui/XUpdateModel.hpp
+    - cpo/ui/XContextChangeEventListener.hpp
+    - cpo/ui/XUIElement.hpp
+    - cpo/ui/XToolPanel.hpp
+    - cpo/ui/XSidebarPanel.hpp
+    - cpo/ui/XUpdateModel.hpp
     include/sfx2/sidebar/Theme.hxx:
     # base class has to be a complete type
     - com/sun/star/beans/XPropertySet.hpp

@@ -72,7 +72,7 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.ui.ModuleAcceleratorConfiguration"_ustr};
+        return {u"cpo.ui.ModuleAcceleratorConfiguration"_ustr};
     }
 
     /// This has to be called after when the instance is acquire()'d.

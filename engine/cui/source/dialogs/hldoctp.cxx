@@ -20,7 +20,7 @@
 #include <cuihyperdlg.hxx>
 #include <osl/file.hxx>
 #include <sfx2/filedlghelper.hxx>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 
 #include <hldoctp.hxx>
 #include <hlmarkwn_def.hxx>
@@ -189,7 +189,7 @@ IMPL_LINK_NOARG(SvxHyperlinkDocTp, ClickFileopenHdl_Impl, weld::Button&, void)
     DisableClose( true );
     // Open Fileopen-Dialog
     sfx2::FileDialogHelper aDlg(
-        css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE, FileDialogFlags::NONE,
+        cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE, FileDialogFlags::NONE,
         mpDialog->getDialog() );
     OUString aOldURL( GetCurrentURL() );
     if( aOldURL.startsWithIgnoreAsciiCase( INET_FILE_SCHEME ) )

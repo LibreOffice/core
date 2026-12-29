@@ -22,7 +22,7 @@
 module com {  module sun {  module star {  module form {
 
 
-published service ControlFontDialog : com::sun::star::ui::dialogs::XExecutableDialog
+published service ControlFontDialog : cpo::ui::dialogs::XExecutableDialog
 {
     createWithGridModel([in] com::sun::star::beans::XPropertySet GridModel);
 };

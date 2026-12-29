@@ -45,8 +45,8 @@
 #include <com/sun/star/drawing/XMasterPagesSupplier.hpp>
 #include <com/sun/star/drawing/XDrawPages.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/ui/dialogs/XExecutableDialog.hpp>
-#include <com/sun/star/ui/dialogs/XSLTFilterDialog.hpp>
+#include <cpo/ui/dialogs/XExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XSLTFilterDialog.hpp>
 #include <com/sun/star/scanner/XScannerManager2.hpp>
 #include <com/sun/star/document/XDocumentProperties.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
@@ -5215,7 +5215,7 @@ void DrawViewShell::FuTemporary(SfxRequest& rReq)
         {
             try
             {
-                cpo::uno::Reference < css::ui::dialogs::XExecutableDialog > xDialog = css::ui::dialogs::XSLTFilterDialog::create( ::comphelper::getProcessComponentContext() );
+                cpo::uno::Reference < cpo::ui::dialogs::XExecutableDialog > xDialog = cpo::ui::dialogs::XSLTFilterDialog::create( ::comphelper::getProcessComponentContext() );
                 xDialog->execute();
             }
             catch( cpo::uno::RuntimeException& )

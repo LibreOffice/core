@@ -21,8 +21,8 @@
 
 #include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/lang/XEventListener.hpp>
-#include <com/sun/star/ui/ConfigurationEvent.hpp>
-#include <com/sun/star/ui/XUIConfigurationListener.hpp>
+#include <cpo/ui/ConfigurationEvent.hpp>
+#include <cpo/ui/XUIConfigurationListener.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/embed/XTransactedObject.hpp>
 
@@ -123,9 +123,9 @@ namespace framework
 
             // XUIConfiguration
             /// @throws cpo::uno::RuntimeException
-            void addConfigurationListener( const cpo::uno::Reference< css::ui::XUIConfigurationListener >& Listener );
+            void addConfigurationListener( const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& Listener );
             /// @throws cpo::uno::RuntimeException
-            void removeConfigurationListener( const cpo::uno::Reference< css::ui::XUIConfigurationListener >& Listener );
+            void removeConfigurationListener( const cpo::uno::Reference< cpo::ui::XUIConfigurationListener >& Listener );
 
             // XUIConfigurationPersistence
             /// @throws cpo::uno::Exception
@@ -152,7 +152,7 @@ namespace framework
             };
 
             void                                      implts_initialize();
-            void                                      implts_notifyContainerListener( const css::ui::ConfigurationEvent& aEvent, NotifyOp eOp );
+            void                                      implts_notifyContainerListener( const cpo::ui::ConfigurationEvent& aEvent, NotifyOp eOp );
             ImageList*                                implts_getUserImageList( vcl::ImageType nImageType );
             void                                      implts_loadUserImages( vcl::ImageType nImageType,
                                                                              const cpo::uno::Reference< css::embed::XStorage >& xUserImageStorage,
@@ -175,7 +175,7 @@ namespace framework
             OUString                                                                   m_aResourceString;
             std::mutex m_mutex;
             comphelper::OInterfaceContainerHelper4<css::lang::XEventListener>               m_aEventListeners;
-            comphelper::OInterfaceContainerHelper4<css::ui::XUIConfigurationListener>       m_aConfigListeners;
+            comphelper::OInterfaceContainerHelper4<cpo::ui::XUIConfigurationListener>       m_aConfigListeners;
             o3tl::enumarray<vcl::ImageType,std::unique_ptr<ImageList>>                      m_pUserImageList;
             o3tl::enumarray<vcl::ImageType,bool>                                            m_bUserImageListModified;
             bool                                                                            m_bUseGlobal;

@@ -77,7 +77,7 @@
 
 #include <unordered_map>
 
-#include <com/sun/star/ui/XSidebarProvider.hpp>
+#include <cpo/ui/XSidebarProvider.hpp>
 #include <sidebar/UnoSidebar.hxx>
 
 #define TIMEOUT_START_RESCHEDULE    10L /* 10th s */
@@ -103,7 +103,7 @@ using ::com::sun::star::frame::XFrameActionListener;
 using ::com::sun::star::util::XCloseListener;
 using ::cpo::task::XStatusIndicator;
 using ::com::sun::star::frame::XTitle;
-using ::com::sun::star::ui::XSidebarProvider;
+using ::cpo::ui::XSidebarProvider;
 
 
 typedef std::unordered_map< SfxGroupId, sal_Int16 > GroupHashMap;

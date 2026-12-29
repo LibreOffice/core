@@ -43,9 +43,9 @@
 
 #include <com/sun/star/awt/Size.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/ui/dialogs/FilePicker.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/FilePicker.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <cpo/view/DuplexMode.hpp>
 #include <cpo/view/PaperOrientation.hpp>
 
@@ -53,8 +53,8 @@
 #include <unordered_set>
 
 #ifdef MACOSX
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/XFilePickerControlAccess.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/XFilePickerControlAccess.hpp>
 #endif
 
 using namespace vcl;
@@ -273,7 +273,7 @@ static OUString queryFile( Printer const * pPrinter, const OUString & rJobName )
     OUString aResult;
 
     const cpo::uno::Reference< cpo::uno::XComponentContext >& xContext( ::comphelper::getProcessComponentContext() );
-    cpo::uno::Reference< css::ui::dialogs::XFilePicker > xFilePicker = css::ui::dialogs::FilePicker::createWithMode(xContext, css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION);
+    cpo::uno::Reference< cpo::ui::dialogs::XFilePicker > xFilePicker = cpo::ui::dialogs::FilePicker::createWithMode(xContext, cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION);
 
     try
     {
@@ -291,7 +291,7 @@ static OUString queryFile( Printer const * pPrinter, const OUString & rJobName )
             {
                 xFilePicker->appendFilter( u"Portable Document Format"_ustr, u"*.pdf"_ustr );
 
-                xFilePicker->setValue( css::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION, 0, cpo::uno::Any( true ) );
+                xFilePicker->setValue( cpo::ui::dialogs::ExtendedFilePickerElementIds::CHECKBOX_AUTOEXTENSION, 0, cpo::uno::Any( true ) );
             }
         }
 #else
@@ -323,7 +323,7 @@ static OUString queryFile( Printer const * pPrinter, const OUString & rJobName )
         TOOLS_WARN_EXCEPTION( "vcl.gdi", "caught IllegalArgumentException when registering filter" );
     }
 
-    if( xFilePicker->execute() == css::ui::dialogs::ExecutableDialogResults::OK )
+    if( xFilePicker->execute() == cpo::ui::dialogs::ExecutableDialogResults::OK )
     {
         cpo::uno::Sequence< OUString > aPathSeq( xFilePicker->getSelectedFiles() );
         INetURLObject aObj( aPathSeq[0] );

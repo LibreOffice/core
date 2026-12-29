@@ -25,7 +25,7 @@
 #include <com/sun/star/container/XContainerListener.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/ui/XContextChangeEventListener.hpp>
+#include <cpo/ui/XContextChangeEventListener.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/weakref.hxx>
@@ -246,17 +246,17 @@ class WeakDocumentEventListener final : public ::cppu::WeakImplHelper<css::docum
         }
 };
 
-cpo::uno::Reference<css::ui::XContextChangeEventListener>
+cpo::uno::Reference<cpo::ui::XContextChangeEventListener>
 GetFirstListenerWith_Impl(
     cpo::uno::Reference<cpo::uno::XComponentContext> const & xComponentContext,
     cpo::uno::Reference<cpo::uno::XInterface> const& xEventFocus,
-    std::function<bool (cpo::uno::Reference<css::ui::XContextChangeEventListener> const&)> const& rPredicate);
+    std::function<bool (cpo::uno::Reference<cpo::ui::XContextChangeEventListener> const&)> const& rPredicate);
 
 extern auto (*g_pGetMultiplexerListener)(
     cpo::uno::Reference<cpo::uno::XComponentContext> const & xComponentContext,
     cpo::uno::Reference<cpo::uno::XInterface> const&,
-    std::function<bool (cpo::uno::Reference<css::ui::XContextChangeEventListener> const&)> const&)
-    -> cpo::uno::Reference<css::ui::XContextChangeEventListener>;
+    std::function<bool (cpo::uno::Reference<cpo::ui::XContextChangeEventListener> const&)> const&)
+    -> cpo::uno::Reference<cpo::ui::XContextChangeEventListener>;
 
 } // namespace framework
 

@@ -22,7 +22,7 @@
 
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/ui/ContextChangeEventObject.hpp>
+#include <cpo/ui/ContextChangeEventObject.hpp>
 #include <cpo/xml/crypto/SEInitializer.hpp>
 #include <cpo/xml/crypto/XCertificateCreator.hpp>
 
@@ -173,7 +173,7 @@ int KitHelper::createView()
     return createView(pViewShell->GetViewFrame(), pViewShell->GetDocId());
 }
 
-std::unordered_map<OUString, cpo::uno::Reference<css::ui::XAcceleratorConfiguration>>& KitHelper::getAcceleratorConfs()
+std::unordered_map<OUString, cpo::uno::Reference<cpo::ui::XAcceleratorConfiguration>>& KitHelper::getAcceleratorConfs()
 {
     return SfxApplication::GetOrCreate()->GetAcceleratorConfs_Impl();
 }
@@ -1078,7 +1078,7 @@ void KitHelper::notifyAllViews(COKitCallbackType eType, const OString& rPayload)
     }
 }
 
-void KitHelper::notifyContextChange(const css::ui::ContextChangeEventObject& rEvent)
+void KitHelper::notifyContextChange(const cpo::ui::ContextChangeEventObject& rEvent)
 {
     if (DisableCallbacks::disabled())
         return;

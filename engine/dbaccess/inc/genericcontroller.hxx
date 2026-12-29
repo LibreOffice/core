@@ -370,7 +370,7 @@ namespace dbaui
         virtual OUString getViewControllerName() override;
         virtual cpo::uno::Sequence< css::beans::PropertyValue > getCreationArguments() override;
 
-        virtual cpo::uno::Reference< css::ui::XSidebarProvider > getSidebar() override;
+        virtual cpo::uno::Reference< cpo::ui::XSidebarProvider > getSidebar() override;
 
 
         // css::frame::XController

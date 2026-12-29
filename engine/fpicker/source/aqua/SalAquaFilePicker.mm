@@ -24,14 +24,14 @@
 
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
-#include <com/sun/star/ui/dialogs/CommonFilePickerElementIds.hpp>
-#include <com/sun/star/ui/dialogs/ExtendedFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/CommonFilePickerElementIds.hpp>
+#include <cpo/ui/dialogs/ExtendedFilePickerElementIds.hpp>
 #include <cppuhelper/interfacecontainer.h>
 #include <cppuhelper/supportsservice.hxx>
 #include <osl/diagnose.h>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/ControlActions.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/ControlActions.hpp>
 #include <cpo/uno/Any.hxx>
 #include <osl/mutex.hxx>
 #include <vcl/svapp.hxx>
@@ -51,10 +51,10 @@
 #pragma mark DEFINES
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::ui::dialogs;
-using namespace ::com::sun::star::ui::dialogs::TemplateDescription;
-using namespace ::com::sun::star::ui::dialogs::ExtendedFilePickerElementIds;
-using namespace ::com::sun::star::ui::dialogs::CommonFilePickerElementIds;
+using namespace ::cpo::ui::dialogs;
+using namespace ::cpo::ui::dialogs::TemplateDescription;
+using namespace ::cpo::ui::dialogs::ExtendedFilePickerElementIds;
+using namespace ::cpo::ui::dialogs::CommonFilePickerElementIds;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
 using namespace ::cpo;
@@ -64,9 +64,9 @@ namespace
 {
     cpo::uno::Sequence<OUString> FilePicker_getSupportedServiceNames()
     {
-        return { u"com.sun.star.ui.dialogs.FilePicker"_ustr,
-                 u"com.sun.star.ui.dialogs.SystemFilePicker"_ustr,
-                 u"com.sun.star.ui.dialogs.AquaFilePicker"_ustr };
+        return { u"cpo.ui.dialogs.FilePicker"_ustr,
+                 u"cpo.ui.dialogs.SystemFilePicker"_ustr,
+                 u"cpo.ui.dialogs.AquaFilePicker"_ustr };
     }
 }
 
@@ -463,7 +463,7 @@ void SalAquaFilePicker::disposing( const lang::EventObject& aEvent )
 
 OUString SalAquaFilePicker::getImplementationName()
 {
-    return u"com.sun.star.ui.dialogs.SalAquaFilePicker"_ustr;
+    return u"cpo.ui.dialogs.SalAquaFilePicker"_ustr;
 }
 
 bool SalAquaFilePicker::supportsService( const OUString& sServiceName )

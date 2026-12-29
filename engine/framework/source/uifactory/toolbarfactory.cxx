@@ -26,7 +26,7 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::beans;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace framework;
 
 namespace {
@@ -48,11 +48,11 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.ui.ToolBarFactory"_ustr};
+        return {u"cpo.ui.ToolBarFactory"_ustr};
     }
 
     // XUIElementFactory
-    virtual cpo::uno::Reference< css::ui::XUIElement > createUIElement(
+    virtual cpo::uno::Reference< cpo::ui::XUIElement > createUIElement(
             const OUString& ResourceURL, const cpo::uno::Sequence< css::beans::PropertyValue >& Args ) override;
 };
 
@@ -66,7 +66,7 @@ Reference< XUIElement > ToolBarFactory::createUIElement(
     const OUString& ResourceURL,
     const Sequence< PropertyValue >& Args )
 {
-    Reference< css::ui::XUIElement > xToolBar = new ToolBarWrapper(m_xContext);
+    Reference< cpo::ui::XUIElement > xToolBar = new ToolBarWrapper(m_xContext);
     CreateUIElement(ResourceURL, Args, u"private:resource/toolbar/", xToolBar, m_xContext);
     return xToolBar;
 }

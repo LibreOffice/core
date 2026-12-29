@@ -19,8 +19,8 @@
 
 #include <controls/filectrl.hxx>
 
-#include <com/sun/star/ui/dialogs/FilePicker.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/FilePicker.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <comphelper/processfactory.hxx>
 #include <osl/file.h>
 #include <svl/svlresid.hxx>
@@ -30,7 +30,7 @@
 #include <vcl/toolkit/edit.hxx>
 
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace ::cpo::uno;
 
 

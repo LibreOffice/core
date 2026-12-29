@@ -206,9 +206,9 @@ public:
 
     virtual std::unique_ptr<GenPspGraphics> CreatePrintGraphics() override;
 
-    virtual cpo::uno::Reference< css::ui::dialogs::XFilePicker >
+    virtual cpo::uno::Reference< cpo::ui::dialogs::XFilePicker >
         createFilePicker( const cpo::uno::Reference< cpo::uno::XComponentContext >& ) override;
-    virtual cpo::uno::Reference< css::ui::dialogs::XFolderPicker >
+    virtual cpo::uno::Reference< cpo::ui::dialogs::XFolderPicker >
         createFolderPicker( const cpo::uno::Reference< cpo::uno::XComponentContext >& ) override;
 
     virtual cpo::uno::Reference<css::datatransfer::clipboard::XClipboard>

@@ -26,7 +26,7 @@
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/ui/dialogs/XAsynchronousExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XAsynchronousExecutableDialog.hpp>
 #include <rtl/ref.hxx>
 
 #include <tools/link.hxx>
@@ -41,7 +41,7 @@ class ChartModel;
 
 class CreationWizardUnoDlg final : public cppu::BaseMutex
                             , public ::cppu::OComponentHelper
-                            , public css::ui::dialogs::XAsynchronousExecutableDialog
+                            , public cpo::ui::dialogs::XAsynchronousExecutableDialog
                             , public css::lang::XServiceInfo
                             , public css::lang::XInitialization
                             , public css::frame::XTerminateListener
@@ -70,7 +70,7 @@ public:
 
     // XAsynchronousExecutableDialog
     virtual void setDialogTitle( const OUString& aTitle ) override;
-    virtual void startExecuteModal( const cpo::uno::Reference<css::ui::dialogs::XDialogClosedListener>& xListener ) override;
+    virtual void startExecuteModal( const cpo::uno::Reference<cpo::ui::dialogs::XDialogClosedListener>& xListener ) override;
 
     // XInitialization
     virtual void initialize( const cpo::uno::Sequence< cpo::uno::Any >& aArguments ) override;

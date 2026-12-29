@@ -100,7 +100,7 @@ using namespace cpo::uno;
 
     cpo::uno::Sequence<OUString> OAddressBookSourceDialogUno::getSupportedServiceNames()
     {
-        return { u"com.sun.star.ui.AddressBookSourceDialog"_ustr };
+        return { u"cpo.ui.AddressBookSourceDialog"_ustr };
     }
 
 

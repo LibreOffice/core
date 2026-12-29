@@ -34,9 +34,9 @@ NavigatorWrapper::NavigatorWrapper (
             [this] () { return this->UpdateNavigator(); });
 }
 
-css::ui::LayoutSize NavigatorWrapper::GetHeightForWidth (const sal_Int32)
+cpo::ui::LayoutSize NavigatorWrapper::GetHeightForWidth (const sal_Int32)
 {
-    return css::ui::LayoutSize(-1,-1,-1);
+    return cpo::ui::LayoutSize(-1,-1,-1);
 }
 
 void NavigatorWrapper::UpdateNavigator()

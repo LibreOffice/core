@@ -19,10 +19,10 @@
 
 #pragma once
 
-#include <com/sun/star/ui/XUIElement.hpp>
-#include <com/sun/star/ui/XUIElementSettings.hpp>
-#include <com/sun/star/ui/XUIConfigurationManager.hpp>
-#include <com/sun/star/ui/XUIConfigurationListener.hpp>
+#include <cpo/ui/XUIElement.hpp>
+#include <cpo/ui/XUIElementSettings.hpp>
+#include <cpo/ui/XUIConfigurationManager.hpp>
+#include <cpo/ui/XUIConfigurationListener.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/awt/XMenuBar.hpp>
 #include <com/sun/star/util/XUpdatable.hpp>
@@ -40,12 +40,12 @@ namespace framework
 {
 
 typedef ::cppu::WeakImplHelper<
-           css::ui::XUIElement,
-           css::ui::XUIElementSettings,
+           cpo::ui::XUIElement,
+           cpo::ui::XUIElementSettings,
            css::lang::XInitialization,
            css::lang::XComponent,
            css::util::XUpdatable,
-           css::ui::XUIConfigurationListener > UIConfigElementWrapperBase_BASE;
+           cpo::ui::XUIConfigurationListener > UIConfigElementWrapperBase_BASE;
 
 class UIConfigElementWrapperBase : private cppu::BaseMutex,
                                    public ::cppu::OBroadcastHelper                               ,
@@ -92,9 +92,9 @@ class UIConfigElementWrapperBase : private cppu::BaseMutex,
         virtual  void update() override;
 
         //  XUIConfigurationListener
-        virtual  void elementInserted( const css::ui::ConfigurationEvent& Event ) override;
-        virtual  void elementRemoved( const css::ui::ConfigurationEvent& Event ) override;
-        virtual  void elementReplaced( const css::ui::ConfigurationEvent& Event ) override;
+        virtual  void elementInserted( const cpo::ui::ConfigurationEvent& Event ) override;
+        virtual  void elementRemoved( const cpo::ui::ConfigurationEvent& Event ) override;
+        virtual  void elementReplaced( const cpo::ui::ConfigurationEvent& Event ) override;
 
         // XEventListener
         using cppu::OPropertySetHelper::disposing;
@@ -129,7 +129,7 @@ class UIConfigElementWrapperBase : private cppu::BaseMutex,
                                                                                                 m_bDisposed : 1,
                                                                                                 m_bNoClose : 1;
         OUString                                                                                m_aResourceURL;
-        cpo::uno::Reference< css::ui::XUIConfigurationManager >         m_xConfigSource;
+        cpo::uno::Reference< cpo::ui::XUIConfigurationManager >         m_xConfigSource;
         cpo::uno::Reference< css::container::XIndexAccess >             m_xConfigData;
         cpo::uno::WeakReference< css::frame::XFrame >                   m_xWeakFrame;
         cpo::uno::Reference< css::awt::XMenuBar >                       m_xMenuBar;

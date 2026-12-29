@@ -46,7 +46,7 @@
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/container/XSet.hpp>
 #include <com/sun/star/frame/XController.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <cpo/xforms/XFormsSupplier.hpp>
 #include <cpo/xml/dom/XDocument.hpp>
 #include <comphelper/string.hxx>
@@ -3088,7 +3088,7 @@ namespace svxform
     IMPL_LINK_NOARG(AddInstanceDialog, FilePickerHdl, weld::Button&, void)
     {
         ::sfx2::FileDialogHelper aDlg(
-            css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
+            cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
             FileDialogFlags::NONE, m_xDialog.get());
         aDlg.SetContext(sfx2::FileDialogHelper::FormsAddInstance);
 

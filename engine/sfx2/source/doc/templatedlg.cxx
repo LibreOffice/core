@@ -44,9 +44,9 @@
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/frame/XStorable.hpp>
-#include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
-#include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
+#include <cpo/ui/dialogs/ExecutableDialogResults.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/XFolderPicker.hpp>
 #include <cpo/task/InteractionHandler.hpp>
 
 #include <sfx2/strings.hrc>
@@ -78,7 +78,7 @@ using namespace ::com::sun::star::embed;
 using namespace ::com::sun::star::frame;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 using namespace ::com::sun::star::document;
 
 static bool lcl_getServiceName (const OUString &rFileURL, OUString &rName );
@@ -886,7 +886,7 @@ void SfxTemplateManagerDlg::OnTemplateState (const ThumbnailViewItem *pItem)
 
 void SfxTemplateManagerDlg::OnTemplateImportCategory(std::u16string_view sCategory)
 {
-    sfx2::FileDialogHelper aFileDlg(css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
+    sfx2::FileDialogHelper aFileDlg(cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
                                     FileDialogFlags::MultiSelection, m_xDialog.get());
     aFileDlg.SetContext(sfx2::FileDialogHelper::TemplateImport);
 

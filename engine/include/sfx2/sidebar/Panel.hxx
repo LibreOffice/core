@@ -26,11 +26,11 @@ namespace com::sun::star::frame
 {
 class XFrame;
 }
-namespace com::sun::star::ui
+namespace cpo::ui
 {
 class XSidebarPanel;
 }
-namespace com::sun::star::ui
+namespace cpo::ui
 {
 class XUIElement;
 }
@@ -65,8 +65,8 @@ public:
     SAL_DLLPRIVATE const weld::Box* GetContainer() const { return mxContainer.get(); }
     SAL_DLLPRIVATE void Show(bool bShow);
     bool IsTitleBarOptional() const { return mbIsTitleBarOptional; }
-    SAL_DLLPRIVATE void SetUIElement(const cpo::uno::Reference<css::ui::XUIElement>& rxElement);
-    const cpo::uno::Reference<css::ui::XSidebarPanel>& GetPanelComponent() const
+    SAL_DLLPRIVATE void SetUIElement(const cpo::uno::Reference<cpo::ui::XUIElement>& rxElement);
+    const cpo::uno::Reference<cpo::ui::XSidebarPanel>& GetPanelComponent() const
     {
         return mxPanelComponent;
     }
@@ -101,8 +101,8 @@ private:
     const OUString msTitle;
     const bool mbIsTitleBarOptional;
     const bool mbWantsAWT;
-    cpo::uno::Reference<css::ui::XUIElement> mxElement;
-    cpo::uno::Reference<css::ui::XSidebarPanel> mxPanelComponent;
+    cpo::uno::Reference<cpo::ui::XUIElement> mxElement;
+    cpo::uno::Reference<cpo::ui::XSidebarPanel> mxPanelComponent;
     bool mbIsExpanded;
     bool mbLurking;
     const std::function<Context()> maContextAccess;

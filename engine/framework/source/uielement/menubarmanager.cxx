@@ -32,11 +32,11 @@
 #include <com/sun/star/frame/XPopupMenuController.hpp>
 #include <com/sun/star/frame/thePopupMenuControllerFactory.hpp>
 #include <com/sun/star/lang/SystemDependent.hpp>
-#include <com/sun/star/ui/GlobalAcceleratorConfiguration.hpp>
-#include <com/sun/star/ui/ItemType.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/ItemStyle.hpp>
+#include <cpo/ui/GlobalAcceleratorConfiguration.hpp>
+#include <cpo/ui/ItemType.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/ItemStyle.hpp>
 #include <com/sun/star/frame/status/Visibility.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
 
@@ -69,7 +69,7 @@ using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::frame;
 using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 
 const sal_uInt16 ADDONMENU_MERGE_ITEMID_START = 1500;
 const sal_uInt16 ITEMID_ADDONLIST             = 6678; // used to be a SID in sfx2, now just a unique id...
@@ -186,7 +186,7 @@ void MenuBarManager::disposing(std::unique_lock<std::mutex>& )
     m_xContext.clear();
 }
 
-void MenuBarManager::elementInserted( const css::ui::ConfigurationEvent& Event )
+void MenuBarManager::elementInserted( const cpo::ui::ConfigurationEvent& Event )
 {
     SolarMutexGuard g;
 
@@ -199,12 +199,12 @@ void MenuBarManager::elementInserted( const css::ui::ConfigurationEvent& Event )
         RequestImages();
 }
 
-void MenuBarManager::elementRemoved( const css::ui::ConfigurationEvent& Event )
+void MenuBarManager::elementRemoved( const cpo::ui::ConfigurationEvent& Event )
 {
     elementInserted(Event);
 }
 
-void MenuBarManager::elementReplaced( const css::ui::ConfigurationEvent& Event )
+void MenuBarManager::elementReplaced( const cpo::ui::ConfigurationEvent& Event )
 {
     elementInserted(Event);
 }
@@ -1322,7 +1322,7 @@ void MenuBarManager::FillMenu(
                     continue;
                 }
 
-                if ( nType == css::ui::ItemType::DEFAULT )
+                if ( nType == cpo::ui::ItemType::DEFAULT )
                 {
                     pMenu->InsertItem( nId, aLabel );
                     pMenu->SetItemCommand( nId, aCommandURL );
@@ -1330,11 +1330,11 @@ void MenuBarManager::FillMenu(
                     if ( nStyle )
                     {
                         MenuItemBits nBits = pMenu->GetItemBits( nId );
-                        if ( nStyle & css::ui::ItemStyle::ICON )
+                        if ( nStyle & cpo::ui::ItemStyle::ICON )
                            nBits |= MenuItemBits::ICON;
-                        if ( nStyle & css::ui::ItemStyle::TEXT )
+                        if ( nStyle & cpo::ui::ItemStyle::TEXT )
                            nBits |= MenuItemBits::TEXT;
-                        if ( nStyle & css::ui::ItemStyle::RADIO_CHECK )
+                        if ( nStyle & cpo::ui::ItemStyle::RADIO_CHECK )
                            nBits |= MenuItemBits::RADIOCHECK;
                         pMenu->SetItemBits( nId, nBits );
                     }

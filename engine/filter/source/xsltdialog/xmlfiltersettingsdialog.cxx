@@ -23,7 +23,7 @@
 
 #include <com/sun/star/beans/PropertyValue.hpp>
 
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 
 #include <comphelper/propertyvalue.hxx>
 #include <o3tl/string_view.hxx>
@@ -826,7 +826,7 @@ void XMLFilterSettingsDialog::onSave()
 
     // Open Fileopen-Dialog
     ::sfx2::FileDialogHelper aDlg(
-        css::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION,
+        cpo::ui::dialogs::TemplateDescription::FILESAVE_AUTOEXTENSION,
         FileDialogFlags::NONE, m_xDialog.get());
     aDlg.SetContext(sfx2::FileDialogHelper::XMLFilterSettings);
 
@@ -872,7 +872,7 @@ void XMLFilterSettingsDialog::onOpen()
 
     // Open Fileopen-Dialog
     ::sfx2::FileDialogHelper aDlg(
-    css::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
+    cpo::ui::dialogs::TemplateDescription::FILEOPEN_SIMPLE,
     FileDialogFlags::NONE, m_xDialog.get());
     aDlg.SetContext(sfx2::FileDialogHelper::XMLFilterSettings);
 

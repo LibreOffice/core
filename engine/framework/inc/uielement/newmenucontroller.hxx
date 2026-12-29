@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
+#include <cpo/ui/XAcceleratorConfiguration.hpp>
 
 #include <svtools/popupmenucontrollerbase.hxx>
 #include <rtl/ustring.hxx>
@@ -57,7 +57,7 @@ namespace framework
             virtual void impl_setPopupMenu(std::unique_lock<std::mutex>& rGuard) override;
 
             void fillPopupMenu( cpo::uno::Reference< css::awt::XPopupMenu > const & rPopupMenu );
-            static void retrieveShortcutsFromConfiguration( const cpo::uno::Reference< css::ui::XAcceleratorConfiguration >& rAccelCfg,
+            static void retrieveShortcutsFromConfiguration( const cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration >& rAccelCfg,
                                                      const cpo::uno::Sequence< OUString >& rCommands,
                                                      std::vector< vcl::KeyCode >& aMenuShortCuts );
             void setAccelerators();
@@ -75,9 +75,9 @@ namespace framework
             OUString                                                  m_aModuleIdentifier;
             OUString                                                  m_aEmptyDocURL;
             cpo::uno::Reference< cpo::uno::XComponentContext >        m_xContext;
-            cpo::uno::Reference< css::ui::XAcceleratorConfiguration > m_xDocAcceleratorManager;
-            cpo::uno::Reference< css::ui::XAcceleratorConfiguration > m_xModuleAcceleratorManager;
-            cpo::uno::Reference< css::ui::XAcceleratorConfiguration > m_xGlobalAcceleratorManager;
+            cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > m_xDocAcceleratorManager;
+            cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > m_xModuleAcceleratorManager;
+            cpo::uno::Reference< cpo::ui::XAcceleratorConfiguration > m_xGlobalAcceleratorManager;
     };
 }
 

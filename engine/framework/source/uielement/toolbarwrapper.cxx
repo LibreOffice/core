@@ -20,8 +20,8 @@
 #include <uielement/toolbarwrapper.hxx>
 #include <uielement/toolbarmanager.hxx>
 
-#include <com/sun/star/ui/ContextChangeEventMultiplexer.hpp>
-#include <com/sun/star/ui/UIElementType.hpp>
+#include <cpo/ui/ContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/UIElementType.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
 
 #include <toolkit/helper/vclunohelper.hxx>
@@ -39,7 +39,7 @@ using namespace com::sun::star::frame;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::container;
 using namespace com::sun::star::awt;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 
 namespace framework
 {

@@ -11,7 +11,7 @@
 #include <cppuhelper/supportsservice.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/XComponentContext.hpp>
-#include <com/sun/star/ui/test/XUITest.hpp>
+#include <cpo/ui/test/XUITest.hpp>
 
 #include <memory>
 
@@ -25,7 +25,7 @@
 namespace
 {
     typedef ::comphelper::WeakComponentImplHelper <
-        css::ui::test::XUITest, css::lang::XServiceInfo
+        cpo::ui::test::XUITest, css::lang::XServiceInfo
         > UITestBase;
 
 class UITestUnoObj : public UITestBase
@@ -45,13 +45,13 @@ public:
 
     bool executeDialog(const OUString& rCommand) override;
 
-    cpo::uno::Reference<css::ui::test::XUIObject> getTopFocusWindow() override;
+    cpo::uno::Reference<cpo::ui::test::XUIObject> getTopFocusWindow() override;
 
-    cpo::uno::Reference<css::ui::test::XUIObject> getFocusWindow() override;
+    cpo::uno::Reference<cpo::ui::test::XUIObject> getFocusWindow() override;
 
-    cpo::uno::Reference<css::ui::test::XUIObject> getFloatWindow() override;
+    cpo::uno::Reference<cpo::ui::test::XUIObject> getFloatWindow() override;
 
-    cpo::uno::Reference<css::ui::test::XUIObject>
+    cpo::uno::Reference<cpo::ui::test::XUIObject>
         getWindow(const cpo::uno::Reference<css::awt::XWindow>& xWindow) override;
 
     OUString getImplementationName() override;
@@ -94,7 +94,7 @@ bool UITestUnoObj::executeDialog(const OUString& rCommand)
     return UITest::executeDialog(rCommand);
 }
 
-cpo::uno::Reference<css::ui::test::XUIObject> UITestUnoObj::getTopFocusWindow()
+cpo::uno::Reference<cpo::ui::test::XUIObject> UITestUnoObj::getTopFocusWindow()
 {
     SolarMutexGuard aGuard;
     std::unique_ptr<UIObject> pObj = UITest::getFocusTopWindow();
@@ -103,7 +103,7 @@ cpo::uno::Reference<css::ui::test::XUIObject> UITestUnoObj::getTopFocusWindow()
     return new UIObjectUnoObj(std::move(pObj));
 }
 
-cpo::uno::Reference<css::ui::test::XUIObject> UITestUnoObj::getFocusWindow()
+cpo::uno::Reference<cpo::ui::test::XUIObject> UITestUnoObj::getFocusWindow()
 {
     SolarMutexGuard aGuard;
     std::unique_ptr<UIObject> pObj = UITest::getFocusWindow();
@@ -112,7 +112,7 @@ cpo::uno::Reference<css::ui::test::XUIObject> UITestUnoObj::getFocusWindow()
     return new UIObjectUnoObj(std::move(pObj));
 }
 
-cpo::uno::Reference<css::ui::test::XUIObject> UITestUnoObj::getFloatWindow()
+cpo::uno::Reference<cpo::ui::test::XUIObject> UITestUnoObj::getFloatWindow()
 {
     SolarMutexGuard aGuard;
     std::unique_ptr<UIObject> pObj = UITest::getFloatWindow();
@@ -121,7 +121,7 @@ cpo::uno::Reference<css::ui::test::XUIObject> UITestUnoObj::getFloatWindow()
     return new UIObjectUnoObj(std::move(pObj));
 }
 
-cpo::uno::Reference<css::ui::test::XUIObject>
+cpo::uno::Reference<cpo::ui::test::XUIObject>
     UITestUnoObj::getWindow(const cpo::uno::Reference<::css::awt::XWindow>& xWindow)
 {
     if (!xWindow.is())
@@ -147,7 +147,7 @@ bool UITestUnoObj::supportsService(OUString const & ServiceName)
 
 cpo::uno::Sequence<OUString> UITestUnoObj::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.test.UITest"_ustr };
+    return { u"cpo.ui.test.UITest"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

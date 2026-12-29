@@ -21,7 +21,7 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.Calc.FilterOptionsDialog"
       constructor="Calc_FilterOptionsDialog_get_implementation">
-    <service name="com.sun.star.ui.dialogs.FilterOptionsDialog"/>
+    <service name="cpo.ui.dialogs.FilterOptionsDialog"/>
   </implementation>
   <implementation name="com.sun.star.comp.Calc.SpreadsheetDocument"
     constructor="Calc_SpreadsheetDocument_get_implementation">
@@ -109,7 +109,7 @@
   </implementation>
   <implementation name="org.apache.openoffice.comp.sc.sidebar.ScPanelFactory"
       constructor="ScPanelFactory_get_implementation">
-    <service name="com.sun.star.ui.UIElementFactory"/>
+    <service name="cpo.ui.UIElementFactory"/>
   </implementation>
   <implementation name="com.sun.star.comp.oox.xls.ExcelFilter"
       constructor="com_sun_star_comp_oox_xls_ExcelFilter_get_implementation">

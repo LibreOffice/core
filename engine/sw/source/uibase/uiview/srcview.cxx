@@ -20,7 +20,7 @@
 #include <rtl/tencinfo.h>
 #include <osl/diagnose.h>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <unotools/tempfile.hxx>
 #include <vcl/errinf.hxx>
 #include <vcl/weld.hxx>
@@ -61,7 +61,7 @@
 
 #include <cmdid.h>
 #include <strings.hrc>
-#include <com/sun/star/ui/dialogs/XFilePicker.hpp>
+#include <cpo/ui/dialogs/XFilePicker.hpp>
 #include <sfx2/filedlghelper.hxx>
 #define ShellClass_SwSrcView
 #include <swslots.hxx>
@@ -72,7 +72,7 @@ using namespace ::com::sun::star::i18n;
 using namespace ::com::sun::star::lang;
 using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::ui::dialogs;
+using namespace ::cpo::ui::dialogs;
 using namespace ::sfx2;
 
 #define SWSRCVIEWFLAGS SfxViewShellFlags::NO_NEWWINDOW

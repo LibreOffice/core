@@ -20,7 +20,7 @@
 
 #include <sfx2/dllapi.h>
 #include <sal/types.h>
-#include <com/sun/star/ui/LayoutSize.hpp>
+#include <cpo/ui/LayoutSize.hpp>
 
 namespace sfx2::sidebar
 {
@@ -32,7 +32,7 @@ public:
     /** Return the preferred height with the constraint, that the
         window will be set to the given width.
     */
-    virtual css::ui::LayoutSize GetHeightForWidth(const sal_Int32 nWidth) = 0;
+    virtual cpo::ui::LayoutSize GetHeightForWidth(const sal_Int32 nWidth) = 0;
 };
 
 } // end of namespace ::sd::sidebar

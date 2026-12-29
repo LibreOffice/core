@@ -19,22 +19,22 @@
 #pragma once
 
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/ui/dialogs/XFolderPicker.hpp>
-#include <com/sun/star/ui/dialogs/XAsynchronousExecutableDialog.hpp>
+#include <cpo/ui/dialogs/XFolderPicker.hpp>
+#include <cpo/ui/dialogs/XAsynchronousExecutableDialog.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include "commonpicker.hxx"
 
 typedef
     cppu::ImplInheritanceHelper<
-        svt::OCommonPicker, css::ui::dialogs::XFolderPicker,
-        css::ui::dialogs::XAsynchronousExecutableDialog,
+        svt::OCommonPicker, cpo::ui::dialogs::XFolderPicker,
+        cpo::ui::dialogs::XAsynchronousExecutableDialog,
         css::lang::XServiceInfo >
     SvtFolderPicker_Base;
 
 class SvtFolderPicker: public SvtFolderPicker_Base
 {
 private:
-    cpo::uno::Reference< css::ui::dialogs::XDialogClosedListener >
+    cpo::uno::Reference< cpo::ui::dialogs::XDialogClosedListener >
                             m_xListener;
 
     void                            prepareExecute();
@@ -64,7 +64,7 @@ public:
     // XAsynchronousExecutableDialog functions
 
     virtual void       setDialogTitle( const OUString& _rTitle ) override;
-    virtual void       startExecuteModal( const cpo::uno::Reference< css::ui::dialogs::XDialogClosedListener >& xListener ) override;
+    virtual void       startExecuteModal( const cpo::uno::Reference< cpo::ui::dialogs::XDialogClosedListener >& xListener ) override;
 
 
     // XServiceInfo functions

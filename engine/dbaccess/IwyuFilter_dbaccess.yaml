@@ -69,7 +69,7 @@ excludelist:
     dbaccess/source/ui/browser/genericcontroller.cxx:
     # Actually used
     - com/sun/star/sdbc/XDataSource.hpp
-    - com/sun/star/ui/XSidebarProvider.hpp
+    - cpo/ui/XSidebarProvider.hpp
     dbaccess/source/ui/browser/sbagrid.cxx:
     # Actually used
     - com/sun/star/form/XForm.hpp

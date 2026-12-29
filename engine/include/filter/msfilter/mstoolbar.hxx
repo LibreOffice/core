@@ -24,9 +24,9 @@ namespace com::sun::star {
     namespace beans { struct PropertyValue; }
     namespace container { class XIndexAccess; }
     namespace graphic { class XGraphic; }
-    namespace ui { class XUIConfigurationManager; }
-    namespace ui { class XUIConfigurationManagerSupplier; }
 }
+namespace cpo::ui { class XUIConfigurationManager; }
+namespace cpo::ui { class XUIConfigurationManagerSupplier; }
 
 class TBCHeader;
 
@@ -49,16 +49,16 @@ class MSFILTER_DLLPUBLIC CustomToolBarImportHelper
     };
     std::vector< iconcontrolitem > iconcommands;
     std::unique_ptr< MSOCommandConvertor > pMSOCmdConvertor;
-    cpo::uno::Reference< css::ui::XUIConfigurationManagerSupplier > m_xCfgSupp;
-    cpo::uno::Reference< css::ui::XUIConfigurationManager > m_xAppCfgMgr;
+    cpo::uno::Reference< cpo::ui::XUIConfigurationManagerSupplier > m_xCfgSupp;
+    cpo::uno::Reference< cpo::ui::XUIConfigurationManager > m_xAppCfgMgr;
     SfxObjectShell& mrDocSh;
     static void ScaleImage( cpo::uno::Reference< css::graphic::XGraphic >& xGraphic, tools::Long nNewSize );
 public:
-    CustomToolBarImportHelper( SfxObjectShell& rDocSh, const cpo::uno::Reference< css::ui::XUIConfigurationManager >& rxAppCfgMgr );
+    CustomToolBarImportHelper( SfxObjectShell& rDocSh, const cpo::uno::Reference< cpo::ui::XUIConfigurationManager >& rxAppCfgMgr );
 
     void setMSOCommandMap( MSOCommandConvertor* pCnvtr ) { pMSOCmdConvertor.reset( pCnvtr ); }
-    cpo::uno::Reference< css::ui::XUIConfigurationManager > getCfgManager();
-    const cpo::uno::Reference< css::ui::XUIConfigurationManager >& getAppCfgManager() const { return m_xAppCfgMgr;}
+    cpo::uno::Reference< cpo::ui::XUIConfigurationManager > getCfgManager();
+    const cpo::uno::Reference< cpo::ui::XUIConfigurationManager >& getAppCfgManager() const { return m_xAppCfgMgr;}
 
 
     static cpo::uno::Any createCommandFromMacro( std::u16string_view sCmd );

@@ -74,11 +74,11 @@
 #include <com/sun/star/text/XBookmarksSupplier.hpp>
 #include <com/sun/star/text/XTextEmbeddedObjectsSupplier.hpp>
 #include <com/sun/star/text/XTextFramesSupplier.hpp>
-#include <com/sun/star/ui/XSidebarProvider.hpp>
-#include <com/sun/star/ui/XDecks.hpp>
-#include <com/sun/star/ui/XDeck.hpp>
-#include <com/sun/star/ui/XPanels.hpp>
-#include <com/sun/star/ui/XPanel.hpp>
+#include <cpo/ui/XSidebarProvider.hpp>
+#include <cpo/ui/XDecks.hpp>
+#include <cpo/ui/XDeck.hpp>
+#include <cpo/ui/XPanels.hpp>
+#include <cpo/ui/XPanel.hpp>
 #include <svx/svdpage.hxx>
 #include <svx/svdview.hxx>
 #include <SwRewriter.hxx>

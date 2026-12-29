@@ -43,7 +43,7 @@
       </prop>
       <prop oor:name="FactoryImplementation" oor:type="xs:string">
         <info>
-          <desc>Specifies the UNO service implementation name which creates/provides a com.sun.star.awt.XWindow. See com.sun.star.ui.WindowContentFactory</desc>
+          <desc>Specifies the UNO service implementation name which creates/provides a com.sun.star.awt.XWindow. See cpo.ui.WindowContentFactory</desc>
         </info>
       </prop>
     </group>

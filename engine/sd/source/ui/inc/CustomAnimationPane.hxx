@@ -54,7 +54,7 @@ public:
     virtual ~CustomAnimationPane() override;
 
     // ILayoutableWindow
-    virtual css::ui::LayoutSize GetHeightForWidth (const sal_Int32 nWidth) override;
+    virtual cpo::ui::LayoutSize GetHeightForWidth (const sal_Int32 nWidth) override;
 
     // callbacks
     void onSelectionChanged();

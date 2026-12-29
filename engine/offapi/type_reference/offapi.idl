@@ -4083,6 +4083,10 @@ module com {
     };
     published singleton theDefaultProvider: ::com::sun::star::lang::XMultiServiceFactory;
    };
+  };
+ };
+};
+module cpo {
    module ui {
     module dialogs {
      published interface XExecutableDialog {
@@ -4092,6 +4096,10 @@ module com {
      };
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module datatransfer {
     published struct DataFlavor {
      string MimeType;
@@ -4680,14 +4688,22 @@ module com {
      boolean IsStoring;
     };
    };
+  };
+ };
+};
+module cpo {
    module ui {
     module dialogs {
      published service FilterOptionsDialog {
       interface ::com::sun::star::beans::XPropertyAccess;
-      interface ::com::sun::star::ui::dialogs::XExecutableDialog;
+      interface ::cpo::ui::dialogs::XExecutableDialog;
      };
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module document {
     published constants PrinterIndependentLayout {
      const short DISABLED = 1;
@@ -5347,19 +5363,27 @@ module com {
      sequence< ::com::sun::star::frame::XDispatch > queryDispatches([in] sequence< ::com::sun::star::frame::DispatchDescriptor > Requests);
     };
    };
+  };
+ };
+};
+module cpo {
    module ui {
     published interface XContextMenuInterceptor;
     published interface XContextMenuInterception {
      interface ::cpo::uno::XInterface;
-     void registerContextMenuInterceptor([in] ::com::sun::star::ui::XContextMenuInterceptor Interceptor);
-     void releaseContextMenuInterceptor([in] ::com::sun::star::ui::XContextMenuInterceptor Interceptor);
+     void registerContextMenuInterceptor([in] ::cpo::ui::XContextMenuInterceptor Interceptor);
+     void releaseContextMenuInterceptor([in] ::cpo::ui::XContextMenuInterceptor Interceptor);
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module frame {
     published service Controller {
      interface ::com::sun::star::frame::XController;
      interface ::com::sun::star::frame::XDispatchProvider;
-     [optional] interface ::com::sun::star::ui::XContextMenuInterception;
+     [optional] interface ::cpo::ui::XContextMenuInterception;
      [optional] interface ::cpo::view::XSelectionSupplier;
      [optional] interface ::com::sun::star::datatransfer::XTransferableSupplier;
     };
@@ -6199,7 +6223,7 @@ module com {
     };
    };
    module form {
-    published service ControlFontDialog: ::com::sun::star::ui::dialogs::XExecutableDialog {
+    published service ControlFontDialog: ::cpo::ui::dialogs::XExecutableDialog {
      createWithGridModel([in] ::com::sun::star::beans::XPropertySet GridModel);
     };
     published interface XFormComponent {
@@ -6399,7 +6423,7 @@ module com {
      [property] ::com::sun::star::beans::XPropertySet IntrospectedObject;
      [property] string CurrentPage;
     };
-    published service TabOrderDialog: ::com::sun::star::ui::dialogs::XExecutableDialog {
+    published service TabOrderDialog: ::cpo::ui::dialogs::XExecutableDialog {
      createWithModel([in] ::com::sun::star::awt::XTabControllerModel TabbingModel, [in] ::com::sun::star::awt::XControlContainer ControlContext, [in] ::com::sun::star::awt::XWindow ParentWindow);
     };
     published enum TabulatorCycle {
@@ -7377,6 +7401,10 @@ module com {
      void frameAction([in] ::com::sun::star::frame::FrameActionEvent Action);
     };
    };
+  };
+ };
+};
+module cpo {
    module ui {
     published struct ConfigurationEvent: ::com::sun::star::container::ContainerEvent {
      string ResourceURL;
@@ -7384,11 +7412,15 @@ module com {
     };
     published interface XUIConfigurationListener {
      interface ::com::sun::star::lang::XEventListener;
-     void elementInserted([in] ::com::sun::star::ui::ConfigurationEvent Event);
-     void elementRemoved([in] ::com::sun::star::ui::ConfigurationEvent Event);
-     void elementReplaced([in] ::com::sun::star::ui::ConfigurationEvent Event);
+     void elementInserted([in] ::cpo::ui::ConfigurationEvent Event);
+     void elementRemoved([in] ::cpo::ui::ConfigurationEvent Event);
+     void elementReplaced([in] ::cpo::ui::ConfigurationEvent Event);
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module util {
     published interface XStringMapping {
      interface ::cpo::uno::XInterface;
@@ -9869,7 +9901,7 @@ module com {
      interface ::com::sun::star::frame::XController;
      interface ::com::sun::star::lang::XInitialization;
      interface ::com::sun::star::frame::XDispatchProvider;
-     [optional] interface ::com::sun::star::ui::XContextMenuInterception;
+     [optional] interface ::cpo::ui::XContextMenuInterception;
     };
    };
    module util {
@@ -9933,7 +9965,7 @@ module com {
     };
     published service DatasourceAdministrationDialog {
      interface ::com::sun::star::beans::XPropertySet;
-     interface ::com::sun::star::ui::dialogs::XExecutableDialog;
+     interface ::cpo::ui::dialogs::XExecutableDialog;
      interface ::com::sun::star::lang::XInitialization;
      [property] string Title;
      [property] ::com::sun::star::awt::XWindow ParentWindow;
@@ -10007,7 +10039,7 @@ module com {
      [property, readonly] string Name;
      [property] string DocumentLocation;
     };
-    published service ErrorMessageDialog: ::com::sun::star::ui::dialogs::XExecutableDialog {
+    published service ErrorMessageDialog: ::cpo::ui::dialogs::XExecutableDialog {
      create([in] string initialTitle, [in] ::com::sun::star::awt::XWindow parentWindow, [in] any sqlException);
     };
     /** @deprecated */ published service InteractionHandler: ::cpo::task::XInteractionHandler;
@@ -16096,6 +16128,10 @@ module com {
      ::com::sun::star::lang::XMultiServiceFactory queryRemoteContentProvider([in] string Identifier);
     };
    };
+  };
+ };
+};
+module cpo {
    module ui {
     published service ActionTrigger {
      [property] string Text;
@@ -16132,8 +16168,8 @@ module com {
     };
     published interface XUIConfiguration {
      interface ::cpo::uno::XInterface;
-     void addConfigurationListener([in] ::com::sun::star::ui::XUIConfigurationListener Listener);
-     void removeConfigurationListener([in] ::com::sun::star::ui::XUIConfigurationListener Listener);
+     void addConfigurationListener([in] ::cpo::ui::XUIConfigurationListener Listener);
+     void removeConfigurationListener([in] ::cpo::ui::XUIConfigurationListener Listener);
     };
     published interface XUIConfigurationPersistence {
      interface ::cpo::uno::XInterface;
@@ -16149,9 +16185,9 @@ module com {
      boolean hasStorage();
     };
     published interface XAcceleratorConfiguration {
-     interface ::com::sun::star::ui::XUIConfigurationPersistence;
-     interface ::com::sun::star::ui::XUIConfigurationStorage;
-     interface ::com::sun::star::ui::XUIConfiguration;
+     interface ::cpo::ui::XUIConfigurationPersistence;
+     interface ::cpo::ui::XUIConfigurationStorage;
+     interface ::cpo::ui::XUIConfiguration;
      sequence< ::com::sun::star::awt::KeyEvent > getAllKeyEvents();
      string getCommandByKeyEvent([in] ::com::sun::star::awt::KeyEvent aKeyEvent) raises (::com::sun::star::container::NoSuchElementException);
      void setKeyEvent([in] ::com::sun::star::awt::KeyEvent aKeyEvent, [in] string sCommand) raises (::com::sun::star::lang::IllegalArgumentException, ::com::sun::star::container::NoSuchElementException);
@@ -16162,7 +16198,7 @@ module com {
     };
     published interface XContextMenuInterceptor {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::ui::ContextMenuInterceptorAction notifyContextMenuExecute([in] ::com::sun::star::ui::ContextMenuExecuteEvent aEvent);
+     ::cpo::ui::ContextMenuInterceptorAction notifyContextMenuExecute([in] ::cpo::ui::ContextMenuExecuteEvent aEvent);
     };
     module dialogs {
      published constants CommonFilePickerElementIds {
@@ -16214,8 +16250,8 @@ module com {
      published interface XFilePickerListener;
      published interface XFilePickerNotifier {
       interface ::cpo::uno::XInterface;
-      void addFilePickerListener([in] ::com::sun::star::ui::dialogs::XFilePickerListener xListener);
-      void removeFilePickerListener([in] ::com::sun::star::ui::dialogs::XFilePickerListener xListener);
+      void addFilePickerListener([in] ::cpo::ui::dialogs::XFilePickerListener xListener);
+      void removeFilePickerListener([in] ::cpo::ui::dialogs::XFilePickerListener xListener);
      };
      published interface XFilterManager {
       interface ::cpo::uno::XInterface;
@@ -16246,21 +16282,21 @@ module com {
       void enableControl([in] short ControlId, [in] boolean bEnable);
      };
      published interface XFilePicker {
-      interface ::com::sun::star::ui::dialogs::XExecutableDialog;
+      interface ::cpo::ui::dialogs::XExecutableDialog;
       void setMultiSelectionMode([in] boolean bMode);
       void setDefaultName([in] string aName);
       void setDisplayDirectory([in] string aDirectory) raises (::com::sun::star::lang::IllegalArgumentException);
       string getDisplayDirectory();
       sequence< string > getSelectedFiles();
-      interface ::com::sun::star::ui::dialogs::XFilePickerNotifier;
-      interface ::com::sun::star::ui::dialogs::XFilterManager;
-      interface ::com::sun::star::ui::dialogs::XFilterGroupManager;
+      interface ::cpo::ui::dialogs::XFilePickerNotifier;
+      interface ::cpo::ui::dialogs::XFilterManager;
+      interface ::cpo::ui::dialogs::XFilterGroupManager;
       interface ::com::sun::star::util::XCancellable;
       interface ::com::sun::star::lang::XComponent;
-      [optional] interface ::com::sun::star::ui::dialogs::XFilePreview;
-      interface ::com::sun::star::ui::dialogs::XFilePickerControlAccess;
+      [optional] interface ::cpo::ui::dialogs::XFilePreview;
+      interface ::cpo::ui::dialogs::XFilePickerControlAccess;
      };
-     published service FilePicker: ::com::sun::star::ui::dialogs::XFilePicker {
+     published service FilePicker: ::cpo::ui::dialogs::XFilePicker {
       createWithMode([in] short Mode);
      };
      published struct FilePickerEvent: ::com::sun::star::lang::EventObject {
@@ -16270,14 +16306,14 @@ module com {
       const short BITMAP = 1;
      };
      published interface XFolderPicker {
-      interface ::com::sun::star::ui::dialogs::XExecutableDialog;
+      interface ::cpo::ui::dialogs::XExecutableDialog;
       interface ::com::sun::star::util::XCancellable;
       void setDisplayDirectory([in] string aDirectory) raises (::com::sun::star::lang::IllegalArgumentException);
       string getDisplayDirectory();
       string getDirectory();
       void setDescription([in] string aDescription);
      };
-     published service FolderPicker: ::com::sun::star::ui::dialogs::XFolderPicker;
+     published service FolderPicker: ::cpo::ui::dialogs::XFolderPicker;
      /** @deprecated */ published constants ListboxControlActions {
       const short ADD_ITEM = 1;
       const short ADD_ITEMS = 2;
@@ -16318,15 +16354,19 @@ module com {
      };
      published interface XFilePickerListener {
       interface ::com::sun::star::lang::XEventListener;
-      void fileSelectionChanged([in] ::com::sun::star::ui::dialogs::FilePickerEvent aEvent);
-      void directoryChanged([in] ::com::sun::star::ui::dialogs::FilePickerEvent aEvent);
-      string helpRequested([in] ::com::sun::star::ui::dialogs::FilePickerEvent aEvent);
-      void controlStateChanged([in] ::com::sun::star::ui::dialogs::FilePickerEvent aEvent);
+      void fileSelectionChanged([in] ::cpo::ui::dialogs::FilePickerEvent aEvent);
+      void directoryChanged([in] ::cpo::ui::dialogs::FilePickerEvent aEvent);
+      string helpRequested([in] ::cpo::ui::dialogs::FilePickerEvent aEvent);
+      void controlStateChanged([in] ::cpo::ui::dialogs::FilePickerEvent aEvent);
       void dialogSizeChanged();
      };
-     published service XSLTFilterDialog: ::com::sun::star::ui::dialogs::XExecutableDialog;
+     published service XSLTFilterDialog: ::cpo::ui::dialogs::XExecutableDialog;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module util {
     published struct AtomClassRequest {
      long atomClass;

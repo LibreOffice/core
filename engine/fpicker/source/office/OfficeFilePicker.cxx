@@ -29,9 +29,9 @@
 #include <sal/log.hxx>
 #include <tools/urlobj.hxx>
 #include <cpo/uno/Any.hxx>
-#include <com/sun/star/ui/dialogs/FilePickerEvent.hpp>
-#include <com/sun/star/ui/dialogs/FilePreviewImageFormats.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/FilePickerEvent.hpp>
+#include <cpo/ui/dialogs/FilePreviewImageFormats.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <unotools/pathoptions.hxx>
@@ -41,7 +41,7 @@
 
 using namespace     ::com::sun::star::container;
 using namespace     ::com::sun::star::lang;
-using namespace     ::com::sun::star::ui::dialogs;
+using namespace     ::cpo::ui::dialogs;
 using namespace ::cpo::uno;
 using namespace     ::com::sun::star::beans;
 using namespace     ::com::sun::star::awt;
@@ -208,7 +208,7 @@ void SvtFilePicker::DialogClosedHdl(sal_Int32 nResult)
     if ( m_xDlgClosedListener.is() )
     {
         sal_Int16 nRet = static_cast< sal_Int16 >(nResult);
-        css::ui::dialogs::DialogClosedEvent aEvent( *this, nRet );
+        cpo::ui::dialogs::DialogClosedEvent aEvent( *this, nRet );
         m_xDlgClosedListener->dialogClosed( aEvent );
         m_xDlgClosedListener.clear();
     }
@@ -440,7 +440,7 @@ void SvtFilePicker::setDialogTitle( const OUString& _rTitle )
     setTitle( _rTitle );
 }
 
-void SvtFilePicker::startExecuteModal( const Reference< css::ui::dialogs::XDialogClosedListener >& xListener )
+void SvtFilePicker::startExecuteModal( const Reference< cpo::ui::dialogs::XDialogClosedListener >& xListener )
 {
     m_xDlgClosedListener = xListener;
     prepareDialog();
@@ -781,7 +781,7 @@ bool SvtFilePicker::setShowState( bool )
     // else we would have to change the layout
     // of the file dialog dynamically
     // support for set/getShowState is optionally
-    // see css::ui::dialogs::XFilePreview
+    // see cpo::ui::dialogs::XFilePreview
 
         bRet = false;
     }
@@ -962,7 +962,7 @@ bool SvtFilePicker::supportsService( const OUString& sServiceName )
 /* XServiceInfo */
 Sequence< OUString > SvtFilePicker::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.dialogs.OfficeFilePicker"_ustr };
+    return { u"cpo.ui.dialogs.OfficeFilePicker"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*
@@ -1007,7 +1007,7 @@ bool SvtRemoteFilePicker::supportsService( const OUString& sServiceName )
 /* XServiceInfo */
 Sequence< OUString > SvtRemoteFilePicker::getSupportedServiceNames()
 {
-    return { u"com.sun.star.ui.dialogs.RemoteFilePicker"_ustr };
+    return { u"cpo.ui.dialogs.RemoteFilePicker"_ustr };
 }
 
 

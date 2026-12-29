@@ -36,7 +36,7 @@ public:
     static std::unique_ptr<PanelLayout> Create (
         weld::Widget* pParent,
         ViewShellBase& rViewShellBase,
-        const cpo::uno::Reference<css::ui::XSidebar>& rxSidebar);
+        const cpo::uno::Reference<cpo::ui::XSidebar>& rxSidebar);
 
     // Sidebar
     AllMasterPagesSelector (
@@ -44,7 +44,7 @@ public:
         SdDrawDocument& rDocument,
         ViewShellBase& rBase,
         const std::shared_ptr<MasterPageContainer>& rpContainer,
-        const cpo::uno::Reference<css::ui::XSidebar>& rxSidebar);
+        const cpo::uno::Reference<cpo::ui::XSidebar>& rxSidebar);
 
     // Notebookbar
     AllMasterPagesSelector (

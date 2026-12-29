@@ -19,9 +19,10 @@
 
 #include <uielement/uielement.hxx>
 
-#include <com/sun/star/ui/DockingArea.hpp>
+#include <cpo/ui/DockingArea.hpp>
 
 using namespace ::com::sun::star;
+using namespace ::cpo;
 
 namespace framework
 {

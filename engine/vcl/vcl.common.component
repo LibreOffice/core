@@ -29,7 +29,7 @@
   </implementation>
   <implementation name="com.sun.star.cui.ColorPicker"
     constructor="com_sun_star_cui_ColorPicker_get_implementation">
-    <service name="com.sun.star.ui.dialogs.ColorPicker"/>
+    <service name="cpo.ui.dialogs.ColorPicker"/>
   </implementation>
   <implementation name="com.sun.star.datatransfer.clipboard.AquaClipboard"
       constructor="vcl_SystemClipboard_get_implementation">
@@ -71,7 +71,7 @@
   </implementation>
   <implementation name="org.libreoffice.uitest.UITest"
       constructor="UITest_get_implementation">
-    <service name="com.sun.star.ui.test.UITest"/>
+    <service name="cpo.ui.test.UITest"/>
     <optional/>
   </implementation>
   <implementation name="vcl::FontIdentificator"

@@ -178,7 +178,7 @@ static Reference< XPropertySet > CreateActionTrigger(sal_uInt16 nItemId,
     Reference< XMultiServiceFactory > xMultiServiceFactory( rActionTriggerContainer, UNO_QUERY );
     if ( xMultiServiceFactory.is() )
     {
-        xPropSet.set( xMultiServiceFactory->createInstance( u"com.sun.star.ui.ActionTrigger"_ustr ),
+        xPropSet.set( xMultiServiceFactory->createInstance( u"cpo.ui.ActionTrigger"_ustr ),
                       UNO_QUERY );
 
         try
@@ -211,7 +211,7 @@ static Reference< XPropertySet > CreateActionTriggerSeparator( const Reference< 
     if ( xMultiServiceFactory.is() )
     {
         return Reference< XPropertySet >(   xMultiServiceFactory->createInstance(
-                                                u"com.sun.star.ui.ActionTriggerSeparator"_ustr ),
+                                                u"cpo.ui.ActionTriggerSeparator"_ustr ),
                                             UNO_QUERY );
     }
 
@@ -225,7 +225,7 @@ static Reference< XIndexContainer > CreateActionTriggerContainer( const Referenc
     if ( xMultiServiceFactory.is() )
     {
         return Reference< XIndexContainer >( xMultiServiceFactory->createInstance(
-                                                u"com.sun.star.ui.ActionTriggerContainer"_ustr ),
+                                                u"cpo.ui.ActionTriggerContainer"_ustr ),
                                              UNO_QUERY );
     }
 

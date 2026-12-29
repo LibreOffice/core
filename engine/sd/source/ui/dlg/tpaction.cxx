@@ -28,7 +28,7 @@
 #include <comphelper/kit.hxx>
 #include <comphelper/string.hxx>
 #include <com/sun/star/embed/VerbAttributes.hpp>
-#include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
+#include <cpo/ui/dialogs/TemplateDescription.hpp>
 
 #include <sdattr.hrc>
 #if HAVE_FEATURE_AVMEDIA

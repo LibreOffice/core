@@ -32,8 +32,8 @@
 #include <comphelper/unique_unlock.hxx>
 
 #include <com/sun/star/frame/XFrame.hpp>
-#include <com/sun/star/ui/ContextChangeEventMultiplexer.hpp>
-#include <com/sun/star/ui/XContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/ContextChangeEventMultiplexer.hpp>
+#include <cpo/ui/XContextChangeEventMultiplexer.hpp>
 
 using namespace svx;
 
@@ -152,7 +152,7 @@ void ParaLRSpacingControl::StateChangedAtToolBoxControl(sal_uInt16 nSID, SfxItem
 
     if(!m_xMultiplexer.is() && m_xFrame.is())
     {
-        m_xMultiplexer = css::ui::ContextChangeEventMultiplexer::get(
+        m_xMultiplexer = cpo::ui::ContextChangeEventMultiplexer::get(
                                     ::comphelper::getProcessComponentContext());
 
         m_xMultiplexer->addContextChangeEventListener(this, m_xFrame->getController());
@@ -173,7 +173,7 @@ void ParaLRSpacingControl::StateChangedAtToolBoxControl(sal_uInt16 nSID, SfxItem
     }
 }
 
-void ParaLRSpacingControl::notifyContextChangeEvent(const css::ui::ContextChangeEventObject& rEvent)
+void ParaLRSpacingControl::notifyContextChangeEvent(const cpo::ui::ContextChangeEventObject& rEvent)
 {
     ToolBoxItemId nId = GetId();
     ToolBox& rTbx = GetToolBox();
@@ -194,7 +194,7 @@ void ParaLRSpacingControl::notifyContextChangeEvent(const css::ui::ContextChange
     if (a.hasValue())
         return a;
 
-    return ::cppu::queryInterface(aType, static_cast<css::ui::XContextChangeEventListener*>(this));
+    return ::cppu::queryInterface(aType, static_cast<cpo::ui::XContextChangeEventListener*>(this));
 }
 
 void ParaLRSpacingControl::acquire() noexcept

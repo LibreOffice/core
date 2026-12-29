@@ -20,11 +20,11 @@
 
 #include <commandimageprovider.hxx>
 
-#include <com/sun/star/ui/XImageManager.hpp>
-#include <com/sun/star/ui/XUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/XImageManager.hpp>
+#include <cpo/ui/XUIConfigurationManagerSupplier.hpp>
+#include <cpo/ui/theModuleUIConfigurationManagerSupplier.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
-#include <com/sun/star/ui/ImageType.hpp>
+#include <cpo/ui/ImageType.hpp>
 
 #include <comphelper/diagnose_ex.hxx>
 
@@ -40,15 +40,15 @@ namespace frm
     using ::cpo::uno::Sequence;
     using ::cpo::uno::XComponentContext;
     using ::com::sun::star::frame::XModel;
-    using ::com::sun::star::ui::XUIConfigurationManagerSupplier;
-    using ::com::sun::star::ui::XUIConfigurationManager;
-    using ::com::sun::star::ui::XModuleUIConfigurationManagerSupplier;
-    using ::com::sun::star::ui::theModuleUIConfigurationManagerSupplier;
+    using ::cpo::ui::XUIConfigurationManagerSupplier;
+    using ::cpo::ui::XUIConfigurationManager;
+    using ::cpo::ui::XModuleUIConfigurationManagerSupplier;
+    using ::cpo::ui::theModuleUIConfigurationManagerSupplier;
     using ::com::sun::star::frame::ModuleManager;
     using ::com::sun::star::frame::XModuleManager2;
     using ::com::sun::star::graphic::XGraphic;
 
-    namespace ImageType = ::com::sun::star::ui::ImageType;
+    namespace ImageType = ::cpo::ui::ImageType;
 
     DocumentCommandImageProvider::DocumentCommandImageProvider( const Reference<XComponentContext>& _rContext, const Reference< XModel >& _rxDocument )
     {

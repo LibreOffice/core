@@ -21,8 +21,8 @@
 
 #include <cpo/xml/sax/SAXException.hpp>
 #include <cpo/xml/sax/XExtendedDocumentHandler.hpp>
-#include <com/sun/star/ui/ItemStyle.hpp>
-#include <com/sun/star/ui/ItemType.hpp>
+#include <cpo/ui/ItemStyle.hpp>
+#include <cpo/ui/ItemType.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/container/XIndexContainer.hpp>
@@ -34,7 +34,7 @@
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::beans;
 using namespace ::cpo::xml::sax;
-using namespace ::com::sun::star::ui;
+using namespace ::cpo::ui;
 using namespace ::com::sun::star::container;
 
 constexpr OUString XMLNS_STATUSBAR = u"http://openoffice.org/2001/statusbar"_ustr;
@@ -361,7 +361,7 @@ void OReadStatusBarDocumentHandler::startElement(
                     comphelper::makePropertyValue(ITEM_DESCRIPTOR_OFFSET, nOffset),
                     comphelper::makePropertyValue(ITEM_DESCRIPTOR_STYLE, nItemBits),
                     comphelper::makePropertyValue(ITEM_DESCRIPTOR_WIDTH, nWidth),
-                    comphelper::makePropertyValue(ITEM_DESCRIPTOR_TYPE, css::ui::ItemType::DEFAULT)
+                    comphelper::makePropertyValue(ITEM_DESCRIPTOR_TYPE, cpo::ui::ItemType::DEFAULT)
                 };
 
                 m_aStatusBarItems->insertByIndex( m_aStatusBarItems->getCount(), Any( aStatusbarItemProp ) );

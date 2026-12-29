@@ -29,7 +29,7 @@
 
 #include <unotools/resmgr.hxx>
 
-namespace com::sun::star::ui
+namespace cpo::ui
 {
 class XSidebar;
 }
@@ -59,7 +59,7 @@ public:
             the view shell of the task pane.
     */
     LayoutMenu(weld::Widget* pParent, ViewShellBase& rViewShellBase,
-               cpo::uno::Reference<css::ui::XSidebar> xSidebar);
+               cpo::uno::Reference<cpo::ui::XSidebar> xSidebar);
     virtual ~LayoutMenu() override;
 
     void Dispose();
@@ -70,7 +70,7 @@ public:
     AutoLayout GetSelectedAutoLayout() const;
 
     // From ILayoutableWindow
-    virtual css::ui::LayoutSize GetHeightForWidth(const sal_Int32 nWidth) override;
+    virtual cpo::ui::LayoutSize GetHeightForWidth(const sal_Int32 nWidth) override;
 
     /** Call this method when the set of displayed layouts is not up-to-date
         anymore.  It will re-assemble this set according to the current
@@ -92,7 +92,7 @@ private:
 
     std::unique_ptr<weld::IconView> mxLayoutIconView;
     bool mbIsMainViewChangePending;
-    cpo::uno::Reference<css::ui::XSidebar> mxSidebar;
+    cpo::uno::Reference<cpo::ui::XSidebar> mxSidebar;
     bool mbIsDisposed;
     std::map<AutoLayout, TranslateId> maLayoutToStringMap;
 

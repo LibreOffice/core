@@ -122,12 +122,12 @@ void ImageManager::insertImages( ::sal_Int16 nImageType, const Sequence< OUStrin
 }
 
 // XUIConfiguration
-void ImageManager::addConfigurationListener( const uno::Reference< css::ui::XUIConfigurationListener >& xListener )
+void ImageManager::addConfigurationListener( const uno::Reference< cpo::ui::XUIConfigurationListener >& xListener )
 {
     m_pImpl->addConfigurationListener(xListener);
 }
 
-void ImageManager::removeConfigurationListener( const uno::Reference< css::ui::XUIConfigurationListener >& xListener )
+void ImageManager::removeConfigurationListener( const uno::Reference< cpo::ui::XUIConfigurationListener >& xListener )
 {
     /* SAFE AREA ----------------------------------------------------------------------------------------------- */
     m_pImpl->removeConfigurationListener(xListener);

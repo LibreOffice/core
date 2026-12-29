@@ -21,7 +21,7 @@
 
 #include <svtools/svtdllapi.h>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/ui/dialogs/XDialogClosedListener.hpp>
+#include <cpo/ui/dialogs/XDialogClosedListener.hpp>
 #include <tools/link.hxx>
 
 
@@ -32,24 +32,24 @@ namespace svt
     //= ODialogClosedListener
 
     /**
-        C++ class to implement a css::ui::dialogs::XDialogClosedListener
+        C++ class to implement a cpo::ui::dialogs::XDialogClosedListener
     */
     class SVT_DLLPUBLIC DialogClosedListener final :
-        public cppu::WeakImplHelper< css::ui::dialogs::XDialogClosedListener >
+        public cppu::WeakImplHelper< cpo::ui::dialogs::XDialogClosedListener >
     {
     private:
         /**
             This link will be called when the dialog was closed.
         */
-        Link<css::ui::dialogs::DialogClosedEvent*, void>  m_aDialogClosedLink;
+        Link<cpo::ui::dialogs::DialogClosedEvent*, void>  m_aDialogClosedLink;
 
     public:
         DialogClosedListener();
 
-        void SetDialogClosedLink( const Link<css::ui::dialogs::DialogClosedEvent*,void>& rLink ) { m_aDialogClosedLink = rLink; }
+        void SetDialogClosedLink( const Link<cpo::ui::dialogs::DialogClosedEvent*,void>& rLink ) { m_aDialogClosedLink = rLink; }
 
         // XDialogClosedListener methods
-        virtual void   dialogClosed( const css::ui::dialogs::DialogClosedEvent& aEvent ) override;
+        virtual void   dialogClosed( const cpo::ui::dialogs::DialogClosedEvent& aEvent ) override;
 
         // XEventListener methods
         virtual void   disposing( const css::lang::EventObject& Source ) override;
