@@ -8,12 +8,12 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:36+0100\n"
-"PO-Revision-Date: 2026-12-24 05:46+0000\n"
+"PO-Revision-Date: 2026-12-29 02:20+0000\n"
 "Last-Translator: \"HI MI (coco)\" "
 "<mokacoro0301@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Japanese <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/ja/>\n"
-"Language: \n"
+"Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -1633,67 +1633,69 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:6458
 msgid "Are you sure you want to reset {0}?"
-msgstr ""
+msgstr "本当に0をリセットしますか?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:6478
 msgid "Save {0}"
-msgstr ""
+msgstr "保存"
 
 #: admin/src/integrator/WordBook.ts:117
 msgid "Standard dictionary"
-msgstr ""
+msgstr "標準辞書"
 
 #: admin/src/integrator/WordBook.ts:118
 msgid "Words are ignored by the spell checker"
-msgstr ""
+msgstr "スペルチェックの対象外となる単語"
 
 #: admin/src/integrator/WordBook.ts:122
 msgid "Dictionary of exceptions"
-msgstr ""
+msgstr "例外辞書"
 
 #: admin/src/integrator/WordBook.ts:123
 msgid "Exception words are underlined while checking spelling"
-msgstr ""
+msgstr "スペルチェック時に例外単語に下線が引かれます"
 
 #: admin/src/integrator/WordBook.ts:132
 msgid "Loading Wordbook..."
-msgstr ""
+msgstr "単語帳を読み込み中..."
 
 #: admin/src/integrator/WordBook.ts:333
 msgid "Type to add a word"
-msgstr ""
+msgstr "追加する単語を入力してください"
 
 #: admin/src/integrator/WordBook.ts:338
 #: src/control/backstage/MyTemplatesView.tsx:377
 #: src/control/Notebookbar.ImpressAnimationTab.ts:67
 msgid "Add"
-msgstr ""
+msgstr "追加"
 
 #: admin/src/integrator/WordBook.ts:462
 msgid ""
 "This file is a spelling dictionary, not a wordbook. Upload a list of words "
 "with one word per line."
 msgstr ""
+"このファイルはスペルチェック用の辞書であり、単語帳ではありません。1行に1単語"
+"ずつ記載された単語リストをアップロードしてください。"
 
 #: admin/src/integrator/WordBook.ts:471
 msgid "Invalid dictionary format. Please check the file."
-msgstr ""
+msgstr "辞書の形式が無効です。ファイルを確認してください。"
 
 #: admin/src/integrator/WordBook.ts:488
 msgid "Something went wrong while uploading dictionary file"
-msgstr ""
+msgstr "辞書ファイルのアップロード中にエラーが発生しました"
 
 #: admin/src/integrator/Xcu.ts:347 admin/src/integrator/Xcu.ts:359
 msgid "Something went wrong while loading Document settings."
-msgstr ""
+msgstr "ドキュメント設定の読み込み中にエラーが発生しました."
 
 #: admin/src/integrator/Xcu.ts:581
 msgid "Adjust how office documents behave."
-msgstr ""
+msgstr "オフィスドキュメントの動作を調整します."
 
 #: admin/src/integrator/Xcu.ts:630
 msgid "Select a tab to view settings."
-msgstr ""
+msgstr "設定を表示するにはタブを選択してください."
 
 #: admin/src/Util.js:26
 msgid "kB"
@@ -1748,10 +1750,12 @@ msgid ""
 "The system is currently adjusting resources. Please wait a moment while we "
 "retry your request..."
 msgstr ""
+"現在、システムリソースを調整しています.リクエストを再試行していますので、しば"
+"らくお待ちください..."
 
 #: js/global.js:1396
 msgid "The document is being migrated to a new server. Retrying shortly..."
-msgstr ""
+msgstr "ドキュメントを新しいサーバーに移行しています.まもなく再試行します..."
 
 #: js/global.js:1398
 msgid "Failed to get RouteToken from controller"
@@ -1767,7 +1771,7 @@ msgstr "Ctrl+Shift+Alt+D で終了"
 
 #: src/app/Debug.ts:2416
 msgid "Event handling has been delayed for an unexpectedly long time: {0}ms"
-msgstr ""
+msgstr "イベント処理が予想以上に長時間遅延"
 
 #: src/app/ExportFormats.ts:50 src/control/Control.NotebookbarDraw.js:345
 msgid "PDF Document (.pdf)"
@@ -1805,7 +1809,7 @@ msgstr "HTMLファイル (.html)"
 
 #: src/app/ExportFormats.ts:72 src/app/ExportFormats.ts:84
 msgid "Markdown (.md)"
-msgstr ""
+msgstr "マークダウン"
 
 #: src/app/ExportFormats.ts:90
 msgid "ODF spreadsheet (.ods)"
@@ -1845,23 +1849,23 @@ msgstr "HTML文書 (.html)"
 
 #: src/app/ExportFormats.ts:109
 msgid "Scalable Vector Graphics (.svg)"
-msgstr ""
+msgstr "スケーラブルベクターグラッフィクス"
 
 #: src/app/ExportFormats.ts:110
 msgid "Current slide as Bitmap (.bmp)"
-msgstr ""
+msgstr "現在のスライドをビットマップ形式で保存"
 
 #: src/app/ExportFormats.ts:113
 msgid "Current slide as Graphics Interchange Format (.gif)"
-msgstr ""
+msgstr "現在のスライドを形式で保存"
 
 #: src/app/ExportFormats.ts:117
 msgid "Current slide as Portable Network Graphics (.png)"
-msgstr ""
+msgstr "現在のスライドをpng形式で保存"
 
 #: src/app/ExportFormats.ts:121
 msgid "Current slide as Tag Image File Format (.tiff)"
-msgstr ""
+msgstr "現在のスライドをtiff形式で保存"
 
 #: src/app/ExportFormats.ts:136
 msgid "Image (.png)"
@@ -1869,118 +1873,116 @@ msgstr "画像 (.png)"
 
 #: src/app/HandleGroups.ts:2115
 msgid "Top Left"
-msgstr ""
+msgstr "左上"
 
 #: src/app/HandleGroups.ts:2116
 msgid "Top"
-msgstr ""
+msgstr "上部"
 
 #: src/app/HandleGroups.ts:2117
 msgid "Top Right"
-msgstr ""
+msgstr "右上"
 
 #: src/app/HandleGroups.ts:2118 src/app/HandleGroups.ts:2260
 msgid "Left"
-msgstr ""
+msgstr "左"
 
 #: src/app/HandleGroups.ts:2119
 msgid "Center"
-msgstr ""
+msgstr "中央"
 
 #: src/app/HandleGroups.ts:2120 src/app/HandleGroups.ts:2261
-#, fuzzy
 msgid "Right"
-msgstr "狭い"
+msgstr "右"
 
 #: src/app/HandleGroups.ts:2121
 msgid "Bottom Left"
-msgstr ""
+msgstr "左下"
 
 #: src/app/HandleGroups.ts:2122
 msgid "Bottom"
-msgstr ""
+msgstr "下部"
 
 #: src/app/HandleGroups.ts:2123
 msgid "Bottom Right"
-msgstr ""
+msgstr "右下"
 
 #: src/app/HandleGroups.ts:2214
 msgid "Connector Entry Point"
-msgstr ""
+msgstr "コネクタの接続点"
 
 #: src/app/HandleGroups.ts:2262
 msgid "Up"
-msgstr ""
+msgstr "上"
 
 #: src/app/HandleGroups.ts:2263
 msgid "Down"
-msgstr ""
+msgstr "下"
 
 #: src/app/HandleGroups.ts:2268
 msgid "Anchor"
-msgstr ""
+msgstr "アンカー"
 
 #: src/app/HandleGroups.ts:2309
 msgid "Default connector entry points cannot be edited."
-msgstr ""
+msgstr "既定のコネクタ接続点は編集できません."
 
 #: src/app/HandleGroups.ts:2598 src/app/HandleGroups.ts:3825
 #: src/control/jsdialog/Definitions.Menu.ts:2560
 msgid "Add Point"
-msgstr ""
+msgstr "接続点を追加"
 
 #: src/app/HandleGroups.ts:3168
-#, fuzzy
 msgid "Point"
-msgstr "プリント"
+msgstr "点数"
 
 #: src/app/HandleGroups.ts:3180
 msgid "To Line"
-msgstr ""
+msgstr "線へ"
 
 #: src/app/HandleGroups.ts:3180
 msgid "To Curve"
-msgstr ""
+msgstr "曲線へ"
 
 #: src/app/HandleGroups.ts:3187
 msgid "Corner Point"
-msgstr ""
+msgstr "角点"
 
 #: src/app/HandleGroups.ts:3194
 msgid "Smooth Transition"
-msgstr ""
+msgstr "滑らかな接続"
 
 #: src/app/HandleGroups.ts:3201
 msgid "Symmetric Transition"
-msgstr ""
+msgstr "対称な接続"
 
 #: src/app/HandleGroups.ts:3210
 msgid "Split Path"
-msgstr ""
+msgstr "パスを分割"
 
 #: src/app/HandleGroups.ts:3824
 msgid "Motion Path"
-msgstr ""
+msgstr "モーションパス"
 
 #: src/app/HandleGroups.ts:3830
 msgid "Open Path"
-msgstr ""
+msgstr "オープンパス"
 
 #: src/app/HandleGroups.ts:3830 src/control/jsdialog/Definitions.Menu.ts:2573
 msgid "Close Path"
-msgstr ""
+msgstr "クローズパス"
 
 #: src/app/HandleGroups.ts:3837 src/control/jsdialog/Definitions.Menu.ts:2582
 msgid "Simplify Curves"
-msgstr ""
+msgstr "曲線を簡略化"
 
 #: src/app/HandleGroups.ts:3843 src/control/jsdialog/Definitions.Menu.ts:2587
 msgid "Simplify All"
-msgstr ""
+msgstr "すべてを簡略化"
 
 #: src/app/LOUtil.ts:1850
 msgid "{0} website, opens in new tab"
-msgstr ""
+msgstr "ウェブサイト（新しいタブで開きます)"
 
 #: src/app/LOUtil.ts:1853
 msgid "file type icon"
@@ -1993,16 +1995,16 @@ msgstr "狭い"
 
 #: src/app/TableStylesService.ts:108
 msgid "Medium"
-msgstr ""
+msgstr "中程度"
 
 #: src/app/TableStylesService.ts:110
 msgid "Dark"
-msgstr ""
+msgstr "暗い"
 
 #: src/app/TableStylesService.ts:112
 #: src/control/jsdialog/Widget.ColorPicker.ts:378
 msgid "Custom"
-msgstr ""
+msgstr "カスタム"
 
 #: src/app/TableStylesService.ts:251 src/app/TableStylesService.ts:268
 #: src/app/TableStylesService.ts:271 src/app/TableStyleGalleryService.ts:98
@@ -2013,15 +2015,15 @@ msgstr ""
 #: src/control/Control.TableStylesDialog.ts:93
 #: src/control/Control.TableStylesDialog.ts:94
 msgid "Table Styles"
-msgstr ""
+msgstr "表のスタイル"
 
 #: src/app/TableStylesService.ts:356
 msgid "Set as Default"
-msgstr ""
+msgstr "既定に設定"
 
 #: src/app/TableStylesService.ts:362
 msgid "Duplicate Style"
-msgstr ""
+msgstr "スタイルを複製"
 
 #: src/app/Util.ts:328
 msgid "%n year"
@@ -2045,38 +2047,38 @@ msgstr[0] ""
 
 #: src/app/Util.ts:348
 msgid "less than a minute"
-msgstr ""
+msgstr "１分未満"
 
 #: src/control/VideoBackgroundDialog.ts:24
 msgid "Clouds"
-msgstr ""
+msgstr "雲"
 
 #: src/control/VideoBackgroundDialog.ts:25
 msgid "Clouds at dusk"
-msgstr ""
+msgstr "夕暮れの雲"
 
 #: src/control/VideoBackgroundDialog.ts:26
 msgid "Bokeh"
-msgstr ""
+msgstr "ボケ効果"
 
 #: src/control/VideoBackgroundDialog.ts:72
 #: src/control/VideoBackgroundDialog.ts:83
 #: src/control/Control.NotebookbarImpress.js:2187
 msgid "Background Video"
-msgstr ""
+msgstr "背景動画"
 
 #: src/control/VideoBackgroundDialog.ts:78
 msgid "All slides that use this master slide get this video."
-msgstr ""
+msgstr "このマスタースライドを使用するすべてのスライドに、この動画が適用されます."
 
 #: src/control/VideoBackgroundDialog.ts:111
 msgid "Choose Your Own Video..."
-msgstr ""
+msgstr "任意の動画を選択..."
 
 #: src/control/VideoBackgroundDialog.ts:117
 #: src/control/Control.SlideLinkCompare.tsx:871
 msgid "Apply"
-msgstr ""
+msgstr "適用"
 
 #: src/canvas/sections/CommentListSection.ts:2336
 #: src/canvas/sections/CommentListSection.ts:2349
@@ -2114,7 +2116,7 @@ msgstr "ドキュメントの編集"
 
 #: src/canvas/sections/CommentSection.ts:50
 msgid "Reply comment"
-msgstr ""
+msgstr "コメントに返信"
 
 #: src/canvas/sections/CommentSection.ts:51
 msgid "Open menu"
@@ -2134,7 +2136,7 @@ msgstr "コメント"
 
 #: src/canvas/sections/CommentSection.ts:592
 msgid "Press Ctrl + Enter to post"
-msgstr ""
+msgstr "投稿"
 
 #: src/canvas/sections/CommentSection.ts:610
 msgid "Reply to {0}"
