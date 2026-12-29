@@ -168,6 +168,7 @@ Shape::Shape()
 , mbHiddenMasterShape( false )
 , mbLocked( false )
 , mbWPGChild(false)
+, mbInGroup(false)
 , mbLockedCanvas( false )
 , mbWordprocessingCanvas(false)
 , mbWps( false )
@@ -201,6 +202,7 @@ Shape::Shape( const OUString& rServiceName, bool bDefaultHeight )
 , mbHiddenMasterShape( false )
 , mbLocked( false )
 , mbWPGChild(false)
+, mbInGroup(false)
 , mbLockedCanvas( false )
 , mbWordprocessingCanvas(false)
 , mbWps( false )
@@ -245,6 +247,7 @@ Shape::Shape( const ShapePtr& pSourceShape )
 , mbHiddenMasterShape( pSourceShape->mbHiddenMasterShape )
 , mbLocked( pSourceShape->mbLocked )
 , mbWPGChild( pSourceShape->mbWPGChild )
+, mbInGroup( pSourceShape->mbInGroup )
 , mbLockedCanvas( pSourceShape->mbLockedCanvas )
 , mbWordprocessingCanvas(pSourceShape->mbWordprocessingCanvas)
 , mbWps( pSourceShape->mbWps )
@@ -416,6 +419,7 @@ void Shape::addShape(
         ShapeIdMap* pShapeMap,
         const oox::drawingml::ShapePtr& pParentGroupShape)
 {
+    mbInGroup = pParentGroupShape != nullptr;
     SAL_INFO("oox.drawingml", "Shape::addShape: id='" << msId << "'");
 
     try

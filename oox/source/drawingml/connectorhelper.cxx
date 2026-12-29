@@ -13,6 +13,7 @@
 
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XIdentifierContainer.hpp>
+#include <com/sun/star/drawing/HomogenMatrix3.hpp>
 #include <com/sun/star/drawing/XGluePointsSupplier.hpp>
 
 #include <basegfx/curve/b2dcubicbezier.hxx>
@@ -108,6 +109,24 @@ basegfx::B2DPolygon getOOXConnectorPointsHmm(const oox::drawingml::ShapePtr& pCo
     }
     else
         return aPolygon;
+
+    // The Transformation property includes the transformations of parent groups.
+    // Use it only for grouped connectors, not for WPS shapes.
+    if (pConnector->isInGroup() && !pConnector->getWps() && fWidth != 0.0 && fHeight != 0.0)
+    {
+        uno::Reference<beans::XPropertySet> xPropSet(pConnector->getXShape(), uno::UNO_QUERY);
+        drawing::HomogenMatrix3 aMatrix;
+        if (xPropSet.is() && (xPropSet->getPropertyValue(u"Transformation"_ustr) >>= aMatrix))
+        {
+            aPolygon.transform(
+                basegfx::utils::createScaleB2DHomMatrix(1.0 / fWidth, 1.0 / fHeight));
+            basegfx::B2DHomMatrix aTransform(aMatrix.Line1.Column1, aMatrix.Line1.Column2,
+                                             aMatrix.Line1.Column3, aMatrix.Line2.Column1,
+                                             aMatrix.Line2.Column2, aMatrix.Line2.Column3);
+            aPolygon.transform(aTransform);
+            return aPolygon;
+        }
+    }
 
     // The preset layout is turned into the actual layout by flipping and rotating around the center.
     basegfx::B2DHomMatrix aTransform;
