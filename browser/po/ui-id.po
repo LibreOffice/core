@@ -12,11 +12,11 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:36+0100\n"
-"PO-Revision-Date: 2026-12-26 03:22+0000\n"
+"PO-Revision-Date: 2026-12-29 12:28+0000\n"
 "Last-Translator: Arif Budiman <arifpedia@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Indonesian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/id/>\n"
-"Language: \n"
+"Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -7061,7 +7061,7 @@ msgstr "Mulai Peragaan Slide"
 
 #: src/control/Control.NotebookbarImpress.js:629
 msgid "Present"
-msgstr "Presentasikan"
+msgstr "Presentasi"
 
 #: src/control/Control.NotebookbarImpress.js:630
 msgid "Starts the slideshow with the presenting options"
