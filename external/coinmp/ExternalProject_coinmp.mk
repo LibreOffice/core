@@ -53,7 +53,7 @@ $(call gb_ExternalProject_get_state_target,coinmp,build) :
 			$(EXTERNAL_WORKDIR)/Clp/src/.libs/libClp.1.14.11.dylib \
 			$(EXTERNAL_WORKDIR)/Clp/src/.libs/libClpSolver.1.14.11.dylib \
 			$(EXTERNAL_WORKDIR)/Clp/src/OsiClp/.libs/libOsiClp.1.14.11.dylib \
-			$(EXTERNAL_WORKDIR)/CoinUtils/src/.libs/libCoinUtils.3.11.13.dylib \
+			$(EXTERNAL_WORKDIR)/CoinUtils/src/.libs/libCoinUtils.3.11.14.dylib \
 			$(EXTERNAL_WORKDIR)/Osi/src/Osi/.libs/libOsi.1.13.12.dylib) \
 	)
 	$(call gb_Trace_EndRange,coinmp,EXTERNAL)
