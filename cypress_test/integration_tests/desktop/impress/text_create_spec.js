@@ -364,6 +364,23 @@ describe(['tagdesktop'], 'Typing into a text box or a shape made on a vector sli
 		});
 	});
 
+	it('A text clicked on an object is made on top of it, and keeps what is typed in it.', function() {
+		var win = this.win;
+		// at 4 cm across and 6 cm down, inside the rectangle
+		var under;
+		cy.then(function() {
+			under = geometry(win).objectIdAt(2268, 3402);
+			expect(under, 'the rectangle under the click').to.not.equal(undefined);
+		});
+		keptByTheEngine(win, function() {
+			clickOnCanvas(win, 2268, 3402);
+		});
+		cy.wrap(null).should(function() {
+			expect(selected(win)[0], 'the text made').to.not.equal(under);
+			expect(geometry(win).currentPart().objects.has(under), 'the rectangle').to.equal(true);
+		});
+	});
+
 	it('A text dragged out keeps what is typed in it once the engine has answered.', function() {
 		var win = this.win;
 		// from 3 cm to 8 cm across at 11 cm down, in the empty part of the slide

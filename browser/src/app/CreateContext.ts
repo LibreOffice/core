@@ -1650,32 +1650,8 @@ class ClassicTextCreateContext extends ClassicCreateContext {
 		return _('Tap, click or drag where the text goes.');
 	}
 
-	// the kinds of object that hold no text of their own: a picture, an embedded object
-	private static readonly holdNoText: number[] = [22, 23];
-
-	/*
-		A click on an object that holds text edits that text, with the cursor where it was clicked,
-		as the office's text tool does: the mode ends and the click goes to the engine there. A
-		click anywhere else makes a text box there.
-	*/
-	protected clicked(at: cool.Point, pressedAt: cool.Point): boolean {
-		const hit = RenderGeometrySection.objectIdAt(pressedAt.x, pressedAt.y);
-		const kind =
-			hit === undefined ? undefined : (
-				RenderGeometrySection.objectOf(hit)?.objectKind
-			);
-		if (
-			hit !== undefined &&
-			(kind === undefined ||
-				ClassicTextCreateContext.holdNoText.indexOf(kind) < 0)
-		) {
-			Interaction.leaveMode();
-			const layer = app.map._docLayer;
-			layer._postMouseEvent('buttondown', pressedAt.x, pressedAt.y, 1, 1, 0);
-			layer._postMouseEvent('buttonup', pressedAt.x, pressedAt.y, 1, 1, 0);
-			return true;
-		}
-
+	/// A click makes a text box where it lands, on top of any object there.
+	protected clicked(at: cool.Point, _pressedAt: cool.Point): boolean {
 		const room = ClassicCreateContext.twips(ClassicTextCreateContext.room);
 		this.grows = true;
 		this.send(new cool.Range2D(at.x, at.y, at.x + room, at.y + room));
