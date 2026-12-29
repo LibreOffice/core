@@ -11,6 +11,10 @@
 
 #include <memory>
 
+#include <com/sun/star/awt/FontUnderline.hpp>
+#include <com/sun/star/beans/XPropertySet.hpp>
+#include <com/sun/star/style/CaseMap.hpp>
+#include <com/sun/star/text/XTextDocument.hpp>
 #include <comphelper/configuration.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <editeng/brushitem.hxx>
@@ -30,6 +34,9 @@
 #include <ndtxt.hxx>
 #include <swmodule.hxx>
 #include <swdll.hxx>
+
+using namespace css;
+using namespace ::cpo;
 
 namespace
 {
@@ -518,6 +525,45 @@ CPPUNIT_TEST_FIXTURE(Test, testFormatRedlineRenderModeOmitInsertsKeepsAuthorMark
     // i.e. the old formatting replaced the mark of the change.
     assertXPath(pXmlDoc, aWorldFont, "underline", u"1");
     assertXPath(pXmlDoc, aWorldFont, "color", u"#ff0000");
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testSmallCapsWordUnderline)
+{
+    // The first word is longer than all the text that follows it.
+    createSwDoc();
+    uno::Reference<text::XTextDocument> xDocument(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XText> xText = xDocument->getText();
+    uno::Reference<text::XTextCursor> xCursor = xText->createTextCursor();
+    uno::Reference<beans::XPropertySet> xCursorProps(xCursor, uno::UNO_QUERY_THROW);
+    xCursorProps->setPropertyValue(u"CharCaseMap"_ustr, uno::Any(style::CaseMap::SMALLCAPS));
+    xCursorProps->setPropertyValue(u"CharUnderline"_ustr, uno::Any(awt::FontUnderline::SINGLE));
+    xCursorProps->setPropertyValue(u"CharWordMode"_ustr, uno::Any(true));
+    xText->insertString(xCursor, u"UNDERLINED TEXT"_ustr, false);
+
+    std::shared_ptr<GDIMetaFile> xMetaFile = getSwDocShell()->GetPreviewMetaFile();
+
+    MetafileXmlDump aDumper;
+    xmlDocUniquePtr pXmlDoc = dumpAndParse(aDumper, *xMetaFile);
+    assertXPath(pXmlDoc, "//textarray[@index='0' and @length='10']", 1);
+    assertXPath(pXmlDoc, "//textarray[@index='11' and @length='4']", 1);
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testSmallCapsLongerThanText)
+{
+    // The ligature U+FB01 is the whole text, and becomes "FI" in small capitals.
+    createSwDoc();
+    uno::Reference<text::XTextDocument> xDocument(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XText> xText = xDocument->getText();
+    uno::Reference<text::XTextCursor> xCursor = xText->createTextCursor();
+    uno::Reference<beans::XPropertySet> xCursorProps(xCursor, uno::UNO_QUERY_THROW);
+    xCursorProps->setPropertyValue(u"CharCaseMap"_ustr, uno::Any(style::CaseMap::SMALLCAPS));
+    xText->insertString(xCursor, u"\uFB01"_ustr, false);
+
+    std::shared_ptr<GDIMetaFile> xMetaFile = getSwDocShell()->GetPreviewMetaFile();
+
+    MetafileXmlDump aDumper;
+    xmlDocUniquePtr pXmlDoc = dumpAndParse(aDumper, *xMetaFile);
+    assertXPathContent(pXmlDoc, "(//textarray/text)[1]", u"FI");
 }
 }
 
