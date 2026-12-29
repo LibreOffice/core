@@ -8,11 +8,11 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:36+0100\n"
-"PO-Revision-Date: 2026-12-24 19:18+0000\n"
+"PO-Revision-Date: 2026-12-27 11:51+0000\n"
 "Last-Translator: tigran54 <tigran54@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Armenian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/hy/>\n"
-"Language: \n"
+"Language: hy\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -4979,6 +4979,8 @@ msgid ""
 "This document cannot be saved in another file format, so the extension of "
 "its name cannot change."
 msgstr ""
+"Այս փաստաթուղթը հնարավոր չէ պահպանել նիշքի այլ ձևաչափով, ուստի դրա անվան "
+"ընդլայնումը չի կարող փոխվել։"
 
 #: src/control/Control.DocumentNameInput.js:96
 msgid "Invalid document name"
@@ -4986,7 +4988,7 @@ msgstr "Անվավեր փաստաթղթի անուն"
 
 #: src/control/Control.DocumentNameInput.js:107
 msgid "Cannot change the file format"
-msgstr ""
+msgstr "Հնարավոր չէ փոխել նիշքի ձևաչափը"
 
 #: src/control/Control.DocumentRepair.js:27
 #: src/control/Control.DocumentRepair.js:28
