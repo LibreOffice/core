@@ -95,7 +95,8 @@ void DrawController::SetSubController (
     maLastVisArea = ::tools::Rectangle();
 
     // Inform listeners about the changed state.
-    FireSelectionChangeListener();
+    if (!mbDisposing)
+        FireSelectionChangeListener();
 }
 
 // XInterface
