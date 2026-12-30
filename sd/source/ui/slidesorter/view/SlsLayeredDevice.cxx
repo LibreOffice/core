@@ -484,6 +484,8 @@ bool Layer::HasPainter() const
 
 void Layer::Dispose()
 {
+    for (const auto& rxPainter : maPainters)
+        rxPainter->SetLayerInvalidator({});
     maPainters.clear();
 }
 
