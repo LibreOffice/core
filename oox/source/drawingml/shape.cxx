@@ -2226,6 +2226,20 @@ Reference< XShape > const & Shape::createAndInsert(
 
             PropertySet( xSet ).setProperties( aShapeProps );
 
+            // PowerPoint's spAutoFit with wrap="none" grows the shape horizontally
+            // to fit the text. TextWordWrap alone does not enable this in Draw.
+            if (mpTextBody && xSetInfo.is()
+                && xSetInfo->hasPropertyByName(u"TextAutoGrowWidth"_ustr))
+            {
+                const auto& rPropertyMap = mpTextBody->getTextProperties().maPropertyMap;
+                const bool bAutoFit = rPropertyMap.hasProperty(PROP_TextAutoGrowHeight)
+                                      && rPropertyMap.getProperty(PROP_TextAutoGrowHeight).get<bool>();
+                const bool bNoWrap = rPropertyMap.hasProperty(PROP_TextWordWrap)
+                                     && !rPropertyMap.getProperty(PROP_TextWordWrap).get<bool>();
+                if (bAutoFit && bNoWrap)
+                    xSet->setPropertyValue(u"TextAutoGrowWidth"_ustr, Any(true));
+            }
+
             if (mpTablePropertiesPtr && aServiceName == "com.sun.star.drawing.TableShape")
             {
                 // Powerpoint exports desired row heights (i.e. what user attempted to set it as, not how it appears visually)
@@ -2751,6 +2765,7 @@ Reference< XShape > const & Shape::createAndInsert(
             // tdf#156857: ooxml files can have shape size with spAutoFit=true and the first priority of
             // shape size is the fix size even if TextAutoGrowHeight is true.
             bool bAutoHeight = false;
+            bool bAutoWidth = false;
             Reference< XPropertySetInfo > xSetInfo(xSet->getPropertySetInfo());
             const OUString& rPropName = PropertyMap::getPropertyName(PROP_TextAutoGrowHeight);
             if (xSetInfo.is() && xSetInfo->hasPropertyByName(rPropName))
@@ -2759,6 +2774,11 @@ Reference< XShape > const & Shape::createAndInsert(
                 aTextAutoGrowHeight >>= bAutoHeight;
             }
 
+            if (xSetInfo.is() && xSetInfo->hasPropertyByName(u"TextAutoGrowWidth"_ustr))
+            {
+                uno::Any aTextAutoGrowWidth = xSet->getPropertyValue(u"TextAutoGrowWidth"_ustr);
+                aTextAutoGrowWidth >>= bAutoWidth;
+            }
             SdrObject* pShape = SdrObject::getSdrObjectFromXShape(mxShape);
             if (pShape && bAutoHeight)
             {
@@ -2767,7 +2787,14 @@ Reference< XShape > const & Shape::createAndInsert(
                 if (!aOrigSize.IsEmpty() && (std::abs(aOrigSize.GetHeight() - aAutoSize.GetHeight()) > 1 ||
                     std::abs(aOrigSize.GetWidth() - aAutoSize.GetWidth()) > 1))
                 {
-                    pShape->NbcSetLogicRect(aOrigSize, false);
+                    if (bAutoWidth)
+                    {
+                        aAutoSize.SetTop(aOrigSize.Top());
+                        aAutoSize.SetBottom(aOrigSize.Bottom());
+                        pShape->NbcSetLogicRect(aAutoSize, false);
+                    }
+                    else
+                        pShape->NbcSetLogicRect(aOrigSize, false);
                 }
             }
         }

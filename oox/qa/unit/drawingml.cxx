@@ -1238,6 +1238,28 @@ CPPUNIT_TEST_FIXTURE(OoxDrawingmlTest, testTdf174728SmartArtPosition)
     CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(4616), xShapeBg->getPosition().Y);
 }
 
+CPPUNIT_TEST_FIXTURE(OoxDrawingmlTest, testLineBreakAndAutoFit)
+{
+    loadFromFile(u"line-break-autofit.pptx");
+
+    uno::Reference<drawing::XDrawPagesSupplier> xDrawPagesSupplier(mxComponent,
+                                                                   uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XDrawPage> xDrawPage(xDrawPagesSupplier->getDrawPages()->getByIndex(0),
+                                                 uno::UNO_QUERY_THROW);
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), xDrawPage->getCount());
+
+    // wrap="none" with spAutoFit must grow the shape horizontally.
+    // Original width: 502920 EMU = 1397 (1/100 mm).
+    uno::Reference<drawing::XShape> xAutoFitShape(xDrawPage->getByIndex(0), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_MESSAGE("spAutoFit did not grow the shape horizontally",
+                           xAutoFitShape->getSize().Width > 1397);
+
+    // An explicit DrawingML line break must be preserved.
+    uno::Reference<text::XTextRange> xText(xDrawPage->getByIndex(1), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(u"First\nSecond"_ustr, xText->getString());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
