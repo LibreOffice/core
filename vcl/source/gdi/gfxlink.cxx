@@ -120,7 +120,7 @@ bool GfxLink::LoadNative(Graphic& rGraphic, sal_Int32 nPageNum) const
                 case GfxLinkType::NativeJxl: aShortName = JXL_SHORTNAME; break;
                 case GfxLinkType::NativePng: aShortName = PNG_SHORTNAME; break;
                 case GfxLinkType::NativeTif: aShortName = TIF_SHORTNAME; break;
-                case GfxLinkType::NativeWmf: aShortName = WMF_SHORTNAME; break;
+                case GfxLinkType::NativeWmf: aShortName = IsEMF() ? EMF_SHORTNAME : WMF_SHORTNAME; break;
                 case GfxLinkType::NativeMet: aShortName = MET_SHORTNAME; break;
                 case GfxLinkType::NativePct: aShortName = PCT_SHORTNAME; break;
                 case GfxLinkType::NativeSvg: aShortName = SVG_SHORTNAME; break;

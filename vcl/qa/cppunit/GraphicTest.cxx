@@ -1445,6 +1445,21 @@ CPPUNIT_TEST_FIXTURE(GraphicTest, testExternalLinksWithDifferentAddressesAreNotE
     CPPUNIT_ASSERT(graphic1.operator!=(graphic2));
 }
 
+CPPUNIT_TEST_FIXTURE(GraphicTest, testEmfGfxLinkLoadNative)
+{
+    Graphic aGraphic = loadGraphic(u"to-wmf.emf");
+
+    const auto& pGfxLink = aGraphic.GetSharedGfxLink();
+    CPPUNIT_ASSERT(pGfxLink);
+
+    Graphic aReloadedGraphic;
+    CPPUNIT_ASSERT(pGfxLink->LoadNative(aReloadedGraphic));
+
+    CPPUNIT_ASSERT(aReloadedGraphic.getVectorGraphicData());
+    CPPUNIT_ASSERT_EQUAL(VectorGraphicDataType::Emf,
+                         aReloadedGraphic.getVectorGraphicData()->getType());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
