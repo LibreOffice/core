@@ -141,9 +141,9 @@ EXPAT_TARBALL := expat-2.11.0.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-FIREBIRD_SHA256SUM := dce3f26c0f015b3c40f36085f8cc21de58dd568e0f347fdd0fcc7942deda8cff
-FIREBIRD_VERSION := 3.0.14
-FIREBIRD_TARBALL := Firebird-$(FIREBIRD_VERSION).33856-0.tar.bz2
+FIREBIRD_SHA256SUM := 7eeecfaf04e1966db5af16299cf8a9c21c510b4aa4a1f2fc1d36100713097e3c
+FIREBIRD_VERSION := 3.0.15
+FIREBIRD_TARBALL := Firebird-$(FIREBIRD_VERSION).33940-0.tar.bz2
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
