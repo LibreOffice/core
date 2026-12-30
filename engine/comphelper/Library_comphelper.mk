@@ -126,6 +126,7 @@ $(eval $(call gb_Library_add_exception_objects,comphelper,\
     comphelper/source/misc/officerestartmanager \
     comphelper/source/misc/traceevent \
     comphelper/source/misc/random \
+    comphelper/source/misc/readjson \
     comphelper/source/misc/sequenceashashmap \
     comphelper/source/misc/sharedmutex \
     comphelper/source/misc/simplefileaccessinteraction \

@@ -19,7 +19,7 @@
 
 #include <sal/config.h>
 
-#include <boost/property_tree/json_parser.hpp>
+#include <boost/property_tree/ptree.hpp>
 
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
@@ -30,6 +30,7 @@
 #include <comphelper/sequenceashashmap.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertysequence.hxx>
+#include <comphelper/readjson_with_boost.hxx>
 #include <sal/log.hxx>
 #include <o3tl/string_view.hxx>
 #include <comphelper/sequence.hxx>
@@ -398,10 +399,7 @@ std::vector<css::beans::PropertyValue> JsonToPropertyValues(const boost::propert
 
 std::vector<css::beans::PropertyValue> JsonToPropertyValues(std::string_view rJson)
 {
-    boost::property_tree::ptree aTree;
-    std::stringstream aStream((std::string(rJson)));
-    boost::property_tree::read_json(aStream, aTree);
-    return JsonToPropertyValues(aTree);
+    return JsonToPropertyValues(readJson(rJson));
 }
 
 } // namespace comphelper

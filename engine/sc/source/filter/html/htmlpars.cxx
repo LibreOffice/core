@@ -21,6 +21,7 @@
 #include <sal/config.h>
 
 #include <comphelper/kit.hxx>
+#include <comphelper/readjson_with_boost.hxx>
 #include <docuno.hxx>
 #include <comphelper/string.hxx>
 
@@ -83,17 +84,15 @@ namespace
 /// Returns an empty tree when rJson is not well-formed.
 boost::property_tree::ptree ParseDataSheetsJson(const OUString& rJson)
 {
-    std::stringstream aStream(std::string(rJson.toUtf8()));
-    boost::property_tree::ptree aTree;
     try
     {
-        boost::property_tree::read_json(aStream, aTree);
+        return comphelper::readJson(rJson.toUtf8());
     }
     catch (const boost::property_tree::json_parser_error&)
     {
         SAL_WARN("sc", "ParseDataSheetsJson: not well-formed json");
     }
-    return aTree;
+    return {};
 }
 
 /// data-sheets-value from google sheets, value is a JSON.
