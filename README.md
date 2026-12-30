@@ -11,8 +11,6 @@ moved by the common goal of bringing to the market the best software
 for personal productivity. LibreOffice is open source, and free to
 download, use and distribute.
 
-A quick overview of the LibreOffice code structure.
-
 ## Overview
 
 You can develop for LibreOffice in one of two ways, one
