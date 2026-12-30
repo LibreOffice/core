@@ -54,6 +54,7 @@ $(eval $(call gb_UnpackedTarball_add_patches,firebird,\
 	external/firebird/mold.patch \
     external/firebird/c++26.patch \
     external/firebird/c++20.patch \
+    external/firebird/0001-Cache-thread-limit-for-stack-size-9544.patch.1 \
 ))
 
 ifeq ($(OS),WNT)

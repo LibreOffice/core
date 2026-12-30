@@ -1,0 +1,48 @@
+From af08a19f3dbe86f74d1821cbab3b588dbab69bc5 Mon Sep 17 00:00:00 2001
+From: Artyom Abakumov <artem210966@gmail.com>
+Date: Tue, 29 Dec 2026 21:43:36 +0300
+Subject: [PATCH] Cache thread limit for stack size (#9544)
+
+Co-authored-by: Artyom Abakumov <artyom.abakumov@red-soft.ru>
+---
+ src/common/utils.cpp | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/src/common/utils.cpp b/src/common/utils.cpp
+index 1c7b1d88c3..68bbae300f 100644
+--- a/src/common/utils.cpp
++++ b/src/common/utils.cpp
+@@ -51,6 +51,7 @@
+ #include "../common/os/fbsyslog.h"
+ #include "../common/StatusArg.h"
+ #include "../common/os/os_utils.h"
++#include "../common/classes/fb_tls.h"
+ #include "../dsql/sqlda_pub.h"
+ 
+ #ifdef WIN_NT
+@@ -1824,6 +1825,8 @@ static bool hasStackSpace(const StackSize current, const StackSize limit)
+ 		return current >= limit;
+ }
+ 
++static TLS_DECLARE(StackSize, cachedLimit);
++
+ } // namespace ThreadStack
+ 
+ void checkThreadStackDepth()
+@@ -1839,7 +1842,12 @@ void checkThreadStackDepth()
+ #endif
+ 
+ 	// One stack per thread. This is valid unless SwitchToFiber/swapcontext/Boost.Context is used (witch is not)
+-	const ThreadStack::StackSize limit = ThreadStack::getStackLimit();
++	ThreadStack::StackSize limit = TLS_GET(ThreadStack::cachedLimit);
++	if (limit == 0)
++	{
++		limit = ThreadStack::getStackLimit();
++		TLS_SET(ThreadStack::cachedLimit, limit);
++	}
+ 
+ 	if (!ThreadStack::hasStackSpace(current, limit))
+ 		Firebird::status_exception::raise(Firebird::Arg::Gds(isc_random) << "The statement is too deeply nested");
+-- 
+2.47.3
+
