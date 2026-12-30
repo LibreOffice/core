@@ -89,7 +89,7 @@ sal_Int32 TextRun::insertAt(
         {
             if( mbIsLineBreak )
             {
-                SAL_WARN("oox",  "OOX: TextRun::insertAt() insert line break" );
+                SAL_INFO("oox",  "OOX: TextRun::insertAt() insert line break" );
                 xText->insertControlCharacter( xStart, ControlCharacter::LINE_BREAK, false );
             }
             else if (!getText().isEmpty())
