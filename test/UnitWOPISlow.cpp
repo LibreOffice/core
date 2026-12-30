@@ -333,12 +333,9 @@ private:
     /// True while the test waits for the next save of the document to end.
     std::atomic<bool> _saveExpected;
 
-    /// Types the text into the view of the first connection.
-    void typeText(const std::string& text)
-    {
-        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
-        helpers::sendText(ws, text, getTestname());
-    }
+    /// Types the text into the view of the first connection. It goes in a single message, so the
+    /// document has all of it by the time it reports that it is modified.
+    void typeText(const std::string& text) { WSD_CMD("textinput id=0 text=" + text); }
 };
 
 /// The edits made while an upload runs reach storage when the view closes before that upload
