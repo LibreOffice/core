@@ -465,6 +465,10 @@ void PPTShape::addShape(
         if (mnSubType && getSubTypeIndex().has_value() && rSlidePersist.getMasterPersist())
         {
             oox::drawingml::ShapePtr pPlaceholder = PPTShape::findPlaceholderByIndex(getSubTypeIndex().value(), rSlidePersist.getMasterPersist()->getShapes()->getChildren());
+            if (!pPlaceholder)
+                pPlaceholder = PPTShape::findPlaceholder(
+                    mnSubType, 0, getSubTypeIndex(),
+                    rSlidePersist.getMasterPersist()->getShapes()->getChildren());
             // TODO: Check if this is required for non-notes slides as well...
             if (rSlidePersist.isNotesPage() && pPlaceholder && pPlaceholder->getSubType() != getSubType())
                 pPlaceholder.reset();
