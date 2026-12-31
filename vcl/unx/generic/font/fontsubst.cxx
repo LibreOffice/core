@@ -179,7 +179,8 @@ bool FcGlyphFallbackSubstitution::FindFontSubstitute(vcl::font::FontSelectPatter
     if( rFontSelData.IsMicrosoftSymbolEncoded() )
         return false;
     // OpenSymbol is a unicode font, but it still deserves to be treated as a symbol font
-    if ( IsOpenSymbol(rFontSelData.maSearchName) )
+    if ( IsOpenSymbol(rFontSelData.maSearchName)
+         || IsOpenSymbol(rFontSelData.maTargetName) )
         return false;
 
     vcl::font::FontSelectPattern aOut = GetFcSubstitute( rFontSelData, rMissingCodes );
