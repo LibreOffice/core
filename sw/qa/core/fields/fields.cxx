@@ -8,6 +8,7 @@
  */
 
 #include <com/sun/star/text/XParagraphCursor.hpp>
+#include <dbfld.hxx>
 #include <reffld.hxx>
 #include <IDocumentFieldsAccess.hxx>
 #include <com/sun/star/beans/PropertyValue.hpp>
@@ -798,6 +799,23 @@ CPPUNIT_TEST_FIXTURE(Test, testODFStyleRef)
     }
     CPPUNIT_ASSERT(!xFields->hasMoreElements());
 }
+
+CPPUNIT_TEST_FIXTURE(Test, testTdf175143)
+{
+    createSwDoc();
+
+    SwDBData aDBData;
+    SwDBFieldType aFieldType(getSwDoc(), u"Column"_ustr, aDBData);
+    SwDBField aField(&aFieldType);
+
+    const OUString sContent = u"before"_ustr + OUStringChar(DB_DELIM) + u"after"_ustr;
+
+    aField.SetExpansion(sContent);
+
+    // The database separator is valid content in a field value.
+    CPPUNIT_ASSERT_EQUAL(sContent, aField.ExpandField(false, nullptr));
+}
+
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

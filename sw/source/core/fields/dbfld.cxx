@@ -204,7 +204,7 @@ void SwDBField::InitContent(const OUString& rExpansion)
 OUString SwDBField::ExpandImpl(SwRootFrame const*const) const
 {
     if(!(GetSubType() & SwDBFieldSubType::Invisible))
-        return lcl_DBSeparatorConvert(m_aContent);
+        return m_aContent;
     return OUString();
 }
 
