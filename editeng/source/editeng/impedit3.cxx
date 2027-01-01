@@ -245,7 +245,7 @@ tools::Long ImpEditEngine::FormatParagraphs(o3tl::sorted_vector<sal_Int32>& aRep
         if (rParaPortion.MustRepaint() || (rParaPortion.IsInvalid() && rParaPortion.IsVisible()))
         {
             // No formatting should be necessary for MustRepaint()!
-            if (CreateLines(nParagraph, nY))
+            if (!rParaPortion.IsInvalid() || CreateLines(nParagraph, nY))
             {
                 if (!bGrow && GetTextRanger())
                 {
