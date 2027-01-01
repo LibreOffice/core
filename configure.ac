@@ -642,7 +642,7 @@ cd $BUILDDIR
 # we need that in the builddir so that the later AC_CONFIG_HEADERS calls have
 # access to the value
 git_date=`git -C $SRC_ROOT log -1 --pretty=format:"%cd" --date=format:'%Y' 2>/dev/null`
-LIBO_THIS_YEAR=${git_date:-2026}
+LIBO_THIS_YEAR=${git_date:-2027}
 AC_DEFINE_UNQUOTED(LIBO_THIS_YEAR,$LIBO_THIS_YEAR)
 if test -f $SRC_ROOT/sources.ver; then
     # tarball creation time in unix epoch timestamp format in prep for reproducible builds
