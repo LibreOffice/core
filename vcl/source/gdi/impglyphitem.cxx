@@ -356,7 +356,13 @@ const SalLayoutGlyphs* SalLayoutGlyphsCache::GetLayoutGlyphs(
         // Which means it's possible to get the glyphs faster by just copying
         // a subset of the full glyphs and adjusting as necessary.
         if (mLastTemporaryKey.has_value() && mLastTemporaryKey == key)
-            return &mLastTemporaryGlyphs;
+        {
+            if (mLastTemporaryGlyphs.IsValid())
+                return &mLastTemporaryGlyphs;
+
+            mLastTemporaryKey.reset();
+        }
+
         const CachedGlyphsKey keyWhole(outputDevice, text, 0, text.getLength(), nLogicWidth);
         GlyphsCache::const_iterator itWhole = mCachedGlyphs.find(keyWhole);
         if (itWhole == mCachedGlyphs.end())
@@ -416,6 +422,7 @@ const SalLayoutGlyphs* SalLayoutGlyphsCache::GetLayoutGlyphs(
             && itWhole->second.Impl(1) == nullptr)
         {
             mLastSubstringKey.reset();
+            mLastTemporaryKey.reset();
             mLastTemporaryGlyphs
                 = makeGlyphsSubset(itWhole->second, outputDevice, text, nIndex, nLen);
             if (mLastTemporaryGlyphs.IsValid())
