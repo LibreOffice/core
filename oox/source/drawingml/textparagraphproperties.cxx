@@ -435,10 +435,11 @@ void TextParagraphProperties::pushToPropSet( const ::oox::core::XmlFilterBase* p
 
     maBulletList.pushToPropMap( pFilterBase, rioBulletMap );
 
+    PropertyMap aParagraphProperties;
     if ( maParaTopMargin.bHasValue || bPushDefaultValues )
-        aPropSet.setProperty( PROP_ParaTopMargin, maParaTopMargin.toMargin( fCharacterSize != 0.0 ? fCharacterSize : getCharHeightPoints ( 12.0 ) ) );
+        aParagraphProperties.setProperty( PROP_ParaTopMargin, maParaTopMargin.toMargin( fCharacterSize != 0.0 ? fCharacterSize : getCharHeightPoints ( 12.0 ) ) );
     if ( maParaBottomMargin.bHasValue || bPushDefaultValues )
-        aPropSet.setProperty( PROP_ParaBottomMargin, maParaBottomMargin.toMargin( fCharacterSize != 0.0 ? fCharacterSize : getCharHeightPoints ( 12.0 ) ) );
+        aParagraphProperties.setProperty( PROP_ParaBottomMargin, maParaBottomMargin.toMargin( fCharacterSize != 0.0 ? fCharacterSize : getCharHeightPoints ( 12.0 ) ) );
 
     std::optional< sal_Int32 > noParaLeftMargin( moParaLeftMargin );
     std::optional< sal_Int32 > noFirstLineIndentation( moFirstLineIndentation );
@@ -462,8 +463,8 @@ void TextParagraphProperties::pushToPropSet( const ::oox::core::XmlFilterBase* p
 
             // Force Paragraph property as zero - impress seems to use the value from previous
             // (non) bullet line if not set to zero explicitly :(
-            aPropSet.setProperty<sal_Int32>( PROP_ParaLeftMargin, 0);
-            aPropSet.setProperty<sal_Int32>( PROP_ParaFirstLineIndent, 0);
+            aParagraphProperties.setProperty<sal_Int32>( PROP_ParaLeftMargin, 0);
+            aParagraphProperties.setProperty<sal_Int32>( PROP_ParaFirstLineIndent, 0);
             rioBulletMap.setProperty( PROP_LeftMargin, nBulletX + nAbsIndent);
             rioBulletMap.setProperty( PROP_FirstLineOffset, -nAbsIndent);
             noParaLeftMargin.reset();
@@ -471,13 +472,15 @@ void TextParagraphProperties::pushToPropSet( const ::oox::core::XmlFilterBase* p
         }
         else if ( noParaLeftMargin )
         {
-            aPropSet.setProperty<sal_Int32>( PROP_ParaLeftMargin, 0);
+            aParagraphProperties.setProperty<sal_Int32>( PROP_ParaLeftMargin, 0);
             rioBulletMap.setProperty( PROP_LeftMargin, *noParaLeftMargin);
             noParaLeftMargin.reset();
         }
         if ( nNumberingType != NumberingType::BITMAP && !rioBulletMap.hasProperty( PROP_BulletColor ) && pFilterBase )
             rioBulletMap.setProperty( PROP_BulletColor, maTextCharacterProperties.maFillProperties.getBestSolidColor().getColor( pFilterBase->getGraphicHelper()));
     }
+
+    aPropSet.setProperties( aParagraphProperties );
 
     if ( bApplyBulletMap )
     {
@@ -513,53 +516,56 @@ void TextParagraphProperties::pushToPropSet( const ::oox::core::XmlFilterBase* p
             // Don't warn for now, expected to fail for Writer.
         }
     }
+    PropertyMap aRemainingParagraphProperties;
     if ( noParaLeftMargin )
-        aPropSet.setProperty( PROP_ParaLeftMargin, *noParaLeftMargin);
+        aRemainingParagraphProperties.setProperty( PROP_ParaLeftMargin, *noParaLeftMargin);
     else // Use 0 as default left margin
-        aPropSet.setProperty<sal_Int32>(PROP_ParaLeftMargin, 0);
+        aRemainingParagraphProperties.setProperty<sal_Int32>(PROP_ParaLeftMargin, 0);
 
     if ( noFirstLineIndentation )
     {
-        aPropSet.setProperty( PROP_ParaFirstLineIndent, *noFirstLineIndentation );
+        aRemainingParagraphProperties.setProperty( PROP_ParaFirstLineIndent, *noFirstLineIndentation );
         if( bPushDefaultValues )
         {
             // Reset TabStops - these would be auto calculated by Impress
             TabStop aTabStop;
             aTabStop.Position = 0;
             Sequence< TabStop > aSeq { aTabStop };
-            aPropSet.setProperty( PROP_ParaTabStops, aSeq );
+            aRemainingParagraphProperties.setProperty( PROP_ParaTabStops, aSeq );
         }
     }
     else
-        aPropSet.setProperty<sal_Int32>( PROP_ParaFirstLineIndent, 0);
+        aRemainingParagraphProperties.setProperty<sal_Int32>( PROP_ParaFirstLineIndent, 0);
 
     if ( moDefaultTabSize )
     {
-        aPropSet.setProperty( PROP_ParaTabStopDefaultDistance, *moDefaultTabSize );
+        aRemainingParagraphProperties.setProperty( PROP_ParaTabStopDefaultDistance, *moDefaultTabSize );
     }
 
     if ( moParaAdjust )
     {
-        aPropSet.setProperty( PROP_ParaAdjust, *moParaAdjust);
+        aRemainingParagraphProperties.setProperty( PROP_ParaAdjust, *moParaAdjust);
     }
     else
     {
-        aPropSet.setProperty( PROP_ParaAdjust, css::style::ParagraphAdjust_LEFT);
+        aRemainingParagraphProperties.setProperty( PROP_ParaAdjust, css::style::ParagraphAdjust_LEFT);
     }
 
     if ( maLineSpacing.bHasValue )
     {
-        aPropSet.setProperty( PROP_ParaLineSpacing, maLineSpacing.toLineSpacing());
+        aRemainingParagraphProperties.setProperty( PROP_ParaLineSpacing, maLineSpacing.toLineSpacing());
     }
     else
     {
-        aPropSet.setProperty( PROP_ParaLineSpacing, css::style::LineSpacing( css::style::LineSpacingMode::PROP, 100 ));
+        aRemainingParagraphProperties.setProperty( PROP_ParaLineSpacing, css::style::LineSpacing( css::style::LineSpacingMode::PROP, 100 ));
     }
 
     if ( mbRestartNumbering )
     {
-        aPropSet.setProperty( PROP_ParaIsNumberingRestart, true);
+        aRemainingParagraphProperties.setProperty( PROP_ParaIsNumberingRestart, true);
     }
+
+    aPropSet.setProperties( aRemainingParagraphProperties );
 }
 
 float TextParagraphProperties::getCharHeightPoints( float fDefault ) const
