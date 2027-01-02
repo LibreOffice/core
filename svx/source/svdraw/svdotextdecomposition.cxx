@@ -225,7 +225,7 @@ void SdrTextObj::impDecomposeAutoFitTextPrimitive(
     }
 
     rOutliner.SetPaperSize(aAnchorTextSize);
-    rOutliner.SetUpdateLayout(true);
+    rOutliner.SetUpdateLayout(false);
     rOutliner.SetText(rOutlinerParaObject);
 
     // set visualizing page at Outliner; needed e.g. for PageNumberField decomposition
@@ -240,6 +240,7 @@ void SdrTextObj::impDecomposeAutoFitTextPrimitive(
 
     // do auto text scaling
     setupAutoFitText(rOutliner, aAnchorTextSize);
+    rOutliner.SetUpdateLayout(true);
 
     // now get back the layouted text size from outliner
     Size aOutlinerTextSize(rOutliner.GetPaperSize());
