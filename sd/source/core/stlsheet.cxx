@@ -982,7 +982,7 @@ void SAL_CALL SdStyleSheet::setParentStyle( const OUString& rParentName  )
 
 // Does not broadcast
 // Must be guarded by solar mutex; must not be disposed
-void SdStyleSheet::setPropertyValue_Impl(const OUString& aPropertyName, const css::uno::Any& aValue)
+bool SdStyleSheet::setPropertyValue_Impl(const OUString& aPropertyName, const css::uno::Any& aValue)
 {
     const SfxItemPropertyMapEntry* pEntry = getPropertyMapEntry( aPropertyName );
     if( pEntry == nullptr )
@@ -994,11 +994,15 @@ void SdStyleSheet::setPropertyValue_Impl(const OUString& aPropertyName, const cs
     {
         bool bValue = false;
         if ( aValue >>= bValue )
+        {
+            const bool bChanged = IsHidden() != bValue;
             SetHidden( bValue );
-        return;
+            return bChanged;
+        }
+        return false;
     }
     if( pEntry->nWID == SDRATTR_TEXTDIRECTION )
-        return; // not yet implemented for styles
+        return false; // not yet implemented for styles
 
     if( pEntry->nWID == WID_STYLE_FAMILY )
         throw PropertyVetoException();
@@ -1009,7 +1013,7 @@ void SdStyleSheet::setPropertyValue_Impl(const OUString& aPropertyName, const cs
         const sal_uInt32 nTempHelpId = GetHelpId( aStr );
 
         if( (nTempHelpId >= HID_PSEUDOSHEET_OUTLINE2) && (nTempHelpId <= HID_PSEUDOSHEET_OUTLINE9) )
-            return;
+            return false;
     }
 
     SfxItemSet &rStyleSet = GetItemSet();
@@ -1019,9 +1023,11 @@ void SdStyleSheet::setPropertyValue_Impl(const OUString& aPropertyName, const cs
         BitmapMode eMode;
         if( aValue >>= eMode )
         {
-            rStyleSet.Put( XFillBmpStretchItem( eMode == BitmapMode_STRETCH ) );
-            rStyleSet.Put( XFillBmpTileItem( eMode == BitmapMode_REPEAT ) );
-            return;
+            bool bChanged = rStyleSet.Put(
+                XFillBmpStretchItem(eMode == BitmapMode_STRETCH)) != nullptr;
+            bChanged |= rStyleSet.Put(
+                XFillBmpTileItem(eMode == BitmapMode_REPEAT)) != nullptr;
+            return bChanged;
         }
         throw IllegalArgumentException();
     }
@@ -1030,15 +1036,17 @@ void SdStyleSheet::setPropertyValue_Impl(const OUString& aPropertyName, const cs
     {
         if (css::uno::Reference<css::text::XTextColumns> xColumns; aValue >>= xColumns)
         {
-            rStyleSet.Put(SfxInt16Item(SDRATTR_TEXTCOLUMNS_NUMBER, xColumns->getColumnCount()));
+            bool bChanged = rStyleSet.Put(
+                SfxInt16Item(SDRATTR_TEXTCOLUMNS_NUMBER, xColumns->getColumnCount())) != nullptr;
             if (css::uno::Reference<css::beans::XPropertySet> xPropSet{ xColumns,
                                                                         css::uno::UNO_QUERY })
             {
                 auto aVal = xPropSet->getPropertyValue(u"AutomaticDistance"_ustr);
                 if (sal_Int32 nSpacing; aVal >>= nSpacing)
-                    rStyleSet.Put(SdrMetricItem(SDRATTR_TEXTCOLUMNS_SPACING, nSpacing));
+                    bChanged |= rStyleSet.Put(
+                        SdrMetricItem(SDRATTR_TEXTCOLUMNS_SPACING, nSpacing)) != nullptr;
             }
-            return;
+            return bChanged;
         }
         throw IllegalArgumentException();
     }
@@ -1076,7 +1084,7 @@ void SdStyleSheet::setPropertyValue_Impl(const OUString& aPropertyName, const cs
         SvxItemPropertySet_setPropertyValue( pEntry, aValue, aSet );
     }
 
-    rStyleSet.Put( aSet );
+    const bool bChanged = rStyleSet.Put( aSet );
 
     // Track a deferred remote fill bitmap landing on this style sheet, so a
     // shared background (e.g. an Impress slide Background style) is registered
@@ -1096,6 +1104,7 @@ void SdStyleSheet::setPropertyValue_Impl(const OUString& aPropertyName, const cs
             }
         }
     }
+    return bChanged;
 }
 
 // Must be guarded by solar mutex; must not be disposed

@@ -140,7 +140,7 @@ private:
     /// @throws css::uno::RuntimeException
     static const SfxItemPropertyMapEntry* getPropertyMapEntry( std::u16string_view rPropertyName );
 
-    void setPropertyValue_Impl(const OUString& aPropertyName, const css::uno::Any& aValue);
+    bool setPropertyValue_Impl(const OUString& aPropertyName, const css::uno::Any& aValue);
     css::uno::Any getPropertyValue_Impl(const OUString& PropertyName);
 
     virtual void Notify(SfxBroadcaster& rBC, const SfxHint& rHint) override;
