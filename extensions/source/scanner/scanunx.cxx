@@ -55,9 +55,9 @@ css::awt::Size BitmapTransporter::getSize()
         m_aStream.Seek( nPreviousPos );
     }
     else
+    {
         aRet.Width = aRet.Height = 0;
-
-
+    }
     return aRet;
 }
 
