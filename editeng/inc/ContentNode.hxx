@@ -224,7 +224,7 @@ public:
     /// Is the bullet size invalid for the current scaling parameters
     bool IsBulletInvalid(ScalingParameters const& rCurrentScalingParameters) const
     {
-        return rCurrentScalingParameters != maBullet.maScalingParameters
+        return rCurrentScalingParameters.fFontY != maBullet.maScalingParameters.fFontY
                || maBullet.maSize.Width() == -1 || maBullet.maSize.Height() == -1;
     }
 
